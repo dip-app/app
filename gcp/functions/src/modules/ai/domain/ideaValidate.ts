@@ -12,7 +12,7 @@ import { reasonsFor } from "../../suggestions/domain/reasons";
 import { REPEAT_WINDOW_DAYS, activeThemeTagIds, isRepeat, prefilter, priorScore } from "../../suggestions/domain/rules";
 import { addDays, civilDate } from "../../suggestions/domain/signals";
 import { CONSIDERATION_IDS } from "./considerations";
-import { GeneratedEventDraftSchema, cleanText, hasForbiddenContent, normalizeTagId } from "./drafts";
+import { GeneratedEventDraftSchema, cleanText, contractDraft, hasForbiddenContent, normalizeTagId } from "./drafts";
 import { costBucketOf, safeLine } from "./ideaTools";
 import { IDEA_LIMITS, modelIdeasSchema, type IdeaSnapshot, type ModelIdea, type ToolTrace } from "./ideaTypes";
 import { BUDGET_CENTS, GROUP_CAPACITY } from "./vocabulary";
@@ -241,7 +241,7 @@ function finalize(plan: Plan, index: number, state: State): DipbotIdea | null {
   };
   const checked = GeneratedEventDraftSchema.safeParse(candidate);
   if (!checked.success) return null;
-  const draft: GeneratedEventDraft = { ...checked.data, tagIds: [...checked.data.tagIds] };
+  const draft = contractDraft(checked.data);
   const slot = schedule(plan.weekday, plan.daypart, state);
   const startsAt = slot.at.toISOString();
   state.covers.add(coverImageURL);

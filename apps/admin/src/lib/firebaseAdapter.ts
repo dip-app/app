@@ -16,7 +16,7 @@ import {
   THEME_REASONS, type ThemeCommandResult, type ThemeDraft, type WeeklyTheme, normalizeThemeDraft,
 } from "./challenge";
 import {
-  ApiError, type AdminEvent, type ApiErrorCode, type EventDraft, type EventStatus, type FieldErrors, type WindowConflict,
+  ApiError, type AdminEvent, type ApiErrorCode, type EventDraft, type EventStatus, type FieldErrors, type PointsSource, type WindowConflict,
   normalizeDraft,
 } from "./contract";
 import { fieldMessage, stripStatus } from "./userError";
@@ -159,6 +159,7 @@ export function eventFromDoc(id: string, data: DocumentData): AdminEvent {
     capacity: Number(data.capacity ?? 0),
     isOutdoor: data.isOutdoor === true,
     pointsValue: Number(data.pointsValue ?? 0),
+    ...(data.pointsSource === "dipbot" || data.pointsSource === "fallback" || data.pointsSource === "admin" ? { pointsSource: data.pointsSource as PointsSource } : {}),
     status: data.status === "cancelled" ? "cancelled" : "scheduled",
     attendeeCount: Number(data.attendeeCount ?? 0),
     createdBy: String(data.createdBy ?? ""),
@@ -279,14 +280,20 @@ export function createFirebaseApi(config: LiveConfig, deps: FirebaseApiDeps = {}
       if (!snap.exists()) throw new ApiError("not-found", "That event doesn’t exist.");
       return eventFromDoc(snap.id, snap.data());
     }),
-    createEvent: (requestId: string, draft: EventDraft) => run(async () => {
+    createEvent: (requestId: string, draft: EventDraft, options?: { suggestedPoints?: number }) => run(async () => {
       const session = await organizer();
-      const result = await createCallable({ contractVersion: 1, companyId: session.companyId, requestId, event: normalizeDraft(draft) });
+      const result = await createCallable({
+        contractVersion: 1, companyId: session.companyId, requestId, event: normalizeDraft(draft),
+        ...(options?.suggestedPoints !== undefined ? { suggestedPoints: options.suggestedPoints } : {}),
+      });
       return { eventId: result.data.eventId, revision: result.data.revision };
     }),
-    updateEvent: (eventId: string, expectedRevision: number, draft: EventDraft, status: EventStatus) => run(async () => {
+    updateEvent: (eventId: string, expectedRevision: number, draft: EventDraft, status: EventStatus, points?: number | null) => run(async () => {
       const session = await organizer();
-      const result = await updateCallable({ contractVersion: 1, companyId: session.companyId, eventId, expectedRevision, event: normalizeDraft(draft), status });
+      const result = await updateCallable({
+        contractVersion: 1, companyId: session.companyId, eventId, expectedRevision, event: normalizeDraft(draft), status,
+        ...(points !== undefined ? { pointsValue: points } : {}),
+      });
       return { eventId: result.data.eventId, revision: result.data.revision };
     }),
     listThemes: () => run(async () => {

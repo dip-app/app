@@ -68,5 +68,9 @@ export function settingsFromEnv(env: NodeJS.ProcessEnv, secrets: { openai: strin
       model: config.themeSuggest.model,
       companyDailyLimit: int(env.AI_THEME_SUGGEST_DAILY_LIMIT, 40),
     },
+    eventPoints: {
+      enabled: enabled && env.AI_EVENT_POINTS_ENABLED?.trim().toLowerCase() !== "false",
+      model: config.eventPoints.model,
+    },
   };
 }

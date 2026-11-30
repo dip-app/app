@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react"; // tags load from 
 import { type TagStat, countsByTag, hasStats, interestLabel } from "@/lib/tagStats";
 import {
   ApiError, type AdminEvent, type EventDraft, type EventStatus, type FieldErrors, LIMITS,
-  emptyDraft, normalizeDraft, reviveStashedDraft, validateDraft,
+  emptyDraft, normalizeDraft, pointsLocked, reviveStashedDraft, validateDraft,
 } from "@/lib/contract";
 import { centsToDollars, dollarsToCents } from "@/lib/datetime";
 import { defaultWhen } from "@/lib/when";
@@ -20,6 +20,7 @@ import { useApp } from "./AppProvider";
 import { CoverPicker } from "./CoverPicker";
 import { Dialog } from "./Dialog";
 import { DraftOffer, DraftStatusLine, agoText } from "./DraftUi";
+import { EventPoints, type PointsEdit, pointsError, pointsPayload } from "./EventPoints";
 import { EventPreview } from "./EventPreview";
 import { toast } from "./Toast";
 import { useTags } from "./TagCatalog";
@@ -44,6 +45,7 @@ interface Stash { draft: EventDraft; price: string; coverBy: string | null }
 const FIELD_IDS: Record<string, string> = {
   title: "title", description: "description", tagIds: "tags-first", coverImageURL: "cover-first", startTime: "start", endTime: "end",
   "venue.address": "vaddr", "venue.coordinates": "vaddr", "venue.latitude": "vaddr", "venue.longitude": "vaddr", "venue.name": "vname", "venue.locality": "vloc", costCents: "price", capacity: "capacity",
+  pointsValue: "points",
 };
 
 /** The field's name as the form shows it, for the error summary. */
@@ -59,6 +61,7 @@ function fieldLabel(key: string): string {
     case "venue.locality": return tAi("where.locality");
     case "costCents": return t("events.form.price");
     case "capacity": return t("events.form.capacity");
+    case "pointsValue": return t("events.points.title");
     default: return tAi("where.address");
   }
 }
@@ -84,6 +87,10 @@ export function EventForm({ event, onReload }: Props) {
   const [draft, setDraft] = useState<EventDraft>(() => (event ? structuredClone(event) : { ...emptyDraft(), ...defaultWhen() }));
   const [status, setStatus] = useState<EventStatus>(event?.status ?? "scheduled");
   const [price, setPrice] = useState(() => (event ? centsToDollars(event.costCents) : ""));
+  // Points are edit-only: a new event gets Dipbot's points after it is created (or the Dipbot draft's suggestion).
+  const [points, setPoints] = useState<PointsEdit>({ mode: "keep" });
+  const pointsAreLocked = editing && event ? pointsLocked(event) : false;
+  const [suggestedPoints, setSuggestedPoints] = useState<number | undefined>(undefined);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<ApiError | null>(null);
   const failureRef = useRef<HTMLDivElement>(null);
@@ -140,6 +147,7 @@ export function EventForm({ event, onReload }: Props) {
     setDraft((current) => ({ ...current, ...fill }));
     setPrice(centsToDollars(fill.costCents));
     setCoverBy(fill.coverImageURL && taken.coverBy !== "admin" ? fill.coverImageURL : null);
+    if (typeof taken.suggestedPoints === "number") setSuggestedPoints(taken.suggestedPoints);
     setFromAi(true);
   }, [catalog.status, catalog.tags]);
   // Dipbot's suggested times: the best slot Dipbot saw in this tab (no request here), else the two defaults.
@@ -152,8 +160,8 @@ export function EventForm({ event, onReload }: Props) {
   const [confirmCancel, setConfirmCancel] = useState<EventDraft | null>(null);
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState(false);
-  const initial = useRef(JSON.stringify([draft, status, price]));
-  const dirty = !saved && JSON.stringify([draft, status, price]) !== initial.current;
+  const initial = useRef(JSON.stringify([draft, status, price, { mode: "keep" }]));
+  const dirty = !saved && JSON.stringify([draft, status, price, points]) !== initial.current;
 
   // New events autosave to this browser (docs/design/admin-drafts.md). Editing a saved event has no draft.
   const snapshot = useMemo(() => eventSnapshot(draft, price, coverBy), [draft, price, coverBy]);
@@ -219,6 +227,8 @@ export function EventForm({ event, onReload }: Props) {
       knownTagIds: tags.length ? tags.map((tag) => tag.id) : candidate.tagIds,
     });
     if (Number.isNaN(cents)) found.costCents = t("events.form.priceInvalid");
+    const pointsProblem = pointsError(points);
+    if (pointsProblem) found.pointsValue = pointsProblem;
     setErrors(found);
     setFailure(null);
     if (Object.keys(found).length) {
@@ -248,8 +258,8 @@ export function EventForm({ event, onReload }: Props) {
   async function persist(candidate: EventDraft) {
     setSaving(true);
     try {
-      if (event) await api.updateEvent(event.id, event.revision, candidate, status);
-      else await api.createEvent(requestId.current, candidate);
+      if (event) await api.updateEvent(event.id, event.revision, candidate, status, pointsPayload(points, event));
+      else await api.createEvent(requestId.current, candidate, suggestedPoints !== undefined ? { suggestedPoints } : undefined);
       setSaved(true);
       autosave.clear();
       toast(editing ? t("events.form.saved", { title: candidate.title }) : t("events.form.created", { title: candidate.title }));
@@ -354,6 +364,7 @@ export function EventForm({ event, onReload }: Props) {
         onOutdoor={(next) => set("isOutdoor", next)}
         event={{ title: draft.title, description: draft.description, tagIds: draft.tagIds, capacity: draft.capacity, costCents: dollarsToCents(price) }} />
 
+      <div className="section-stack">
       <div className="section">
         <h2>{t("events.form.costAndSpots")}</h2>
         <div className="row">
@@ -366,6 +377,11 @@ export function EventForm({ event, onReload }: Props) {
         </div>
         <div className="field"><label htmlFor="note">{t("events.form.priceNote")}</label>
           <input id="note" value={draft.costNote} onChange={(e) => set("costNote", e.target.value)} /></div>
+      </div>
+      {event && (
+        <EventPoints event={event} edit={points} locked={pointsAreLocked} error={err("pointsValue")}
+          onEdit={(next) => { setPoints(next); clearErrors("pointsValue"); }} />
+      )}
       </div>
 
       {editing && (

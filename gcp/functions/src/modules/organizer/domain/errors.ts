@@ -25,6 +25,7 @@ export type OrganizerErrorReason =
   | "TIME_CHANGE_BLOCKED"
   | "EVENT_NOT_ENDED"
   | "STATUS_TRANSITION_BLOCKED"
+  | "POINTS_LOCKED"
   | "INVALID_STORED_EVENT";
 
 export class OrganizerError extends Error {

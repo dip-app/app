@@ -335,7 +335,7 @@ describe("drafts", () => {
     const [draft] = run([raw()]);
     assert.deepEqual(Object.keys(draft!).sort(), [
       "capacity", "costCents", "costNote", "coverImageURL", "description", "durationMinutes", "isOutdoor", "rationale",
-      "suggestedDaypart", "tagIds", "title", "venueSearchHint", "venueType",
+      "suggestedDaypart", "suggestedPoints", "tagIds", "title", "venueSearchHint", "venueType",
     ]);
     assert.equal(draft!.coverImageURL, "catalog://default/games");
     assert.equal(draft!.title, "Board Game Night");

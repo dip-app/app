@@ -1,5 +1,9 @@
 import type { AuditEntry } from "../../admin/domain/audit";
 import type { ParsedDraft } from "../domain/eventDraft";
+import type { PointsSource } from "../domain/eventPoints";
+
+/** Server-owned points to write with an event: the value and who set it (docs/contracts/callables.md, "Event points"). */
+export interface PointsWrite { value: number; source: PointsSource }
 
 export interface StoredOrganizer {
   companyId: string;
@@ -30,6 +34,9 @@ export interface StoredEvent {
   isOutdoor?: boolean;
   tagIds?: string[];
   venueName?: string;
+  /** Server-owned points and their source; absent source on events created before Dipbot points. */
+  pointsValue?: number;
+  pointsSource?: PointsSource;
 }
 
 /**
@@ -58,14 +65,17 @@ export interface OrganizerTransaction {
   hasAnyPhoto(companyId: string, eventId: string): Promise<boolean>;
   /** Tag IDs that do not exist in the shared tags catalog. */
   missingTagIds(tagIds: readonly string[]): Promise<string[]>;
-  /** Creates the event, revision 1, with server-owned fields; fails if it exists. */
-  createEvent(companyId: string, eventId: string, uid: string, draft: ParsedDraft, venueLocation?: VenueLocationStamp): void;
+  /** Catalog names of these tags (unknown ids skipped); the points rule matches names because production ids are opaque. */
+  tagNames?(tagIds: readonly string[]): Promise<string[]>;
+  /** Creates the event, revision 1, with server-owned fields (points 0 without `points`); fails if it exists. */
+  createEvent(companyId: string, eventId: string, uid: string, draft: ParsedDraft, venueLocation?: VenueLocationStamp, points?: PointsWrite): void;
   /** Creates the private deduplication receipt; fails if it exists. */
   createReceipt(companyId: string, uid: string, requestId: string, receipt: CommandReceipt): void;
   /** Full-draft replacement; increments revision to `nextRevision` and records `updatedBy` (the editor UID, for the change log). */
   /** Appends one audit entry (`companies/{c}/auditLog/{id}`, create-only) in the same transaction as the command. */
   writeAudit(companyId: string, id: string, entry: AuditEntry): void;
-  updateEvent(companyId: string, eventId: string, draft: ParsedDraft, status: "scheduled" | "cancelled" | "completed", nextRevision: number, updatedBy: string, venueLocation?: VenueLocationStamp): void;
+  /** `points` replaces the server-owned points and source; absent leaves them as they are. */
+  updateEvent(companyId: string, eventId: string, draft: ParsedDraft, status: "scheduled" | "cancelled" | "completed", nextRevision: number, updatedBy: string, venueLocation?: VenueLocationStamp, points?: PointsWrite): void;
 }
 
 export interface OrganizerStore {

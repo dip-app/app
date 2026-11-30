@@ -40,6 +40,8 @@ export interface AiConfig {
   ideas: { model: string; effort: Effort; temperature: number };
   /** Dipbot Suggest theme: the same kind of tool-using agent (function calling and strict structured output). */
   themeSuggest: { model: string; effort: Effort; temperature: number };
+  /** Dipbot event points: one small structured-output call after an event is created (AI_MODEL_EVENT_POINTS). */
+  eventPoints: { model: string; effort: Effort; temperature: number; maxOutputTokens: number };
 }
 
 /**
@@ -50,6 +52,8 @@ export interface AiConfig {
 export const DEFAULT_GENERATE_MODEL = "gpt-4o-mini";
 export const DEFAULT_DECISION_MODEL = "gpt-4o-mini";
 export const DEFAULT_JEV_MODEL = "jev-latest";
+/** Event points (owner decision, November 30, 2026): gpt-6-luna, the best-judged and cheapest model of the Dipbot comparison. */
+export const DEFAULT_EVENT_POINTS_MODEL = "gpt-6-luna";
 /** Low temperatures: a little variety for drafting, none for typed decisions. */
 export const GENERATE_TEMPERATURE = 0.3;
 export const DECISION_TEMPERATURE = 0;
@@ -111,7 +115,11 @@ export function aiConfig(env: NodeJS.ProcessEnv): AiConfig {
     };
   };
   const generateModel = text(env.AI_MODEL_GENERATE, DEFAULT_GENERATE_MODEL);
+  const pointsModel = text(env.AI_MODEL_EVENT_POINTS, DEFAULT_EVENT_POINTS_MODEL);
   return {
+    eventPoints: {
+      model: pointsModel, effort: effort(env.AI_EFFORT_EVENT_POINTS, "low"), temperature: DECISION_TEMPERATURE, maxOutputTokens: outputCeiling("decision", pointsModel),
+    },
     generate: {
       provider: "openai",
       model: generateModel,

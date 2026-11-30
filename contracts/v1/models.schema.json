@@ -432,7 +432,17 @@
           "type": "integer"
         },
         "pointsValue": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Server-owned: points a check-in awards. Dipbot assigns them after create (pointsSource); an organizer can override them on edit until the event starts."
+        },
+        "pointsSource": {
+          "type": "string",
+          "enum": [
+            "dipbot",
+            "fallback",
+            "admin"
+          ],
+          "description": "Server-owned, optional: who set pointsValue. dipbot = the AI step, fallback = the deterministic rule (AI off, over budget or failed; Dipbot is asked again after create or a reset), admin = an organizer or admin override. Absent on events created before Dipbot points."
         },
         "isOutdoor": {
           "type": "boolean"
@@ -1910,6 +1920,13 @@
         },
         "event": {
           "$ref": "#/$defs/EventDraft"
+        },
+        "suggestedPoints": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100,
+          "multipleOf": 5,
+          "description": "Optional: the suggestedPoints of the Dipbot draft this event was created from, passed through unchanged. Stored as pointsValue with pointsSource dipbot; without it the server assigns points after create."
         }
       },
       "required": [
@@ -1985,6 +2002,15 @@
           "minLength": 3,
           "maxLength": 200,
           "description": "Required (admin only) to reopen or cancel a completed event whose album has photos."
+        },
+        "pointsValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Optional points override. An integer sets pointsValue with pointsSource admin; null hands points back to Dipbot; absent keeps the current points. Refused with POINTS_LOCKED once the event has started (check-ins award points from then on)."
         }
       },
       "required": [
@@ -7351,6 +7377,13 @@
           "minLength": 1,
           "maxLength": 160,
           "description": "One line on why this fits the company."
+        },
+        "suggestedPoints": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100,
+          "multipleOf": 5,
+          "description": "Optional: attendance points Dipbot suggests for this draft (createEventV1 suggestedPoints)."
         }
       },
       "required": [

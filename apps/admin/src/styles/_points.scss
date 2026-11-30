@@ -1,0 +1,27 @@
+@use "@/styles/variables.scss" as *;
+
+// Points in the event editor (components/EventPoints.tsx). Same quiet Dipbot language as the Where section: one small
+// mark, one tint, hairline controls.
+$tint: #eef0ff;
+$dipbot: #3f4bc4;
+$subtle: #f6f7fa;
+$line: #e2e4ec;
+
+.content {
+  // Cost & spots and Points share the right column on wide screens.
+  .section-stack { display: grid; gap: 24px; min-width: 0; align-content: start; }
+
+  .points-summary { display: grid; gap: 8px; justify-items: start; }
+  .points-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 28px; }
+  .points-value { font-size: 18px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .points-source { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: $subtle; box-shadow: inset 0 0 0 1px $line;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap; }
+  .points-pending { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: $ink; svg { flex: none; color: $dipbot; } }
+  .points .dipbot-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px 0 5px; border-radius: 999px; background: $tint; color: $dipbot;
+    font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap; svg { flex: none; } }
+  .points-actions, .points-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .points-edit input { width: 120px; }
+  .points .pill-btn { gap: 6px; }
+  // DipbotAction grows to 44px on touch screens; the plain button next to it matches.
+  @media (max-width: 700px), (pointer: coarse) { .points .pill-btn { min-height: 44px; } .points-edit input { height: 44px; } }
+}

@@ -67,6 +67,7 @@ export const errors = {
   "errors.eventFull": "Event is full.",
   "errors.capacityBelowAttendees": "Capacity can't be lower than the number of people already going.",
   "errors.timeChangeBlocked": "The times can't be changed once anyone has responded. Cancel and recreate the event instead.",
+  "errors.pointsLocked": "Points can't change once the event has started, because check-ins award them.",
   "errors.statusTransitionBlocked.completed": "Only a scheduled event can be marked completed.",
   "errors.statusTransitionBlocked.reopen": "A completed event with photos can only be reopened by an admin with a reason.",
   "errors.challengeWindowOverlap": "Another weekly challenge already runs during these dates.",
