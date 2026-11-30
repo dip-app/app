@@ -32,5 +32,4 @@ Fixed the "Full" capacity label contrast on the event page, replaced the generic
 
 ## Handoff
 
-
 Pending: owner decision on the bell chip color (darker amber or ink glyph); a secondary-text token in tokens.json if wanted. Nothing else open.
