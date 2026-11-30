@@ -1077,6 +1077,16 @@ struct DIPPrototypeApp: View {
         return going ? String(localized: "event.rsvp.announce.joinedTitled", defaultValue: "You joined \(title)", comment: "VoiceOver announcement after joining an activity; %@ = activity title") : String(localized: "event.rsvp.announce.leftTitled", defaultValue: "You left \(title)", comment: "VoiceOver announcement after leaving an activity; %@ = activity title")
     }
 
+    /// What a page that could not open says, by what it was going to show (the first load failed, so no data is cached).
+    private static func routeLoadFailure(_ route: Route) -> String {
+        switch route {
+        case .event: String(localized: "shell.loadFailed.event", defaultValue: "We couldn’t open this activity. Check your connection and try again.", comment: "Page error message when an opened activity could not load")
+        case .participants: String(localized: "shell.loadFailed.participants", defaultValue: "We couldn’t load who’s going. Check your connection and try again.", comment: "Page error message when the attendee list could not load")
+        case .album: String(localized: "shell.loadFailed.album", defaultValue: "We couldn’t load these photos. Check your connection and try again.", comment: "Page error message when an activity's photo album could not load")
+        case .challenge: String(localized: "shell.loadFailed.challenge", defaultValue: "We couldn’t load this challenge. Check your connection and try again.", comment: "Page error message when a challenge could not load")
+        }
+    }
+
     @ViewBuilder private func destination(_ route: Route) -> some View {
         if let snapshot = model.snapshot {
             switch route {
@@ -1129,7 +1139,7 @@ struct DIPPrototypeApp: View {
                     DIPEmptyState(
                         screen: "route-load",
                         title: String(localized: "shell.loadFailed.title", defaultValue: "Something went wrong", comment: "Full-page error title when the member's activities could not be loaded; the message under it says what failed"),
-                        message: model.loadError ?? String(localized: "shell.loadFailed.fallback", defaultValue: "Please try again.", comment: "Fallback message under the Couldn’t load your activities error when no reason is known"),
+                        message: Self.routeLoadFailure(route),
                         tone: .failure,
                         actionTitle: String(localized: "shell.loadFailed.retry", defaultValue: "Try again", comment: "Button on the full-page error that reloads the member's activities"),
                         action: { observationID = UUID() })
