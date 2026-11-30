@@ -34,7 +34,7 @@ export const MEMBERS: DemoMember[] = [
   { slug: "noah-fischer", name: "Noah Fischer", department: "Engineering", jobTitle: "Android Engineer", interests: [T.games, T.hype, T.energetic], joined: "2026-10-26" },
   { slug: "chloe-martin", name: "Chloe Martin", department: "Marketing", jobTitle: "Content Strategist", interests: [T.food, T.social, T.creative], joined: "2026-11-02" },
   { slug: "ryan-doyle", name: "Ryan Doyle", department: "Sales", jobTitle: "Account Executive", interests: [T.social, T.games, T.fitness], joined: "2026-11-09" },
-  { slug: "elena-vasquez", name: "Elena Vasquez", department: "Product", jobTitle: "Technical Program Manager", interests: [T.outdoors, T.cooking, T.bonding], joined: "2026-11-16" },
+  { slug: "elena-vasquez", name: "Elena Vasquez", department: "Product", jobTitle: "Technical Program Manager", interests: [T.outdoors, T.cooking, T.bonding], joined: "2026-11-02" },
 ];
 
 export interface DemoChallenge {

@@ -8,6 +8,12 @@
  *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --company <ID> --as <adminUid> [--apply]
  *        [--manifest <file.json>] [--only members,challenges,events,rsvps,past,submissions]
  *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --undo <manifest.json> [--apply]
+ *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --backdate <manifest.json> [--apply]
+ *
+ * --backdate moves the timestamps of the activity a manifest created on past events (RSVPs days before, check-ins at the
+ * start, album photos during the event, comments and chat around it, point ledger entries with their source, theme
+ * entries and their review) to plausible times. It writes only timestamp fields of documents listed in the manifest and
+ * never touches balances or counts. Pure time rules: seed-demo-helpers.ts; the write path: seed-demo-backdate.ts.
  *
  * --as names an existing admin of the company; commands run as that admin (it becomes createdBy and the audit actor),
  * and its membership is re-checked by the application code. Members' own actions (RSVPs, photos, submissions) run as
@@ -51,13 +57,14 @@ import { FirestoreAdminStore } from "../functions/src/modules/admin/infrastructu
 import { emailHash } from "../functions/src/modules/admin/domain/employee";
 import { dynamicCoverCatalog } from "../functions/src/modules/covers/transport/liveWiring";
 import { GooglePlaces } from "../functions/src/modules/places/infrastructure/googlePlaces";
+import { nyInstant, requestId, pickMembers, undoSummary, undoOrder, type Manifest } from "./seed-demo-helpers";
+import { backfillDemoTimes } from "./seed-demo-backdate";
 import { CHALLENGES, CHALLENGE_ACTIVITY, EVENTS, MEMBERS, PAST, type DemoMember } from "./demo-content/developer-team-winter-2026";
 
-const ZONE = "America/New_York";
 const PHASES = ["members", "challenges", "events", "rsvps", "past", "submissions"] as const;
 type Phase = (typeof PHASES)[number];
 
-interface Args { project: string; company?: string; as?: string; apply: boolean; manifest?: string; undo?: string; only: Phase[] }
+interface Args { project: string; company?: string; as?: string; apply: boolean; manifest?: string; undo?: string; backdate?: string; only: Phase[] }
 
 function parseArgs(argv: string[]): Args {
   const out: Args = { project: "", apply: false, only: [...PHASES] };
@@ -70,52 +77,18 @@ function parseArgs(argv: string[]): Args {
     else if (arg === "--as") out.as = value();
     else if (arg === "--manifest") out.manifest = value();
     else if (arg === "--undo") out.undo = value();
+    else if (arg === "--backdate") out.backdate = value();
     else if (arg === "--only") out.only = value().split(",").map((p) => { if (!(PHASES as readonly string[]).includes(p)) throw new Error(`unknown phase ${p}`); return p as Phase; });
     else throw new Error(`unknown argument ${arg}`);
   }
   if (!out.project) throw new Error("--project is required");
-  if (!out.undo && (!out.company || !out.as)) throw new Error("--company and --as are required");
+  if (!out.undo && !out.backdate && (!out.company || !out.as)) throw new Error("--company and --as are required");
   return out;
-}
-
-/** UTC instant of a New York wall-clock time. */
-export function nyInstant(date: string, time: string): Date {
-  const [y, m, d] = date.split("-").map(Number);
-  const [hh, mm] = time.split(":").map(Number);
-  const guess = Date.UTC(y, m - 1, d, hh, mm);
-  const offset = (ms: number) => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
-      .formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - ms;
-  };
-  let instant = guess - offset(guess);
-  instant = guess - offset(instant);
-  return new Date(instant);
-}
-
-/** Deterministic request id (UUID-shaped) so a rerun replays the receipt instead of creating twice. */
-export function requestId(companyId: string, key: string): string {
-  const h = createHash("sha256").update(`demo-seed:${companyId}:${key}`).digest("hex");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
-}
-
-/** Stable pseudo-random pick of n members for a key (deterministic across reruns). */
-export function pickMembers(key: string, n: number, pool: readonly DemoMember[], required: readonly string[] = []): DemoMember[] {
-  const ranked = [...pool].sort((a, b) => createHash("sha1").update(key + a.slug).digest("hex").localeCompare(createHash("sha1").update(key + b.slug).digest("hex")));
-  const chosen = pool.filter((m) => required.includes(m.slug));
-  for (const m of ranked) { if (chosen.length >= Math.max(n, chosen.length)) break; if (!chosen.includes(m)) chosen.push(m); }
-  return chosen;
 }
 
 const uidOf = (slug: string) => `seed-demo-${slug}`;
 const emailOf = (slug: string) => `${slug}@devteam.example`;
 const memberCaller = (slug: string) => ({ uid: uidOf(slug), emailVerified: true, signInProvider: "google.com" });
-
-interface Manifest {
-  project: string; companyId: string; actingAdmin: string; script: string; startedAt: string;
-  created: string[]; storage: string[]; rsvps: { path: string; eventId: string; existingEvent: boolean }[];
-  points: { uid: string; amount: number; ledger: string }[]; notes: string[];
-}
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -124,6 +97,7 @@ async function main() {
   const db = getFirestore(app);
   const storage = getStorage(app);
   if (args.undo) return undo(db, storage, args);
+  if (args.backdate) return backfillDemoTimes(db, args.backdate, args.project, args.apply);
 
   const C = args.company!;
   const admin = { uid: args.as!, emailVerified: true, signInProvider: "google.com" };
@@ -373,7 +347,7 @@ async function main() {
 async function undo(db: FirebaseFirestore.Firestore, storage: ReturnType<typeof getStorage>, args: Args) {
   const m: Manifest = JSON.parse(readFileSync(args.undo!, "utf8"));
   if (m.project !== args.project) throw new Error("manifest is for another project");
-  console.log(`undo: ${m.rsvps.length} RSVPs, ${m.points.length} point awards, ${m.created.length} documents, ${m.storage.length} objects`);
+  console.log(undoSummary(m));
   if (!args.apply) return;
   for (const p of m.points) {
     const ledger = db.doc(p.ledger);
@@ -390,7 +364,7 @@ async function undo(db: FirebaseFirestore.Firestore, storage: ReturnType<typeof 
     });
   }
   // Subcollections created by triggers or clients under created documents (comments, subscriptions, notifications) go too.
-  for (const path of [...m.created].reverse()) await db.recursiveDelete(db.doc(path));
+  for (const path of undoOrder(m.created)) await db.recursiveDelete(db.doc(path));
   for (const path of m.storage) await storage.bucket().file(path).delete({ ignoreNotFound: true });
   console.log("undo applied");
 }
