@@ -193,6 +193,7 @@ public struct Event: Codable, Equatable, Sendable {
     public var costNote: String
     public var capacity: Int
     public var pointsValue: Int
+    public var pointsSource: String?
     public var isOutdoor: Bool
     public var status: String
     public var attendeeCount: Int
@@ -203,7 +204,7 @@ public struct Event: Codable, Equatable, Sendable {
     public var changeLog: [EventChangeLogEntry]?
     public var venueLocationAt: Date?
 
-    public init(id: String? = nil, companyId: String, title: String, description: String, tagIds: [String], coverImageURL: String, startTime: Date, endTime: Date, venue: Venue, costCents: Int, costNote: String, capacity: Int, pointsValue: Int, isOutdoor: Bool, status: String, attendeeCount: Int, createdBy: String, createdAt: Date, revision: Int, updatedBy: String? = nil, changeLog: [EventChangeLogEntry]? = nil, venueLocationAt: Date? = nil) {
+    public init(id: String? = nil, companyId: String, title: String, description: String, tagIds: [String], coverImageURL: String, startTime: Date, endTime: Date, venue: Venue, costCents: Int, costNote: String, capacity: Int, pointsValue: Int, pointsSource: String? = nil, isOutdoor: Bool, status: String, attendeeCount: Int, createdBy: String, createdAt: Date, revision: Int, updatedBy: String? = nil, changeLog: [EventChangeLogEntry]? = nil, venueLocationAt: Date? = nil) {
         self.id = id
         self.companyId = companyId
         self.title = title
@@ -217,6 +218,7 @@ public struct Event: Codable, Equatable, Sendable {
         self.costNote = costNote
         self.capacity = capacity
         self.pointsValue = pointsValue
+        self.pointsSource = pointsSource
         self.isOutdoor = isOutdoor
         self.status = status
         self.attendeeCount = attendeeCount
@@ -908,12 +910,14 @@ public struct CreateEventRequest: Codable, Equatable, Sendable {
     public var companyId: String
     public var requestId: String
     public var event: EventDraft
+    public var suggestedPoints: Int?
 
-    public init(contractVersion: Int, companyId: String, requestId: String, event: EventDraft) {
+    public init(contractVersion: Int, companyId: String, requestId: String, event: EventDraft, suggestedPoints: Int? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.requestId = requestId
         self.event = event
+        self.suggestedPoints = suggestedPoints
     }
 }
 
@@ -937,8 +941,9 @@ public struct UpdateEventRequest: Codable, Equatable, Sendable {
     public var event: EventDraft
     public var status: String
     public var statusReason: String?
+    public var pointsValue: Int?
 
-    public init(contractVersion: Int, companyId: String, eventId: String, expectedRevision: Int, event: EventDraft, status: String, statusReason: String? = nil) {
+    public init(contractVersion: Int, companyId: String, eventId: String, expectedRevision: Int, event: EventDraft, status: String, statusReason: String? = nil, pointsValue: Int? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.eventId = eventId
@@ -946,6 +951,7 @@ public struct UpdateEventRequest: Codable, Equatable, Sendable {
         self.event = event
         self.status = status
         self.statusReason = statusReason
+        self.pointsValue = pointsValue
     }
 }
 
@@ -3095,8 +3101,9 @@ public struct GeneratedEventDraft: Codable, Equatable, Sendable {
     public var capacity: Int
     public var isOutdoor: Bool
     public var rationale: String
+    public var suggestedPoints: Int?
 
-    public init(title: String, description: String, tagIds: [String], coverImageURL: String, suggestedDaypart: String, durationMinutes: Int, venueType: String, venueSearchHint: String, costCents: Int, costNote: String, capacity: Int, isOutdoor: Bool, rationale: String) {
+    public init(title: String, description: String, tagIds: [String], coverImageURL: String, suggestedDaypart: String, durationMinutes: Int, venueType: String, venueSearchHint: String, costCents: Int, costNote: String, capacity: Int, isOutdoor: Bool, rationale: String, suggestedPoints: Int? = nil) {
         self.title = title
         self.description = description
         self.tagIds = tagIds
@@ -3110,6 +3117,7 @@ public struct GeneratedEventDraft: Codable, Equatable, Sendable {
         self.capacity = capacity
         self.isOutdoor = isOutdoor
         self.rationale = rationale
+        self.suggestedPoints = suggestedPoints
     }
 }
 

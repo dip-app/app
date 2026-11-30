@@ -3,10 +3,11 @@ import { auditEntry, change, diffFields, type AuditChange } from "../../admin/do
 import { isDeactivated } from "../../admin/domain/member";
 import { isDynamicCoverURL } from "../../covers/domain/dynamicCovers";
 import { parseCoverKey, type CoverKeySource } from "../../covers/domain/coverCatalog";
-import { draftHash, parseCreateEventRequest, parseUpdateEventRequest } from "../domain/eventDraft";
+import { createHashOf, parseCreateEventRequest, parseUpdateEventRequest } from "../domain/eventDraft";
 import { OrganizerError } from "../domain/errors";
-import type { OrganizerStore, OrganizerTransaction, StoredEvent, VenueLocationStamp } from "./ports";
-import type { ParsedDraft } from "../domain/eventDraft";
+import { factsOf, pointsLocked, rulePoints } from "../domain/eventPoints";
+import type { OrganizerStore, OrganizerTransaction, PointsWrite, StoredEvent, VenueLocationStamp } from "./ports";
+import type { ParsedDraft, ParsedUpdate } from "../domain/eventDraft";
 
 /** Trusted caller identity, derived only from the verified Auth token. */
 export interface Caller {
@@ -37,7 +38,7 @@ async function requireOrganizer(tx: OrganizerTransaction, caller: Caller, compan
 const iso = (date: Date) => date.toISOString();
 
 /** The changed fields of an update, as short audit facts. Free text is only flagged as edited, never copied. */
-export function eventChanges(current: StoredEvent, next: ParsedDraft, status: string): AuditChange[] {
+export function eventChanges(current: StoredEvent, next: ParsedDraft, status: string, points?: PointsWrite): AuditChange[] {
   const before = {
     title: current.title, capacity: current.capacity, costCents: current.costCents, isOutdoor: current.isOutdoor, tagIds: current.tagIds,
     coverImageURL: current.coverImageURL, startTime: iso(current.startTime), endTime: iso(current.endTime), venue: current.venueName, status: current.status,
@@ -48,7 +49,48 @@ export function eventChanges(current: StoredEvent, next: ParsedDraft, status: st
   };
   const out = diffFields(before, after);
   if (current.description !== undefined && current.description !== next.description) out.push(change("description", null, "edited"));
+  if (points && points.value !== (current.pointsValue ?? 0)) out.push(change("pointsValue", current.pointsValue ?? 0, points.value));
+  if (points && points.source !== current.pointsSource) out.push(change("pointsSource", current.pointsSource ?? null, points.source));
   return out;
+}
+
+/** The rule value for a draft (source "fallback"): Dipbot refines it after the write (ai module, event points trigger). */
+async function rulePointsFor(tx: OrganizerTransaction, draft: ParsedDraft): Promise<PointsWrite> {
+  const names = tx.tagNames ? await tx.tagNames(draft.tagIds) : [];
+  return { value: rulePoints(factsOf(draft, names)), source: "fallback" };
+}
+
+/** Draft fields the points look at: a change to one of them asks Dipbot again (unless a person set the points). */
+function pointsInputsChanged(current: StoredEvent, next: ParsedDraft): boolean {
+  return current.startTime.getTime() !== next.startTime.getTime() || current.endTime.getTime() !== next.endTime.getTime()
+    || current.costCents !== next.costCents || current.isOutdoor !== next.isOutdoor
+    || JSON.stringify([...(current.tagIds ?? [])].sort()) !== JSON.stringify([...next.tagIds].sort());
+}
+
+/**
+ * Points of an update (docs/contracts/callables.md, "Event points"). A number is an organizer override (source admin);
+ * null hands points back to Dipbot (the rule value now, source fallback, and the trigger asks Dipbot); absent keeps them,
+ * except that Dipbot-owned points follow a change to the time, length, price, setting or tags. Any change is refused once
+ * the event has started, because check-ins award points from then on: every attendee earns the same amount and no
+ * ledger entry ever disagrees with the event.
+ */
+async function pointsForUpdate(tx: OrganizerTransaction, request: ParsedUpdate, current: StoredEvent, now: Date): Promise<PointsWrite | undefined> {
+  const value = current.pointsValue ?? 0;
+  let next: PointsWrite | undefined;
+  if (typeof request.points === "number") {
+    next = request.points === value && current.pointsSource === "admin" ? undefined : { value: request.points, source: "admin" };
+  } else if (request.points === null) {
+    next = current.pointsSource === "admin" || current.pointsSource === undefined ? await rulePointsFor(tx, request.event) : undefined;
+  } else if ((current.pointsSource === "dipbot" || current.pointsSource === "fallback") && pointsInputsChanged(current, request.event)
+    && !pointsLocked(current.startTime, now)) {
+    // Silent follow-up of a draft edit: never blocks the save, and only for points Dipbot owns.
+    next = await rulePointsFor(tx, request.event);
+    if (next.value === value && current.pointsSource === "fallback") next = undefined;
+  }
+  if (next && request.points !== undefined && pointsLocked(current.startTime, now)) {
+    throw new OrganizerError("failed-precondition", "POINTS_LOCKED", "Points can't change once the event has started, because check-ins award them.", ["pointsValue"]);
+  }
+  return next;
 }
 
 function requireCaller(caller: Caller | null): Caller {
@@ -99,7 +141,7 @@ export async function createEvent(
 ): Promise<CreateEventResponse> {
   const authenticated = requireCaller(caller);
   const request = parseCreateEventRequest(data);
-  const hash = draftHash(request.event);
+  const hash = createHashOf(request);
   return store.runTransaction(async (tx) => {
     const membership = await requireOrganizer(tx, authenticated, request.companyId);
     const receipt = await tx.getReceipt(request.companyId, authenticated.uid, request.requestId);
@@ -114,14 +156,18 @@ export async function createEvent(
     }
     await requireKnownTags(tx, request.event.tagIds);
     await requireStoredDynamicCover(request.event.coverImageURL, coverKeys);
+    // Never 0 by accident: a Dipbot draft's suggestion, else the rule value that Dipbot refines right after the write.
+    const points: PointsWrite = request.suggestedPoints !== undefined
+      ? { value: request.suggestedPoints, source: "dipbot" } : await rulePointsFor(tx, request.event);
     const eventId = ids.eventId();
-    tx.createEvent(request.companyId, eventId, authenticated.uid, request.event, venueLocationStamp(request.event.venue, null, clock.now()));
+    tx.createEvent(request.companyId, eventId, authenticated.uid, request.event, venueLocationStamp(request.event.venue, null, clock.now()), points);
     tx.createReceipt(request.companyId, authenticated.uid, request.requestId, { hash, eventId, revision: 1 });
     // The audit id derives from the request, and the receipt check above returns before this point on a replay: one entry per event.
     tx.writeAudit(request.companyId, `event_create_${authenticated.uid}_${request.requestId}`, auditEntry(request.companyId, { uid: authenticated.uid, ...membership }, {
       id: `event_create_${authenticated.uid}_${request.requestId}`, action: "event.create", targetType: "event", targetId: eventId,
       summary: `Created the event "${request.event.title}"`, summaryKey: "event.create", summaryParams: { title: request.event.title }, requestId: request.requestId,
-      changes: [change("title", null, request.event.title), change("startTime", null, iso(request.event.startTime)), change("capacity", null, request.event.capacity)],
+      changes: [change("title", null, request.event.title), change("startTime", null, iso(request.event.startTime)), change("capacity", null, request.event.capacity),
+        change("pointsValue", null, points.value), change("pointsSource", null, points.source)],
     }));
     return { contractVersion: 1, eventId, revision: 1 };
   });
@@ -164,12 +210,13 @@ export async function updateEvent(
     await requireKnownTags(tx, request.event.tagIds);
     // Keeping the event's current cover needs no lookup (a cover later removed from the library stays on events that already use it).
     if (request.event.coverImageURL !== current.coverImageURL) await requireStoredDynamicCover(request.event.coverImageURL, coverKeys);
+    const points = await pointsForUpdate(tx, request, current, clock.now());
     const nextRevision = current.revision + 1;
-    tx.updateEvent(request.companyId, request.eventId, request.event, request.status, nextRevision, authenticated.uid, venueLocationStamp(request.event.venue, current, clock.now()));
+    tx.updateEvent(request.companyId, request.eventId, request.event, request.status, nextRevision, authenticated.uid, venueLocationStamp(request.event.venue, current, clock.now()), points);
     // expectedRevision makes this the only writer of revision N+1, so the revision-based id records each saved change exactly once.
     const statusChanged = request.status !== current.status;
     const auditId = `event_update_${request.eventId}_r${nextRevision}`;
-    const changes = eventChanges(current, request.event, request.status);
+    const changes = eventChanges(current, request.event, request.status, points);
     tx.writeAudit(request.companyId, auditId, auditEntry(request.companyId, { uid: authenticated.uid, ...membership }, {
       id: auditId, action: statusChanged ? (request.status === "cancelled" ? "event.cancel" : "event.status") : "event.update",
       targetType: "event", targetId: request.eventId,

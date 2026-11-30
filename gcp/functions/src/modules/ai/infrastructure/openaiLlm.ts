@@ -43,6 +43,7 @@ export class OpenAiLlm implements LlmPort {
   private stepModel(step: LlmRequest<unknown>["step"]): StepModel {
     const { config } = this.options;
     if (step === "generate") return { model: config.generate.model, effort: config.generate.effort, temperature: config.generate.temperature };
+    if (step === "eventPoints") return { model: config.eventPoints.model, effort: config.eventPoints.effort, temperature: config.eventPoints.temperature };
     const decision = config[step];
     return { model: decision.openaiModel, effort: decision.effort, temperature: decision.temperature };
   }

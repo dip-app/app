@@ -12,6 +12,7 @@ and repair code. Results and decisions: `docs/design/polish-2026-11/dipbot.md`. 
 | `triage` | Free moderation, then the four triage questions | accuracy against the expected verdict |
 | `cover` | `pickCover` (library shortlist, Choice question) vs the lexical match alone | hit rate against accepted subjects |
 | `venue` | `venueQuestion` / `applyVenueAnswer` over synthetic candidates | top-1 hit rate against accepted venues |
+| `points` | Event points (`POINTS_SYSTEM_PROMPT`, strict schema, `guardAiPoints`) on 14 synthetic events (`pointsCases.ts`); `--points-model` (default gpt-6-luna) | raw and final value against each case's accepted range, and the rule alone |
 
 Files: `scenarios.ts` (10 synthetic companies, 12 cover events, 6 venue searches), `draft-cases.json` (extra draft cases:
 two Spanish, one sparse, one "not trivia again"), `checks.ts` (hard checks), `run.ts`, `pack.ts`, `tally.ts`.

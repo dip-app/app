@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { AiEventChoices, EventDraft, GeneratedEventDraft } from "../../../generated/models";
 import { LIMITS as ORGANIZER_LIMITS } from "../../organizer/domain/eventDraft";
+import { DAYPART_CLOCK, guardAiPoints, inPointsRange, rulePoints } from "../../organizer/domain/eventPoints";
 import { isApprovedCoverURL } from "../../covers/domain/coverCatalog";
 import { coverURLFor } from "./covers";
 import { DAYPARTS_FOR_TIMING, DURATION_FOR_TIMING, modelDraftsSchema, VENUES_FOR_SETTING } from "./prompt";
@@ -26,6 +27,7 @@ export const GeneratedEventDraftSchema = z.strictObject({
   capacity: z.number().int().min(1).max(10_000),
   isOutdoor: z.boolean(),
   rationale: z.string().min(1).max(LIMITS.rationaleMax),
+  suggestedPoints: z.number().int().refine(inPointsRange).optional(),
 });
 
 /** The createEventV1 EventDraft fields the admin form pre-fills from a generated draft (organizer LIMITS). */
@@ -54,6 +56,12 @@ export function toEventDraftPrefill(draft: GeneratedEventDraft): EventDraftPrefi
     capacity: draft.capacity,
     isOutdoor: draft.isOutdoor,
   });
+}
+
+/** A schema-checked draft as the contract type (an absent optional field stays absent). */
+export function contractDraft(data: z.infer<typeof GeneratedEventDraftSchema>): GeneratedEventDraft {
+  const { suggestedPoints, ...rest } = data;
+  return { ...rest, tagIds: [...rest.tagIds], ...(suggestedPoints !== undefined ? { suggestedPoints } : {}) };
 }
 
 /** The model returned nothing usable; the caller reports AI_OUTPUT_INVALID. */
@@ -180,6 +188,11 @@ function parseOne(raw: unknown, ctx: DraftContext): GeneratedEventDraft | null {
     ? 0
     : clamp(clamp(Math.round(raw.costCents), budget.min, budget.max), 0, LIMITS.costCentsMax);
   const capacity = clamp(clamp(Math.round(raw.capacity), group.min, group.max), 1, 10_000);
+  // Attendance points: the model's number kept near the rule for this draft's length, daypart, price, setting and tags.
+  const clock = DAYPART_CLOCK[daypart] ?? DAYPART_CLOCK.weekday_afternoon!;
+  const tagNames = tagIds.map(id => ctx.catalogNames?.get(id) ?? id.replace(/^tag-/, ""));
+  const rule = rulePoints({ durationMinutes, weekday: clock.weekday, startHour: clock.hour, costCents, isOutdoor: raw.isOutdoor, tagNames });
+  const suggestedPoints = guardAiPoints(raw.points, rule);
 
   return {
     title,
@@ -195,6 +208,7 @@ function parseOne(raw: unknown, ctx: DraftContext): GeneratedEventDraft | null {
     capacity,
     isOutdoor: raw.isOutdoor,
     rationale,
+    suggestedPoints,
   };
 }
 
@@ -214,7 +228,7 @@ export function parseModelDrafts(value: unknown, ctx: DraftContext): GeneratedEv
     if (!repaired) continue;
     const checked = GeneratedEventDraftSchema.safeParse(repaired);
     if (!checked.success) continue;
-    const draft: GeneratedEventDraft = { ...checked.data, tagIds: [...checked.data.tagIds] };
+    const draft = contractDraft(checked.data);
     const key = draft.title.toLowerCase().trim();
     if (seen.has(key)) continue;
     seen.add(key);

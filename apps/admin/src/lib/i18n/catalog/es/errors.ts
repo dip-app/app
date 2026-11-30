@@ -67,6 +67,7 @@ export const errors: Record<keyof typeof source, string> = {
   "errors.eventFull": "El evento está lleno.",
   "errors.capacityBelowAttendees": "El cupo no puede ser menor que la cantidad de personas que ya van.",
   "errors.timeChangeBlocked": "Los horarios no se pueden cambiar una vez que alguien respondió. Cancela y vuelve a crear el evento.",
+  "errors.pointsLocked": "Los puntos no pueden cambiar una vez que el evento empezó, porque se otorgan al registrar la asistencia.",
   "errors.statusTransitionBlocked.completed": "Solo un evento programado se puede marcar como completado.",
   "errors.statusTransitionBlocked.reopen": "Un evento completado con fotos solo lo puede reabrir un administrador con un motivo.",
   "errors.challengeWindowOverlap": "Otro reto semanal ya está activo en estas fechas.",

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
-import type { CommandReceipt, OrganizerStore, OrganizerTransaction } from "../application/ports";
+import type { CommandReceipt, OrganizerStore, OrganizerTransaction, PointsWrite } from "../application/ports";
+import { POINTS_SOURCES, type PointsSource } from "../domain/eventPoints";
 import type { IdGenerator } from "../application/organizerCommands";
 import type { ParsedDraft } from "../domain/eventDraft";
 import { OrganizerError } from "../domain/errors";
@@ -32,6 +33,11 @@ function eventFields(draft: ParsedDraft) {
   };
 }
 
+/** Server-owned points fields. Without points an event awards 0. */
+function pointsFields(points: PointsWrite | undefined) {
+  return points ? { pointsValue: points.value, pointsSource: points.source } : { pointsValue: 0 };
+}
+
 /**
  * Admin SDK adapter. Admin access bypasses Security Rules, so authorization is enforced by the application
  * service before any write is queued here. Paths follow docs/contracts/data-ownership.md.
@@ -47,6 +53,8 @@ export class FirestoreOrganizerStore implements OrganizerStore {
       const db = this.db;
       const events = (companyId: string) => db.collection("companies").doc(companyId).collection("events");
       const receipts = (companyId: string) => db.collection("companies").doc(companyId).collection("commandReceipts");
+      // Tag names read in this transaction (missingTagIds already fetches the tag documents).
+      const tagNameCache = new Map<string, string>();
       const tx: OrganizerTransaction = {
         async getMembership(uid) {
           const snap = await transaction.get(db.collection("users").doc(uid));
@@ -82,7 +90,11 @@ export class FirestoreOrganizerStore implements OrganizerStore {
           const costCents: unknown = snap.get("costCents");
           const isOutdoor: unknown = snap.get("isOutdoor");
           const tagIds: unknown = snap.get("tagIds");
+          const pointsValue: unknown = snap.get("pointsValue");
+          const pointsSource: unknown = snap.get("pointsSource");
           return {
+            ...(Number.isSafeInteger(pointsValue) ? { pointsValue: pointsValue as number } : {}),
+            ...(POINTS_SOURCES.includes(pointsSource as PointsSource) ? { pointsSource: pointsSource as PointsSource } : {}),
             ...(typeof title === "string" ? { title } : {}), ...(typeof description === "string" ? { description } : {}),
             ...(typeof capacity === "number" ? { capacity } : {}), ...(typeof costCents === "number" ? { costCents } : {}),
             ...(typeof isOutdoor === "boolean" ? { isOutdoor } : {}),
@@ -112,14 +124,20 @@ export class FirestoreOrganizerStore implements OrganizerStore {
         async missingTagIds(tagIds) {
           if (tagIds.length === 0) return [];
           const snaps = await transaction.getAll(...tagIds.map((id) => db.collection("tags").doc(id)));
+          for (const snap of snaps) if (snap.exists) tagNameCache.set(snap.id, typeof snap.get("name") === "string" ? snap.get("name") as string : "");
           return snaps.filter((snap) => !snap.exists).map((snap) => snap.id);
         },
-        createEvent(companyId, eventId, uid, draft, venueLocation) {
+        async tagNames(tagIds) {
+          const missing = tagIds.filter((id) => !tagNameCache.has(id));
+          if (missing.length > 0) await tx.missingTagIds(missing);
+          return tagIds.map((id) => tagNameCache.get(id) ?? "").filter((name) => name !== "");
+        },
+        createEvent(companyId, eventId, uid, draft, venueLocation, points) {
           transaction.create(events(companyId).doc(eventId), {
             companyId,
             ...eventFields(draft),
             ...(venueLocation?.kind === "set" ? { venueLocationAt: Timestamp.fromDate(venueLocation.at) } : {}),
-            pointsValue: 0,
+            ...pointsFields(points),
             status: "scheduled",
             attendeeCount: 0,
             createdBy: uid,
@@ -139,10 +157,10 @@ export class FirestoreOrganizerStore implements OrganizerStore {
         writeAudit(companyId, id, entry) {
           transaction.create(db.collection("companies").doc(companyId).collection("auditLog").doc(id), { ...entry, createdAt: FieldValue.serverTimestamp() });
         },
-        updateEvent(companyId, eventId, draft, status, nextRevision, updatedBy, venueLocation) {
+        updateEvent(companyId, eventId, draft, status, nextRevision, updatedBy, venueLocation, points) {
           const stamp = venueLocation?.kind === "set" ? { venueLocationAt: Timestamp.fromDate(venueLocation.at) }
             : venueLocation?.kind === "clear" ? { venueLocationAt: FieldValue.delete() } : {};
-          transaction.update(events(companyId).doc(eventId), { ...eventFields(draft), ...stamp, status, revision: nextRevision, updatedBy });
+          transaction.update(events(companyId).doc(eventId), { ...eventFields(draft), ...stamp, ...(points ? pointsFields(points) : {}), status, revision: nextRevision, updatedBy });
         },
       };
       return work(tx);

@@ -14,8 +14,11 @@ export interface LlmUsage {
 
 /** Steps of the flow. Each has its own provider and model id in the config module (infrastructure/aiConfig.ts). */
 export type DecisionStep = "triage" | "draftCheck" | "coverPick" | "venuePick";
-/** "generate" drafts events; decision steps reach the LLM only through the OpenAI fallback of the DecisionPort. */
-export type GenerationStep = "generate" | DecisionStep;
+/**
+ * "generate" drafts events; "eventPoints" scores one event's attendance points; decision steps reach the LLM only through
+ * the OpenAI fallback of the DecisionPort.
+ */
+export type GenerationStep = "generate" | "eventPoints" | DecisionStep;
 
 /**
  * One structured-output generation call. The zod schema is the single source of truth: the adapter turns it into the
@@ -205,6 +208,8 @@ export interface AiSettings {
   ideas?: IdeasSettings;
   /** Dipbot Suggest theme switches and limits. Absent means on (with AI), gpt-4o-mini and 40 runs per company a day. */
   themeSuggest?: ThemeSuggestSettings;
+  /** Dipbot event points (AI_EVENT_POINTS_ENABLED, AI_MODEL_EVENT_POINTS). Absent means off: the rule value stays. */
+  eventPoints?: { enabled: boolean; model: string };
 }
 
 /** Deployment settings of Dipbot Suggest theme (AI_THEME_SUGGEST_*, AI_MODEL_THEME_SUGGEST). */

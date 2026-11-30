@@ -529,6 +529,8 @@ export interface GeneratedEventDraft {
   capacity: number;
   isOutdoor: boolean;
   rationale: string;
+  /** Attendance points Dipbot suggests (10 to 100, steps of 5); passed to createEventV1 as suggestedPoints. */
+  suggestedPoints?: number;
 }
 /** getEventIdeaSuggestionsV1: the option the decision model ranks first for each choice (a hint, never a selection). */
 export type AiSuggestionQuestion = "interest" | "goal" | "groupSize" | "setting" | "budget" | "timing";

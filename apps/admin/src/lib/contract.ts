@@ -33,12 +33,23 @@ export interface EventDraft {
   isOutdoor: boolean;
 }
 
+/** Who set `pointsValue` (server-owned): Dipbot, the standard rule when Dipbot was unavailable, or a person. */
+export type PointsSource = "dipbot" | "fallback" | "admin";
+
+/** updateEventV1 `pointsValue`: an override is a whole number in this range (docs/contracts/callables.md, "Event points"). */
+export const POINTS_LIMITS = { min: 0, max: 200 } as const;
+
+/** Mirrors the server lock: check-ins award points from the start time on, so points can't change after it. */
+export const pointsLocked = (event: Pick<AdminEvent, "startTime">, now: Date = new Date()) => Date.parse(event.startTime) <= now.getTime();
+
 export interface AdminEvent extends EventDraft {
   id: string;
   companyId: string;
   status: EventStatus;
   attendeeCount: number;
   pointsValue: number;
+  /** Absent on events created before Dipbot points. */
+  pointsSource?: PointsSource;
   createdBy: string;
   createdAt: string;
   revision: number;

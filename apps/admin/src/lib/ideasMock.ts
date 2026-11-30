@@ -148,6 +148,8 @@ export function buildMockDrafts(choices: AiEventChoices, _prompt: string, count:
       capacity: CAPACITY[choices.groupSize],
       isOutdoor: choices.setting === "outdoors" ? true : choices.setting === "indoors" ? false : t.outdoor,
       rationale,
+      // Dipbot's suggested points: about 15 for an hour, more for longer and after-work or weekend events.
+      suggestedPoints: Math.min(100, Math.max(10, Math.round(((choices.timing === "weekday_lunch" ? Math.min(t.minutes, 60) : t.minutes) / 60) * 3) * 5 + (choices.timing === "weekday_lunch" ? 0 : 5))),
     };
   });
 }

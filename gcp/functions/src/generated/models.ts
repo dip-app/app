@@ -103,6 +103,7 @@ export interface Event {
   costNote: string;
   capacity: number;
   pointsValue: number;
+  pointsSource?: "dipbot" | "fallback" | "admin";
   isOutdoor: boolean;
   status: string;
   attendeeCount: number;
@@ -453,6 +454,7 @@ export interface CreateEventRequest {
   companyId: string;
   requestId: string;
   event: EventDraft;
+  suggestedPoints?: number;
 }
 
 export interface CreateEventResponse {
@@ -469,6 +471,7 @@ export interface UpdateEventRequest {
   event: EventDraft;
   status: "scheduled" | "cancelled" | "completed";
   statusReason?: string;
+  pointsValue?: number | null;
 }
 
 export interface UpdateEventResponse {
@@ -1551,6 +1554,7 @@ export interface GeneratedEventDraft {
   capacity: number;
   isOutdoor: boolean;
   rationale: string;
+  suggestedPoints?: number;
 }
 
 export interface GenerateEventDraftsResponse {

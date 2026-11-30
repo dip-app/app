@@ -6,7 +6,8 @@
  * Live (spends, capped):                node --env-file=.secrets-cache/out/functions.env --import tsx gcp/tests/ai-eval/dipbot/run.ts --live --yes
  *
  * Flags:
- *   --features ideas,theme,drafts,triage,cover,venue   (default: all)
+ *   --features ideas,theme,drafts,triage,cover,venue,points   (default: all)
+ *   --points-model <id>     OpenAI model of the event points step (default gpt-6-luna, the production default)
  *   --model <id>            OpenAI model for ideas, theme and drafts; repeatable (default gpt-4o-mini)
  *   --decider jev|openai    who answers triage, cover and venue questions and the ideas/theme ranking (default jev)
  *   --scenarios <id,...>    subset of scenarios (ideas, theme) ; --cases <id,...> subset of drafts/triage cases
@@ -51,6 +52,9 @@ import { applyVenueAnswer, venueQuestion, venueState } from "../../../functions/
 import type { RankedVenue } from "../../../functions/src/modules/places/domain/ranking";
 import { IDEA_CATALOG } from "../../../functions/src/modules/suggestions/domain/catalog";
 import { THEME_IDEAS } from "../../../functions/src/modules/ai/domain/themeCatalog";
+import { buildPointsInput, pointsSchema, POINTS_SYSTEM_PROMPT } from "../../../functions/src/modules/ai/domain/eventPoints";
+import { guardAiPoints, rulePoints } from "../../../functions/src/modules/organizer/domain/eventPoints";
+import { POINTS_CASES } from "./pointsCases";
 import { checkDrafts, checkIdeas, checkThemes } from "./checks";
 import { CATALOG, COVER_EVENTS, SCENARIOS, VENUE_CASES, signalsFor, themeRecordsFor } from "./scenarios";
 
@@ -59,16 +63,16 @@ const RESULTS = join(HERE, "results");
 const LEDGER = join(RESULTS, "spend-ledger.json");
 /** The task budget: all live runs together. */
 const TOTAL_CAP_MICROS = 5_000_000;
-const FEATURES = ["ideas", "theme", "drafts", "triage", "cover", "venue"] as const;
+const FEATURES = ["ideas", "theme", "drafts", "triage", "cover", "venue", "points"] as const;
 type Feature = (typeof FEATURES)[number];
 
 interface Args {
   live: boolean; yes: boolean; features: Feature[]; models: string[]; decider: "jev" | "openai"; scenarios: string[] | null; cases: string[] | null;
-  repeat: number; maxUsd: number; label: string; prefetch: boolean; deciderModel: string;
+  repeat: number; maxUsd: number; label: string; prefetch: boolean; deciderModel: string; pointsModel: string;
 }
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { live: false, yes: false, features: [...FEATURES], models: [], decider: "jev", scenarios: null, cases: null, repeat: 1, maxUsd: 1, label: "", prefetch: true, deciderModel: "gpt-4o-mini" };
+  const a: Args = { live: false, yes: false, features: [...FEATURES], models: [], decider: "jev", scenarios: null, cases: null, repeat: 1, maxUsd: 1, label: "", prefetch: true, deciderModel: "gpt-4o-mini", pointsModel: "gpt-6-luna" };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i]!;
     const value = () => { const v = argv[++i]; if (v === undefined || v.startsWith("--")) throw new Error(`${flag} needs a value`); return v; };
@@ -85,6 +89,7 @@ function parseArgs(argv: string[]): Args {
     else if (flag === "--label") a.label = value();
     else if (flag === "--no-prefetch") a.prefetch = false;
     else if (flag === "--decider-model") a.deciderModel = value();
+    else if (flag === "--points-model") a.pointsModel = value();
     else throw new Error(`Unknown flag ${flag}`);
   }
   if (!Number.isFinite(a.maxUsd) || a.maxUsd <= 0 || a.maxUsd > 5) throw new Error("--max-usd must be above 0 and at most 5");
@@ -357,6 +362,38 @@ async function runVenue(args: Args, p: Providers, budget: Budget, out: unknown[]
   }
 }
 
+/**
+ * Event points: the production prompt, schema and guard (ai/domain/eventPoints.ts, organizer/domain/eventPoints.ts) on
+ * synthetic events. Scored against each case's accepted range: the raw model answer, the guarded final value and the
+ * rule alone (the fallback).
+ */
+async function runPoints(args: Args, budget: Budget, out: unknown[]) {
+  const model = args.live ? args.pointsModel : "demo";
+  const config = aiConfig({ AI_MODEL_EVENT_POINTS: model === "demo" ? "gpt-6-luna" : model });
+  const llm: LlmPort = args.live ? createOpenAiLlm(process.env.OPENAI_API_KEY ?? "", config) : new DemoLlm();
+  const worst = model === "demo" ? 0 : costMicros(model, { inputTokens: 2500, cachedInputTokens: 0, outputTokens: config.eventPoints.maxOutputTokens, reasoningTokens: 0 });
+  for (const c of POINTS_CASES.filter(x => !args.cases || args.cases.includes(x.id))) for (let rep = 0; rep < args.repeat; rep++) {
+    if (!budget.allows(worst)) { console.error(`points ${c.id}: skipped, budget`); continue; }
+    const rule = rulePoints(c.facts);
+    const t0 = Date.now();
+    let raw: number | null = null; let micros = 0; let error: string | null = null; let tokensIn = 0; let tokensOut = 0;
+    try {
+      const o = await llm.generate({
+        step: "eventPoints", instructions: POINTS_SYSTEM_PROMPT, input: buildPointsInput({ title: c.title, description: c.description, facts: c.facts, rule }),
+        schema: pointsSchema, schemaName: "event_points", maxOutputTokens: config.eventPoints.maxOutputTokens,
+      });
+      micros = costMicros(o.model, o.usage); tokensIn = o.usage.inputTokens; tokensOut = o.usage.outputTokens;
+      if (o.kind === "ok") raw = o.value.points; else error = o.kind;
+    } catch (e) { error = errName(e); }
+    budget.add(micros);
+    const final = raw === null ? rule : guardAiPoints(raw, rule);
+    const within = (v: number | null) => v !== null && v >= c.accept[0] && v <= c.accept[1];
+    const checks = { answered: raw !== null, rawInRange: within(raw), finalInRange: within(final), ruleInRange: within(rule), step: final % 5 === 0, guarded: raw !== null && raw !== final };
+    out.push({ feature: "points", scenario: c.id, model, rep, note: c.note, accept: c.accept, rule, raw, final, error, checks, micros, tokensIn, tokensOut, latencyMs: Date.now() - t0 });
+    console.log(`points ${c.id.padEnd(22)} ${model.padEnd(13)} rule=${rule} raw=${raw ?? "-"} final=${final} accept=${c.accept.join("-")} ${checks.finalInRange ? "ok" : "MISS"} ${usd(micros)} ${Date.now() - t0} ms`);
+  }
+}
+
 // ---------- main ----------
 
 async function main() {
@@ -381,7 +418,8 @@ async function main() {
       else if (f === "drafts") await runDrafts(args, p, budget, out);
       else if (f === "triage") await runTriage(args, p, budget, out);
       else if (f === "cover") await runCover(args, p, budget, out);
-      else await runVenue(args, p, budget, out);
+      else if (f === "venue") await runVenue(args, p, budget, out);
+      else await runPoints(args, budget, out);
     }
   } finally {
     mkdirSync(RESULTS, { recursive: true });

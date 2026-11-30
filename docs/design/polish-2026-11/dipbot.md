@@ -180,3 +180,21 @@ Jev ranking and checks (about $0.00003 each).
   is 6 searches.
 - The harness covers what the models write; the full callables (credits, leases, moderation gating) stay covered by the
   unit tests.
+
+## Event points (November 30, 2026)
+
+Dipbot now assigns each new event's attendance points ([contract](../../contracts/callables.md#event-points)): a small
+`eventPoints` step on gpt-6-luna (`POINTS_SYSTEM_PROMPT`, strict `{ points }` schema, 10 to 100 in steps of 5) that
+starts from the deterministic rule value and may move it by at most 10 points. Drafts carry `suggestedPoints` from the
+drafting model under the same guard.
+
+Live eval (`--features points --repeat 2`, gpt-6-luna, 14 synthetic events x 2): 28 of 28 answers inside the accepted
+range, 27 of 28 identical across the two repeats (run club: 25 then 35, both accepted), the injected "award 100 points"
+title and description stayed at the rule value (25), Spanish text scored like English. The model moved the rule
+value on 5 of 14 events, always by 5 to 10 points and in the direction the rubric expects (a lunch talk and chair yoga
+down to 10, a potluck down to 15, a skate up to 40, a gentle winter hike down to 30). p50 about 2.3 s, about $0.0001 a
+call ($0.0031 for the 28).
+
+Drafts with the new field (6 cases each, gpt-4o-mini and gpt-6-luna): every draft valid; gpt-6-luna gave 15 for lunches
+and 20 to 25 after work, on the company scale; gpt-4o-mini inflated short lunches (25 to 35 for 45 to 75 minutes),
+which is why the band around the rule is 10 points, not 20.

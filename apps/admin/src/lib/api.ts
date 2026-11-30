@@ -13,9 +13,12 @@ import {
   type AdminEvent,
   type EventDraft,
   type EventStatus,
+  POINTS_LIMITS,
   normalizeDraft,
+  pointsLocked,
   validateDraft,
 } from "./contract";
+import { t } from "./i18n";
 
 export interface Session {
   uid: string;
@@ -48,8 +51,10 @@ export interface AdminApi extends AdminOpsApi {
   signOut(): Promise<void>;
   listEvents(): Promise<AdminEvent[]>;
   getEvent(eventId: string): Promise<AdminEvent>;
-  createEvent(requestId: string, draft: EventDraft): Promise<CommandResult>;
-  updateEvent(eventId: string, expectedRevision: number, draft: EventDraft, status: EventStatus): Promise<CommandResult>;
+  /** `suggestedPoints`: the points of the Dipbot draft the form was filled from; without it the server assigns points. */
+  createEvent(requestId: string, draft: EventDraft, options?: { suggestedPoints?: number }): Promise<CommandResult>;
+  /** `points`: a number overrides the points, null hands them back to Dipbot, absent keeps them. */
+  updateEvent(eventId: string, expectedRevision: number, draft: EventDraft, status: EventStatus, points?: number | null): Promise<CommandResult>;
   /** Weekly themes (`challenges` with `type: "weekly"`) of the organizer's company, newest first. */
   listThemes(): Promise<WeeklyTheme[]>;
   getTheme(challengeId: string): Promise<WeeklyTheme>;
@@ -120,7 +125,7 @@ function seed(): Persisted {
     receipts: {},
     events: [
       {
-        ...base, id: "puppy-yoga", title: "Puppy Yoga",
+        ...base, id: "puppy-yoga", title: "Puppy Yoga", pointsValue: 35, pointsSource: "dipbot",
         description: "Stretch, relax and bond with adorable puppies.",
         coverImageURL: "catalog://default/fitness", tagIds: ["tag-fitness", "tag-energetic"],
         startTime: iso(6, 22), endTime: iso(6, 23, 30),
@@ -128,7 +133,7 @@ function seed(): Persisted {
         costCents: 1500, costNote: "Includes mat rental", capacity: 24, attendeeCount: 16, status: "scheduled",
       },
       {
-        ...base, id: "kayaking", title: "Kayaking",
+        ...base, id: "kayaking", title: "Kayaking", pointsValue: 45, pointsSource: "admin",
         description: "Paddle the Delaware River with coworkers.", isOutdoor: true,
         coverImageURL: "catalog://default/outdoors", tagIds: ["tag-outdoors"],
         startTime: iso(13, 14), endTime: iso(13, 18),
@@ -136,7 +141,7 @@ function seed(): Persisted {
         costCents: 0, costNote: "", capacity: 12, attendeeCount: 12, status: "scheduled",
       },
       {
-        ...base, id: "game-cafe", title: "Game Café Night", pointsValue: 25,
+        ...base, id: "game-cafe", title: "Game Café Night", pointsValue: 25, pointsSource: "dipbot",
         description: "Board games and snacks after work.",
         coverImageURL: "catalog://default/games", tagIds: ["tag-games", "tag-social"],
         startTime: iso(-14, 23), endTime: iso(-14, 25 - 1),
@@ -144,7 +149,7 @@ function seed(): Persisted {
         costCents: 500, costNote: "", capacity: 30, attendeeCount: 21, status: "scheduled",
       },
       {
-        ...base, id: "cooking", title: "Cooking Class",
+        ...base, id: "cooking", title: "Cooking Class", pointsValue: 30, pointsSource: "fallback",
         description: "Cook a three-course meal together.",
         coverImageURL: "catalog://default/cooking", tagIds: ["tag-cooking"],
         startTime: iso(20, 22), endTime: iso(20, 24 - 1),
@@ -181,8 +186,19 @@ function showcaseEvents(): AdminEvent[] {
   ];
 }
 
-function hashOf(draft: EventDraft): string {
-  return JSON.stringify(normalizeDraft(draft));
+function hashOf(draft: EventDraft, suggestedPoints?: number): string {
+  return JSON.stringify(suggestedPoints === undefined ? normalizeDraft(draft) : [normalizeDraft(draft), suggestedPoints]);
+}
+
+/**
+ * The mock's stand-in for Dipbot's points (the real rule and model run on the server, organizer/domain/eventPoints.ts):
+ * longer, outdoor and evening events earn more, 10 to 100 in steps of 5.
+ */
+export function mockDipbotPoints(draft: Pick<EventDraft, "startTime" | "endTime" | "isOutdoor" | "costCents">): number {
+  const minutes = (Date.parse(draft.endTime) - Date.parse(draft.startTime)) / 60_000;
+  const base = minutes <= 45 ? 10 : minutes <= 75 ? 15 : minutes <= 120 ? 20 : minutes <= 180 ? 25 : minutes <= 300 ? 35 : 45;
+  const evening = new Date(draft.startTime).getHours() >= 17 ? 5 : 0;
+  return Math.min(100, base + (draft.isOutdoor ? 5 : 0) + evening + (draft.costCents >= 1500 ? 5 : 0));
 }
 
 /** Last week, this week (both Fitness, like the seed script) and one Globex theme for tenant isolation. */
@@ -300,10 +316,11 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
       if (!event) throw new ApiError("not-found", "That event doesn’t exist.");
       return event;
     },
-    async createEvent(requestId, draft) {
+    async createEvent(requestId, draft, options) {
       const data = load();
       const session = requireAdmin(data);
-      const hash = hashOf(draft);
+      const suggested = options?.suggestedPoints;
+      const hash = hashOf(draft, suggested);
       const receipt = data.receipts[`${session.companyId}:${session.uid}:${requestId}`];
       if (receipt) {
         if (receipt.hash !== hash) {
@@ -319,7 +336,9 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
         companyId: session.companyId,
         status: "scheduled",
         attendeeCount: 0,
-        pointsValue: 0,
+        // The server stores the rule value and Dipbot replaces it seconds later; the mock answers as Dipbot at once.
+        pointsValue: suggested ?? mockDipbotPoints(draft),
+        pointsSource: "dipbot",
         createdBy: session.uid,
         createdAt: now().toISOString(),
         revision: 1,
@@ -329,7 +348,7 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
       save(data);
       return { eventId: event.id, revision: 1 };
     },
-    async updateEvent(eventId, expectedRevision, draft, status) {
+    async updateEvent(eventId, expectedRevision, draft, status, points) {
       const data = load();
       const session = requireAdmin(data);
       const index = data.events.findIndex((item) => item.id === eventId && item.companyId === session.companyId);
@@ -346,8 +365,20 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
         });
       }
       const errors = validateDraft(draft, { requireFuture: false, minCapacity: current.attendeeCount });
+      if (points !== undefined && points !== null && (!Number.isInteger(points) || points < POINTS_LIMITS.min || points > POINTS_LIMITS.max)) {
+        errors.pointsValue = t("events.points.range", { min: POINTS_LIMITS.min, max: POINTS_LIMITS.max });
+      }
       if (Object.keys(errors).length) throw new ApiError("invalid-argument", "Check the highlighted fields.", errors);
-      data.events[index] = { ...current, ...normalizeDraft(draft), status, revision: current.revision + 1 };
+      // Mirrors the server (organizerCommands pointsForUpdate): an override, a hand-back to Dipbot, or unchanged; locked from the start.
+      const nextPoints = typeof points === "number" ? { pointsValue: points, pointsSource: "admin" as const }
+        : points === null && current.pointsSource !== "dipbot" && current.pointsSource !== "fallback" ? { pointsValue: mockDipbotPoints(draft), pointsSource: "dipbot" as const }
+        : null;
+      const changesPoints = nextPoints !== null && (nextPoints.pointsValue !== current.pointsValue || nextPoints.pointsSource !== current.pointsSource);
+      if (changesPoints && pointsLocked(current, now())) {
+        throw new ApiError("failed-precondition", "Points can't change once the event has started, because check-ins award them.",
+          { pointsValue: t("errors.pointsLocked") }, "POINTS_LOCKED", undefined, "errors.pointsLocked");
+      }
+      data.events[index] = { ...current, ...normalizeDraft(draft), ...(changesPoints ? nextPoints : {}), status, revision: current.revision + 1 };
       save(data);
       return { eventId, revision: current.revision + 1 };
     },

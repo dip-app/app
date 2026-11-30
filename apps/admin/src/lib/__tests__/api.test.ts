@@ -81,7 +81,8 @@ describe("createEvent", () => {
     const { eventId, revision } = await api.createEvent(crypto.randomUUID(), validDraft());
     const event = await api.getEvent(eventId);
     expect(revision).toBe(1);
-    expect(event).toMatchObject({ companyId: "acme", status: "scheduled", attendeeCount: 0, pointsValue: 0, revision: 1, createdBy: "uid-admin" });
+    expect(event).toMatchObject({ companyId: "acme", status: "scheduled", attendeeCount: 0, pointsSource: "dipbot", revision: 1, createdBy: "uid-admin" });
+    expect(event.pointsValue).toBeGreaterThan(0);
   });
   it("returns the same event for a retry and rejects a changed payload", async () => {
     const api = await signedIn();

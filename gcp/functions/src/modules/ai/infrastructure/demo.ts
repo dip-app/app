@@ -69,14 +69,21 @@ function drafts(count: number, tagIds: readonly string[], limits: DemoLimits | n
       capacity: limits ? within(20, limits.capacity) : 20,
       isOutdoor: t.outdoor,
       rationale: "A low-effort way for coworkers to meet across teams.",
+      points: t.outdoor ? 25 : 15,
     };
   });
 }
 
-/** Deterministic offline provider for the Firebase emulator and the portal demo. Only the generate step is supported. */
+/** Deterministic offline provider for the Firebase emulator and the portal demo: event drafts and event points. */
 export class DemoLlm implements LlmPort {
   async generate<T>(request: LlmRequest<T>): Promise<LlmOutcome<T>> {
-    if (request.step !== "generate") throw new Error("DemoLlm only drafts events; decisions use DemoDecisions.");
+    if (request.step === "eventPoints") {
+      // The rule value from the <scale> block: the demo agrees with the rule.
+      const rule = Number(/"ruleValue":\s*(\d+)/.exec(request.input)?.[1] ?? 20);
+      const parsed = request.schema.safeParse({ points: rule });
+      return parsed.success ? { kind: "ok", value: parsed.data, usage: DEMO_USAGE, model: DEMO_MODEL } : { kind: "malformed", usage: DEMO_USAGE, model: DEMO_MODEL };
+    }
+    if (request.step !== "generate") throw new Error("DemoLlm only drafts events and scores points; decisions use DemoDecisions.");
     const count = Math.min(Math.max(Number(/Write exactly (\d+) event draft/.exec(request.input)?.[1] ?? 3) || 3, 1), 10);
     const focus = focusTagIds(request.input);
     const limits = limitsOf(request.input);

@@ -182,6 +182,17 @@ The "Ideas for you" row on `/admin/ideas/` ([design](../design/stretch/dipbot-da
 - Logs and audit: `ai.themeSuggest` log lines and the `ai.themeSuggested` / `ai.themeSuggestFailed` audit entries carry outcome, tool names and counts, provider, model, tokens, credits and (logs only) cost; never the hint, prompts, tool results or theme text.
 - Kill switch: `AI_THEME_SUGGEST_ENABLED=false` and redeploy `suggestThemeV1` (everyone), or `themeSuggestEnabled: false` (one company). There is no scheduler; it only runs on a press.
 
+## Dipbot event points
+
+Dipbot assigns each new event's attendance points ([contract](../contracts/callables.md#event-points)). The create transaction stores the rule value (source `fallback`); the `assignEventPointsOnWrite` trigger (us-central1, 60 s, 256 MiB, max 5 instances, no retry, binds `OPENAI_API_KEY`) then asks the model once and stores its answer (source `dipbot`).
+
+- Env switches: `AI_EVENT_POINTS_ENABLED` (default on whenever AI is on; `false` keeps the rule values everywhere), `AI_MODEL_EVENT_POINTS` (default `gpt-6-luna`), `AI_EFFORT_EVENT_POINTS` (default `low`). A company with AI off (`aiSettings/current.enabled: false`) gets rule values.
+- Cost: one structured-output call of about 600 input and a few hundred reasoning tokens, about $0.0001 an event (eval: 28 calls for $0.0031). Spend goes to the company's month and day caps under the reservation key `points_{eventId}` (uid `system`); no Dipbot credits, since no admin asked for it. Over the cap, the rule value stays.
+- Logs: `ai.event_points` (company and event ids, outcome, source, points, rule value, model; never event text) and `ai.event_points_failed`.
+- Eval: `npm run eval:dipbot -- --features points` (offline) or `--live --features points --points-model <id>`; 14 synthetic events with accepted ranges in `gcp/tests/ai-eval/dipbot/pointsCases.ts`.
+- Backfill of events created before the feature: `gcp/scripts/backfill-event-points.ts` (dry run by default; [seed conventions](seed-data.md)).
+- Kill switch: `AI_EVENT_POINTS_ENABLED=false` and redeploy `assignEventPointsOnWrite`; nothing else depends on it.
+
 ## Preference chips (considerations)
 
 A closed catalog of about 50 preference chips (accessibility, food and drink, vibe, logistics, inclusion, safety) lives in `gcp/functions/src/modules/ai/domain/considerations.ts` and, byte for byte, in `apps/admin/src/lib/considerations.ts` (a unit test fails when they differ). The same single suggestion call asks one yes/no question per chip; a missing answer or no model falls back to a deterministic rule ranking by interests, theme and past events. The ranking is part of the saved suggestions, so it costs no extra credit; the portal reorders it locally by the admin's choices without a request. The top six show up front; "More options" lists every chip grouped and searchable, so accessibility and dietary options are never reachable only through the ranking. `generateEventDraftsV1` accepts the chosen ids as optional `considerations` (unique, at most 12, validated against the catalog; unknown ids are rejected) and puts their labels in the prompt. The old fixed note chips map to `something_new`, `vegetarian`, `wheelchair_accessible` and `quiet_low_pressure`.
