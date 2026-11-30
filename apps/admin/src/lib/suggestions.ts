@@ -81,6 +81,24 @@ export function nextSendLabel(iso: string | null | undefined, timeZone: string):
   }
 }
 
+/**
+ * A time zone as people say it, in the active language: "Eastern Time (New York)", "hora del Pacífico (Los Angeles)".
+ * The generic name comes from Intl; the city is the IANA id's last part. A zone without a region ("UTC") is its name
+ * alone, and an id Intl doesn't know falls back to the id itself, never to an empty sentence.
+ */
+export function timeZoneLabel(timeZone: string, at: Date = new Date()): string {
+  if (!timeZone) return "";
+  try {
+    const name = new Intl.DateTimeFormat(intlLocale(), { timeZone, timeZoneName: "longGeneric" }).formatToParts(at)
+      .find((part) => part.type === "timeZoneName")?.value;
+    const city = timeZone.includes("/") ? timeZone.slice(timeZone.lastIndexOf("/") + 1).replace(/_/g, " ") : "";
+    if (!name) return city || timeZone;
+    return city && !name.includes(city) ? `${name} (${city})` : name;
+  } catch {
+    return timeZone;
+  }
+}
+
 export function engineLabel(engine: SuggestionsEngine): string {
   // No provider names in the interface: Dipbot ranked it, or the free fallback used the team's own activity.
   return t(engine === "heuristic" ? "dipbot.email.engine.team" : "dipbot.email.engine.dipbot");

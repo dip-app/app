@@ -181,7 +181,10 @@ $ctl-h: 36px;
   // ErrorSummary: one link per field to fix, under the alert title.
   .error-summary-list { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 2px;
     a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-    a:focus-visible { outline: 2px solid var(--error-ink); outline-offset: 1px; border-radius: 2px; } }
+    a:focus-visible { outline: 2px solid var(--error-ink); outline-offset: 1px; border-radius: 2px; }
+    // Field names only (each field shows its own message): one line of links, "Title, Capacity".
+    &.names { display: flex; flex-wrap: wrap; column-gap: .3em; padding-left: 0; list-style: none;
+      li:not(:last-child)::after { content: ","; } } }
   // Field errors and the small status lines inside widgets: red text with the same mark, no box.
   :is(p, span, div, li).error:not(.banner):not(:empty) {
     &::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; background: currentColor; flex: none;
@@ -412,6 +415,8 @@ $ctl-h: 36px;
     .privacy-info .link-btn, .draft-main .link-btn { display: inline-flex; align-items: center; min-height: 44px; margin-block: -13px; }
     a.person, button.person { @include touch-grow(36px); }
     .row-title, .rank-title { display: block; @include touch-grow(20px); }
+    // The error summary's field links: a 44 px hit area without changing the alert's look ("Title, Capacity").
+    .error-summary-list.names a { display: inline-block; @include touch-grow(20px); }
     .rank-main.person .rank-title { @include touch-grow(18px); }
     .ideas .ifu-customize { min-height: 44px; }
     .dip-action[data-size="sm"]:not([data-variant="link"]) { min-height: 44px; }

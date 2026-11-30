@@ -25,6 +25,7 @@ export const events = {
   "events.table.where": "Where",
   "events.table.price": "Price",
   "events.table.going": "Going",
+  "events.table.points": "Points",
   "events.table.actions": "Actions",
   "events.row.going": "{count} of {capacity} going",
   "events.row.attendees": "Attendees",
@@ -152,5 +153,6 @@ export const events = {
   "events.sort.newest": "Date, most recent first",
   "events.sort.mostGoing": "Most going",
   "events.sort.cheapest": "Price, low to high",
+  "events.sort.mostPoints": "Most points",
   "events.sort.title": "Title, A to Z",
 };

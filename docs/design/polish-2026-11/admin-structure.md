@@ -207,7 +207,7 @@ author measured the phone list positions in the DOM ("first row" = top of the fi
 | A15 | P2 | Back links ("‹ Events") look 16 px tall on phones. | event-new-390-en | Rejected: the hit area is already 44 px (padding with a negative margin, `structure.scss`). |
 | A16 | P2 | The offline alert's Try again is indented under the text on phones. | overview-offline-390-en | Rejected: the documented alert layout (the action lines up with the text, at 44 px). |
 | A17 | P2 | Dipbot option names truncate at 768 ("Food & …") and Spanish blurbs at 1440. | ideas-768-en, ideas-1440-es | Names fixed November 28 (narrow cards give the name the first row); blurbs truncate by design with the full text in their title. |
-| A18 | P3 | Orphan separator dots at line ends ("7:00 PM ·", "The Pub on Penn ·"); Import's "How it works" taller than the step card; Account's raw time zone ("America/Los_Angeles"); Events table "Price"/"Going" headers align differently from their values; the event editor's save-error summary repeats the field messages. | event-edit-390-en, import-1440-en, account-1440-es, events-1440-en | Open. |
+| A18 | P3 | Orphan separator dots at line ends ("7:00 PM ·", "The Pub on Penn ·"); Import's "How it works" taller than the step card; Account's raw time zone ("America/Los_Angeles"); Events table "Price"/"Going" headers align differently from their values; the event editor's save-error summary repeats the field messages. | event-edit-390-en, import-1440-en, account-1440-es, events-1440-en | Fixed (dots November 30 follow-ups; the rest "Follow-ups, November 30 (2)"). |
 
 ### Phone density pattern (A1)
 
@@ -336,3 +336,16 @@ layout follows the visible rows). Round 2: PASS. Its touch-target P2 was checked
 
 Still open from A18: Import's "How it works" height, Account's raw time zone, the Events table Price/Going header
 alignment and the event editor's repeated save errors.
+
+## Follow-ups, November 30 (2): event points in the list and the last A18 items
+
+| Item | Fix |
+| --- | --- |
+| Events list shows no points (owner request after #388) | A Points column after Price on wide screens (sortable; "Most points" in the phone sort), "Free · 25 points" over the venue in the mid-width sub line (a column there squeezed titles to 150 px in Spanish at 768 px), and "25 points" in the phone fact line. Points Dipbot chose carry the small Dipbot mark before the number (tooltip and screen reader text "Set by Dipbot"); points set by the rule or a person show the number alone. Read from the event document (`pointsValue`, `pointsSource`), so no callable or contract change. |
+| Making room for the column | A full event shows its Full chip in place of its (full) meter, so Going narrows from about 165 px to 104 px in Spanish and event titles stay on one line at 1440 px. |
+| Dipbot step 2 at 1440 px: "Friendly competi..." | The suggestion chip joins the name row only on cards 420 px and wider; narrower cards put it under the blurb, and the name wraps instead of ending in "...". Rows stay equal height (`grid-auto-rows: 1fr`). |
+| Import's "How it works" taller than the file card | 13 px rules with tighter spacing, and a Show/Hide button in the panel header. It is open until this browser finishes an import, then folded to its title row (the admin's own Show/Hide is remembered). |
+| Account's raw time zone | `timeZoneLabel()` (`lib/suggestions.ts`): Intl's generic name plus the city, "Pacific Time (Los Angeles)", "hora del Pacífico (Los Angeles)"; an unknown id falls back to the id. |
+| Price/Going headers misaligned | Numeric sortable headers put the arrow before the label, so the label's right edge is the values' right edge (measured: Price, Points and Going within 0 px at 1440 px). |
+| The editor's error summary repeats the field messages | The alert names the fields as links ("Title, Capacity"); each message stays under its field. A server field the form doesn't show keeps its message in the alert. A rejected save without fields is unchanged (one "Couldn't save" alert). |
+

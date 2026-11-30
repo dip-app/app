@@ -21,6 +21,13 @@ $line: #e2e4ec;
     font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap; svg { flex: none; } }
   .points-actions, .points-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .points-edit input { width: 120px; }
+
+  // Events list: the number a check-in earns; Dipbot-set points carry the small mark before the number (the tooltip and
+  // screen reader text say "Set by Dipbot"). Rule and manual points show the number alone.
+  .event-points { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    svg { flex: none; color: $dipbot; } }
+  .person-sub .event-points svg, .mid-sub .event-points svg { width: 12px; height: 12px; }
+  .mid-sub .event-points { display: inline-flex; vertical-align: top; gap: 3px; }
   .points .pill-btn { gap: 6px; }
   // DipbotAction grows to 44px on touch screens; the plain button next to it matches.
   @media (max-width: 700px), (pointer: coarse) { .points .pill-btn { min-height: 44px; } .points-edit input { height: 44px; } }

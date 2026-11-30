@@ -7,6 +7,7 @@ import { Dialog } from "@/components/Dialog";
 import { ImportMapping } from "@/components/ImportMapping";
 import { Shell } from "@/components/Shell";
 import { TableRegion } from "@/components/TableRegion";
+import { Chevron } from "@/components/Chevron";
 import { Empty, Info, LoadMore, Loading } from "@/components/Ui";
 import { describe, useLoad } from "@/components/useLoad";
 import { IMPORT_LIMITS, type ImportJobInfo, type PlanAction, type PlanNewTeam, type PlanRow, type PlanSkippedTeam, type TeamSkipReason } from "@/lib/adminTypes";
@@ -21,6 +22,8 @@ import { presentable } from "@/lib/userError";
 import { Button, InlineNotice, Panel, Stepper } from "@/components/kit";
 
 type Phase = "choose" | "map" | "checking" | "preview" | "applying" | "done";
+/** "How it works" is open until this browser has finished an import, then folded (the admin's own Show/Hide wins). */
+const RULES_OPEN_KEY = "dip.admin.import.rulesOpen";
 const STEPS: { id: string; labelKey: MessageKey; phases: Phase[] }[] = [
   { id: "file", labelKey: "import.step.file", phases: ["choose"] }, { id: "map", labelKey: "import.step.map", phases: ["map"] },
   { id: "review", labelKey: "import.step.review", phases: ["checking", "preview"] }, { id: "apply", labelKey: "import.step.apply", phases: ["applying", "done"] },
@@ -61,6 +64,9 @@ export default function ImportPage() {
   const [unfinished, setUnfinished] = useState<(SavedJob & { info?: ImportJobInfo }) | null>(null);
   const [resumeNote, setResumeNote] = useState("");
   const store = useMemo(() => (typeof window === "undefined" ? null : browserStore()), []);
+  const [rulesOpen, setRulesOpen] = useState(true);
+  useEffect(() => { if (store?.getItem(RULES_OPEN_KEY) === "0") setRulesOpen(false); }, [store]);
+  const toggleRules = () => setRulesOpen((open) => { store?.setItem(RULES_OPEN_KEY, open ? "0" : "1"); return !open; });
   const [rows, setRows] = useState<PlanRow[]>([]);
   const [newTeams, setNewTeams] = useState<PlanNewTeam[]>([]);
   const [skippedTeams, setSkippedTeams] = useState<PlanSkippedTeam[]>([]);
@@ -178,6 +184,7 @@ export default function ImportPage() {
       });
       setFinished(true);
       try { sessionJobs()?.removeItem(jobKey(companyId)); } catch { /* ignore */ }
+      if (store && store.getItem(RULES_OPEN_KEY) === null) store.setItem(RULES_OPEN_KEY, "0");
       setPhase("done");
     } catch (failure) {
       // Finished chunks are kept; "Continue" asks the server for the next one and is safe to repeat.
@@ -243,8 +250,11 @@ export default function ImportPage() {
                 <p className="muted">{t("import.template.body")}</p>
                 <Button onClick={() => downloadText("dip-people-template.csv", templateCsv(domain))}>{t("import.template.download")}</Button>
 </Panel>
-              <Panel id="rules" title={t("import.rules.title")}>
-                <ul className="plain">
+              <Panel id="rules" title={t("import.rules.title")} className={`import-rules${rulesOpen ? "" : " folded"}`}
+                actions={<Button size="sm" aria-expanded={rulesOpen} aria-controls="import-rules-list" aria-describedby="rules" onClick={toggleRules}>
+                  <Chevron size={14} className="import-rules-chevron" />{t(rulesOpen ? "import.rules.hide" : "import.rules.show")}
+                </Button>}>
+                <ul className="plain" id="import-rules-list" hidden={!rulesOpen}>
                   <li>{t("import.rules.match")}{domain && <> {t("import.rules.matchDomain")} <strong>@{domain}</strong></>}.</li>
                   <li>{t("import.rules.teams")}</li>
                   <li>{t("import.rules.blank")}</li>

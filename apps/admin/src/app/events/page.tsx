@@ -22,10 +22,10 @@ const FILTERS = [
 ] as const satisfies readonly { id: Filter; labelKey: string; emptyTitleKey: string; emptyBodyKey: string }[];
 const IDS = FILTERS.map((item) => item.id);
 const DEFAULTS = { filter: "upcoming", q: "" };
-const SORT_KEYS = ["when", "title", "going", "price"] as const satisfies readonly EventSortKey[];
+const SORT_KEYS = ["when", "title", "going", "price", "points"] as const satisfies readonly EventSortKey[];
 const fill = (event: AdminEvent) => (event.capacity > 0 ? event.attendeeCount / event.capacity : 0);
 const SORT_VALUE: Record<EventSortKey, (event: AdminEvent) => string | number> = {
-  when: (event) => Date.parse(event.startTime), title: (event) => event.title, going: fill, price: (event) => event.costCents,
+  when: (event) => Date.parse(event.startTime), title: (event) => event.title, going: fill, price: (event) => event.costCents, points: (event) => event.pointsValue,
 };
 
 function Events() {
@@ -40,7 +40,7 @@ function Events() {
   const search = query.q;
   useSlashFocus("events-search");
   // Upcoming reads soonest first; past and canceled newest first. Each tab remembers its own choice.
-  const sort = useTableSort<EventSortKey>(`events-${filter}`, SORT_KEYS, { key: "when", dir: filter === "upcoming" ? "asc" : "desc" }, { when: filter === "upcoming" ? "asc" : "desc", going: "desc", price: "desc" });
+  const sort = useTableSort<EventSortKey>(`events-${filter}`, SORT_KEYS, { key: "when", dir: filter === "upcoming" ? "asc" : "desc" }, { when: filter === "upcoming" ? "asc" : "desc", going: "desc", price: "desc", points: "desc" });
 
   const hold = useSkeletonGate(events === null && !error);
   const inTab = events?.filter((event) => classify(event) === filter) ?? [];
@@ -67,6 +67,7 @@ function Events() {
                     { key: "when", dir: filter === "upcoming" ? "asc" : "desc", label: t(filter === "upcoming" ? "events.sort.soonest" : "events.sort.newest") },
                     { key: "going", dir: "desc", label: t("events.sort.mostGoing") },
                     { key: "price", dir: "asc", label: t("events.sort.cheapest") },
+                    { key: "points", dir: "desc", label: t("events.sort.mostPoints") },
                     { key: "title", dir: "asc", label: t("events.sort.title") },
                   ]} />
                 </FilterBar>

@@ -66,15 +66,17 @@ function fieldLabel(key: string): string {
   }
 }
 
-/** Every error in page order; a field the form doesn't know (a new server field) is listed last, linked to the title. */
+/**
+ * The alert's links, in page order. A field the form shows its own message under is named only ("Title", "Capacity"):
+ * the message under the field says what to fix, so the alert never repeats it. A field the form doesn't know (a new
+ * server field) has no message of its own on the page, so its line keeps the message, linked to the title.
+ */
 function summaryItems(found: FieldErrors): ErrorSummaryItem[] {
   const known = Object.keys(FIELD_IDS).filter((key) => found[key]);
   const other = Object.keys(found).filter((key) => !(key in FIELD_IDS));
   return [
-    ...known.map((key) => ({ target: FIELD_IDS[key], label: fieldLabel(key), message: found[key] ?? "" })).map((item) =>
-      // "Title: Title must be 1 to 120 characters." reads the name twice: the message alone already names the field.
-      (item.message.toLocaleLowerCase().startsWith(item.label.toLocaleLowerCase()) ? { ...item, label: "" } : item)),
-    ...other.map((key) => ({ target: "title", label: key, message: found[key] ?? "" })),
+    ...known.map((key) => ({ target: FIELD_IDS[key], label: fieldLabel(key), message: "" })),
+    ...other.map((key) => ({ target: "title", label: "", message: found[key] ?? "" })),
   ];
 }
 
