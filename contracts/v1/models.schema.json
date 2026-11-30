@@ -3738,6 +3738,22 @@
         "pageToken": {
           "type": "string",
           "maxLength": 256
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "displayName",
+            "pointsBalance"
+          ],
+          "description": "Optional server-side order (additive): the scan orders by this field, then by member id in the same direction. A pageToken is valid only for the sort it was issued with. pointsBalance is admin only (INSUFFICIENT_ROLE otherwise). Without sortBy the list keeps its id order."
+        },
+        "sortDirection": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "description": "Default asc. Only with sortBy."
         }
       },
       "required": [
@@ -5473,6 +5489,22 @@
         "pageToken": {
           "type": "string",
           "maxLength": 256
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "displayName",
+            "createdAt"
+          ],
+          "description": "Optional server-side order (additive): the scan orders by this field (createdAt is when the person was added), then by entry id in the same direction. A pageToken is valid only for the sort it was issued with. Without sortBy the list keeps its id order."
+        },
+        "sortDirection": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "description": "Default asc. Only with sortBy."
         }
       },
       "required": [

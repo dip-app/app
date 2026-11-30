@@ -15,6 +15,9 @@ export const audit: Record<keyof typeof source, string> = {
   "audit.filter.category": "Categoría",
   "audit.filter.allCategories": "Todas las categorías",
   "audit.showingOf": "Mostrando {shown} de {total, plural, one {# entrada} other {# entradas}}",
+  "audit.sort.newest": "Más recientes primero",
+  "audit.sort.oldest": "Más antiguas primero",
+  "audit.showingOfOldest": "Mostrando {shown} de {total, plural, one {# entrada} other {# entradas}} de las {window} más antiguas",
   "audit.showingOfLatest": "Mostrando {shown} de {total, plural, one {# entrada} other {# entradas}} de las {window} más recientes",
   "audit.export.done": "Se exportaron {count, plural, one {# entrada} other {# entradas}} a audit-log.csv.",
 

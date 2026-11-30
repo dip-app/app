@@ -41,11 +41,11 @@ export function EventCard({ event }: { event: AdminEvent }) {
             {/* Mid widths: the price first, so a long venue name never cuts it off. */}
             <span className="mid-sub">{formatPrice(event.costCents)} · {event.venue.name}</span>
             {/* Phones: the row is one card; this line carries the facts the hidden cells show on wider screens. */}
-            <span className="person-sub">
-              <span>{formatDate(new Date(event.startTime), { weekday: "short", month: "short", day: "numeric" })}, {formatTime(new Date(event.startTime), { hour: "numeric", minute: "2-digit" })}</span>
-              <span>{event.venue.name}</span>
-              <span>{formatPrice(event.costCents)}</span>
-              <span>{t("events.row.going", { count: event.attendeeCount, capacity: event.capacity })}</span>
+            <span className="person-sub facts">
+              <span className="fact">{formatDate(new Date(event.startTime), { weekday: "short", month: "short", day: "numeric" })}, {formatTime(new Date(event.startTime), { hour: "numeric", minute: "2-digit" })}</span>
+              <span className="fact">{event.venue.name}</span>
+              <span className="fact">{formatPrice(event.costCents)}</span>
+              <span className="fact">{t("events.row.going", { count: event.attendeeCount, capacity: event.capacity })}</span>
               {full && <Chip>{t("events.status.full")}</Chip>}
             </span>
           </div>

@@ -17,10 +17,11 @@ function writeStored(list: string, value: string) {
 }
 
 /**
- * Column sort for a list that is fully loaded in the browser. The sort lives in the URL (`?sort=when&dir=desc`) so a
- * reload, back and a shared link keep it, and the last choice per list is remembered in this browser for the next
- * visit. `first` gives each column's first direction (dates newest first, names A to Z). Do not use it on a list the
- * server pages (Members, Roster): sorting a partial list looks complete and is not.
+ * Column sort state for a list. The sort lives in the URL (`?sort=when&dir=desc`) so a reload, back and a shared link
+ * keep it, and the last choice per list is remembered in this browser for the next visit. `first` gives each column's
+ * first direction (dates newest first, names A to Z). A fully loaded list sorts itself with `sortRows`; a list the server
+ * pages (Members, invited people, the Audit log window) passes the key and direction to its callable or query instead,
+ * because sorting only the loaded rows looks complete and is not.
  */
 export function useTableSort<K extends string>(list: string, keys: readonly K[], fallback: { key: K; dir: SortDir }, first: Partial<Record<K, SortDir>> = {}): TableSort<K> {
   const [qs, setQs] = useQueryState({ sort: "", dir: "" });

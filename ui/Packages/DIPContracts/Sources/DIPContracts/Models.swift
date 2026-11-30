@@ -1647,8 +1647,10 @@ public struct ListMembersRequest: Codable, Equatable, Sendable {
     public var workLocation: String?
     public var pageSize: Int?
     public var pageToken: String?
+    public var sortBy: String?
+    public var sortDirection: String?
 
-    public init(contractVersion: Int, companyId: String, query: String? = nil, role: String? = nil, status: String? = nil, teamId: String? = nil, workLocation: String? = nil, pageSize: Int? = nil, pageToken: String? = nil) {
+    public init(contractVersion: Int, companyId: String, query: String? = nil, role: String? = nil, status: String? = nil, teamId: String? = nil, workLocation: String? = nil, pageSize: Int? = nil, pageToken: String? = nil, sortBy: String? = nil, sortDirection: String? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.query = query
@@ -1658,6 +1660,8 @@ public struct ListMembersRequest: Codable, Equatable, Sendable {
         self.workLocation = workLocation
         self.pageSize = pageSize
         self.pageToken = pageToken
+        self.sortBy = sortBy
+        self.sortDirection = sortDirection
     }
 }
 
@@ -2365,8 +2369,10 @@ public struct ListRosterRequest: Codable, Equatable, Sendable {
     public var workLocation: String?
     public var pageSize: Int?
     public var pageToken: String?
+    public var sortBy: String?
+    public var sortDirection: String?
 
-    public init(contractVersion: Int, companyId: String, state: String? = nil, query: String? = nil, role: String? = nil, teamId: String? = nil, workLocation: String? = nil, pageSize: Int? = nil, pageToken: String? = nil) {
+    public init(contractVersion: Int, companyId: String, state: String? = nil, query: String? = nil, role: String? = nil, teamId: String? = nil, workLocation: String? = nil, pageSize: Int? = nil, pageToken: String? = nil, sortBy: String? = nil, sortDirection: String? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.state = state
@@ -2376,6 +2382,8 @@ public struct ListRosterRequest: Codable, Equatable, Sendable {
         self.workLocation = workLocation
         self.pageSize = pageSize
         self.pageToken = pageToken
+        self.sortBy = sortBy
+        self.sortDirection = sortDirection
     }
 }
 

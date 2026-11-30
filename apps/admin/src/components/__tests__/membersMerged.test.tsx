@@ -91,7 +91,7 @@ describe("Members (merged with the roster)", () => {
     expect(screen.queryByText("Bea Active")).toBeNull();
     // Export stays in the header on every tab (it exports this tab's list), so the header never changes height.
     expect(within(screen.getByTestId("page-actions")).getByRole("button", { name: "Export CSV" })).toBeTruthy();
-    expect(api.listRosterPage).toHaveBeenCalledWith({ query: "", state: "invited", role: "all", teamId: "all", workLocation: "all" }, null, 25);
+    expect(api.listRosterPage).toHaveBeenCalledWith({ query: "", state: "invited", role: "all", teamId: "all", workLocation: "all", sort: { by: "name", dir: "asc" } }, null, 25);
 
     fireEvent.click(document.querySelector("button.person") as HTMLElement);
     const dialog = await screen.findByRole("dialog");
@@ -143,7 +143,7 @@ describe("Members (merged with the roster)", () => {
     state.extra = { role: "member", location: "Lisbon" };
     render(<MembersPage />);
     await waitFor(() => expect(screen.getByText("Dee Invited")).toBeTruthy());
-    expect(api.listRosterPage).toHaveBeenCalledWith({ query: "", state: "invited", role: "member", teamId: "all", workLocation: "Lisbon" }, null, 25);
+    expect(api.listRosterPage).toHaveBeenCalledWith({ query: "", state: "invited", role: "member", teamId: "all", workLocation: "Lisbon", sort: { by: "name", dir: "asc" } }, null, 25);
     // Clear filters is the filter row's last cell, not a row of its own.
     expect(screen.getByRole("button", { name: "Clear filters" }).closest(".filters")).toBe(screen.getByLabelText("Role").closest(".filters"));
     // The filters stay on the invitation tabs too.

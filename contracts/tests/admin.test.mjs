@@ -129,6 +129,12 @@ test('request limits: enums, ranges and row caps', () => {
   rejects('ImportEmployeesRequest', {...base, requestId: rid, rows: [{displayName: 'No email'}]}, 'a row without email');
   rejects('ListMembersRequest', {...base, pageSize: 101});
   accepts('ListMembersRequest', {...base, query: 'mia', role: 'member', status: 'active', teamId: 't1', workLocation: 'HQ', pageSize: 100, pageToken: 'abc'});
+  accepts('ListMembersRequest', {...base, sortBy: 'displayName', sortDirection: 'desc'});
+  accepts('ListMembersRequest', {...base, sortBy: 'pointsBalance'});
+  rejects('ListMembersRequest', {...base, sortBy: 'email'}, 'a field outside the sort allowlist');
+  rejects('ListMembersRequest', {...base, sortBy: 'displayName', sortDirection: 'down'});
+  accepts('ListRosterRequest', {...base, sortBy: 'createdAt', sortDirection: 'asc'});
+  rejects('ListRosterRequest', {...base, sortBy: 'pointsBalance'}, 'members-only sort field');
   rejects('ApplyEmployeeImportRequest', {...base, jobId: 'j', planHash: 'zz'});
   accepts('ApplyEmployeeImportRequest', {...base, jobId: 'j', planHash: 'f'.repeat(64)});
 });

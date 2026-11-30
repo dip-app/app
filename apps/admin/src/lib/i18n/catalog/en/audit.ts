@@ -13,6 +13,9 @@ export const audit = {
   "audit.filter.category": "Category",
   "audit.filter.allCategories": "All categories",
   "audit.showingOf": "Showing {shown} of {total, plural, one {# entry} other {# entries}}",
+  "audit.sort.newest": "Newest first",
+  "audit.sort.oldest": "Oldest first",
+  "audit.showingOfOldest": "Showing {shown} of {total, plural, one {# entry} other {# entries}} from the oldest {window}",
   "audit.showingOfLatest": "Showing {shown} of {total, plural, one {# entry} other {# entries}} from the latest {window}",
   "audit.export.done": "Exported {count, plural, one {# entry} other {# entries}} to audit-log.csv.",
 

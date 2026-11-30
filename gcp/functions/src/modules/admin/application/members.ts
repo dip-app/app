@@ -6,12 +6,13 @@ import { change, diffFields } from "../domain/audit";
 import { named } from "../domain/auditSummaries";
 import { AdminError, stored } from "../domain/errors";
 import { emailHash } from "../domain/employee";
-import { hasOtherActiveAdmin, matchesFilter, resetPatch, revisionOf, statusOf, toSummary, type MemberSummary } from "../domain/member";
+import { hasOtherActiveAdmin, matchesFilter, resetPatch, revisionOf, statusOf, toSummary } from "../domain/member";
 import { paths, SERVER_TIME, increment } from "../domain/ops";
 import {
   parseAdjustPoints, parseGetMember, parseListMembers, parseResetProfile, parseSetStatus, parseUpdateMember, parseUpsertTeam,
 } from "../domain/requests";
 import { cancelAttendance } from "./attendees";
+import { pagedScan } from "./sortedScan";
 import { authorize, loadMember, once, requireCaller, writeAudit, type Actor, consumeAfterAuth } from "./context";
 import type { AdminDeps, AdminTransaction, Caller, Doc } from "./ports";
 
@@ -30,7 +31,10 @@ async function otherActiveAdminExists(tx: AdminTransaction, actor: Actor, except
   return hasOtherActiveAdmin(admins, exceptUid);
 }
 
-/** Directory page: scans members in id order (bounded), filters in memory, returns an id cursor. */
+/**
+ * Directory page: scans members in id order, or by the requested sort (name or, for admins, points; ties by id), bounded per
+ * call; filters in memory and returns the matching cursor.
+ */
 export async function listMembers(deps: AdminDeps, caller: Caller | null, data: unknown): Promise<ListMembersResponse> {
   const authenticated = requireCaller(caller);
   const req = parseListMembers(data);
@@ -38,22 +42,15 @@ export async function listMembers(deps: AdminDeps, caller: Caller | null, data: 
   return deps.store.runReadOnly(async tx => {
     const actor = await authorize(tx, authenticated, req.companyId, "member.read");
     const includePoints = actor.role === "admin";
-    const members: MemberSummary[] = [];
-    let scanned = 0;
-    let afterId = req.pageToken;
-    let exhausted = false;
-    scan: while (true) {
-      const batch = await tx.list("users", { where: [["companyId", actor.companyId]], limit: SCAN_BATCH, ...(afterId ? { afterId } : {}) });
-      for (const entry of batch) {
-        scanned += 1;
-        afterId = entry.id;
-        const summary = toSummary(entry.id, entry.data, includePoints);
-        if (matchesFilter(summary, req)) members.push(summary);
-        if (members.length >= req.pageSize || scanned >= MAX_SCAN) break scan;
-      }
-      if (batch.length < SCAN_BATCH) { exhausted = true; break; }
+    // Organizers read people without balances, so they cannot order by them either (the order would reveal them).
+    if (req.sort?.field === "pointsBalance" && !includePoints) {
+      throw new AdminError("permission-denied", "INSUFFICIENT_ROLE", "You don't have permission to do this.");
     }
-    const nextPageToken = exhausted ? undefined : afterId;
+    const { rows: members, nextPageToken } = await pagedScan(tx, req, {
+      collection: "users", where: [["companyId", actor.companyId]], batch: SCAN_BATCH, maxScan: MAX_SCAN,
+      pathOf: paths.user, owns: doc => doc.companyId === actor.companyId,
+      pick: entry => { const summary = toSummary(entry.id, entry.data, includePoints); return matchesFilter(summary, req) ? summary : null; },
+    });
     // The first page carries the exact company total and the per-status counts (aggregations, no documents read), so the
     // portal shows "N of M" and every status tab's count up front however many pages follow.
     if (req.pageToken) return { contractVersion: 1, members, ...(nextPageToken ? { nextPageToken } : {}) } satisfies ListMembersResponse;

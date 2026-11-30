@@ -28,6 +28,11 @@ export const members: Record<keyof typeof source, string> = {
   "members.filter.allLocations": "Todos",
   "members.filter.clearSearch": "Borrar búsqueda",
   "members.filter.clear": "Borrar filtros",
+  "members.sort.nameAsc": "Nombre, de la A a la Z",
+  "members.sort.nameDesc": "Nombre, de la Z a la A",
+  "members.sort.mostPoints": "Más puntos",
+  "members.sort.newest": "Agregados, más recientes primero",
+  "members.sort.oldest": "Agregados, más antiguos primero",
 
   "members.empty.title": "Nadie coincide",
   "members.empty.groupBody": "No hay nadie en este grupo por ahora.",

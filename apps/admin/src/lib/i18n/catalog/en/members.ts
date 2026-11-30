@@ -29,6 +29,11 @@ export const members = {
   "members.filter.allLocations": "All locations",
   "members.filter.clear": "Clear filters",
   "members.filter.clearSearch": "Clear search",
+  "members.sort.nameAsc": "Name, A to Z",
+  "members.sort.nameDesc": "Name, Z to A",
+  "members.sort.mostPoints": "Most points",
+  "members.sort.newest": "Added, newest first",
+  "members.sort.oldest": "Added, oldest first",
 
   // List
   "members.empty.title": "No one matches",

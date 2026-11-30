@@ -5,6 +5,7 @@ import { IGNORED_EMPLOYEE_KEYS, MAX_TEAMS_PER_MEMBER } from "./employee";
 import { IMPORT_MAX_ROWS } from "./importPlan";
 import { AdminError } from "./errors";
 import { BUG_CATEGORIES, BUG_STATUSES, MAX_NOTE, decodeCursor, validDay } from "./bugReports";
+import { MAX_PAGE_TOKEN, SORT_DIRECTIONS, decodeSortCursor, type ListSort, type SortCursor } from "./listSort";
 
 const BASE = ["contractVersion", "companyId"];
 const MUTATING = [...BASE, "requestId"];
@@ -60,11 +61,33 @@ export function parseRecordAttendance(data: unknown) {
   return req;
 }
 
+/** Sortable fields of the paged lists (anything else is VALIDATION_FAILED on `sortBy`). */
+export const MEMBER_SORT_FIELDS = ["displayName", "pointsBalance"] as const;
+export const ROSTER_SORT_FIELDS = ["displayName", "createdAt"] as const;
+
+/**
+ * The optional `sortBy` / `sortDirection` pair and the page token that goes with it. Without `sortBy` the list keeps its id
+ * order and id token; with it, the token must be one issued for the same field and direction.
+ */
+function readSortedPage<F extends string>(r: Reader, fields: readonly F[]): { sort?: ListSort<F>; pageToken?: string | undefined; cursor?: SortCursor } {
+  const field = r.optEnum("sortBy", fields);
+  const direction = r.optEnum("sortDirection", SORT_DIRECTIONS);
+  if (direction !== undefined && r.record.sortBy === undefined) r.fail("sortDirection");
+  if (field === undefined) return { pageToken: r.optId("pageToken") };
+  const sort: ListSort<F> = { field, direction: direction ?? "asc" };
+  const pageToken = r.optText("pageToken", MAX_PAGE_TOKEN, 1);
+  if (pageToken === undefined) return { sort };
+  const cursor = decodeSortCursor(pageToken, sort);
+  if (!cursor) { r.fail("pageToken"); return { sort }; }
+  return { sort, pageToken, cursor };
+}
+
 export function parseListMembers(data: unknown) {
-  const r = Reader.from(data, [...BASE, "query", "role", "status", "teamId", "workLocation", "pageSize", "pageToken"]);
+  const r = Reader.from(data, [...BASE, "query", "role", "status", "teamId", "workLocation", "pageSize", "pageToken", "sortBy", "sortDirection"]);
   const req = {
     companyId: r.id("companyId"), query: r.optText("query", 80), role: r.optEnum("role", REQUIRED_ROLES), status: r.optEnum("status", STATUSES),
-    teamId: r.optId("teamId"), workLocation: r.optText("workLocation", 120), pageSize: r.optInt("pageSize", 1, 100) ?? 50, pageToken: r.optId("pageToken"),
+    teamId: r.optId("teamId"), workLocation: r.optText("workLocation", 120), pageSize: r.optInt("pageSize", 1, 100) ?? 50,
+    ...readSortedPage(r, MEMBER_SORT_FIELDS),
   };
   r.finish();
   return req;
@@ -205,10 +228,11 @@ const ROSTER_STATES = ["invited", "active", "deactivated", "revoked"] as const;
 export type RosterState = (typeof ROSTER_STATES)[number];
 
 export function parseListRoster(data: unknown) {
-  const r = Reader.from(data, [...BASE, "state", "query", "role", "teamId", "workLocation", "pageSize", "pageToken"]);
+  const r = Reader.from(data, [...BASE, "state", "query", "role", "teamId", "workLocation", "pageSize", "pageToken", "sortBy", "sortDirection"]);
   const req = {
     companyId: r.id("companyId"), state: r.optEnum("state", ROSTER_STATES), query: r.optText("query", 80), role: r.optEnum("role", REQUIRED_ROLES),
-    teamId: r.optId("teamId"), workLocation: r.optText("workLocation", 120), pageSize: r.optInt("pageSize", 1, 100) ?? 50, pageToken: r.optId("pageToken"),
+    teamId: r.optId("teamId"), workLocation: r.optText("workLocation", 120), pageSize: r.optInt("pageSize", 1, 100) ?? 50,
+    ...readSortedPage(r, ROSTER_SORT_FIELDS),
   };
   r.finish();
   return req;

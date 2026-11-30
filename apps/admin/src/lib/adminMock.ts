@@ -1,5 +1,5 @@
 import { asset } from "./asset";
-import type { AdminOpsApi } from "./adminApi";
+import { AUDIT_WINDOW, type AdminOpsApi } from "./adminApi";
 import { MAX_INVITE_EMAILS, MAX_RESENDS, inviteMessage } from "./inviteMessage";
 import {
   type AlbumComment, type AlbumPhoto, type ApplyRowResult, type Attendee, type AuditEntry, type Capability, type CompanyInfo,
@@ -98,6 +98,15 @@ const FIRST = ["Alex", "Pat", "Casey", "Riley", "Sam", "Jordan", "Morgan", "Tayl
 const LAST = ["Admin", "Member", "Novak", "Chen", "Okafor", "Rivera", "Patel", "Haas", "Kim", "Silva", "Brandt", "Costa", "Dubois", "Evans", "Fischer", "Gupta", "Hughes", "Ito", "Jensen", "Khan", "Lopez", "Mendes", "Nair", "Ortiz", "Park", "Quill", "Roth", "Stone", "Tran", "Ueda"];
 
 const MOCK_PHOTOS: Record<number, string> = { 0: "/img/mock-photos/p1.svg", 1: "/img/mock-photos/p2.svg", 2: "/img/mock-photos/p3.svg", 6: "/img/mock-photos/p4.svg", 9: "/img/mock-photos/p5.svg" };
+/**
+ * The order the list callables scan in: by id, or by the field then id in the same direction. Text compares by code point,
+ * as Firestore does (so "alice" sorts after "Zoe").
+ */
+function mockSorted<T>(rows: T[], id: (row: T) => string, value: ((row: T) => string | number) | null, dir: "asc" | "desc"): T[] {
+  const sign = dir === "asc" ? 1 : -1;
+  const cmp = (a: string | number, b: string | number) => (a < b ? -1 : a > b ? 1 : 0);
+  return [...rows].sort((a, b) => (value ? sign * (cmp(value(a), value(b)) || cmp(id(a), id(b))) : cmp(id(a), id(b))));
+}
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const isoAgo = (now: Date, days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
 /** The stored photo and avatar id a person list carries (empty ones are left out, as the live adapter does). */
@@ -631,15 +640,18 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
       const state = load();
       const session = staff("members.view");
       const text = q.query.trim().toLowerCase();
-      const all = state.members.filter((m) => m.companyId === session.companyId).sort((a, b) => (a.id < b.id ? -1 : 1));
+      if (q.sort?.by === "points" && session.role !== "admin") throw new ApiError("permission-denied", "You don't have permission to do this.", {}, "INSUFFICIENT_ROLE");
+      // Like listMembersV1: id order, or the requested field then id in the same direction; the cursor is the last id.
+      const sortValue = (m: StoredMember) => (q.sort?.by === "points" ? m.pointsBalance : m.displayName);
+      const all = mockSorted(state.members.filter((m) => m.companyId === session.companyId), (m) => m.id, q.sort ? sortValue : null, q.sort?.dir ?? "asc");
       const matches = (m: StoredMember) =>
         (q.status === "all" || m.status === q.status) && (q.role === "all" || m.role === q.role) && (q.teamId === "all" || !q.teamId || m.teamIds.includes(q.teamId)) &&
         (q.workLocation === "all" || !q.workLocation || m.workLocation.toLowerCase() === q.workLocation.toLowerCase()) &&
         (!text || `${m.displayName} ${m.email} ${m.department} ${m.jobTitle} ${m.workLocation}`.toLowerCase().includes(text));
-      const rest = all.filter((m) => !cursor || m.id > cursor);
+      const rest = cursor ? all.slice(all.findIndex((m) => m.id === cursor) + 1) : all;
       const page = rest.filter(matches).slice(0, pageSize);
       const last = page[page.length - 1];
-      const more = last ? rest.some((m) => m.id > last.id && matches(m)) : false;
+      const more = last ? rest.slice(rest.indexOf(last) + 1).some(matches) : false;
       const deactivated = all.filter((m) => m.status === "deactivated").length;
       const invited = all.filter((m) => m.status === "invited").length;
       return {
@@ -728,15 +740,16 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
         const m = r.memberId ? state.members.find((x) => x.id === r.memberId) : undefined;
         return m ? (m.status === "deactivated" ? "deactivated" : "active") : r.state;
       };
-      const entries = state.roster.filter((r) => r.companyId === session.companyId).sort((a, b) => (a.entryId < b.entryId ? -1 : 1));
+      const rosterValue = (r: StoredRoster) => (q.sort?.by === "added" ? Date.parse(r.invitedAt) : r.displayName);
+      const entries = mockSorted(state.roster.filter((r) => r.companyId === session.companyId), (r) => r.entryId, q.sort ? rosterValue : null, q.sort?.dir ?? "asc");
       const text = q.query.trim().toLowerCase();
       const matches = (r: StoredRoster) => (q.state === "all" || stateOf(r) === q.state) && (!q.role || q.role === "all" || r.role === q.role) &&
         (!q.teamId || q.teamId === "all" || r.teamIds.includes(q.teamId)) && (!q.workLocation || q.workLocation === "all" || r.workLocation.toLowerCase() === q.workLocation.toLowerCase()) &&
         (!text || `${r.displayName} ${r.email} ${r.department} ${r.jobTitle} ${r.workLocation}`.toLowerCase().includes(text));
-      const rest = entries.filter((r) => !cursor || r.entryId > cursor);
+      const rest = cursor ? entries.slice(entries.findIndex((r) => r.entryId === cursor) + 1) : entries;
       const page = rest.filter(matches).slice(0, pageSize);
       const last = page[page.length - 1];
-      const more = last ? rest.some((r) => r.entryId > last.entryId && matches(r)) : false;
+      const more = last ? rest.slice(rest.indexOf(last) + 1).some(matches) : false;
       let counts: RosterCounts | null = null;
       if (!cursor) {
         counts = { all: entries.length, invited: 0, active: 0, deactivated: 0, revoked: 0 };
@@ -1315,10 +1328,11 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
     },
 
     // ----- audit
-    async listAudit() {
+    async listAudit(order = "newest") {
       const state = load();
       const session = staff("audit.view");
-      return state.audit.filter((a) => a.companyId === session.companyId).map((a) => strip(a)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+      const sign = order === "oldest" ? 1 : -1;
+      return state.audit.filter((a) => a.companyId === session.companyId).map((a) => strip(a)).sort((a, b) => sign * (Date.parse(a.at) - Date.parse(b.at))).slice(0, AUDIT_WINDOW);
     },
 
     // The mock keeps the language in this browser only (localStorage, set by the Language setting): nothing to save.

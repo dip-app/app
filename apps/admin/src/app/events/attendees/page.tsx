@@ -197,7 +197,7 @@ function Attendees() {
               {shown.map((a) => (
                 <tr key={a.memberId} data-member={a.memberId}>
                   <th scope="row"><span className="person"><Avatar name={a.name} userId={a.memberId} photoURL={a.photoURL} avatarId={a.avatarId} /><span><strong>{a.name}</strong><br /><span className="muted">{a.email}</span>
-                    <span className="person-sub">{[a.department, a.jobTitle, t("attendees.sub.rsvp", { date: formatDate(a.rsvpAt) })].filter(Boolean).join(" · ")}</span></span></span></th>
+                    <span className="person-sub facts">{[a.department, a.jobTitle, t("attendees.sub.rsvp", { date: formatDate(a.rsvpAt) })].filter(Boolean).map((fact, i) => <span key={i} className="fact">{fact}</span>)}</span></span></span></th>
                   <td className="phone-hide" data-label={t("attendees.table.department")}>{a.department}<br /><span className="muted">{a.jobTitle}</span></td>
                   <td className="phone-hide nowrap" data-label={t("attendees.table.rsvp")}>{formatDate(a.rsvpAt)}{a.addedByAdmin && <><br /><Info>{t("attendees.table.addedByStaff")}</Info></>}</td>
                   <td data-label={t("attendees.table.attendance")}>
