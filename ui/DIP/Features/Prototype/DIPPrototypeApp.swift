@@ -38,6 +38,9 @@ struct DIPPrototypeApp: View {
     /// Profile > Notifications: nil unless the push client is enabled and there is a preferences adapter (the row is then hidden).
     @State private var notificationSettings: DIPNotificationSettingsModel?
     @State private var showNotificationSettings = false
+    /// Profile > Admin portal (admins and organizers): nil hides the row.
+    private let adminPortal: AdminPortalLauncher?
+    @State private var adminPortalModel: AdminPortalModel?
     private let pushPermission: PushPermissionControl?
     private let startsWithInvitePicker: Bool
     private let initialMemories: Bool
@@ -85,7 +88,8 @@ struct DIPPrototypeApp: View {
          notificationsRepository: (any DIPNotificationsRepository)? = nil,
          notificationPreferencesRepository: (any DIPNotificationPreferencesRepository)? = nil,
          pushPermission: PushPermissionControl? = nil,
-         isAdmin: Bool = false) {
+         isAdmin: Bool = false, adminPortal: AdminPortalLauncher? = nil) {
+        self.adminPortal = adminPortal
         #if DEBUG
         // The fixture needs `--notifications-push=` (also in `--mock-member` mode, where a repository is passed).
         let resolvedPermission = pushPermission ?? PushPermissionControl.fixture()
@@ -417,6 +421,9 @@ struct DIPPrototypeApp: View {
         .sheet(isPresented: $showNotifications) { notificationsSheet.dipDuoSheetSizing(duoOpen) }
         .sheet(isPresented: $showInvitations) { invitationsSheet.dipDuoSheetSizing(duoOpen) }
         .sheet(isPresented: $showNotificationSettings) { notificationSettingsSheet.dipDuoSheetSizing(duoOpen) }
+        .fullScreenCover(item: $adminPortalModel) { model in
+            AdminPortalScreen(model: model, onClose: { adminPortalModel = nil })
+        }
         .sheet(item: $inviteSession) { session in
             DIPInviteSheet(model: session.model, eventTitle: session.title, onClose: { inviteSession = nil })
                 .dipDuoSheetSizing(duoOpen)
@@ -598,7 +605,8 @@ struct DIPPrototypeApp: View {
             }, onSignOut: onSignOut, interestCatalogLoading: interestCatalogLoading,
             interestCatalogError: interestCatalogError, onRetryInterestCatalog: onRetryInterestCatalog,
             onReplayTour: onReplayTour,
-            onOpenNotificationSettings: notificationSettings == nil ? nil : { showNotificationSettings = true }))
+            onOpenNotificationSettings: notificationSettings == nil ? nil : { showNotificationSettings = true },
+            onOpenAdminPortal: adminPortal.map { launcher in { adminPortalModel = launcher.makeModel() } }))
     }
 
     /// Re-run key for the conflict pass: calendar changes plus a cheap signature of the loaded events.

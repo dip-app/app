@@ -46,6 +46,11 @@ export interface AdminApi extends AdminOpsApi {
   session(): Promise<Session | null>;
   /** Mock mode picks a preview persona; live mode opens Google sign-in and ignores the argument. */
   signIn(persona?: PersonaId): Promise<Session>;
+  /**
+   * Live only: signs in with a Google ID token handed over by the DIP iOS app (lib/handoff.ts). The session is a
+   * normal Google sign-in; the portal still reads the server-owned role. Absent in mock mode.
+   */
+  signInWithGoogleIdToken?(idToken: string): Promise<Session>;
   /** The shared tags catalog (`tags/{tagId}`); events store tag IDs. */
   listTags(): Promise<Tag[]>;
   signOut(): Promise<void>;

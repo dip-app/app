@@ -4450,6 +4450,186 @@
         }
       }
     },
+    "adminPortal.loading" : {
+      "comment" : "Admin portal: accessibility label of the loading spinner",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Opening the admin portal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriendo el portal de administración"
+          }
+        }
+      }
+    },
+    "adminPortal.offline.message" : {
+      "comment" : "Admin portal: message when there is no connection",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "adminPortal.offline.title" : {
+      "comment" : "Admin portal: title when there is no connection",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You’re offline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes conexión"
+          }
+        }
+      }
+    },
+    "adminPortal.openInSafari" : {
+      "comment" : "Admin portal: button that opens the admin site in Safari",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open in Safari"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en Safari"
+          }
+        }
+      }
+    },
+    "adminPortal.page.message" : {
+      "comment" : "Admin portal: message when the admin site failed to load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try again in a moment, or open it in Safari."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo en un momento o ábrelo en Safari."
+          }
+        }
+      }
+    },
+    "adminPortal.page.title" : {
+      "comment" : "Admin portal: title when the admin site failed to load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The admin portal didn’t load"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El portal de administración no cargó"
+          }
+        }
+      }
+    },
+    "adminPortal.retry" : {
+      "comment" : "Admin portal: retry button after the portal could not open",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "adminPortal.signIn.message" : {
+      "comment" : "Admin portal: message when the app could not sign the admin site in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try again, or open the portal in Safari and sign in with Google there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo o abre el portal en Safari e inicia sesión con Google allí."
+          }
+        }
+      }
+    },
+    "adminPortal.signIn.title" : {
+      "comment" : "Admin portal: title when the app could not sign the admin site in",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We couldn’t sign you in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos iniciar tu sesión"
+          }
+        }
+      }
+    },
+    "adminPortal.title" : {
+      "comment" : "Admin portal sheet title (the web admin site shown inside the app)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Admin portal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portal de administración"
+          }
+        }
+      }
+    },
     "album.bar.adding" : {
       "comment" : "Bottom action bar label on the album while photos are uploading",
       "extractionState" : "extracted_with_value",
@@ -16002,6 +16182,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "chaq bIjaHlaH yIchel"
+          }
+        }
+      }
+    },
+    "profile.adminPortal.row" : {
+      "comment" : "Profile: row (admins and organizers only) that opens the web admin site inside the app",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Admin portal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portal de administración"
           }
         }
       }
