@@ -15,9 +15,11 @@ $r-box: 8px;
     font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none;
     &:hover { color: $ink; text-decoration: underline; text-underline-offset: 2px; } }
   .page-eyebrow { display: block; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-bottom: 2px; }
-  .page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 13px; color: var(--muted);
-    > * { display: inline-flex; align-items: center; gap: 6px; }
-    > :not(.meta-art):not(:last-child)::after { content: "·"; margin-left: 2px; color: var(--muted); }
+  // The dots sit centered in the gap before each fact and the row clips sideways, so a wrapped fact never leaves a dot at a
+  // line end (the `.facts` rule below; only x is clipped so the links keep their 44 px hit area).
+  .page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: var(--muted); overflow-x: clip;
+    > * { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+    > :not(.meta-art) ~ :not(.meta-art)::before { content: "·"; position: absolute; left: -12px; width: 12px; justify-content: center; text-align: center; color: var(--muted); }
     strong { color: $ink; font-weight: 600; }
     .meta-art { width: 32px; height: 24px; flex: none; } }
 
@@ -143,6 +145,14 @@ $r-box: 8px;
 
 @media (max-width: 900px) { .content .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+// ---------- Fact lines ("Member · Platform · Pittsburgh"): a flex row with a 10 px column gap whose `.fact` items get a
+// dot centered in the gap before them. The row clips whatever falls left of its start edge, so a fact that wraps starts its
+// new line clean instead of leaving "Pittsburgh ·" dangling at the end of the line above (A18). Chips and notes are not facts.
+.content .facts { overflow-x: clip; }
+.content .table .person-sub.facts { column-gap: 10px; }
+.content .facts > .fact { position: relative; }
+.content .facts > .fact ~ .fact::before { content: "·"; position: absolute; left: -10px; width: 10px; text-align: center; }
+
 // ---------- Mid widths (docked sidebar at 1024, drawer at 768): secondary columns move into the row's sub line, so a
 // table fits its region instead of hiding columns behind a sideways scroll. Wide screens show every column.
 .content .mid-sub, .content .phone-only { display: none; }
@@ -235,7 +245,6 @@ $r-box: 8px;
   .content {
     .table.responsive:is(.person-table, .compact-table) td.phone-hide { display: none; }
     .sort-select { display: grid; flex: 1 1 100%; }
-    .compact-table .person-sub > span:not(:last-child):not(.phone-only)::after { content: "·"; margin-left: 6px; }
     :is(.person-table, .compact-table) .person-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 4px; font-size: 13px; color: var(--muted);
       .info-pill { min-height: 20px; font-size: 11px; } }
     .table.responsive:is(.person-table, .compact-table) tr { padding: 10px 12px; }
@@ -321,6 +330,9 @@ $r-box: 8px;
       .filter-fields { display: none; }
       &[data-open] .filter-fields { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
         > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+        // The order names read as phrases ("Nombre, de la A a la Z"): the sort takes a row of its own.
+        > .sort-select { grid-column: 1 / -1; }
+        > .sort-select:first-child ~ :last-child:nth-child(even) { grid-column: 1 / -1; }
         > .field.wide { grid-column: 1 / -1; } }
       // A lone sort select under its "Sort" button: the button already names it (the label stays for screen readers).
       .sort-select:only-child label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

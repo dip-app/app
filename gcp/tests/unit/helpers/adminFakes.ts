@@ -1,6 +1,7 @@
 import type {
   AdminDeps, AdminStore, AdminTransaction, Caller, Doc, DocQuery, Filter, GroupQuery, QuerySource, ListQuery, ObjectStore, SessionRevoker,
 } from "../../../functions/src/modules/admin/application/ports";
+import { comparePositions, sortValueOf } from "../../../functions/src/modules/admin/domain/listSort";
 
 export const NOW = new Date("2030-01-02T12:00:00Z");
 const tick = () => new Promise<void>(resolve => setImmediate(resolve));
@@ -53,10 +54,15 @@ export class FakeAdminStore implements AdminStore {
       list: async (collection: string, query: ListQuery) => {
         await tick();
         seen.set(`collection:${collection}`, this.collectionVersion(collection));
-        return this.children(collection)
-          .filter(c => (query.where ?? []).every(([f, v]) => c.data[f] === v))
-          .sort((a, b) => (a.id < b.id ? -1 : 1))
-          .filter(c => !query.afterId || c.id > query.afterId)
+        const matching = this.children(collection).filter(c => (query.where ?? []).every(([f, v]) => c.data[f] === v));
+        const sort = query.orderBy;
+        // Sorted scans behave like Firestore: documents without the field are left out; ties break by id in the same direction.
+        const ordered = sort
+          ? matching.flatMap(c => { const value = sortValueOf(c.data[sort.field]); return value === undefined ? [] : [{ ...c, position: { value, id: c.id } }]; })
+            .sort((a, b) => comparePositions(a.position, b.position, sort.direction))
+            .filter(c => !query.after || comparePositions(c.position, query.after, sort.direction) > 0)
+          : matching.sort((a, b) => (a.id < b.id ? -1 : 1)).filter(c => !query.afterId || c.id > query.afterId);
+        return ordered
           .slice(0, query.limit).map(c => { seen.set(`${collection}/${c.id}`, this.docs.get(`${collection}/${c.id}`)!.version); return { id: c.id, data: structuredClone(c.data) }; });
       },
       count: async (collection, where) => { await tick(); seen.set(`collection:${collection}`, this.collectionVersion(collection)); return this.children(collection).filter(c => (where ?? []).every(([f, v]) => c.data[f] === v)).length; },

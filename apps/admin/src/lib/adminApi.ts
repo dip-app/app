@@ -11,6 +11,8 @@ import type { CompanyOffice, FindVenuesInput, FindVenuesResult } from "./venues"
 
 /** The Audit log reads the latest this many entries (the page says so once the log is that long). */
 export const AUDIT_WINDOW = 100;
+/** Which end of the log the Audit page reads (the query orders by time on the server). */
+export type AuditOrder = "newest" | "oldest";
 
 /**
  * Admin tools beyond events and themes (docs/contracts/admin.md). Implemented by the mock (adminMock.ts,
@@ -39,7 +41,7 @@ export interface AdminOpsApi {
   // ----- Members (#124)
   /** Every member (follows the cursor to the end; for pickers and joins, not for the directory screen). */
   listMembers(): Promise<Member[]>;
-  /** One page of the directory with server-side search and filters (listMembersV1 scans in id order, so a page can be short while more follow). */
+  /** One page of the directory with server-side search, filters and order (listMembersV1 scans in bounded batches, so a page can be short while more follow). */
   listMembersPage(query: MemberQuery, cursor?: string | null, pageSize?: number): Promise<MemberPage>;
   getMember(memberId: string): Promise<Member>;
   updateMember(memberId: string, expectedRevision: number, patch: MemberPatch): Promise<Member>;
@@ -49,7 +51,7 @@ export interface AdminOpsApi {
   adjustPoints(memberId: string, requestId: string, delta: number, reason: string): Promise<Member>;
 
   // ----- Roster (#126) and import (#125)
-  /** One page of the roster with server-side state filter and search (listRosterV1). The first page also returns exact counts per state. */
+  /** One page of the roster with server-side state filter, search and order (listRosterV1). The first page also returns exact counts per state. */
   listRosterPage(query: RosterQuery, cursor?: string | null, pageSize?: number): Promise<RosterPage>;
   revokeRosterEntry(entryId: string): Promise<void>;
   /** resendRosterInviteV1: records a resend for an invited entry and returns the message and link to share (no email is sent). */
@@ -125,8 +127,8 @@ export interface AdminOpsApi {
   suggestTheme(input: SuggestThemeInput): Promise<SuggestThemeResult>;
 
   // ----- Audit (#121)
-  /** The latest AUDIT_WINDOW entries, newest first. */
-  listAudit(): Promise<AuditEntry[]>;
+  /** The latest AUDIT_WINDOW entries, newest first; "oldest" reads the first AUDIT_WINDOW entries ever written, oldest first. */
+  listAudit(order?: AuditOrder): Promise<AuditEntry[]>;
 
   // ----- Language (#259)
   /** setMyLocaleV1: saves the signed-in member's language on the server. Mock mode keeps it in this browser only (no-op). */

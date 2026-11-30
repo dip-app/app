@@ -300,3 +300,39 @@ blurbs truncate sooner so the names show in full.
 
 A12, A13 and A17 are closed by this section. Still open: the "Dipbot suggests" bar is about 140 px on phones (Refresh and
 Use suggestions wrap to two rows) and the A18 P3s.
+
+## Follow-ups, November 30: server-side sort and the #380 leftovers
+
+**Server-side sort.** Members, invited people and the Audit log used to sort only what was loaded: Members and the
+roster sorted each 25-row page by name in the browser, and the Audit log reversed its latest-100 window for "oldest
+first". Now the server orders the whole list and the portal never sorts rows it has:
+
+| List | Orders | How |
+| --- | --- | --- |
+| Members (All, Active, Deactivated) | Name A to Z / Z to A; Points, most first (admins only) | `listMembersV1` `sortBy` `displayName` or `pointsBalance`, `sortDirection` |
+| Invited and Revoked (and the invited section under All) | Name; Added, newest or oldest first | `listRosterV1` `sortBy` `displayName` or `createdAt` |
+| Audit log | When, newest or oldest first | the direct `auditLog` query orders by `createdAt` in that direction, so "oldest first" reads the oldest 100 entries; the count line says "from the oldest 100" |
+
+Wide screens sort with the column headers (`SortHeader`); phones get the same choice as a full-width select at the top
+of the Filters panel (Audit had no phone sort before). Events, Themes and Challenges are loaded whole and keep
+sorting in the browser. Bug reports and the challenge review queue have no sort control and keep their server order
+(newest first). Name order is the stored code-point order (names that start lower-case or accented sort after Z).
+
+**The #380 leftovers.**
+
+| Item | Fix |
+| --- | --- |
+| "Dipbot suggests" bar about 140 px on phones (title, Updated, Refresh and Use suggestions on four rows) | Two rows, like the Ideas for you header: the title with Use suggestions, then "Updated ..." with Refresh and its cost. Measured: 88 px at 390 px English, 93 px at 320 px Spanish; 36 px at 1440 px (unchanged). |
+| Three primary buttons on wide screens (two "Use this idea" and Next) | "Use this idea" is outline at every width; the wizard's Next (or Generate) is the page's one primary. |
+| Dangling separator dots (A18: "hace 25 min ·", "Pittsburgh ·", "Meeple & Co ·") | Kit fact lines: `.facts` rows of `.fact` items draw each dot in the gap before a fact and clip sideways, so a wrapped fact starts its line clean. Used by the Audit, Events, Members, invited and Attendees phone lines and by every `PageHeader` `meta` line. |
+
+Design review: two fresh Sonnet rounds. Round 1 (FAIL, no P1): the Spanish sort select was cut at 320 px (now a full-width
+row), the Audit log had no phone sort (added), and the Attendees header still had a dangling dot (`page-meta` now uses the
+same pattern); all fixed. Rejected: "nothing shows the sort while the Filters panel is closed" (the same pattern as Events;
+the select is one tap away and the order is visible in the list), and "columns shift when the sort changes" (auto table
+layout follows the visible rows). Round 2: PASS. Its touch-target P2 was checked in the DOM (sort select and Details are
+44 px) and rejected; the Goal card truncation at 1440 px ("Friendly competi...") predates this change and stays open; the
+320 px Spanish "Updated" line wraps like the Ideas for you header does.
+
+Still open from A18: Import's "How it works" height, Account's raw time zone, the Events table Price/Going header
+alignment and the event editor's repeated save errors.

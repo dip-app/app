@@ -15,8 +15,8 @@ import { Empty, LoadError, LoadMore, Loading, ResultCount, SearchBox, formatDate
 import { describe, useLoad } from "@/components/useLoad";
 import { type Paged, useDebounced, usePaged } from "@/components/usePaged";
 import { useSkeletonGate } from "@/components/useDelayedShow";
-import { Button, ErrorNotice, FilterBar, InlineNotice } from "@/components/kit";
-import { LIST_PAGE_SIZE, ROLE_LABEL, can, type Member, type MemberQuery, type ResendResult, type Role, type RosterCounts, type RosterRow } from "@/lib/adminTypes";
+import { Button, ErrorNotice, FilterBar, InlineNotice, SortSelect, type TableSort, useTableSort } from "@/components/kit";
+import { LIST_PAGE_SIZE, ROLE_LABEL, can, type Member, type MemberQuery, type MemberSort, type ResendResult, type Role, type RosterCounts, type RosterRow, type RosterSort } from "@/lib/adminTypes";
 import { downloadText } from "@/lib/csv";
 import { invitesCsv, membersCsv } from "@/lib/exports";
 import { formatNumber, t, type MessageKey } from "@/lib/i18n";
@@ -36,6 +36,9 @@ const VIEWS: { id: View; labelKey: MessageKey; invites?: true }[] = [
 ];
 const VIEW_IDS = VIEWS.map((item) => item.id);
 const ROLES = ["admin", "organizer", "member"] as const;
+/** Sorted on the server (every page, not only the rows loaded): people who joined by name or points, invited people by name or date added. */
+const MEMBER_SORT_KEYS = ["name", "points"] as const satisfies readonly MemberSort["by"][];
+const INVITE_SORT_KEYS = ["name", "added"] as const satisfies readonly RosterSort["by"][];
 /** `filter` is the old Roster parameter, kept only to read it once (see the effect in Members). */
 const DEFAULTS = { q: "", status: "all", role: "all", team: "all", location: "all", filter: "" };
 const NO_FILTER: MemberQuery = { query: "", status: "all", role: "all", teamId: "all", workLocation: "all" };
@@ -66,6 +69,11 @@ function Members() {
   const query = useDebounced(search.trim());
   useSlashFocus("members-search");
   const memberFilters = role !== "all" || team !== "all" || location !== "all";
+  // Points order is for admins only (organizers read people without balances; the server refuses it for them).
+  const isAdmin = session?.role === "admin";
+  const memberSortState = useTableSort("members", MEMBER_SORT_KEYS, { key: "name", dir: "asc" }, { points: "desc" });
+  const inviteSort = useTableSort("members-invites", INVITE_SORT_KEYS, { key: "name", dir: "asc" }, { added: "desc" });
+  const memberSort: MemberSort = memberSortState.key === "points" && !isAdmin ? { by: "name", dir: "asc" } : { by: memberSortState.key, dir: memberSortState.dir };
 
   // Tab counts, all from the server's first pages: the company total and the per-status member counts (members callable)
   // and the invitation counts (roster callable).
@@ -79,13 +87,14 @@ function Members() {
   // People who signed in before the roster listed everyone: the roster's joined entries don't add up to the member total.
   const unlisted = total !== null && counts ? Math.max(0, total - counts.active - counts.deactivated) : 0;
 
-  // People who joined. The callable filters by status, role, team and location; rows are sorted by name per page.
-  const filter: MemberQuery = useMemo(() => ({ query, status: view === "active" || view === "deactivated" ? view : "all", role, teamId: team, workLocation: location }), [query, view, role, team, location]);
+  // People who joined. The callable filters by status, role, team and location and orders the whole list.
+  const filter: MemberQuery = useMemo(() => ({ query, status: view === "active" || view === "deactivated" ? view : "all", role, teamId: team, workLocation: location, sort: { by: memberSort.by, dir: memberSort.dir } }),
+    [query, view, role, team, location, memberSort.by, memberSort.dir]);
   const members = usePaged<Member, number>(
     async (a, cursor) => {
       if (!joinedView) return { items: [], nextCursor: null, extra: null };
       const page = await a.listMembersPage(filter, cursor, LIST_PAGE_SIZE);
-      return { items: [...page.members].sort((x, y) => x.displayName.localeCompare(y.displayName)), nextCursor: page.nextCursor, extra: page.total };
+      return { items: page.members, nextCursor: page.nextCursor, extra: page.total };
     },
     joinedView ? JSON.stringify(filter) : "off",
     LIST_PAGE_SIZE,
@@ -93,12 +102,13 @@ function Members() {
   // People invited in advance: the Invited and Revoked tabs, and the invited section under All. The roster callable takes
   // the same search, role, team and location filters as the members callable, so the section stays under any filter.
   const inviteState = view === "invited" || view === "revoked" ? view : view === "all" && canInvite ? "invited" : null;
-  const inviteFilter = useMemo(() => (inviteState ? { query, state: inviteState, role, teamId: team, workLocation: location } : null), [inviteState, query, role, team, location]);
+  const inviteFilter = useMemo(() => (inviteState ? { query, state: inviteState, role, teamId: team, workLocation: location, sort: { by: inviteSort.key, dir: inviteSort.dir } } : null),
+    [inviteState, query, role, team, location, inviteSort.key, inviteSort.dir]);
   const invites = usePaged<RosterRow, null>(
     async (a, cursor) => {
       if (!inviteFilter) return { items: [], nextCursor: null, extra: null };
       const page = await a.listRosterPage(inviteFilter, cursor, LIST_PAGE_SIZE);
-      return { items: [...page.rows].sort((x, y) => x.displayName.localeCompare(y.displayName)), nextCursor: page.nextCursor, extra: null };
+      return { items: page.rows, nextCursor: page.nextCursor, extra: null };
     },
     inviteFilter ? JSON.stringify(inviteFilter) : "off",
     LIST_PAGE_SIZE,
@@ -280,6 +290,16 @@ function Members() {
         search={<SearchBox shortcut id="members-search" value={search} onChange={(v) => setQs({ q: v })} label={t("members.search.label")} placeholder={t("members.search.placeholder")} />}
         onClear={search !== "" || memberFilters ? () => setQs({ q: "", role: "all", team: "all", location: "all" }) : undefined}
         clearLabel={t(memberFilters ? "members.filter.clear" : "members.filter.clearSearch")}>
+        {/* Phones only (wider screens sort by the column headers). */}
+        {joinedView
+          ? <SortSelect id="members-sort" sort={memberSortState} options={[
+              { key: "name", dir: "asc", label: t("members.sort.nameAsc") }, { key: "name", dir: "desc", label: t("members.sort.nameDesc") },
+              ...(isAdmin ? [{ key: "points" as const, dir: "desc" as const, label: t("members.sort.mostPoints") }] : []),
+            ]} />
+          : <SortSelect id="members-sort" sort={inviteSort} options={[
+              { key: "name", dir: "asc", label: t("members.sort.nameAsc") }, { key: "name", dir: "desc", label: t("members.sort.nameDesc") },
+              { key: "added", dir: "desc", label: t("members.sort.newest") }, { key: "added", dir: "asc", label: t("members.sort.oldest") },
+            ]} />}
         <div className="field"><label htmlFor="f-role">{t("members.filter.role")}</label>
           <select id="f-role" value={role} onChange={(e) => setQs({ role: e.target.value })}>
             <option value="all">{t("members.filter.allRoles")}</option>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
@@ -296,14 +316,14 @@ function Members() {
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
       <div key={view} {...tabPanelProps("members", view)}>
         {joinedView
-          ? <JoinedPanel members={members} query={query} knownTotal={query !== "" || memberFilters ? undefined : view === "all" ? total ?? undefined : countFor(view)} teamName={teamName} showPoints={showPoints}
+          ? <JoinedPanel members={members} sort={memberSortState} query={query} knownTotal={query !== "" || memberFilters ? undefined : view === "all" ? total ?? undefined : countFor(view)} teamName={teamName} showPoints={showPoints}
               invitesBelow={inviteState !== null && invites.items.length > 0} />
-          : <InvitesPanel list={invites} view={view as "invited" | "revoked"} query={query} filtered={memberFilters} counts={counts} teamName={teamName} actions={actions} canImport={canImport} />}
+          : <InvitesPanel list={invites} sort={inviteSort} view={view as "invited" | "revoked"} query={query} filtered={memberFilters} counts={counts} teamName={teamName} actions={actions} canImport={canImport} />}
         {view === "all" && inviteState && invites.items.length > 0 && (
           <section className="list-section" aria-labelledby="invited-heading">
             <h2 id="invited-heading" className="list-section-title">{t("members.invited.section", { count: !query && !memberFilters && counts ? counts.invited : invites.items.length })}</h2>
             <p className="muted list-section-note">{t("members.invited.sectionNote")}</p>
-            <InviteTable rows={invites.items} teamName={teamName} busy={invites.loading} label={t("members.invited.tableLabel")} actions={actions} />
+            <InviteTable rows={invites.items} teamName={teamName} busy={invites.loading} label={t("members.invited.tableLabel")} actions={actions} sort={inviteSort} />
             {invites.error && <ErrorNotice error={invites.error} />}
             {invites.hasMore && <LoadMore hideCount shown={invites.items.length} loading={invites.loadingMore} onClick={invites.loadMore} />}
           </section>
@@ -358,8 +378,8 @@ function Members() {
 }
 
 /** All, Active and Deactivated: people who joined. */
-function JoinedPanel({ members, query, knownTotal, teamName, showPoints, invitesBelow }: {
-  members: Paged<Member, number>; query: string; /** How many the list has in all, when known (no search or filter). */ knownTotal?: number; teamName: (id: string) => string; showPoints: boolean;
+function JoinedPanel({ members, sort, query, knownTotal, teamName, showPoints, invitesBelow }: {
+  members: Paged<Member, number>; sort: TableSort<MemberSort["by"]>; query: string; /** How many the list has in all, when known (no search or filter). */ knownTotal?: number; teamName: (id: string) => string; showPoints: boolean;
   /** Invited people matched below (All): an empty member list then says so instead of "No one matches". */
   invitesBelow: boolean;
 }) {
@@ -377,7 +397,7 @@ function JoinedPanel({ members, query, knownTotal, teamName, showPoints, invites
   return (
     <>
       <ResultCount>{count}</ResultCount>
-      <MemberTable members={members.items} teamName={teamName} showPoints={showPoints} busy={members.loading} />
+      <MemberTable members={members.items} teamName={teamName} showPoints={showPoints} busy={members.loading} sort={sort} />
       {members.error && <ErrorNotice error={members.error} />}
       {members.hasMore && <LoadMore hideCount shown={members.items.length} total={total ?? undefined} loading={members.loadingMore} onClick={members.loadMore} />}
     </>
@@ -385,8 +405,8 @@ function JoinedPanel({ members, query, knownTotal, teamName, showPoints, invites
 }
 
 /** Invited and Revoked: people added in advance who have not joined. */
-function InvitesPanel({ list, view, query, filtered, counts, teamName, actions, canImport }: {
-  list: Paged<RosterRow, null>; counts: RosterCounts | null; view: "invited" | "revoked"; query: string; /** A role, team or location filter is set (the state counts then are not the list total). */ filtered: boolean; teamName: (id: string) => string; actions: InviteActions; canImport: boolean;
+function InvitesPanel({ list, sort, view, query, filtered, counts, teamName, actions, canImport }: {
+  list: Paged<RosterRow, null>; sort: TableSort<RosterSort["by"]>; counts: RosterCounts | null; view: "invited" | "revoked"; query: string; /** A role, team or location filter is set (the state counts then are not the list total). */ filtered: boolean; teamName: (id: string) => string; actions: InviteActions; canImport: boolean;
 }) {
   const empty = list.items.length === 0;
   const hold = useSkeletonGate(list.loading && empty);
@@ -400,7 +420,7 @@ function InvitesPanel({ list, view, query, filtered, counts, teamName, actions, 
   return (
     <>
       <ResultCount>{!query && !filtered && counts ? t("roster.count.showingOf", { shown: number(list.items.length), total: counts[view] }) : list.hasMore ? t("roster.count.matchesSoFar", { count: number(list.items.length) }) : t("roster.count.matches", { count: list.items.length })}</ResultCount>
-      <InviteTable rows={list.items} teamName={teamName} busy={list.loading} label={t(view === "invited" ? "members.invited.tableLabel" : "members.revoked.tableLabel")} actions={actions} />
+      <InviteTable rows={list.items} teamName={teamName} busy={list.loading} label={t(view === "invited" ? "members.invited.tableLabel" : "members.revoked.tableLabel")} actions={actions} sort={sort} />
       {list.error && <ErrorNotice error={list.error} />}
       {list.hasMore && <LoadMore hideCount shown={list.items.length} total={!query && !filtered && counts ? counts[view] : undefined} loading={list.loadingMore} onClick={list.loadMore} />}
     </>

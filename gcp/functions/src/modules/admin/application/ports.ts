@@ -1,3 +1,5 @@
+import type { ListSort, SortPosition } from "../domain/listSort";
+
 export type Doc = Record<string, unknown>;
 
 export interface Entry { id: string; data: Doc }
@@ -9,6 +11,13 @@ export interface ListQuery {
   limit: number;
   /** Continue after this document id (ordered by document id). */
   afterId?: string;
+  /**
+   * Order by this field, then by document id in the same direction, instead of by document id alone. Documents without the
+   * field are left out (as Firestore does). Needs a composite index when combined with `where`.
+   */
+  orderBy?: ListSort;
+  /** With `orderBy`: continue strictly after this (value, id) position. */
+  after?: SortPosition;
 }
 
 /**

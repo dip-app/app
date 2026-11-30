@@ -4,19 +4,21 @@
 import Link from "next/link";
 import { TableRegion } from "@/components/TableRegion";
 import { Avatar, Info, formatDate } from "@/components/Ui";
-import { Button } from "@/components/kit";
-import { ROLE_LABEL, type Member, type RosterRow } from "@/lib/adminTypes";
+import { Button, SortHeader, type TableSort } from "@/components/kit";
+import { ROLE_LABEL, type Member, type MemberSort, type RosterRow, type RosterSort } from "@/lib/adminTypes";
 import { t, type MessageKey } from "@/lib/i18n";
 
 /** Members tab table: people who joined (signed in). The name opens Member detail. */
-export function MemberTable({ members, teamName, showPoints, busy }: {
+export function MemberTable({ members, teamName, showPoints, busy, sort }: {
   members: Member[]; teamName: (id: string) => string; /** Admins see balances; organizers read people without them. */ showPoints: boolean; busy: boolean;
+  /** Name and Points sort on the server (listMembersV1 orders every page, not only the loaded one). */
+  sort?: TableSort<MemberSort["by"]>;
 }) {
   return (
     <TableRegion label={t("members.table.label")} busy={busy}>
       <table className="table responsive person-table">
         <caption className="sr-only">{t("members.table.label")}</caption>
-        <thead><tr><th scope="col">{t("members.table.name")}</th><th scope="col" className="mid-hide">{t("members.table.role")}</th><th scope="col" className="mid-hide">{t("members.table.teams")}</th><th scope="col" className="mid-hide">{t("members.table.location")}</th><th scope="col">{t("members.table.status")}</th>{showPoints && <th scope="col" className="right mid-hide">{t("members.table.points")}</th>}</tr></thead>
+        <thead><tr>{sort ? <SortHeader column="name" sort={sort}>{t("members.table.name")}</SortHeader> : <th scope="col">{t("members.table.name")}</th>}<th scope="col" className="mid-hide">{t("members.table.role")}</th><th scope="col" className="mid-hide">{t("members.table.teams")}</th><th scope="col" className="mid-hide">{t("members.table.location")}</th><th scope="col">{t("members.table.status")}</th>{showPoints && (sort ? <SortHeader column="points" sort={sort} align="right" className="mid-hide">{t("members.table.points")}</SortHeader> : <th scope="col" className="right mid-hide">{t("members.table.points")}</th>)}</tr></thead>
         <tbody>
           {members.map((m) => {
             const teamsText = m.teamIds.map(teamName).join(", ");
@@ -26,7 +28,7 @@ export function MemberTable({ members, teamName, showPoints, busy }: {
             return (
               <tr key={m.id}>
                 <th scope="row"><Link className="person" href={`/members/detail/?id=${encodeURIComponent(m.id)}`}><Avatar name={m.displayName} userId={m.id} photoURL={m.photoURL} avatarId={m.avatarId} /><span><strong>{m.displayName}</strong><br /><span className="muted">{m.email}</span>
-                  <span className="person-sub mid-show">{[ROLE_LABEL[m.role], teamsText, m.workLocation].filter(Boolean).join(" · ")}{showPoints && m.pointsBalance !== null && <> · {t("members.sub.points", { count: m.pointsBalance })}</>}{m.status !== "active" && <span className="phone-only">{status}</span>}</span></span></Link></th>
+                  <span className="person-sub mid-show facts">{[ROLE_LABEL[m.role], teamsText, m.workLocation, showPoints && m.pointsBalance !== null ? t("members.sub.points", { count: m.pointsBalance }) : ""].filter(Boolean).map((fact, i) => <span key={i} className="fact">{fact}</span>)}{m.status !== "active" && <span className="phone-only">{status}</span>}</span></span></Link></th>
                 <td className="phone-hide mid-hide" data-label={t("members.table.role")}>{ROLE_LABEL[m.role]}</td>
                 <td className="phone-hide mid-hide" data-label={t("members.table.teams")}>{teamsText || <span className="muted">{t("common.none")}</span>}</td>
                 <td className="phone-hide mid-hide" data-label={t("members.table.location")}>{m.workLocation || <span className="muted">{t("common.notSet")}</span>}</td>
@@ -66,22 +68,24 @@ export interface InviteActions {
 }
 
 /** Invited and Revoked tabs (and the invited section of All): people added in advance who have not joined. The name opens their details. */
-export function InviteTable({ rows, teamName, busy: tableBusy, label, actions }: {
+export function InviteTable({ rows, teamName, busy: tableBusy, label, actions, sort }: {
   rows: RosterRow[]; teamName: (id: string) => string; busy: boolean; label: string; actions: InviteActions;
+  /** Name and Added sort on the server (listRosterV1). */
+  sort?: TableSort<RosterSort["by"]>;
 }) {
   const { inviteEmail, busy, onOpen, onEmail, onResend, onRevoke, onReinvite } = actions;
   return (
     <TableRegion label={label} busy={tableBusy}>
       <table className="table responsive person-table sticky-actions">
         <caption className="sr-only">{label}</caption>
-        <thead><tr><th scope="col">{t("roster.table.name")}</th><th scope="col" className="mid-hide">{t("roster.table.role")}</th><th scope="col" className="mid-hide">{t("roster.table.teams")}</th><th scope="col">{t("roster.table.status")}</th><th scope="col" className="mid-hide">{t("roster.table.added")}</th><th scope="col"><span className="sr-only">{t("roster.table.actions")}</span></th></tr></thead>
+        <thead><tr>{sort ? <SortHeader column="name" sort={sort}>{t("roster.table.name")}</SortHeader> : <th scope="col">{t("roster.table.name")}</th>}<th scope="col" className="mid-hide">{t("roster.table.role")}</th><th scope="col" className="mid-hide">{t("roster.table.teams")}</th><th scope="col">{t("roster.table.status")}</th>{sort ? <SortHeader column="added" sort={sort} className="mid-hide">{t("roster.table.added")}</SortHeader> : <th scope="col" className="mid-hide">{t("roster.table.added")}</th>}<th scope="col"><span className="sr-only">{t("roster.table.actions")}</span></th></tr></thead>
         <tbody>
           {rows.map((r) => {
             const history = inviteHistory(r);
             const state = r.state === "active" ? <span className="status-plain">{t(INVITE_STATE_KEY[r.state])}</span> : <Info tone="warn">{t(INVITE_STATE_KEY[r.state])}</Info>;
             // Phones: every card has the same shape (facts, then the status chip and its history on the sub line); the
             // Status cell is hidden there for Invited and Revoked alike.
-            const sub = <span className="person-sub mid-show">{[ROLE_LABEL[r.role], r.teamIds.map(teamName).join(", "), t("roster.sub.added", { date: formatDate(r.invitedAt) })].filter(Boolean).join(" · ")}{r.state !== "active" && <span className="phone-only">{state}</span>}{history.map((line) => <span key={line} className="phone-only invite-history">{line}</span>)}</span>;
+            const sub = <span className="person-sub mid-show facts">{[ROLE_LABEL[r.role], r.teamIds.map(teamName).join(", "), t("roster.sub.added", { date: formatDate(r.invitedAt) })].filter(Boolean).map((fact, i) => <span key={i} className="fact">{fact}</span>)}{r.state !== "active" && <span className="phone-only">{state}</span>}{history.map((line) => <span key={line} className="phone-only invite-history">{line}</span>)}</span>;
             const text = <span><strong>{r.displayName}</strong><br /><span className="muted">{r.email}</span>{sub}</span>;
             return (
               <tr key={r.entryId}>

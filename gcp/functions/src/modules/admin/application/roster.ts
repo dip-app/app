@@ -14,6 +14,7 @@ import { paths, SERVER_TIME } from "../domain/ops";
 import { parseListRoster, parseResendRoster, parseRevokeRoster, parseUpsertRoster } from "../domain/requests";
 import { authorize, once, requireCaller, writeAudit, type Actor, consumeAfterAuth } from "./context";
 import type { AdminDeps, AdminTransaction, Caller, Doc, Entry } from "./ports";
+import { pagedScan } from "./sortedScan";
 import { createTeams } from "./teams";
 
 /** The company's email domain and active team catalog: the context every employee record is validated against. */
@@ -215,8 +216,10 @@ async function attachMemberProfiles(tx: AdminTransaction, companyId: string, ent
 }
 
 /**
- * listRosterV1: a page of the roster. Scans entries in id order (bounded per call), filters by state and search text in memory and
- * returns the id cursor, so any roster size pages without a composite index. The first page also carries exact counts per state.
+ * listRosterV1: a page of the roster. Scans entries in id order, or by the requested sort (name or date added; ties by id),
+ * bounded per call; filters by state and search text in memory and returns the matching cursor. The roster is a
+ * per-company subcollection, so even the sorted scans use single-field indexes. The first page also carries exact counts
+ * per state.
  */
 export async function listRoster(deps: AdminDeps, caller: Caller | null, data: unknown): Promise<ListRosterResponse> {
   const authenticated = requireCaller(caller);
@@ -225,22 +228,10 @@ export async function listRoster(deps: AdminDeps, caller: Caller | null, data: u
   return deps.store.runReadOnly(async tx => {
     const actor = await authorize(tx, authenticated, req.companyId, "roster.manage");
     const collection = paths.roster(actor.companyId);
-    const entries: RosterEntry[] = [];
-    let scanned = 0;
-    let afterId = req.pageToken;
-    let exhausted = false;
-    scan: while (true) {
-      const batch = await tx.list(collection, { limit: SCAN_BATCH, ...(afterId ? { afterId } : {}) });
-      for (const item of batch) {
-        scanned += 1;
-        afterId = item.id;
-        const entry = toRosterEntry(item.id, item.data);
-        if (matchesRoster(entry, req)) entries.push(entry);
-        if (entries.length >= req.pageSize || scanned >= MAX_SCAN) break scan;
-      }
-      if (batch.length < SCAN_BATCH) { exhausted = true; break; }
-    }
-    const nextPageToken = exhausted ? undefined : afterId;
+    const { rows: entries, nextPageToken } = await pagedScan(tx, req, {
+      collection, batch: SCAN_BATCH, maxScan: MAX_SCAN, pathOf: id => `${collection}/${id}`, owns: () => true,
+      pick: item => { const entry = toRosterEntry(item.id, item.data); return matchesRoster(entry, req) ? entry : null; },
+    });
     await attachMemberProfiles(tx, actor.companyId, entries);
     let counts: RosterCounts | undefined;
     if (!req.pageToken) {

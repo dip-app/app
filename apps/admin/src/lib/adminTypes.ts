@@ -151,7 +151,13 @@ export interface RosterRow {
 /** Page size of the people lists (the server allows up to 100). */
 export const LIST_PAGE_SIZE = 25;
 
-export interface MemberQuery { query: string; status: MemberStatus | "all"; role: Role | "all"; teamId: string; workLocation: string }
+/** Server-side order of a paged list (the callables' optional sortBy/sortDirection); ties keep a fixed order. */
+export type ListSortDir = "asc" | "desc";
+/** Points is for admins only (organizers read people without balances). */
+export interface MemberSort { by: "name" | "points"; dir: ListSortDir }
+export interface RosterSort { by: "name" | "added"; dir: ListSortDir }
+/** Without `sort` the callable keeps its id order. */
+export interface MemberQuery { query: string; status: MemberStatus | "all"; role: Role | "all"; teamId: string; workLocation: string; sort?: MemberSort }
 export interface MemberPage {
   members: Member[];
   /** Pass back to read the next page; null when everything was scanned. A page can be short while more follow. */
@@ -164,7 +170,7 @@ export interface MemberPage {
 
 export type RosterState = RosterRow["state"];
 /** Role, team and location use the member list's values ("all" or empty means no filter). */
-export interface RosterQuery { query: string; state: RosterState | "all"; role?: Role | "all"; teamId?: string; workLocation?: string }
+export interface RosterQuery { query: string; state: RosterState | "all"; role?: Role | "all"; teamId?: string; workLocation?: string; sort?: RosterSort }
 export interface RosterCounts { all: number; invited: number; active: number; deactivated: number; revoked: number }
 export interface RosterPage {
   rows: RosterRow[]; nextCursor: string | null; /** First page only. */ counts: RosterCounts | null;

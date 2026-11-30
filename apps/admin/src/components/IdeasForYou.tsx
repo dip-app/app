@@ -58,7 +58,8 @@ function IdeaCard({ idea, onUse, onCustomize }: { idea: DipbotIdea; onUse: (idea
           )}
         </ul>
         <div className="ifu-actions">
-          <Button variant="primary" size="sm" aria-label={openAria(idea.title)} onClick={() => onUse(idea)}>{t("ideasForYou.use")}</Button>
+          {/* Outline: the wizard's Next (or Generate) is the page's one primary action. */}
+          <Button size="sm" aria-label={openAria(idea.title)} onClick={() => onUse(idea)}>{t("ideasForYou.use")}</Button>
           <DipbotAction variant="link" size="sm" icon={null} className="ifu-customize" label={t("ideasForYou.customize")} shortLabel={t("ideasForYou.customizeShort")} accessibleLabel={customizeAria(idea.title)} onClick={() => onCustomize(idea)} />
         </div>
       </div>

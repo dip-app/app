@@ -430,14 +430,15 @@ export function Ideas() {
   const cannotRefresh = ctx.credits.creditsRemaining < ctx.credits.creditCost.suggest;
   // The only way to spend credits on suggestions is this explicit press (never on a visit).
   const refreshAction = freshness && (
-    <DipbotAction variant="ghost" size="sm" label={t("suggest.refresh")} accessibleLabel={t("suggest.refreshAria")} credits={ctx.credits.creditCost.suggest}
+    <DipbotAction variant="ghost" size="sm" className="sg-refresh" label={t("suggest.refresh")} accessibleLabel={t("suggest.refreshAria")} credits={ctx.credits.creditCost.suggest}
       loading={refreshing} disabled={refreshing || cannotRefresh || busy} disabledReason={cannotRefresh ? t("suggest.refreshOut") : undefined} onClick={() => void refreshSuggestions()} />
   );
   const useDisabledReason = suggest === "loading" ? t("suggest.useLoading") : busy ? t("suggest.useBusy") : refreshing ? t("suggest.refreshing") : totalCount === 0 ? t("suggest.useNone") : undefined;
   const useAction = (
-    <DipbotAction variant="outline" size="sm" label={t("suggest.use")} hint={t("suggest.useTitle")} disabled={useDisabledReason !== undefined} disabledReason={useDisabledReason} onClick={useSuggestions} />
+    <DipbotAction variant="outline" size="sm" className="sg-use" label={t("suggest.use")} hint={t("suggest.useTitle")} disabled={useDisabledReason !== undefined} disabledReason={useDisabledReason} onClick={useSuggestions} />
   );
   // One header row, the same component as "Ideas for you": [mark] title, muted "Updated 3 hours ago", then Refresh and Use suggestions.
+  // Narrow: two rows, the title with Use suggestions, then "Updated ..." with Refresh (the same rows as the Ideas for you header).
   const sgHeader = (title: string, withUpdated: boolean, showUse: boolean) => (
     <SectionHeader headingLevel={3} stackActions title={title} updated={withUpdated && freshness ? freshness.text : undefined} staleHint={withUpdated && freshness?.hint ? freshness.hint : undefined} end={<>{refreshAction}{showUse && useAction}</>} />
   );

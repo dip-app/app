@@ -6,6 +6,11 @@ import {
 import { type Functions, httpsCallable } from "firebase/functions";
 import { getBlob, getStorage, ref } from "firebase/storage";
 import { AUDIT_WINDOW, type AdminOpsApi } from "./adminApi";
+import type { MemberSort, RosterSort } from "./adminTypes";
+
+/** The callables' sortBy values (allow-listed on the server; listMembersV1 refuses points for organizers). */
+const MEMBER_SORT_FIELD: Record<MemberSort["by"], string> = { name: "displayName", points: "pointsBalance" };
+const ROSTER_SORT_FIELD: Record<RosterSort["by"], string> = { name: "displayName", added: "createdAt" };
 import {
   ADMIN_CALLABLES, type AlbumComment, type AlbumPhoto, type ApplyStepResponse, type Attendee, type AuditEntry, type CompanyInfo,
   type AiBucket, type AiConsiderationRank, type AiEventChoices, type DipbotIdea, type DipbotIdeas, type SuggestThemeResult, type ThemeSuggestion, type AiCredits, type AiStepSuggestion, type AiSuggestionProvider, type AiUsage, type EventIdeaContext, type EventIdeaSuggestions, type GeneratedEventDraft, type GenerateDraftsResult, type BackfillStep, type CompanyInsights, INSIGHTS_SECTIONS, type BugCategory, type BugDiagnostics, type BugReport, type BugReportCounts, type BugStatus, type ImportJobInfo, type ImportPlanResponse, type ImportRow, type Member, type MemberQuery, type Role, type RosterCounts, type RosterRow,
@@ -446,7 +451,7 @@ export function createLiveOps({ app, db, functions, organizer, run }: Deps): Adm
         pageSize,
         ...(q.query.trim() ? { query: q.query.trim().slice(0, 80) } : {}), ...(q.status !== "all" ? { status: q.status } : {}), ...(q.role !== "all" ? { role: q.role } : {}),
         ...(q.teamId !== "all" && q.teamId ? { teamId: q.teamId } : {}), ...(q.workLocation !== "all" && q.workLocation ? { workLocation: q.workLocation } : {}),
-        ...(cursor ? { pageToken: cursor } : {}),
+        ...(q.sort ? { sortBy: MEMBER_SORT_FIELD[q.sort.by], sortDirection: q.sort.dir } : {}), ...(cursor ? { pageToken: cursor } : {}),
       }, false);
       const counts = data.statusCounts;
       return {
@@ -481,7 +486,8 @@ export function createLiveOps({ app, db, functions, organizer, run }: Deps): Adm
       const data = await call<{ entries: DocumentData[]; nextPageToken?: string; counts?: RosterCounts; inviteEmail?: boolean }>(ADMIN_CALLABLES.listRoster, await organizer(), {
         pageSize, ...(q.query.trim() ? { query: q.query.trim().slice(0, 80) } : {}), ...(q.state !== "all" ? { state: q.state } : {}),
         ...(q.role && q.role !== "all" ? { role: q.role } : {}), ...(q.teamId && q.teamId !== "all" ? { teamId: q.teamId } : {}),
-        ...(q.workLocation && q.workLocation !== "all" ? { workLocation: q.workLocation } : {}), ...(cursor ? { pageToken: cursor } : {}),
+        ...(q.workLocation && q.workLocation !== "all" ? { workLocation: q.workLocation } : {}),
+        ...(q.sort ? { sortBy: ROSTER_SORT_FIELD[q.sort.by], sortDirection: q.sort.dir } : {}), ...(cursor ? { pageToken: cursor } : {}),
       }, false);
       return { rows: data.entries.map((e) => rosterFromDoc(str(e.id), e)), nextCursor: data.nextPageToken ?? null, counts: data.counts ?? null, inviteEmail: data.inviteEmail === true };
     }),
@@ -686,9 +692,9 @@ export function createLiveOps({ app, db, functions, organizer, run }: Deps): Adm
       }));
     }),
 
-    listAudit: () => run(async () => {
+    listAudit: (order = "newest") => run(async () => {
       const session = await organizer();
-      const snap = await getDocs(query(col(session, "auditLog"), orderBy("createdAt", "desc"), limit(100)));
+      const snap = await getDocs(query(col(session, "auditLog"), orderBy("createdAt", order === "oldest" ? "asc" : "desc"), limit(AUDIT_WINDOW)));
       return snap.docs.map((d) => auditFromDoc(d.id, d.data()));
     }),
 

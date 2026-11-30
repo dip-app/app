@@ -825,6 +825,8 @@ export interface ListMembersRequest {
   workLocation?: string;
   pageSize?: number;
   pageToken?: string;
+  sortBy?: "displayName" | "pointsBalance";
+  sortDirection?: "asc" | "desc";
 }
 
 export interface ListMembersResponse {
@@ -1184,6 +1186,8 @@ export interface ListRosterRequest {
   workLocation?: string;
   pageSize?: number;
   pageToken?: string;
+  sortBy?: "displayName" | "createdAt";
+  sortDirection?: "asc" | "desc";
 }
 
 export interface ListRosterResponse {

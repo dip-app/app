@@ -72,8 +72,14 @@ export class FirestoreAdminStore implements AdminStore {
       list: async (collectionPath, query: ListQuery) => {
         let ref = db.collection(collectionPath) as FirebaseFirestore.Query;
         for (const [field, value] of query.where ?? []) ref = ref.where(field, "==", value);
-        ref = ref.orderBy(FieldPath.documentId());
-        if (query.afterId) ref = ref.startAfter(query.afterId);
+        if (query.orderBy) {
+          // The id tiebreaker runs in the sort's direction, so the composite index needs no explicit __name__ field.
+          ref = ref.orderBy(query.orderBy.field, query.orderBy.direction).orderBy(FieldPath.documentId(), query.orderBy.direction);
+          if (query.after) ref = ref.startAfter(toFirestore(query.after.value), query.after.id);
+        } else {
+          ref = ref.orderBy(FieldPath.documentId());
+          if (query.afterId) ref = ref.startAfter(query.afterId);
+        }
         const snap = await transaction.get(ref.limit(query.limit));
         return snap.docs.map(d => ({ id: d.id, data: readDoc(d.data()) ?? {} }));
       },

@@ -317,7 +317,17 @@ $r-box: 8px;
     .ifu-actions { grid-column: 1 / -1; margin-top: 8px; flex-wrap: nowrap; column-gap: 14px; }
   }
   // The header in two rows: the title and the collapse toggle, then "Updated ..." with Refresh on the right.
+  // The wizard's suggestion bar uses the same two rows: the title with Use suggestions, then "Updated ..." with Refresh.
   @container sh (max-width: 559px) {
+    // Flex rows (a grid would size the button column by the wider Refresh and squeeze the title): an empty full-width
+    // item breaks the line after Use suggestions.
+    .sg-bar .sh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px;
+      &::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+      h2, h3 { flex: 1 1 0; min-width: 0; }
+      .sh-end { display: contents; }
+      .sg-use { order: 1; margin-left: auto; }
+      .sh-when { order: 3; flex: 1 1 0; min-width: 0; }
+      .sg-refresh { order: 4; margin-left: auto; } }
     .sh.ifu-head .sh-head { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "mark title title toggle" "when when end end" "hint hint hint hint"; row-gap: 0;
       .sh-end { margin-top: 0; justify-self: end; }
       .sh-when { align-self: center; } }

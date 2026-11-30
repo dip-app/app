@@ -293,3 +293,39 @@ describe("paged lists, resend and roster backfill (mock, same rules as the calla
     await expect(api.getImport("ghost")).rejects.toMatchObject({ code: "not-found" });
   });
 });
+
+describe("server-side list order (mock, like listMembersV1 and listRosterV1)", () => {
+  const NO_FILTER = { query: "", status: "all", role: "all", teamId: "all", workLocation: "all" } as const;
+  it("pages the whole directory in the requested order, not one page at a time", async () => {
+    const api = await as("admin");
+    const walk = async (sort: { by: "name" | "points"; dir: "asc" | "desc" }) => {
+      const rows: { displayName: string; pointsBalance: number | null }[] = [];
+      let cursor: string | null = null;
+      do {
+        const page = await api.listMembersPage({ ...NO_FILTER, sort }, cursor, 4);
+        rows.push(...page.members);
+        cursor = page.nextCursor;
+      } while (cursor);
+      return rows;
+    };
+    const byName = (await walk({ by: "name", dir: "desc" })).map((m) => m.displayName);
+    expect(byName).toEqual([...byName].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0)));
+    expect(new Set(byName).size).toBe(byName.length);
+    const points = (await walk({ by: "points", dir: "desc" })).map((m) => m.pointsBalance ?? 0);
+    expect(points).toEqual([...points].sort((a, b) => b - a));
+  });
+  it("refuses a points order for organizers and orders the roster by date added", async () => {
+    const organizer = await as("organizer");
+    await expect(organizer.listMembersPage({ ...NO_FILTER, sort: { by: "points", dir: "desc" } })).rejects.toMatchObject({ code: "permission-denied" });
+    const api = await as("admin");
+    const times = (await api.listRosterPage({ query: "", state: "all", sort: { by: "added", dir: "desc" } }, null, 100)).rows.map((r) => Date.parse(r.invitedAt));
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+  });
+  it("reads the audit log from either end", async () => {
+    const api = await as("admin");
+    const newest = (await api.listAudit("newest")).map((e) => Date.parse(e.at));
+    const oldest = (await api.listAudit("oldest")).map((e) => Date.parse(e.at));
+    expect(newest).toEqual([...newest].sort((a, b) => b - a));
+    expect(oldest).toEqual([...oldest].sort((a, b) => a - b));
+  });
+});
