@@ -33,4 +33,4 @@ Backdated against team05-dip (133 documents, manifest `dip-app-backups/demo-seed
 
 ## Handoff
 
-Limitation: seed-demo-elena-vasquez (joined 2026-11-16 in the content) has RSVPs on Trivia Night (Nov 19, fine) and Kayaking (Nov 12, before she joined); the RSVP sits an hour before the event, but her member createdAt is later. Fix by moving her `joined` date in the content if it matters. Manifest `created` has no `users`/`roster` timestamps moved.
+Fixed: Elena Vasquez's join date was after her Kayaking RSVP (Nov 12). Content `joined` is now 2026-11-02; her user and roster documents (createdAt, claimedAt, updatedAt) in team05-dip were set to match (2026-11-02 10:00 New York), and `--backdate --apply` re-spread her two RSVPs (2 documents).
