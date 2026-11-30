@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Couldn’t load updates. Please try again."
+            "value" : "We couldn’t load your activities. Check your connection and try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar las novedades. Inténtalo de nuevo."
+            "value" : "No pudimos cargar tus actividades. Revisa tu conexión e inténtalo de nuevo."
           }
         },
         "tlh" : {
@@ -56,13 +56,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Updates stopped. Please reconnect."
+            "value" : "We lost your connection. Check it and try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las actualizaciones se detuvieron. Vuelve a conectarte."
+            "value" : "Perdimos la conexión. Revísala e inténtalo de nuevo."
           }
         },
         "tlh" : {

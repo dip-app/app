@@ -201,14 +201,15 @@ struct DIPDetailPeopleRow: View {
                     Spacer(minLength: 8)
                     Text(trailingNote)
                         .font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor.opacity(0.7))
                         .accessibilityIdentifier("\(identifierPrefix).attendeeNote")
                 }
                 if let capacity {
                     Spacer(minLength: 8)
                     Text(total >= capacity ? String(localized: "detail.capacity.full", defaultValue: "Full", comment: "Header note on the attendee row when the activity has no spots left") : String(localized: "detail.capacity.count", defaultValue: "\(total) of \(capacity)", comment: "Header note on the attendee row; first %lld = people going, second %lld = capacity"))
                         .font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body))
-                        .foregroundStyle(.secondary)
+                        // The ink token at 70 % (5.9:1 on white); the system secondary gray is 3.4:1.
+                        .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor.opacity(0.7))
                         // Joining or leaving rolls the count instead of swapping it.
                         .contentTransition(.numericText(value: Double(total)))
                         .animation(DIPMotion.navigation(reduceMotion: reduceMotion), value: total)

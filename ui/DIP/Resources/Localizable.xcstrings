@@ -17700,6 +17700,60 @@
         }
       }
     },
+    "shell.loadFailed.album" : {
+      "comment" : "Page error message when an activity's photo album could not load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We couldn’t load these photos. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cargar estas fotos. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "shell.loadFailed.challenge" : {
+      "comment" : "Page error message when a challenge could not load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We couldn’t load this challenge. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cargar este reto. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "shell.loadFailed.event" : {
+      "comment" : "Page error message when an opened activity could not load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We couldn’t open this activity. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos abrir esta actividad. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "shell.loadFailed.fallback" : {
       "comment" : "Fallback message under the Couldn’t load your activities error when no reason is known",
       "extractionState" : "extracted_with_value",
@@ -17720,6 +17774,24 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "yInIDqa'."
+          }
+        }
+      }
+    },
+    "shell.loadFailed.participants" : {
+      "comment" : "Page error message when the attendee list could not load",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We couldn’t load who’s going. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cargar quién va. Revisa tu conexión e inténtalo de nuevo."
           }
         }
       }

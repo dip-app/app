@@ -31,11 +31,11 @@ public final class DIPAppViewModel {
             }
             guard !Task.isCancelled, observationGeneration == generation else { return }
             isLoading = false
-            loadError = String(localized: "app.error.updatesStopped", defaultValue: "Updates stopped. Please reconnect.", bundle: .module, comment: "Error banner when the live data stream ended")
+            loadError = String(localized: "app.error.updatesStopped", defaultValue: "We lost your connection. Check it and try again.", bundle: .module, comment: "Error banner when the live data stream ended")
         } catch {
             guard !Task.isCancelled, observationGeneration == generation else { return }
             isLoading = false
-            loadError = String(localized: "app.error.loadUpdates", defaultValue: "Couldn’t load updates. Please try again.", bundle: .module, comment: "Error banner when loading live data failed")
+            loadError = String(localized: "app.error.loadUpdates", defaultValue: "We couldn’t load your activities. Check your connection and try again.", bundle: .module, comment: "Error banner when loading live data failed")
         }
     }
 
