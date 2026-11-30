@@ -131,6 +131,23 @@ describe("ErrorSummary", () => {
     expect(document.activeElement?.id).toBe("vaddr");
   });
 
+  it("names the fields without repeating their messages, as one comma list", () => {
+    render(<ErrorSummary title="Fix these to save your changes" items={[
+      { target: "title", label: "Title", message: "" },
+      { target: "capacity", label: "Capacity", message: "" },
+    ]} />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["Title", "Capacity"]);
+    expect(links[0].closest("ul")?.className).toBe("error-summary-list names");
+  });
+
+  it("keeps the message for a line with no field name (a field the page shows nowhere else)", () => {
+    render(<ErrorSummary title="Fix these" items={[{ target: "title", label: "Title", message: "" }, { target: "title", label: "", message: "Something else needs fixing." }]} />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["Title", "Something else needs fixing."]);
+    expect(links[0].closest("ul")?.className).toBe("error-summary-list");
+  });
+
   it("renders nothing without items", () => {
     const { container } = render(<ErrorSummary title="Fix" items={[]} />);
     expect(container.innerHTML).toBe("");

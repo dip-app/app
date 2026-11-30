@@ -4,8 +4,9 @@ import { ApiError } from "../contract";
 import { AI_DRAFT_KEY, saveAiDraft, takeAiDraft } from "../ideas";
 import {
   HOUR_OPTIONS, WEEKDAY_OPTIONS, engineLabel, hourLabel, linkProblem, manageFailureMessage, manageRequest, nextSendLabel, readToken,
-  resolveRequest, scheduleValid, statusNotices, testMessage,
+  resolveRequest, scheduleValid, statusNotices, testMessage, timeZoneLabel,
 } from "../suggestions";
+import { setLocale } from "../i18n";
 import { mockNextSend, suggestionsApiFor } from "../suggestionsApi";
 
 const store = (): KeyValueStore => {
@@ -39,6 +40,20 @@ describe("options and labels", () => {
     expect(nextSendLabel(null, "America/Los_Angeles")).toBe("");
     expect(nextSendLabel("not a date", "America/Los_Angeles")).toBe("");
     expect(nextSendLabel("2026-11-30T17:00:00Z", "Not/AZone")).toBe("");
+  });
+  it("names the time zone in words, in the active language", () => {
+    const winter = new Date("2026-12-01T12:00:00Z");
+    expect(timeZoneLabel("America/New_York", winter)).toBe("Eastern Time (New York)");
+    expect(timeZoneLabel("America/Los_Angeles", winter)).toBe("Pacific Time (Los Angeles)");
+    expect(timeZoneLabel("America/Argentina/Buenos_Aires", winter)).toMatch(/\(Buenos Aires\)$/);
+    expect(timeZoneLabel("UTC", winter)).not.toBe("");
+    expect(timeZoneLabel("Not/AZone", winter)).toBe("Not/AZone");
+    expect(timeZoneLabel("", winter)).toBe("");
+    setLocale("es");
+    try {
+      expect(timeZoneLabel("America/Los_Angeles", winter)).toBe("hora del Pacífico (Los Angeles)");
+      expect(timeZoneLabel("America/New_York", winter)).not.toContain("America/");
+    } finally { setLocale("en"); }
   });
   it("names the engine", () => {
     expect(engineLabel("jev")).toBe("Ranked by Dipbot");

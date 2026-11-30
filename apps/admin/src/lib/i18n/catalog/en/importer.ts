@@ -32,6 +32,8 @@ export const importer = {
   "import.template.body": "The template has every column with one example row.",
   "import.template.download": "Download template",
   "import.rules.title": "How it works",
+  "import.rules.show": "Show",
+  "import.rules.hide": "Hide",
   "import.rules.match": "You match your columns to ours next, so any header names work. Email is the key: people are matched by lowercase email",
   "import.rules.matchDomain": "and must end in",
   "import.rules.teams": "Teams are separated by semicolons and replace a person’s current teams. A team name DIP doesn’t know yet becomes a new team.",

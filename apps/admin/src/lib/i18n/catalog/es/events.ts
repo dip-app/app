@@ -27,6 +27,7 @@ export const events: Record<keyof typeof source, string> = {
   "events.table.where": "Dónde",
   "events.table.price": "Precio",
   "events.table.going": "Asistirán",
+  "events.table.points": "Puntos",
   "events.table.actions": "Acciones",
   "events.row.going": "{count} de {capacity} asistirán",
   "events.row.attendees": "Asistentes",
@@ -154,5 +155,6 @@ export const events: Record<keyof typeof source, string> = {
   "events.sort.newest": "Fecha, más recientes primero",
   "events.sort.mostGoing": "Más asistentes",
   "events.sort.cheapest": "Precio, de menor a mayor",
+  "events.sort.mostPoints": "Más puntos",
   "events.sort.title": "Título, de la A a la Z",
 };

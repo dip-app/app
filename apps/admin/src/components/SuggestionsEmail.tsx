@@ -4,7 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   HOUR_OPTIONS, type ManageSuggestionsResponse, PREVIEW_WIDTHS, type SuggestionsPreview, WEEKDAY_OPTIONS, engineLabel,
-  manageFailureMessage, nextSendLabel, sameSchedule, statusNotices, testMessage,
+  manageFailureMessage, nextSendLabel, sameSchedule, statusNotices, testMessage, timeZoneLabel,
 } from "@/lib/suggestions";
 import { suggestionsApiFor } from "@/lib/suggestionsApi";
 import { t as tAi } from "@/lib/aiStrings";
@@ -137,7 +137,7 @@ export function SuggestionsEmail() {
             </select>
           </div>
         </div>
-        <p className="muted">{t("dipbot.email.schedule.zone", { timeZone: current.timeZone })}</p>
+        <p className="muted">{t("dipbot.email.schedule.zone", { timeZone: timeZoneLabel(current.timeZone) })}</p>
         <div className="actions inline">
           {/* Nothing to save reads as unavailable (aria-disabled) but keeps focus after a save. */}
           <Button variant="primary" disabled={othersBusy("schedule")} loading={busy === "schedule"} aria-disabled={!dirty || undefined}

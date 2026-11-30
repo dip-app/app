@@ -1,12 +1,30 @@
 // @i18n-migrated
 import Link from "next/link";
 import { type AdminEvent, classify, formatDuration, formatPrice, formatWhen } from "@/lib/contract";
-import { formatDate, formatTime, t } from "@/lib/i18n";
+import { formatDate, formatNumber, formatTime, t } from "@/lib/i18n";
 import { Cover } from "./Cover";
+import { DipbotMark } from "./DipbotMark";
 import { TableRegion } from "./TableRegion";
 import { Button, Chip, RelativeTime, SortHeader, type TableSort } from "@/components/kit";
 
-export type EventSortKey = "when" | "title" | "going" | "price";
+export type EventSortKey = "when" | "title" | "going" | "price" | "points";
+
+/**
+ * The points a check-in earns. Dipbot-set points carry the small Dipbot mark (named for screen readers and in the
+ * tooltip); points set by the standard rule or by a person show the number alone. `words` adds the unit ("25 points")
+ * where no column header says it (the phone fact line and the mid-width sub line).
+ */
+function EventPoints({ event, words = false }: { event: AdminEvent; words?: boolean }) {
+  const dipbot = event.pointsSource === "dipbot";
+  const value = words ? t("events.points.value", { count: event.pointsValue }) : formatNumber(event.pointsValue);
+  return (
+    <span className={`event-points${dipbot ? " by-dipbot" : ""}`} title={dipbot ? t("events.points.byDipbot") : undefined}>
+      {dipbot && <DipbotMark size={14} />}
+      <span>{value}</span>
+      {dipbot && <span className="sr-only">, {t("events.points.byDipbot")}</span>}
+    </span>
+  );
+}
 
 /** Day on the first line ("Thu, Dec 10"), times and length on the second ("9:00 AM to 1:00 PM · 4 hr"). Never wraps inside a value. */
 function WhenCell({ event, upcoming }: { event: AdminEvent; upcoming: boolean }) {
@@ -38,14 +56,16 @@ export function EventCard({ event }: { event: AdminEvent }) {
           <div className="media-text">
             <Link className="row-title" href={`/events/edit/?id=${encodeURIComponent(event.id)}`} tabIndex={-1}>{event.title}</Link>
             <span className="muted clamp-1">{event.description}</span>
-            {/* Mid widths: the price first, so a long venue name never cuts it off. */}
-            <span className="mid-sub">{formatPrice(event.costCents)} · {event.venue.name}</span>
+            {/* Mid widths: price and points on one line, the venue on the next, so a long venue name never cuts them off. */}
+            <span className="mid-sub">{formatPrice(event.costCents)} · <EventPoints event={event} words /></span>
+            <span className="mid-sub" title={event.venue.name}>{event.venue.name}</span>
             {/* Phones: the row is one card; this line carries the facts the hidden cells show on wider screens. */}
             <span className="person-sub facts">
               <span className="fact">{formatDate(new Date(event.startTime), { weekday: "short", month: "short", day: "numeric" })}, {formatTime(new Date(event.startTime), { hour: "numeric", minute: "2-digit" })}</span>
               <span className="fact">{event.venue.name}</span>
               <span className="fact">{formatPrice(event.costCents)}</span>
               <span className="fact">{t("events.row.going", { count: event.attendeeCount, capacity: event.capacity })}</span>
+              <span className="fact"><EventPoints event={event} words /></span>
               {full && <Chip>{t("events.status.full")}</Chip>}
             </span>
           </div>
@@ -54,10 +74,12 @@ export function EventCard({ event }: { event: AdminEvent }) {
       <td className="phone-hide" data-label={t("events.table.when")}><WhenCell event={event} upcoming={kind === "upcoming"} /></td>
       <td className="where-cell phone-hide mid-hide" data-label={t("events.table.where")}><span className="line" title={event.venue.name}>{event.venue.name}</span><span className="line muted" title={event.venue.locality}>{event.venue.locality}</span></td>
       <td className="num phone-hide mid-hide" data-label={t("events.table.price")}>{formatPrice(event.costCents)}</td>
+      <td className="num phone-hide mid-hide" data-label={t("events.table.points")}><EventPoints event={event} /></td>
       <td className="num phone-hide" data-label={t("events.table.going")}>
         <div className="going">
           <span className="going-count" aria-label={t("events.row.going", { count: event.attendeeCount, capacity: event.capacity })}>{event.attendeeCount} / {event.capacity}</span>
-          <span className="going-bar">{full && <Chip>{t("events.status.full")}</Chip>}<span className="meter-mini" aria-hidden><span style={{ width: `${pct}%` }} /></span></span>
+          {/* A full event shows the Full chip in place of its (full) meter, so the column stays narrow for the event title. */}
+          <span className="going-bar">{full ? <Chip>{t("events.status.full")}</Chip> : <span className="meter-mini" aria-hidden><span style={{ width: `${pct}%` }} /></span>}</span>
         </div>
       </td>
       <td className="right">
@@ -79,7 +101,7 @@ export function EventTable({ sort, children }: { sort?: TableSort<EventSortKey>;
     <TableRegion label={t("events.table.label")}>
       <table className="table responsive events-table sticky-actions compact-table">
         <caption className="sr-only">{t("events.table.label")}</caption>
-        <thead><tr>{head("title", t("events.table.event"))}{head("when", t("events.table.when"))}<th scope="col" className="mid-hide">{t("events.table.where")}</th>{head("price", t("events.table.price"), "right", "mid-hide")}{head("going", t("events.table.going"), "right")}<th scope="col"><span className="sr-only">{t("events.table.actions")}</span></th></tr></thead>
+        <thead><tr>{head("title", t("events.table.event"))}{head("when", t("events.table.when"))}<th scope="col" className="mid-hide">{t("events.table.where")}</th>{head("price", t("events.table.price"), "right", "mid-hide")}{head("points", t("events.table.points"), "right", "mid-hide")}{head("going", t("events.table.going"), "right")}<th scope="col"><span className="sr-only">{t("events.table.actions")}</span></th></tr></thead>
         <tbody>{children}</tbody>
       </table>
     </TableRegion>

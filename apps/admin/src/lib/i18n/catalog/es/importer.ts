@@ -34,6 +34,8 @@ export const importer: Record<keyof typeof source, string> = {
   "import.template.body": "La plantilla tiene todas las columnas con una fila de ejemplo.",
   "import.template.download": "Descargar plantilla",
   "import.rules.title": "Cómo funciona",
+  "import.rules.show": "Mostrar",
+  "import.rules.hide": "Ocultar",
   "import.rules.match": "Después asocias tus columnas con las nuestras, así que cualquier nombre de encabezado sirve. El correo es la clave: las personas se identifican por su correo en minúsculas",
   "import.rules.matchDomain": "y debe terminar en",
   "import.rules.teams": "Los equipos se separan con punto y coma y reemplazan los equipos actuales de la persona. Un nombre de equipo que DIP aún no conoce se crea como equipo nuevo.",
