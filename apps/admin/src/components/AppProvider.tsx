@@ -16,6 +16,8 @@ interface AppState {
   session: Session | null;
   ready: boolean;
   signIn: (persona?: PersonaId) => Promise<void>;
+  /** The iOS app's sign-in handoff (app/handoff); rejects in mock mode. */
+  signInWithHandoff: (idToken: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -72,6 +74,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     applyMemberLocale(signedIn.locale);
     setSession(signedIn);
   }, [api]);
+  const signInWithHandoff = useCallback(async (idToken: string) => {
+    if (!api?.signInWithGoogleIdToken) throw new Error("Handoff sign-in needs the live backend.");
+    const signedIn = await api.signInWithGoogleIdToken(idToken);
+    resetCache();
+    applyMemberLocale(signedIn.locale);
+    setSession(signedIn);
+  }, [api]);
   const signOut = useCallback(async () => {
     if (!api) return;
     await api.signOut();
@@ -80,8 +89,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [api]);
 
   const value = useMemo<AppState | null>(
-    () => (api && loaded ? { api, session, ready: true, signIn, signOut } : null),
-    [api, loaded, session, signIn, signOut],
+    () => (api && loaded ? { api, session, ready: true, signIn, signInWithHandoff, signOut } : null),
+    [api, loaded, session, signIn, signInWithHandoff, signOut],
   );
   if (failed) {
     return (

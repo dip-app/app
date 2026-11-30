@@ -20,6 +20,8 @@ struct DIPProfileScreen: View {
     let onReplayTour: (() -> Void)?
     /// "Notifications": opens the notification settings. Nil (push off, no preferences adapter) hides the row.
     let onOpenNotificationSettings: (() -> Void)?
+    /// "Admin portal": the web admin site in the app. Nil (members, see `AdminPortalAccess`) hides the row.
+    let onOpenAdminPortal: (() -> Void)?
     @State private var isSigningOut = false
     @Environment(\.presentBugReport) private var presentBugReport
     @Environment(\.dipCalendar) private var calendar
@@ -56,9 +58,11 @@ struct DIPProfileScreen: View {
         interestCatalogLoading: Bool = false, interestCatalogError: String? = nil,
         onRetryInterestCatalog: (() -> Void)? = nil,
         onReplayTour: (() -> Void)? = nil,
-        onOpenNotificationSettings: (() -> Void)? = nil
+        onOpenNotificationSettings: (() -> Void)? = nil,
+        onOpenAdminPortal: (() -> Void)? = nil
     ) {
         self.onOpenNotificationSettings = onOpenNotificationSettings
+        self.onOpenAdminPortal = onOpenAdminPortal
         self.onReplayTour = onReplayTour
         self.interestCatalogLoading = interestCatalogLoading
         self.interestCatalogError = interestCatalogError
@@ -158,6 +162,9 @@ struct DIPProfileScreen: View {
         if let onReplayTour {
             actionRow(String(localized: "profile.howDIPWorks.row", defaultValue: "How DIP works", comment: "Profile: row that replays the onboarding tour"), symbol: "sparkles", identifier: "profile.howDIPWorks", action: onReplayTour)
         }
+        if let onOpenAdminPortal {
+            actionRow(String(localized: "profile.adminPortal.row", defaultValue: "Admin portal", comment: "Profile: row (admins and organizers only) that opens the web admin site inside the app"), symbol: "macwindow", identifier: "profile.adminPortal", action: onOpenAdminPortal)
+        }
         if calendar.featureEnabled, calendar.device != nil {
             calendarSection
         }
@@ -249,7 +256,7 @@ struct DIPProfileScreen: View {
         }
     }
 
-    /// A pill row that opens something (How DIP works, Notifications).
+    /// A pill row that opens something (How DIP works, Notifications, Admin portal).
     private func actionRow(_ title: String, symbol: String, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {

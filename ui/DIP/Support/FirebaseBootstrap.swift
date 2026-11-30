@@ -79,6 +79,13 @@ enum FirebaseBootstrap {
         )
     }
 
+    /// The Google ID token handed to the web admin portal; nil when Firebase is not configured or uses the emulators
+    /// (the emulator's Google accounts have no real Google session for the production portal).
+    @MainActor static func makeAdminPortalSignIn() -> AdminPortalSignIn? {
+        guard case .configured(usingEmulators: false) = status else { return nil }
+        return GoogleAdminPortalSignIn(auth: Auth.auth())
+    }
+
     /// Member events share the configured account SDKs and emulator routing.
     @MainActor static func makeMemberEventsRepository(context: MembershipContext) -> MemberEventsRepository? {
         guard case .configured = status else { return nil }

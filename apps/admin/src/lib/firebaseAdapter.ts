@@ -1,6 +1,6 @@
 import { type FirebaseApp, type FirebaseOptions, getApps, initializeApp } from "firebase/app";
 import {
-  type Auth, GoogleAuthProvider, connectAuthEmulator, getAuth, signInWithPopup, signOut as firebaseSignOut,
+  type Auth, GoogleAuthProvider, connectAuthEmulator, getAuth, signInWithCredential, signInWithPopup, signOut as firebaseSignOut,
 } from "firebase/auth";
 import {
   type DocumentData, type Firestore, Timestamp, collection, connectFirestoreEmulator, doc, getDoc, getDocs,
@@ -254,6 +254,13 @@ export function createFirebaseApi(config: LiveConfig, deps: FirebaseApiDeps = {}
     session: loadSession,
     async signIn() {
       await (deps.signInWithGoogle ?? popupSignIn)(auth);
+      const session = await loadSession();
+      if (!session) throw new ApiError("unauthenticated", "Sign in to continue.");
+      return session;
+    },
+    async signInWithGoogleIdToken(idToken: string) {
+      // Same provider as the popup (google.com), so callables' provider and verified-email checks apply unchanged.
+      await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
       const session = await loadSession();
       if (!session) throw new ApiError("unauthenticated", "Sign in to continue.");
       return session;

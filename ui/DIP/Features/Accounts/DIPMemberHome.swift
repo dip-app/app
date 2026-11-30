@@ -41,6 +41,8 @@ struct DIPMemberHome: View {
     /// Where bug reports go (Firebase when configured, the in-memory mock in unconfigured Debug builds). Nil: off.
     @State private var bugReporting: BugReportContext?
     private let bugReportSubmitter: (() -> (any BugReportSubmitting)?)?
+    /// The Google session handed to the web admin portal (Profile > Admin portal, admins and organizers only).
+    private let adminPortalSignIn: (@MainActor () -> AdminPortalSignIn?)?
     /// Calendar conflicts for this member (per-uid local records; feature-flagged). Created once with the home.
     @State private var calendar: DIPCalendarModel
     @Environment(\.scenePhase) private var scenePhase
@@ -66,6 +68,7 @@ struct DIPMemberHome: View {
         mockSnapshot: DIPAppSnapshot? = nil,
         onboarding: OnboardingTourSettings? = nil,
         bugReportSubmitter: (() -> (any BugReportSubmitting)?)? = nil,
+        adminPortalSignIn: (@MainActor () -> AdminPortalSignIn?)? = nil,
         deepLinkEventID: String? = nil,
         onDeepLinkHandled: ((String) -> Void)? = nil,
         deepLinkOpensChat: Bool = false,
@@ -74,6 +77,7 @@ struct DIPMemberHome: View {
     ) {
         self.onboarding = onboarding
         self.bugReportSubmitter = bugReportSubmitter
+        self.adminPortalSignIn = adminPortalSignIn
         self.deepLinkEventID = deepLinkEventID
         self.onDeepLinkHandled = onDeepLinkHandled
         self.deepLinkOpensChat = deepLinkOpensChat
@@ -285,7 +289,9 @@ struct DIPMemberHome: View {
             notificationPreferencesRepository: live ? liveNotificationPreferences : DIPPrototypeApp.fixtureNotificationPreferences(),
             pushPermission: pushPermission,
             // Display only (the admin digest switch); the server re-checks the role before any admin email.
-            isAdmin: context.membershipRole == .admin)
+            isAdmin: context.membershipRole == .admin,
+            // Display only, like the portal's own gate; the portal re-reads the server-owned role after sign-in.
+            adminPortal: AdminPortalLauncher(role: context.membershipRole, makeSignIn: { [adminPortalSignIn] in adminPortalSignIn?() }))
     }
 
     private var catalogIsLoading: Bool {
