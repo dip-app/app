@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { initializeApp } from "firebase/app";
 import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithCredential, signOut, type Auth } from "firebase/auth";
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
+import { factsOf, rulePoints } from "../../functions/src/modules/organizer/domain/eventPoints";
 
 // Run: firebase emulators:exec --project demo-dip --only auth,functions,firestore
 //   "node --import tsx --test --test-concurrency=1 gcp/tests/integration/organizer*.test.ts"
@@ -89,8 +90,14 @@ test("organizer callables enforce authorization, idempotency, revisions and capa
     const eventRef = db.collection("companies").doc(companyA).collection("events").doc(created.eventId);
     const stored = (await eventRef.get()).data()!;
     assert.deepEqual(
-      { companyId: stored.companyId, createdBy: stored.createdBy, attendeeCount: stored.attendeeCount, pointsValue: stored.pointsValue, status: stored.status, revision: stored.revision },
-      { companyId: companyA, createdBy: organizer.uid, attendeeCount: 0, pointsValue: 0, status: "scheduled", revision: 1 });
+      { companyId: stored.companyId, createdBy: stored.createdBy, attendeeCount: stored.attendeeCount, status: stored.status, revision: stored.revision },
+      { companyId: companyA, createdBy: organizer.uid, attendeeCount: 0, status: "scheduled", revision: 1 });
+    // Never 0: the rule value for this draft (Games, 90 minutes, its local start), owned by Dipbot. The points trigger may
+    // already have answered (the emulator's demo model agrees with the rule), so the source is fallback or dipbot.
+    const rule = rulePoints(factsOf({ ...firstDraft, startTime: new Date(firstDraft.startTime), endTime: new Date(firstDraft.endTime) }, ["Games"]));
+    assert.ok(rule >= 10 && rule % 5 === 0);
+    assert.equal(stored.pointsValue, rule);
+    assert.ok(stored.pointsSource === "fallback" || stored.pointsSource === "dipbot", String(stored.pointsSource));
     assert.ok(stored.startTime instanceof adminFirestore.Timestamp);
 
     // A retry returns the same event; the same key with another payload fails.
