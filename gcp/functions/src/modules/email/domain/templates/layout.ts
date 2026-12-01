@@ -110,7 +110,7 @@ export function layoutShell(input: ShellInput): string {
 
   const IMG = "width:100%;max-width:100%;height:auto;border:0;";
   // One transparent image per band: the cell colour shows through (light, dark or a client's forced inversion), and the
-  // art itself (brand-purple mark, mascots on their own light panel) reads on all of them, so no light/dark swap.
+  // art itself (brand-purple mark, mascots on transparent, no panel) reads on all of them, so no light/dark swap.
   const art = (file: "header" | "footer", alt: string, extraStyle: string): string =>
     `<img class="art" src="${EMAIL_ASSET_BASE}${file}.png" width="600" height="100" alt="${alt}" style="display:block;${IMG}${extraStyle}" />`;
   // Full-bleed band: a 100%-wide cell in the band color holding a centered 600px table with the art.
