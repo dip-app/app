@@ -13,6 +13,11 @@ public enum DIPMockFixtures {
         ("tag-volunteering", "Volunteering")
     ].enumerated().map { index, item in DIPInterest(id: item.0, name: item.1, sortOrder: index) }
 
+    /// Synthetic tag ids of the V1 fixture events' display tags (shared by this catalog and the preview accounts catalog).
+    static let v1TagIDs: [String: String] = [
+        "Fitness": "tag-fitness", "Outdoors": "tag-outdoors", "Cooking": "tag-cooking", "Social": "tag-social",
+    ]
+
     /// Coherent, opt-in V1 development data. These venues and dates are synthetic;
     /// the original frame-comparison fixtures remain unchanged.
     public static func v1Events(now: Date = Date()) -> DIPAppSnapshot {
@@ -49,6 +54,8 @@ public enum DIPMockFixtures {
                         DIPFieldChange(field: "costCents", from: "0", to: "2000"),
                         DIPFieldChange(field: "capacity", from: "20", to: "30")])]
             }
+            // Catalog tag ids for the display tags, so the Home interest filter (and its chips) has something to match.
+            if event.tagIDs.isEmpty { event.tagIDs = event.tags.compactMap { v1TagIDs[$0] } }
             event.isJoined = joinedIDs.contains(id)
             event.timing = event.isPast ? dateText.absolute(start) : dateText.string(start)
             snapshot.eventDetails[id] = event

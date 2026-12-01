@@ -16,12 +16,19 @@ struct DIPHomeEventFilter: Equatable {
     /// Events shown now, and all upcoming events loaded (before filtering).
     var shownCount: Int
     var totalCount: Int
+    /// Interest chips the member tapped to narrow "Your interests" (empty: every interest).
+    var selectedInterestIDs: Set<String> = []
+    /// Count, "Clear filters" or nothing; decided by `DIPInterestChipSelection`.
+    var leadingChip: DIPInterestChipSelection.LeadingChip = .hidden
+    var chipsFiltering: Bool { leadingChip == .clearFilters }
 }
 
 struct DIPHomeScreen: View {
     let home: DIPHomeSnapshot
     let eventFilter: DIPHomeEventFilter?
     let onFilterScope: (DIPHomeEventScope) -> Void
+    let onToggleInterest: (String) -> Void
+    let onClearInterestFilters: () -> Void
     let onEvent: (String) -> Void
     let onChallenge: (String) -> Void
     let showsBottomBar: Bool
@@ -52,6 +59,7 @@ struct DIPHomeScreen: View {
         eventSectionTitle: String = String(localized: "home.events.title", defaultValue: "This Week’s Events", comment: "Home section heading above the upcoming event cards"), onRefresh: (() async -> Void)? = nil,
         challengeState: DIPChallengeCardState? = nil, onRetryChallenge: (() -> Void)? = nil,
         eventFilter: DIPHomeEventFilter? = nil, onFilterScope: @escaping (DIPHomeEventScope) -> Void = { _ in },
+        onToggleInterest: @escaping (String) -> Void = { _ in }, onClearInterestFilters: @escaping () -> Void = {},
         eventsPhase: DIPHomeEventsPhase = .ready, onRetryEvents: (() -> Void)? = nil,
         calendarOverlaps: DIPCalendarOverlaps = .none
     ) {
@@ -60,6 +68,8 @@ struct DIPHomeScreen: View {
         self.onRetryEvents = onRetryEvents
         self.eventFilter = eventFilter
         self.onFilterScope = onFilterScope
+        self.onToggleInterest = onToggleInterest
+        self.onClearInterestFilters = onClearInterestFilters
         self.challengeState = challengeState ?? home.challenge.map { .current($0, stale: false) }
         self.onRetryChallenge = onRetryChallenge
         self.eventSectionTitle = eventSectionTitle; self.onRefresh = onRefresh
@@ -162,6 +172,7 @@ struct DIPHomeScreen: View {
         }
         .animation(swap, value: scope)
         .animation(swap, value: content)
+        .animation(swap, value: eventFilter?.selectedInterestIDs)
     }
 
     /// Cards for the old scope drift out a little and fade; the new ones drift in from the side the toggle moved
@@ -181,6 +192,16 @@ struct DIPHomeScreen: View {
             if duoOpen { eventGrid(width: width) } else { eventCarousel(width: width) }
         case .skeleton: eventSkeleton(width: width)
         case .failure(let message): eventFailure(message)
+        case .emptyFiltered(let canLoadMore) where eventFilter?.chipsFiltering == true:
+            // The selected interest chips match nothing: the way out is clearing them, not leaving "Your interests".
+            DIPEmptyState(
+                screen: "home-filter-chips",
+                title: canLoadMore ? String(localized: "home.filter.empty.title.partial", defaultValue: "No matches in the events loaded so far", comment: "Home empty state title when the interest filter matches nothing in the loaded events but more can be loaded") : String(localized: "home.filter.empty.title", defaultValue: "No events match your interests", comment: "Home empty state title when the interest filter matches no events"),
+                message: canLoadMore
+                    ? String(localized: "home.filter.chips.empty.message.partial", defaultValue: "Load more events, or clear filters.", comment: "Home empty state message when the selected interest chips match nothing in the loaded events but more can be loaded")
+                    : String(localized: "home.filter.chips.empty.message", defaultValue: "Clear filters to see events for all your interests.", comment: "Home empty state message when the selected interest chips match no events"),
+                actionTitle: String(localized: "home.filter.clear", defaultValue: "Clear filters", comment: "Home: chip and empty state button that clears the selected interest chips"),
+                action: { DIPHaptics.select(); onClearInterestFilters() })
         case .emptyFiltered(let canLoadMore):
             // More pages may exist: an empty filtered page is not "nothing matches".
             DIPEmptyState(
@@ -270,7 +291,8 @@ struct DIPHomeScreen: View {
     }
 
     /// "Matching your interests" / "All events": the solid thumb is the pressable control (the same toggle as
-    /// My Events); the count and the interest chips are informational, so they are outlined or tinted.
+    /// My Events); the count is outlined and informational, the interest chips are filters (tinted off, filled on) and the
+    /// count becomes a "Clear filters" chip while any is selected.
     private func interestFilterBar(_ filter: DIPHomeEventFilter) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             DIPSegmentedToggle(
@@ -282,14 +304,23 @@ struct DIPHomeScreen: View {
             if filter.scope == .matching {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
-                        // Hidden when nothing matches: the empty state below already says so.
-                        if filter.shownCount > 0 {
+                        switch filter.leadingChip {
+                        case .hidden: EmptyView() // Nothing matches: the empty state below already says so.
+                        case .count(let shown, let total):
                             outlinedChip(onLoadMore == nil
-                                ? String(localized: "home.filter.count", defaultValue: "Showing \(filter.shownCount) of \(filter.totalCount) events", comment: "Home filter chip; first %lld = events shown, second %lld = all upcoming events")
-                                : String(localized: "home.filter.count.loaded", defaultValue: "Showing \(filter.shownCount) of \(filter.totalCount) events loaded", comment: "Home filter chip while more pages can be loaded; first %lld = events shown, second %lld = events loaded so far"))
+                                ? String(localized: "home.filter.count", defaultValue: "Showing \(shown) of \(total) events", comment: "Home filter chip; first %lld = events shown, second %lld = all upcoming events")
+                                : String(localized: "home.filter.count.loaded", defaultValue: "Showing \(shown) of \(total) events loaded", comment: "Home filter chip while more pages can be loaded; first %lld = events shown, second %lld = events loaded so far"))
                                 .accessibilityIdentifier("home.filter.count")
+                        case .clearFilters:
+                            Button { DIPHaptics.select(); onClearInterestFilters() } label: {
+                                outlinedChip(String(localized: "home.filter.clear", defaultValue: "Clear filters", comment: "Home: chip and empty state button that clears the selected interest chips"))
+                            }
+                            .buttonStyle(DIPPressFeedbackStyle())
+                            .accessibilityIdentifier("home.filter.clear")
                         }
-                        ForEach(filter.interests) { interest in tintChip(interest.name) }
+                        ForEach(filter.interests) { interest in
+                            interestChip(interest, selected: filter.selectedInterestIDs.contains(interest.id))
+                        }
                     }
                     .padding(.horizontal, 2)
                 }
@@ -301,13 +332,25 @@ struct DIPHomeScreen: View {
         }
     }
 
-    /// A read-only interest label: tinted, no outline, so it does not look tappable.
-    private func tintChip(_ text: String) -> some View {
-        Text(text)
-            .font(DIPReferenceAssets.font("Inter-Regular", size: 13))
-            .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor.opacity(0.7))
-            .padding(.horizontal, 12).dipFixedFrame(height: 28)
-            .background(DIPTokens.Color.actionPrimary.swiftUIColor.opacity(0.10), in: Capsule())
+    /// An interest filter chip: tinted when off, filled with the toggle's accent when selected (the same solid
+    /// "on" look as the segmented toggle's thumb). Tapping narrows "Your interests" to the selected chips.
+    private func interestChip(_ interest: DIPInterest, selected: Bool) -> some View {
+        Button { DIPHaptics.select(); onToggleInterest(interest.id) } label: {
+            Text(interest.name)
+                .font(DIPReferenceAssets.font("Inter-Regular", size: 13))
+                .foregroundStyle(selected
+                    ? DIPTokens.Color.textOnAccent.swiftUIColor
+                    : DIPTokens.Color.textPrimary.swiftUIColor.opacity(0.7))
+                .padding(.horizontal, 12).dipFixedFrame(height: 28)
+                .background(selected
+                    ? DIPTokens.Color.actionPrimary.swiftUIColor
+                    : DIPTokens.Color.actionPrimary.swiftUIColor.opacity(0.10), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(DIPPressFeedbackStyle())
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityHint(selected ? "Removes this interest from the filter" : "Filters events by this interest")
+        .accessibilityIdentifier("home.filter.interest.\(interest.id)")
     }
 
     private func outlinedChip(_ text: String) -> some View {
