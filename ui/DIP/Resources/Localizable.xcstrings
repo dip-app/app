@@ -1316,6 +1316,22 @@
         }
       }
     },
+    "Filters events by this interest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtra los eventos por este interés"
+          }
+        },
+        "tlh" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "wIvvam wanI'mey lIH"
+          }
+        }
+      }
+    },
     "Fixture-driven components for V1. Data, navigation destinations and approved assets are supplied by feature owners." : {
       "localizations" : {
         "es" : {
@@ -2499,6 +2515,22 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "mIllogh vam DaHaw'moH'a'?"
+          }
+        }
+      }
+    },
+    "Removes this interest from the filter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita este interés del filtro"
+          }
+        },
+        "tlh" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "lIHmeH wIvvam teq"
           }
         }
       }
@@ -10889,6 +10921,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "wanI'mey Hoch"
+          }
+        }
+      }
+    },
+    "home.filter.chips.empty.message" : {
+      "comment" : "Home empty state message when the selected interest chips match no events",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Clear filters to see events for all your interests."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra los filtros para ver eventos de todos tus intereses."
+          }
+        },
+        "tlh" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "wanI'mey Hoch wIvmeylIj DaleghmeH, yIlIHmeH yIHaw'moH."
+          }
+        }
+      }
+    },
+    "home.filter.chips.empty.message.partial" : {
+      "comment" : "Home empty state message when the selected interest chips match nothing in the loaded events but more can be loaded",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Load more events, or clear filters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga más eventos o borra los filtros."
+          }
+        },
+        "tlh" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "latlh wanI'mey yIlI', pagh yIlIHmeH yIHaw'moH."
+          }
+        }
+      }
+    },
+    "home.filter.clear" : {
+      "comment" : "Home: chip and empty state button that clears the selected interest chips",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Clear filters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar filtros"
+          }
+        },
+        "tlh" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yIlIHmeH yIHaw'moH"
           }
         }
       }

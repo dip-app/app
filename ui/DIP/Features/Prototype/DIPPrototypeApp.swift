@@ -324,6 +324,8 @@ struct DIPPrototypeApp: View {
     @State private var headerTab: DIPHomeTab = .home
     /// Home's interest filter scope; persisted per member on this device.
     @State private var homeScope: DIPHomeEventScope = .all
+    /// Interest chips tapped under "Your interests" (this session only; cleared when the scope or member changes).
+    @State private var interestChips = DIPInterestChipSelection()
     @Environment(\.dipCalendar) private var calendar
     /// Upcoming Home events that overlap the member's calendar; filled after the feed renders.
     @State private var calendarOverlaps: DIPCalendarOverlaps = .none
@@ -388,6 +390,7 @@ struct DIPPrototypeApp: View {
             .onChange(of: duoSyncKey, initial: true) { _, _ in syncDuoSelection() }
             .onChange(of: accountProfile?.id ?? model.snapshot?.profile.id, initial: true) { _, uid in
                 if let uid { homeScope = DIPHomeScopeStore().scope(uid: uid) }
+                interestChips.clear()
             }
         }
         .ignoresSafeArea()
@@ -540,13 +543,16 @@ struct DIPPrototypeApp: View {
         let member = accountProfile ?? snapshot.profile
         let interests = accountProfile == nil ? [] : DIPInterestFilter.activeInterests(
             storedIDs: member.interestTagIDs, catalog: member.interestCatalog.isEmpty ? nil : member.interestCatalog)
-        let visible = DIPInterestFilter.visibleEvents(lists.discovery, scope: homeScope, activeInterests: interests)
+        let visible = interestChips.visibleEvents(lists.discovery, scope: homeScope, activeInterests: interests)
         home.events = visible.events
         // Design review / UI tests: a forced loading or failed state has no events behind it.
         switch Self.previewEventsPhase { case .loading?, .failed?: home.events = []; default: break }
         let matchingCount = DIPInterestFilter.visibleEvents(lists.discovery, scope: .matching, activeInterests: interests).events.count
         let eventFilter: DIPHomeEventFilter? = interests.isEmpty ? nil : DIPHomeEventFilter(
-            interests: interests, scope: homeScope, shownCount: visible.events.count, totalCount: lists.discovery.count)
+            interests: interests, scope: homeScope, shownCount: visible.events.count, totalCount: lists.discovery.count,
+            selectedInterestIDs: interestChips.effectiveIDs(activeInterests: interests),
+            leadingChip: interestChips.leadingChip(
+                scope: homeScope, activeInterests: interests, shown: visible.events.count, total: lists.discovery.count))
         let pages: (DIPHomeTab) -> AnyView = { tab in
             switch tab {
             case .home:
@@ -560,6 +566,12 @@ struct DIPPrototypeApp: View {
                     onRefresh: homeRefresh, challengeState: challengeFeed?.state,
                     onRetryChallenge: challengeFeed.map { feed in { Task { await feed.load() } } },
                     eventFilter: eventFilter, onFilterScope: { setHomeScope($0, uid: member.id, shown: matchingCount, total: eventFilter?.totalCount) },
+                    onToggleInterest: { id in
+                        withAnimation(DIPMotion.filter(reduceMotion: reduceMotion)) { interestChips.toggle(id, activeInterests: interests) }
+                    },
+                    onClearInterestFilters: {
+                        withAnimation(DIPMotion.filter(reduceMotion: reduceMotion)) { interestChips.clear() }
+                    },
                     eventsPhase: eventsPhase(snapshot, hasEvents: !lists.discovery.isEmpty),
                     onRetryEvents: { observationID = UUID() },
                     calendarOverlaps: calendarOverlaps))
@@ -696,7 +708,8 @@ struct DIPPrototypeApp: View {
 
     private func setHomeScope(_ scope: DIPHomeEventScope, uid: String, shown: Int?, total: Int?) {
         guard scope != homeScope else { return }
-        withAnimation(DIPMotion.filter(reduceMotion: reduceMotion)) { homeScope = scope }
+        // Chips only refine "Your interests"; switching scope starts that view unfiltered again.
+        withAnimation(DIPMotion.filter(reduceMotion: reduceMotion)) { homeScope = scope; interestChips.clear() }
         DIPHomeScopeStore().save(scope, uid: uid)
         // The counts after the switch: matching shows the filtered count, all shows every loaded event.
         if let total {
@@ -1250,7 +1263,7 @@ struct DIPPrototypeApp: View {
         let member = accountProfile ?? snapshot.profile
         let interests = accountProfile == nil ? [] : DIPInterestFilter.activeInterests(
             storedIDs: member.interestTagIDs, catalog: member.interestCatalog.isEmpty ? nil : member.interestCatalog)
-        return DIPInterestFilter.visibleEvents(lists.discovery, scope: homeScope, activeInterests: interests).events
+        return interestChips.visibleEvents(lists.discovery, scope: homeScope, activeInterests: interests).events
     }
 
     /// The detail pane's root page: the first route, else the default event, so a tab switch never flashes the placeholder
