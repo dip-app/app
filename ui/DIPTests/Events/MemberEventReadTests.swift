@@ -119,7 +119,7 @@ import DIPCore
         XCTAssertEqual(metadata.durationMinutes, 60); XCTAssertEqual(metadata.costCents, 1250)
         XCTAssertEqual(metadata.address, "1 Main"); XCTAssertEqual(metadata.status, .scheduled)
         var bad = event(); bad.status = "unknown"
-        XCTAssertThrowsError(try MemberEventsRepository.metadata(bad))
+        XCTAssertEqual(try MemberEventsRepository.metadata(bad).status, .scheduled, "an unknown status falls back to scheduled")
     }
 }
 @MainActor private final class StubEventSource: EventReadSource {

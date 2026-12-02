@@ -7,6 +7,7 @@ final class MockMemberLaunchUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--mock-member"]
         app.launch()
+        app.skipOnboardingTourIfShown()
         return app
     }
 

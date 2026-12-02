@@ -9,9 +9,10 @@ final class AlbumFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--mock-member"]
         app.launch()
+        app.skipOnboardingTourIfShown()
         let myEvents = app.buttons["My Events"]
         XCTAssertTrue(myEvents.waitForExistence(timeout: 20))
-        myEvents.tap()
+        app.selectTab(myEvents)
         let memories = app.buttons["events.segment.memories"]
         XCTAssertTrue(memories.waitForExistence(timeout: 10))
         memories.tap()
