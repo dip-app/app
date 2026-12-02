@@ -169,7 +169,7 @@ final class ChallengeSubmissionModelTests: XCTestCase {
         XCTAssertNil(model.submission?.reviewNote)
         source.review(approve: true)
         await settle(model) { model.submission?.status == .approved }
-        XCTAssertEqual(model.state.detail, "You earned +50 points.")
+        XCTAssertEqual(model.state.detail, "You earned 50 points.")
         XCTAssertNil(model.state.actionTitle)
     }
 

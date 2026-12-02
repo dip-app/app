@@ -18,7 +18,8 @@ final class EventDocumentMapperTests: XCTestCase {
     func testMissingDocumentIsDistinctFromMalformedOrOtherTenant() throws {
         XCTAssertNil(try decode(nil))
         var f = fields(); f["companyId"] = "beta"; XCTAssertThrowsError(try decode(f))
-        f = fields(); f.removeValue(forKey: "venue"); XCTAssertThrowsError(try decode(f))
+        f = fields(); f.removeValue(forKey: "venue")
+        XCTAssertEqual(try XCTUnwrap(decode(f)).venue.name, "", "a missing venue is tolerated, not treated as malformed")
         f = fields(); f["startTime"] = "2033-05-18T00:00:00Z"; XCTAssertThrowsError(try decode(f))
     }
     func testOnlyTenantIDAndStartTimeAreRequired() {

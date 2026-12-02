@@ -14,30 +14,8 @@ final class NotificationSettingsUITests: XCTestCase {
     }
 
     private func openSettings(_ app: XCUIApplication) {
-        // A fresh install (the mock member has no finished tour record) opens on the onboarding tour, which covers the
-        // shell and takes its taps; skip it the way a member would before using the tab bar.
-        // Skip can land on the interests step ("Skip for now"), and the tour draws its own copy of the tab bar, so keep
-        // skipping (bounded) until the tour's title is gone.
-        XCTAssertTrue(app.buttons["home.tab.Profile"].firstMatch.waitForExistence(timeout: 20))
-        let tourTitle = app.staticTexts["onboarding.tour.title"]
-        let skipTour = app.buttons["onboarding.tour.skip"]
-        let skipInterests = app.buttons["onboarding.interests.skip"]
-        if skipTour.waitForExistence(timeout: 5) || skipInterests.exists {
-            for _ in 0..<4 where tourTitle.exists {
-                if skipInterests.exists { skipInterests.tap() } else if skipTour.exists { skipTour.tap() }
-                _ = tourTitle.waitForNonExistence(timeout: 4)
-            }
-            XCTAssertTrue(tourTitle.waitForNonExistence(timeout: 10), "the onboarding tour did not close")
-        }
-        let profile = app.buttons["home.tab.Profile"]
-        // The tour's closing reveal still holds the shell's taps for a moment after Skip disappears, so a tap can be
-        // swallowed: tap until the Profile tab is selected (bounded), then require it.
-        let selected = NSPredicate(format: "isSelected == true")
-        for _ in 0..<3 where !profile.isSelected {
-            profile.tap()
-            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: selected, object: profile)], timeout: 3)
-        }
-        XCTAssertTrue(profile.isSelected, "the Profile tab did not open")
+        app.skipOnboardingTourIfShown()
+        app.selectTab(app.buttons["home.tab.Profile"])
         let row = app.buttons["profile.notifications"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Profile has no Notifications row")
         row.tap()
