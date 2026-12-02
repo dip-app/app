@@ -7,6 +7,8 @@
  *
  *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --company <ID> --as <adminUid> [--apply]
  *        [--manifest <file.json>] [--only members,challenges,events,rsvps,past,submissions]
+ *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --company <ID> --as <adminUid> --only join
+ *        --join-uid <memberUid> --join-events <eventId,...> [--apply]
  *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --undo <manifest.json> [--apply]
  *   node --import tsx gcp/scripts/seed-demo-company.ts --project <ID> --backdate <manifest.json> [--apply]
  *
@@ -14,6 +16,12 @@
  * start, album photos during the event, comments and chat around it, point ledger entries with their source, theme
  * entries and their review) to plausible times. It writes only timestamp fields of documents listed in the manifest and
  * never touches balances or counts. Pure time rules: seed-demo-helpers.ts; the write path: seed-demo-backdate.ts.
+ *
+ * The `join` phase (never part of the default run) RSVPs one existing member of the company as going to the listed
+ * upcoming events, through setRsvpV1's code path as that member, so the events show under the member's My Events > Active
+ * Events (owner request for demo walkthroughs). It writes only the RSVP documents and the server-owned attendeeCount, never
+ * the member's users/{uid} document; full, closed or already joined events are skipped. The RSVPs are listed in the
+ * manifest, so --undo removes them and decrements the counts. Fires onRsvpChanged and calendarInviteOnRsvp for that member.
  *
  * --as names an existing admin of the company; commands run as that admin (it becomes createdBy and the audit actor),
  * and its membership is re-checked by the application code. Members' own actions (RSVPs, photos, submissions) run as
@@ -31,7 +39,8 @@
  * Requires Application Default Credentials with Firestore, Storage and Places access.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { createRequire } from "node:module";
 // firebase-admin comes from the Functions workspace (same instance the imported application code uses).
 const requireFromFunctions = createRequire(new URL("../functions/package.json", import.meta.url));
@@ -62,12 +71,17 @@ import { backfillDemoTimes } from "./seed-demo-backdate";
 import { CHALLENGES, CHALLENGE_ACTIVITY, EVENTS, MEMBERS, PAST, type DemoMember } from "./demo-content/developer-team-winter-2026";
 
 const PHASES = ["members", "challenges", "events", "rsvps", "past", "submissions"] as const;
-type Phase = (typeof PHASES)[number];
+/** Phases that run only when named in --only. */
+const OPT_IN_PHASES = ["join"] as const;
+type Phase = (typeof PHASES)[number] | (typeof OPT_IN_PHASES)[number];
 
-interface Args { project: string; company?: string; as?: string; apply: boolean; manifest?: string; undo?: string; backdate?: string; only: Phase[] }
+interface Args {
+  project: string; company?: string; as?: string; apply: boolean; manifest?: string; undo?: string; backdate?: string; only: Phase[];
+  joinUid?: string; joinEvents: string[];
+}
 
 function parseArgs(argv: string[]): Args {
-  const out: Args = { project: "", apply: false, only: [...PHASES] };
+  const out: Args = { project: "", apply: false, only: [...PHASES], joinEvents: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = () => { const v = argv[++i]; if (!v || v.startsWith("--")) throw new Error(`${arg} needs a value`); return v; };
@@ -78,11 +92,14 @@ function parseArgs(argv: string[]): Args {
     else if (arg === "--manifest") out.manifest = value();
     else if (arg === "--undo") out.undo = value();
     else if (arg === "--backdate") out.backdate = value();
-    else if (arg === "--only") out.only = value().split(",").map((p) => { if (!(PHASES as readonly string[]).includes(p)) throw new Error(`unknown phase ${p}`); return p as Phase; });
+    else if (arg === "--only") out.only = value().split(",").map((p) => { if (![...PHASES, ...OPT_IN_PHASES].includes(p as Phase)) throw new Error(`unknown phase ${p}`); return p as Phase; });
+    else if (arg === "--join-uid") out.joinUid = value();
+    else if (arg === "--join-events") out.joinEvents = value().split(",").filter(Boolean);
     else throw new Error(`unknown argument ${arg}`);
   }
   if (!out.project) throw new Error("--project is required");
   if (!out.undo && !out.backdate && (!out.company || !out.as)) throw new Error("--company and --as are required");
+  if (out.only.includes("join") && (!out.joinUid || out.joinEvents.length === 0)) throw new Error("--only join needs --join-uid and --join-events");
   return out;
 }
 
@@ -106,7 +123,7 @@ async function main() {
     project: args.project, companyId: C, actingAdmin: admin.uid, script: "gcp/scripts/seed-demo-company.ts", startedAt: new Date().toISOString(),
     created: [], storage: [], rsvps: [], points: [], notes: [],
   };
-  const save = () => { if (args.apply) writeFileSync(manifestPath, JSON.stringify(manifest, null, 1)); };
+  const save = () => { if (args.apply) { mkdirSync(dirname(manifestPath), { recursive: true }); writeFileSync(manifestPath, JSON.stringify(manifest, null, 1)); } };
   const record = (path: string) => { if (!manifest.created.includes(path)) manifest.created.push(path); };
   const company = await db.doc(`companies/${C}`).get();
   if (!company.exists) throw new Error("company missing");
@@ -250,6 +267,31 @@ async function main() {
       for (const m of chosen) await rsvp(e.id, m.slug, new Date(), false);
       let t = Date.now() - (e.chat?.length ?? 0) * 7 * 60_000;
       for (const [slug, text] of e.chat ?? []) { await message(e.id, slug, text, new Date(t)); t += 7 * 60_000; }
+      save();
+    }
+  }
+
+  // 4b. Opt-in: an existing member joins listed upcoming events (setRsvpV1 code path as that member, real clock).
+  if (phase("join")) {
+    const uid = args.joinUid!;
+    const member = await db.doc(`users/${uid}`).get();
+    if (member.get("companyId") !== C) throw new Error("--join-uid must be a member of --company");
+    console.log(`join      as ${member.get("displayName")} (${member.get("role")})`);
+    for (const eventId of args.joinEvents) {
+      const ev = await db.doc(`companies/${C}/events/${eventId}`).get();
+      if (!ev.exists) { console.log(`MISSING   event ${eventId}`); continue; }
+      const start = (ev.get("startTime") as Timestamp).toDate();
+      const label = `${start.toISOString().slice(0, 10)} "${ev.get("title")}" (${ev.get("attendeeCount")}/${ev.get("capacity")} going)`;
+      const path = `companies/${C}/events/${eventId}/rsvps/${uid}`;
+      const current = (await db.doc(path).get()).get("status");
+      if (current === "going") { console.log(`exists    join ${label}`); continue; }
+      if (ev.get("status") !== "scheduled" || start.getTime() <= Date.now()) { console.log(`closed    join ${label}`); continue; }
+      if ((ev.get("attendeeCount") as number) >= (ev.get("capacity") as number)) { console.log(`full      join ${label}`); continue; }
+      console.log(`${current ? "rejoin " : "join   "}   ${label}`);
+      if (!args.apply) continue;
+      await setRsvp(participation, { uid, emailVerified: true, signInProvider: "google.com" }, { contractVersion: 1, companyId: C, eventId, status: "going" }, () => new Date());
+      // A rejoin restores an RSVP that existed before this run, so only new RSVPs are left for --undo to remove.
+      if (!current) manifest.rsvps.push({ path, eventId, existingEvent: true });
       save();
     }
   }

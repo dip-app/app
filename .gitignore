@@ -40,3 +40,6 @@ site-dist/
 
 # Cover library staging area (fetch-pexels output; never committed)
 .covers-staging/
+
+# Seed script manifests (input for --undo; keep with the session log, never committed)
+seed-manifests/
