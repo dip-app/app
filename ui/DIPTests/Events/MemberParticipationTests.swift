@@ -72,6 +72,29 @@ import DIPCore
         repository.stop()
     }
 
+    func testMemoriesCardsGetAvatarPreviewsWithoutOpeningTheEvent() async throws {
+        let reads = ReadsStub(); reads.page = [event("yoga", attendees: 0)]
+        reads.extra = [event("kayak", startsIn: -10_000, attendees: 4), event("picnic", startsIn: -20_000, attendees: 2)]
+        let participation = ParticipationStub()
+        participation.people = (1...4).map { RsvpAttendee(userID: "u\($0)", name: "P\($0)", department: "", avatarID: "") }
+        let repository = make(reads, participation)
+        let stream = await repository.observe(); var iterator = stream.makeAsyncIterator()
+        _ = try await iterator.next()
+        participation.joined?.yield(["kayak", "picnic"])
+        var found: DIPAppSnapshot?
+        repeat { found = try await iterator.next() } while found.map { snapshot in
+            DIPEventLists(snapshot: snapshot, now: now).past.contains { $0.avatars.isEmpty }
+                || DIPEventLists(snapshot: snapshot, now: now).past.count < 2
+        } ?? false
+        let snapshot = try XCTUnwrap(found, "memories never got avatars")
+        let past = DIPEventLists(snapshot: snapshot, now: now).past
+        XCTAssertEqual(past.map(\.eventID), ["kayak", "picnic"])
+        XCTAssertEqual(past.first?.avatars, [.generatedAvatar(userID: "u1"), .generatedAvatar(userID: "u2"), .generatedAvatar(userID: "u3")])
+        XCTAssertEqual(participation.attendeeReads.sorted(), ["kayak", "picnic"], "one bounded preview read per memory, none for the empty feed event")
+        XCTAssertNil(snapshot.participants["kayak"], "the event page was never opened")
+        repository.stop()
+    }
+
     func testJoinAndLeaveCallTheServerAndShowTheAcknowledgement() async throws {
         let reads = ReadsStub(); reads.page = [event("yoga", attendees: 3)]
         let participation = ParticipationStub(); participation.count = 4
@@ -198,6 +221,7 @@ import DIPCore
     func observeMyGoingEventIDs(scope: EventReadScope) -> AsyncThrowingStream<Set<String>, Error> {
         AsyncThrowingStream { joined = $0 }
     }
-    func attendees(scope: EventReadScope, eventID: String) async throws -> [RsvpAttendee] { people }
+    var attendeeReads: [String] = []
+    func attendees(scope: EventReadScope, eventID: String) async throws -> [RsvpAttendee] { attendeeReads.append(eventID); return people }
     func stop() { stopped = true; joined?.finish() }
 }

@@ -26,7 +26,7 @@ struct MemoriesScene: DemoScene {
     var stageFill: Color { OnboardingTheme.notification }
     var accessibilityRows: [DemoAccessibilityRow] {
         [
-            DemoAccessibilityRow(systemImage: "square.grid.2x2", text: String(localized: "onboarding.memories.demo.row1", defaultValue: "My Events holds upcoming and past events", comment: "Onboarding demo text row shown at accessibility text sizes")),
+            DemoAccessibilityRow(systemImage: "ticket", text: String(localized: "onboarding.memories.demo.row1", defaultValue: "My Events holds upcoming and past events", comment: "Onboarding demo text row shown at accessibility text sizes")),
             DemoAccessibilityRow(systemImage: "clock.arrow.circlepath", text: String(localized: "onboarding.memories.demo.row2", defaultValue: "Past events keep their photo album", comment: "Onboarding demo text row shown at accessibility text sizes")),
             DemoAccessibilityRow(systemImage: "photo.badge.plus", text: String(localized: "onboarding.memories.demo.row3", defaultValue: "Add your own photos", comment: "Onboarding demo text row shown at accessibility text sizes")),
         ]
