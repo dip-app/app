@@ -159,7 +159,7 @@ struct DIPDuoRail: View {
     private func asset(_ tab: DIPHomeTab, selected: Bool) -> String {
         switch tab {
         case .home: selected ? "HeroiconsSolidHome" : "profile_HeroiconsOutlineHome"
-        case .events: selected ? "events_HeroiconsSolidSquares2X2" : "HeroiconsOutlineSquares2X2"
+        case .events: selected ? "navigation_HeroiconsSolidTicket" : "HeroiconsOutlineTicket"
         case .profile: selected ? "profile_HeroiconsSolidUserCircle" : "HeroiconsOutlineUserCircle"
         case .rewards: selected ? "navigation_HeroiconsSolidGift" : "HeroiconsOutlineGift"
         }

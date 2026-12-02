@@ -479,7 +479,7 @@ public enum DIPBadgeCount {
             switch self {
             case .home: "HeroiconsSolidHome"
             case .rewards: "HeroiconsOutlineGift"
-            case .events: "HeroiconsOutlineSquares2X2"
+            case .events: "HeroiconsOutlineTicket"
             case .profile: "HeroiconsOutlineUserCircle"
             }
         }
@@ -532,7 +532,7 @@ public enum DIPBadgeCount {
             switch tab {
             case .home: return selected ? "HeroiconsSolidHome" : "profile_HeroiconsOutlineHome"
             case .events:
-                return selected ? "events_HeroiconsSolidSquares2X2" : "HeroiconsOutlineSquares2X2"
+                return selected ? "navigation_HeroiconsSolidTicket" : "HeroiconsOutlineTicket"
             case .profile:
                 return selected ? "profile_HeroiconsSolidUserCircle" : "HeroiconsOutlineUserCircle"
             case .rewards:

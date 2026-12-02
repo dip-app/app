@@ -33,6 +33,8 @@ import DIPAccounts
     private var participants: [String: [DIPParticipant]] = [:]
     /// Up to three attendees per event for Home card avatar stacks; never shown as a full attendee list.
     private var previews: [String: [DIPParticipant]] = [:]
+    /// Events whose preview read is in flight, so overlapping passes (feed page, joined events) never read twice.
+    private var previewsLoading: Set<String> = []
     private var joinedTask: Task<Void, Never>?
     /// In-flight optimistic RSVPs by event; they override the observed joined state and count while pending.
     private var rsvpStates: [String: DIPOptimisticRSVP] = [:]
@@ -99,7 +101,8 @@ import DIPAccounts
             query = nextQuery; cursor = page.nextCursor; hasMore = cursor != nil; paginationError = nil
             records = Dictionary(uniqueKeysWithValues: page.events.map { ($0.id!, $0) })
             publish()
-            prefetchPreviews(for: page.events.compactMap(\.id), token: token)
+            // Joined events outside the feed (Memories, later Active Events) are retried here too.
+            prefetchPreviews(for: page.events.compactMap(\.id) + Array(joinedRecords.keys), token: token)
             if let detailID { selectDetail(detailID) }
         } catch {
             guard generation == token, !stopped else { return }
@@ -166,7 +169,7 @@ import DIPAccounts
         ownSlots.removeAll(); occupiedSlots.removeAll(); uploadSlots.removeAll(); landedUploads.removeAll(); albums?.stop()
         joinedTask?.cancel(); joinedTask = nil; participation?.stop()
         participationLoaded = false
-        joinedIDs.removeAll(); joinedRecords.removeAll(); participants.removeAll(); previews.removeAll()
+        joinedIDs.removeAll(); joinedRecords.removeAll(); participants.removeAll(); previews.removeAll(); previewsLoading.removeAll()
         coverImages.removeAll(); coverRequested.removeAll()
         reads.invalidate(); records.removeAll(); cursor = nil; hasMore = false
         fail(EventReadFailure.unauthenticated)
@@ -291,26 +294,40 @@ import DIPAccounts
         }
     }
 
-    /// Joined events not in the current feed page (e.g. already finished) are fetched by ID.
+    /// Joined events not in the current feed page (e.g. already finished) are fetched by ID, four reads in
+    /// flight at a time. Their avatar previews then load in the same bounded pass as feed cards, so the
+    /// My Events cards (Active Events and Memories) show avatars without the event page being opened first.
     private func loadJoinedDetails() async {
-        for id in joinedIDs where records[id] == nil && joinedRecords[id] == nil {
+        let missing = joinedIDs.filter { records[$0] == nil && joinedRecords[$0] == nil }.sorted()
+        var index = 0
+        while index < missing.count {
             guard !stopped else { return }
-            if let event = try? await reads.detail(id), joinedIDs.contains(id), !stopped { joinedRecords[id] = event }
+            let batch = missing[index..<min(index + 4, missing.count)]
+            index += 4
+            let fetches = batch.map { id in (id, Task { @MainActor [reads] in try? await reads.detail(id) }) }
+            for (id, task) in fetches {
+                if let event = await task.value, joinedIDs.contains(id), !stopped { joinedRecords[id] = event }
+            }
         }
+        guard !stopped else { return }
         publish()
+        prefetchPreviews(for: Array(joinedIDs), token: generation)
     }
 
-    /// Card avatar stacks must not wait for an event to be opened: after each feed page, read up to
-    /// three going attendees for events that have attendees and no cached list. Bounded (4 reads in
-    /// flight, one pass per page), cached in `participants`, and it never blocks the feed. Until a
-    /// preview arrives the card shows only its count chip; a failed preview is simply retried with the
-    /// next feed refresh.
+    /// Card avatar stacks must not wait for an event to be opened: after each feed page and each joined
+    /// events update, read up to three going attendees for events that have attendees and no cached list.
+    /// Bounded (4 reads in flight, one pass per call), cached in `previews`, and it never blocks the feed.
+    /// Until a preview arrives the card shows only its count chip; a failed preview is simply retried with
+    /// the next feed refresh.
     private func prefetchPreviews(for ids: [String], token: UUID) {
         guard let participation, !stopped else { return }
+        var seen: Set<String> = []
         let wanted = ids.filter { id in
-            participants[id] == nil && previews[id] == nil && (records[id]?.attendeeCount ?? 0) > 0
+            seen.insert(id).inserted && participants[id] == nil && previews[id] == nil && !previewsLoading.contains(id)
+                && ((records[id] ?? joinedRecords[id])?.attendeeCount ?? 0) > 0
         }
         guard !wanted.isEmpty else { return }
+        previewsLoading.formUnion(wanted)
         let scope = reads.scope
         Task { [weak self] in
             var index = 0
@@ -324,7 +341,10 @@ import DIPAccounts
                 }
                 var results: [(String, [RsvpAttendee])] = []
                 for (id, task) in reads { if let people = await task.value { results.append((id, people)) } }
-                guard let self, self.generation == token, !self.stopped else { return }
+                guard let self else { return }
+                self.previewsLoading.subtract(batch)
+                // A newer refresh (or sign-out) superseded this pass: release the rest so the next pass reads them.
+                guard self.generation == token, !self.stopped else { self.previewsLoading.subtract(wanted); return }
                 for (id, people) in results where self.previews[id] == nil {
                     self.previews[id] = people.map {
                         DIPParticipant(id: $0.userID, name: $0.name, department: $0.department,
