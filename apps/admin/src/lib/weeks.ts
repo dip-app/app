@@ -6,11 +6,9 @@
 
 import { intlLocale, t } from "./i18n";
 
-export const THEME_TIME_ZONE = "America/New_York";
+const THEME_TIME_ZONE = "America/New_York";
 /** The zone name to show; follows the current language. */
 export const themeTimeZoneLabel = (): string => t("challenges.weeks.easternTime");
-/** Stays English; use themeTimeZoneLabel() for display. */
-export const THEME_TIME_ZONE_LABEL = "Eastern Time";
 
 const DAY_MS = 86_400_000;
 
@@ -64,7 +62,7 @@ export function addDays(date: CivilDate, days: number): CivilDate {
 }
 
 /** 0 = Sunday ... 6 = Saturday. */
-export function weekday(date: CivilDate): number {
+function weekday(date: CivilDate): number {
   return new Date(parseCivil(date)).getUTCDay();
 }
 

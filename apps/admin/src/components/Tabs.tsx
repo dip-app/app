@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 
-export interface TabItem { id: string; label: string; count?: number | string }
+interface TabItem { id: string; label: string; count?: number | string }
 
 /** Props for the panel that a tab set controls (`id` and `aria-labelledby` point at the selected tab). */
 export function tabPanelProps(idBase: string, selected: string) {

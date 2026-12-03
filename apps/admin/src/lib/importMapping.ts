@@ -10,7 +10,7 @@ import type { KeyValueStore } from "./api";
 
 export type Target = ImportField | "skip";
 
-export const REQUIRED_FIELDS: readonly ImportField[] = ["email"];
+const REQUIRED_FIELDS: readonly ImportField[] = ["email"];
 
 const HEADER_ALIASES: Record<string, ImportField> = {
   email: "email", emailaddress: "email", workemail: "email", mail: "email", emailid: "email", companyemail: "email",
@@ -31,12 +31,12 @@ const RETIRED_ALIASES: Record<string, RetiredImportField> = {
   startdate: "startDate", start: "startDate", hiredate: "startDate", datehired: "startDate", joindate: "startDate", datejoined: "startDate",
 };
 
-export const normHeader = (value: string) => value.toLowerCase().replace(/[^a-z]/g, "");
+const normHeader = (value: string) => value.toLowerCase().replace(/[^a-z]/g, "");
 /** Key for remembering a header: its trimmed lower-case text, so non-Latin headers are kept too. */
 const headerKey = (value: string) => value.trim().toLowerCase();
 
 /** The best guess for one header; the first column that claims a field wins in `suggestMapping`. */
-export function suggestTarget(header: string): Target {
+function suggestTarget(header: string): Target {
   return HEADER_ALIASES[normHeader(header)] ?? "skip";
 }
 

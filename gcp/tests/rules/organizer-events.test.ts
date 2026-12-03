@@ -1,5 +1,4 @@
 import { before, after, test } from "node:test";
-import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { Timestamp } from "firebase/firestore";

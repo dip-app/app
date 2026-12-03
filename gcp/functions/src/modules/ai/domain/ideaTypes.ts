@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { DipbotIdea } from "../../../generated/models";
 import type { CatalogTag } from "../application/ports";
 import { THEME_KEYS } from "../../suggestions/domain/catalog";
 import type { CompanySignals, CompanySummary } from "../../suggestions/domain/signals";
@@ -39,7 +38,7 @@ export const IDEA_LIMITS = {
   whyMax: 96,
 } as const;
 
-export const IDEA_TOOL_NAMES = [
+const IDEA_TOOL_NAMES = [
   "getPastEvents", "getTagUsage", "getUpcomingCalendar", "getAttendanceTrends", "getIdeaCatalog", "getAvailableCoverLabels",
 ] as const;
 export type IdeaToolName = (typeof IDEA_TOOL_NAMES)[number];
@@ -95,14 +94,5 @@ export function modelIdeasSchema(catalogTagIds: readonly string[], consideration
   }).strict();
   return z.object({ ideas: z.array(idea).describe("5 ideas (4 to 6) across at least 3 themes.") }).strict();
 }
-export type ModelIdeas = z.infer<ReturnType<typeof modelIdeasSchema>>;
+type ModelIdeas = z.infer<ReturnType<typeof modelIdeasSchema>>;
 export type ModelIdea = ModelIdeas["ideas"][number];
-
-/** What a run produced, before the cache write. `ideas` are final contract objects. */
-export interface IdeaRunResult {
-  ideas: DipbotIdea[];
-  /** Tool names in call order (audit and logs; never arguments or results). */
-  tools: IdeaToolName[];
-  /** True when the model produced at least one idea that survived validation (charge only then). */
-  answered: boolean;
-}

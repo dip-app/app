@@ -4,7 +4,7 @@ import type { DynamicCoverCatalog, DynamicCoverDoc, DynamicCoverWriter, Processe
 import { dynamicStoragePaths, isDynamicCoverKey, toIndexEntry } from "../domain/dynamicCovers";
 import { toDate, type BucketLike, type FirestoreLike, type SnapshotLike } from "./firestoreTypes";
 
-export const DYNAMIC_COVERS_COLLECTION = "coverLibraryDynamic";
+const DYNAMIC_COVERS_COLLECTION = "coverLibraryDynamic";
 const LIST_LIMIT = 300;
 const LIST_TTL_MS = 5 * 60_000;
 const KEY_POSITIVE_TTL_MS = 10 * 60_000;
@@ -15,7 +15,7 @@ const CACHE_CONTROL = "public, max-age=604800";
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every(x => typeof x === "string");
 
 /** Reads a stored document defensively; null when it is not a usable dynamic cover document. */
-export function docFromSnapshot(snap: SnapshotLike): DynamicCoverDoc | null {
+function docFromSnapshot(snap: SnapshotLike): DynamicCoverDoc | null {
   const d = snap.data();
   if (!snap.exists || !d || !isDynamicCoverKey(d.key) || d.key !== snap.id) return null;
   if (d.status !== "active" && d.status !== "removed") return null;

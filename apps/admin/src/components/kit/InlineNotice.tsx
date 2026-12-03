@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { type UserErrorOptions, userError } from "@/lib/userError";
 import { Button } from "./Button";
 
-export type NoticeTone = "info" | "success" | "warn" | "error";
+type NoticeTone = "info" | "success" | "warn" | "error";
 
 /** The error mark: a circle with an exclamation point. Decorative; the words carry the meaning. */
 export function ErrorIcon({ size = 16 }: { size?: number }) {

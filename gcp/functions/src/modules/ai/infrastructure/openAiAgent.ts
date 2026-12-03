@@ -7,7 +7,7 @@ import { IDEAS_TEMPERATURE, type Effort } from "./aiConfig";
 import type { RequestOptionsLike } from "./openaiLlm";
 
 /** One output item of a Responses API result, as far as this adapter reads it. */
-export interface AgentOutputItem { type: string; id?: string; name?: string; call_id?: string; arguments?: string; content?: ReadonlyArray<{ type: string }> }
+interface AgentOutputItem { type: string; id?: string; name?: string; call_id?: string; arguments?: string; content?: ReadonlyArray<{ type: string }> }
 
 /** The slice of a Responses API result this adapter reads. */
 export interface AgentResponseLike {
@@ -25,7 +25,7 @@ export interface AgentResponseLike {
 }
 
 /** Minimal structural client: only what we call, so tests can stub it without the network. */
-export interface OpenAiAgentClientLike {
+interface OpenAiAgentClientLike {
   responses: { parse(params: Record<string, unknown>, options?: RequestOptionsLike): Promise<AgentResponseLike> };
 }
 

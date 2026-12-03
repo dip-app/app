@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  *   token = base64url(JSON {v:1,c,w,i,e}) + "." + base64url(HMAC-SHA256(key, "suggest-link:v1." + payloadPart))
  * The key is the existing EMAIL_UNSUBSCRIBE_KEY, separated by the purpose label. Links stay valid for 30 days.
  */
-export const SUGGESTION_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
+const SUGGESTION_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 const MIN_KEY_BYTES = 32;
 const MAX_TOKEN_LENGTH = 512;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;

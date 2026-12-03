@@ -33,7 +33,7 @@ const RECORD_RETENTION_MS = 24 * 3_600_000;
 const DECISION_TIMEOUT_MS = 20_000;
 
 /** Strict schema of pickEventCoverV1 (contract PickEventCoverRequest). */
-export const PickCoverRequestSchema = z.strictObject({
+const PickCoverRequestSchema = z.strictObject({
   contractVersion: z.literal(1),
   companyId: z.string().regex(ID_PATTERN),
   requestId: z.string().regex(UUID_PATTERN),
@@ -115,10 +115,10 @@ export interface PickCoverResult {
   live?: LiveSummary;
 }
 
-export const TOP_LEXICAL_RANKS = 5;
+const TOP_LEXICAL_RANKS = 5;
 
 /** Event data as the model sees it: title, a bounded description excerpt and the themes. Data, never instructions. */
-export function coverState(query: CoverQuery): string {
+function coverState(query: CoverQuery): string {
   return `${block("event", {
     title: query.title,
     description: (query.description ?? "").slice(0, DESCRIPTION_CHARS),

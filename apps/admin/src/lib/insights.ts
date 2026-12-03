@@ -32,7 +32,7 @@ export function niceMax(value: number): number {
   return 10 * magnitude;
 }
 
-export interface ChartBar { x: number; y: number; width: number; height: number; day: InsightsDay }
+interface ChartBar { x: number; y: number; width: number; height: number; day: InsightsDay }
 export interface ChartModel {
   width: number; height: number; plotTop: number; plotBottom: number; plotLeft: number; plotRight: number;
   max: number; ticks: { value: number; y: number }[];

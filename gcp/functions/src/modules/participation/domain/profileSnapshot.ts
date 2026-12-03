@@ -7,9 +7,9 @@ export interface ProfileSnapshot {
   userJobTitle: string;
 }
 
-export const SNAPSHOT_KEYS = ["userName", "userAvatarId", "userDepartment", "userJobTitle"] as const;
+const SNAPSHOT_KEYS = ["userName", "userAvatarId", "userDepartment", "userJobTitle"] as const;
 /** RSVPs of events that ended within this many days (or have not ended) are refreshed. */
-export const REFRESH_WINDOW_DAYS = 30;
+const REFRESH_WINDOW_DAYS = 30;
 export const MAX_EVENTS_PER_REFRESH = 500;
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -38,7 +38,7 @@ export function snapshotPatch(rsvp: Record<string, unknown>, snapshot: ProfileSn
   return Object.keys(patch).length > 0 ? patch : null;
 }
 
-export function refreshCutoff(now: Date): Date {
+function refreshCutoff(now: Date): Date {
   return new Date(now.getTime() - REFRESH_WINDOW_DAYS * 86_400_000);
 }
 

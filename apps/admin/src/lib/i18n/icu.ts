@@ -4,7 +4,7 @@
 
 export type MessageVars = Readonly<Record<string, string | number>>;
 
-export type Node =
+type Node =
   | { kind: "text"; value: string }
   | { kind: "arg"; name: string }
   | { kind: "plural"; name: string; options: Record<string, Node[]> }
@@ -14,7 +14,7 @@ export type Node =
 const cache = new Map<string, Node[]>();
 
 /** Parses a message; throws on unbalanced braces or a plural/select without `other`. */
-export function parse(message: string): Node[] {
+function parse(message: string): Node[] {
   const hit = cache.get(message);
   if (hit) return hit;
   const [nodes, end] = parseNodes(message, 0, false);
@@ -78,7 +78,7 @@ function rules(locale: string): Intl.PluralRules {
   return r;
 }
 
-export function formatNumberIn(locale: string, n: number): string {
+function formatNumberIn(locale: string, n: number): string {
   let f = numberFormats.get(locale);
   if (!f) { f = new Intl.NumberFormat(locale); numberFormats.set(locale, f); }
   return f.format(n);

@@ -6,7 +6,7 @@ import { intlTag, type Locale } from "./locale";
  * `as const` and types the Spanish one `Record<keyof typeof en, string>`, so tsc fails on a missing Spanish key and
  * `checkCatalogs` (unit tests and `npm run check:backend-i18n`) fails on empty, unparsable or mismatched messages.
  */
-export type Catalog<K extends string> = Readonly<Record<K, string>>;
+type Catalog<K extends string> = Readonly<Record<K, string>>;
 export type Catalogs<K extends string> = Readonly<Record<Locale, Catalog<K>>>;
 
 export type Translate<K extends string> = (locale: Locale, key: K, vars?: MessageVars) => string;

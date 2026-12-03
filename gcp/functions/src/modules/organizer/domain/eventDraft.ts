@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import type { CreateEventRequest, EventDraft, UpdateEventRequest, Venue } from "../../../generated/models";
+import type { EventDraft, Venue } from "../../../generated/models";
 import { isApprovedCoverURL, LEGACY_COVER_URLS } from "../../covers/domain/coverCatalog";
 import { isDynamicCoverURL } from "../../covers/domain/dynamicCovers";
 import { OrganizerError } from "./errors";
 import { EVENT_POINTS, inPointsRange } from "./eventPoints";
 
-export const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RFC3339_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
 
@@ -147,8 +147,8 @@ function companyIdOf(record: Record_): string {
 
 /** `suggestedPoints`: a Dipbot draft's suggested points (10 to 100, steps of 5), passed through by the portal. */
 export interface ParsedCreate { companyId: string; requestId: string; event: ParsedDraft; suggestedPoints?: number }
-export type EventStatus = "scheduled" | "cancelled" | "completed";
-export const EVENT_STATUSES: readonly EventStatus[] = ["scheduled", "cancelled", "completed"];
+type EventStatus = "scheduled" | "cancelled" | "completed";
+const EVENT_STATUSES: readonly EventStatus[] = ["scheduled", "cancelled", "completed"];
 /** `points`: absent keeps the current points, a number is an organizer override, null hands points back to Dipbot. */
 export interface ParsedUpdate { companyId: string; eventId: string; expectedRevision: number; event: ParsedDraft; status: EventStatus; statusReason?: string; points?: number | null }
 
@@ -213,4 +213,3 @@ export function draftHash(draft: ParsedDraft): string {
   return createHash("sha256").update(canonical).digest("hex");
 }
 
-export type { CreateEventRequest, UpdateEventRequest };

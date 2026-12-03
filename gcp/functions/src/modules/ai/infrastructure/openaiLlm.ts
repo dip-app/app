@@ -20,7 +20,7 @@ export interface ParsedResponseLike {
   } | null;
 }
 
-export interface ModerationLike {
+interface ModerationLike {
   results: ReadonlyArray<{ flagged: boolean; categories: Record<string, boolean | null | undefined> }>;
 }
 

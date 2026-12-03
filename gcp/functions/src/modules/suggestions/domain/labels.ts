@@ -3,7 +3,7 @@ import type { DataLevel } from "./signals";
 export type FitLabel = "perfect" | "great" | "good";
 
 /** Composite thresholds for the friendly fit labels (never shown as percentages). */
-export const FIT_THRESHOLDS = { perfect: 0.78, great: 0.66, good: 0.55 } as const;
+const FIT_THRESHOLDS = { perfect: 0.78, great: 0.66, good: 0.55 } as const;
 
 export const FIT_LABEL_TEXT: Readonly<Record<FitLabel, string>> = {
   perfect: "Perfect fit", great: "Great choice", good: "Good match",

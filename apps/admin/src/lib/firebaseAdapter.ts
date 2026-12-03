@@ -101,7 +101,7 @@ function scalarParams(value: unknown): Record<string, string | number> | undefin
 }
 
 /** English keeps the server's exact message; other languages use the catalog text for the key when there is one. */
-export function localizedMessage(serverMessage: string, messageKey: string | undefined, params: Record<string, string | number> | undefined): string {
+function localizedMessage(serverMessage: string, messageKey: string | undefined, params: Record<string, string | number> | undefined): string {
   if (!messageKey || getLocale() === "en" || !hasMessage(messageKey)) return serverMessage;
   return t(messageKey, params ?? {});
 }
@@ -138,7 +138,7 @@ export function themeFromDoc(id: string, data: DocumentData): WeeklyTheme {
 }
 
 /** Maps an `events` document (Firestore Timestamps) to the portal's event shape (ISO strings). */
-export function eventFromDoc(id: string, data: DocumentData): AdminEvent {
+function eventFromDoc(id: string, data: DocumentData): AdminEvent {
   const venue = (data.venue ?? {}) as Record<string, unknown>;
   return {
     id,

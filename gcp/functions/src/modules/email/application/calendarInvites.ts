@@ -17,7 +17,7 @@ export interface CalendarInviteDeps extends ChannelDeps {
 }
 
 /** Going members handled per event update (a bound on one trigger run; larger events are truncated). */
-export const MAX_GOING_FANOUT = 500;
+const MAX_GOING_FANOUT = 500;
 const FANOUT_PARALLELISM = 10;
 const RETAIN_AFTER_END_MS = 30 * 24 * 60 * 60 * 1000;
 

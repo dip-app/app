@@ -15,7 +15,7 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{1,512}$/;
 
 /** Strict schema of setCompanyOfficeV1 (contract SetCompanyOfficeRequest): the client sends the picked place, the server resolves it. */
-export const SetCompanyOfficeRequestSchema = z.strictObject({
+const SetCompanyOfficeRequestSchema = z.strictObject({
   contractVersion: z.literal(1),
   companyId: z.string().regex(ID_PATTERN),
   placeId: z.string().regex(PLACE_ID_PATTERN),

@@ -1,7 +1,7 @@
 import { normalizeGooglePhotoUrl } from "../domain/photoUrl";
 
 /** Firebase Auth getUsers accepts at most 100 identifiers per call. */
-export const AUTH_BATCH_SIZE = 100;
+const AUTH_BATCH_SIZE = 100;
 
 export interface PhotoBackfillPorts {
   /** One page of a company's members: uid and the stored photoURL ("" when none). Ordered by uid; `after` is the last uid of the previous page. */

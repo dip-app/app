@@ -7,14 +7,14 @@ import { outputCeiling } from "../domain/pricing";
  * module, so swapping a model is an environment change, not a code change.
  */
 export type Effort = "minimal" | "low" | "medium" | "high" | "xhigh";
-export type DecisionProvider = "jev" | "openai-mini";
+type DecisionProvider = "jev" | "openai-mini";
 
 /**
  * `effort` is sent only to reasoning models and `temperature` only to non-reasoning models (each family rejects the
  * other parameter); `maxOutputTokens` follows the model family (domain/pricing.ts, outputCeiling).
  */
-export interface GenerateConfig { provider: "openai"; model: string; effort: Effort; temperature: number; maxOutputTokens: number }
-export interface DecisionStepConfig {
+interface GenerateConfig { provider: "openai"; model: string; effort: Effort; temperature: number; maxOutputTokens: number }
+interface DecisionStepConfig {
   /** "jev" (default) uses Jev whenever JEV_API_KEY holds a real value; "openai-mini" forces the OpenAI model. */
   provider: DecisionProvider;
   /** OpenAI model used when the provider is "openai-mini", when Jev has no key, and when a Jev call fails. */
@@ -51,17 +51,17 @@ export interface AiConfig {
  */
 export const DEFAULT_GENERATE_MODEL = "gpt-4o-mini";
 export const DEFAULT_DECISION_MODEL = "gpt-4o-mini";
-export const DEFAULT_JEV_MODEL = "jev-latest";
+const DEFAULT_JEV_MODEL = "jev-latest";
 /** Event points (owner decision, November 30, 2026): gpt-6-luna, the best-judged and cheapest model of the Dipbot comparison. */
-export const DEFAULT_EVENT_POINTS_MODEL = "gpt-6-luna";
+const DEFAULT_EVENT_POINTS_MODEL = "gpt-6-luna";
 /** Low temperatures: a little variety for drafting, none for typed decisions. */
-export const GENERATE_TEMPERATURE = 0.3;
-export const DECISION_TEMPERATURE = 0;
+const GENERATE_TEMPERATURE = 0.3;
+const DECISION_TEMPERATURE = 0;
 /** Some variety for daily ideas (non-reasoning models only). */
 export const IDEAS_TEMPERATURE = 0.4;
 
 /** Model ids verified on November 17, 2026 (documentation only; nothing validates against this list). */
-export const KNOWN_MODELS = {
+const KNOWN_MODELS = {
   openai: [
     "gpt-4o-mini", "gpt-4.1-mini", "gpt-5-nano", "gpt-5-mini", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna", "gpt-6-sol", "gpt-5.6-sol", "gpt-5.6-terra",
     "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "omni-moderation-latest",

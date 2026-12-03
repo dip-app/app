@@ -3,7 +3,7 @@ import { isRole, type Role } from "./permissions";
 type Doc = Record<string, unknown>;
 
 export type MemberStatus = "invited" | "active" | "deactivated";
-export const DEFAULT_TRAVEL_RADIUS_MILES = 20;
+const DEFAULT_TRAVEL_RADIUS_MILES = 20;
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
@@ -51,7 +51,7 @@ export function matchesFilter(summary: MemberSummary, filter: MemberFilter): boo
 }
 
 /** Self-set profile fields cleared by resetMemberProfileV1 (identity, role, org attributes, friends and points stay). */
-export const RESET_VALUES: Readonly<Record<string, unknown>> = {
+const RESET_VALUES: Readonly<Record<string, unknown>> = {
   photoURL: "", avatarId: "", city: "", interestTagIds: [], travelRadiusMiles: DEFAULT_TRAVEL_RADIUS_MILES, availability: [], favoritePhotoIds: [],
 };
 

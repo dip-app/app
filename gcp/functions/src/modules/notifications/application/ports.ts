@@ -75,7 +75,7 @@ export interface SubscriptionStore {
     decide: (state: { rsvpStatus: string | null; subscriptionLevel: SubscriptionLevel | null; subscriptionUpdatedAt: Date | null }) => "create-default" | "delete" | "keep"): Promise<"create-default" | "delete" | "keep">;
 }
 
-export interface StoredDevice { tokenHash: string; updatedAt: Date | null }
+interface StoredDevice { tokenHash: string; updatedAt: Date | null }
 
 export interface DeviceRegistryTransaction {
   getMember(uid: string): Promise<{ companyId: string; role: string; status?: string } | null>;

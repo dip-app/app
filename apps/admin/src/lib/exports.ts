@@ -2,7 +2,7 @@ import type { Attendee, AuditEntry, Member, RosterRow, Team } from "./adminTypes
 import { auditAction } from "./auditLabels";
 import { toCsv } from "./csv";
 
-export const attendanceLabel = (checkedIn: boolean, eventEnded: boolean) => (checkedIn ? "Checked in" : eventEnded ? "No-show" : "Not checked in");
+const attendanceLabel = (checkedIn: boolean, eventEnded: boolean) => (checkedIn ? "Checked in" : eventEnded ? "No-show" : "Not checked in");
 
 export function attendeesCsv(eventTitle: string, rows: Attendee[], eventEnded: boolean): string {
   return toCsv([

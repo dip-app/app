@@ -20,7 +20,7 @@ export interface CacheEntry<T> {
 }
 
 /** Reads closer together than this share one request (several sections of a page reading the same thing). */
-export const DEDUPE_MS = 4000;
+const DEDUPE_MS = 4000;
 /** At most this many entries are kept; the oldest go first. */
 const MAX_ENTRIES = 200;
 
@@ -120,7 +120,7 @@ export function resetCache(): void {
 }
 
 /** Method names that change data (same list the mock failure helper uses). */
-export const WRITE_METHOD = /^(create|update|set|save|record|approve|reject|apply|generate|add|remove|revoke|resend|reinvite|invite|deactivate|reactivate|reset|backfill|adjust|pick|cancel|delete|subscribe|unsubscribe|send|triage|import|suggest|eventIdeaSuggestions|dipbot)/;
+const WRITE_METHOD = /^(create|update|set|save|record|approve|reject|apply|generate|add|remove|revoke|resend|reinvite|invite|deactivate|reactivate|reset|backfill|adjust|pick|cancel|delete|subscribe|unsubscribe|send|triage|import|suggest|eventIdeaSuggestions|dipbot)/;
 
 /** Wraps an api so that every successful write marks the cache stale. Reads pass through untouched. */
 export function staleOnWrite<A extends object>(api: A): A {

@@ -133,7 +133,7 @@ export const ERROR_MESSAGES = {
   "errors.placesUnavailable": "Place search is unavailable right now. Try again later.",
 } as const;
 
-export type ErrorMessageKey = keyof typeof ERROR_MESSAGES;
+type ErrorMessageKey = keyof typeof ERROR_MESSAGES;
 
 export interface ErrorMessageDetails {
   messageKey: string;

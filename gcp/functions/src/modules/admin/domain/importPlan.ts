@@ -11,8 +11,8 @@ export const IMPORT_MAX_ERRORS = 1000;
 
 type Doc = Record<string, unknown>;
 
-export type RowAction = "create" | "update" | "unchanged" | "invalid";
-export type RowTarget = "member" | "roster" | "none";
+type RowAction = "create" | "update" | "unchanged" | "invalid";
+type RowTarget = "member" | "roster" | "none";
 
 export interface PlannedRow {
   rowNumber: number;

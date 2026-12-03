@@ -8,14 +8,14 @@ import { isOutboxCategory, type OutboxCategory } from "./categories";
  * least 32 bytes. Links stay valid for 365 days: mail is kept far longer than the outbox, and one-click unsubscribe must keep working.
  */
 
-export const UNSUBSCRIBE_TOKEN_TTL_SECONDS = 365 * 24 * 60 * 60;
+const UNSUBSCRIBE_TOKEN_TTL_SECONDS = 365 * 24 * 60 * 60;
 export const MIN_KEY_BYTES = 32;
 const VERSION = "v1";
 const UID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 /** Upper bound on accepted input so a hostile path cannot make us hash megabytes. */
 export const MAX_TOKEN_LENGTH = 512;
 
-export interface UnsubscribeClaims { uid: string; category: OutboxCategory; expiresAt: number }
+interface UnsubscribeClaims { uid: string; category: OutboxCategory; expiresAt: number }
 
 export type VerifyResult =
   | { ok: true; claims: UnsubscribeClaims }

@@ -5,12 +5,12 @@
  * SplitMix64 finaliser, then figure (3), mood (3) and palette (6) taken as successive mixed-radix digits.
  * Keep the order of the lists below identical to the Swift enums; the unit test pins pairs computed from the Swift code.
  */
-export const FIGURES = ["round", "square", "pill"] as const;
-export const MOODS = ["happy", "calm", "wink"] as const;
-export const PALETTES = ["periwinkle", "yellow", "pink", "orchid", "grey", "white"] as const;
+const FIGURES = ["round", "square", "pill"] as const;
+const MOODS = ["happy", "calm", "wink"] as const;
+const PALETTES = ["periwinkle", "yellow", "pink", "orchid", "grey", "white"] as const;
 
-export type Figure = (typeof FIGURES)[number];
-export type Mood = (typeof MOODS)[number];
+type Figure = (typeof FIGURES)[number];
+type Mood = (typeof MOODS)[number];
 export type Palette = (typeof PALETTES)[number];
 export interface GeneratedAvatar { figure: Figure; mood: Mood; palette: Palette }
 

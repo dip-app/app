@@ -7,7 +7,7 @@ import { useState } from "react";
 import { asset } from "@/lib/asset";
 import { CREW_INK, PALETTE_FILL, generatedAvatarFor, type GeneratedAvatar } from "@/lib/generatedAvatar";
 
-export function initials(name: string): string {
+function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
 }
 
@@ -44,7 +44,7 @@ export function photoSrc(photoURL: string | undefined, px = 96): string | null {
  * the figure 82 wide and pushed down 16. `pill` is a capsule in a square frame, so it draws as a circle, as in the app.
  * The round clip comes from the `.avatar` styles (border-radius with overflow hidden).
  */
-export function CrewFace({ avatar, size }: { avatar: GeneratedAvatar; size: number }) {
+function CrewFace({ avatar, size }: { avatar: GeneratedAvatar; size: number }) {
   const { figure, mood, palette } = avatar;
   const fill = PALETTE_FILL[palette];
   const eyeY = 55.52, mouthY = 70.64, eye = 4.86;

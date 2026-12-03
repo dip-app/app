@@ -7,7 +7,6 @@ import type { SubscriptionLevel } from "./subscription";
 /** Firestore path of the member's preference document (client-owned, rules-validated). */
 export const PREFERENCES_COLLECTION = "settings";
 export const PREFERENCES_DOC_ID = "notifications";
-export const preferencesPath = (uid: string) => `users/${uid}/${PREFERENCES_COLLECTION}/${PREFERENCES_DOC_ID}`;
 
 /** Fully resolved switches: every category of every channel; categories a channel does not offer are false. */
 export type ResolvedPreferences = Readonly<Record<NotificationChannel, Readonly<Record<NotificationCategory, boolean>>>>;
@@ -38,7 +37,7 @@ export function resolvePreferences(stored: unknown): ResolvedPreferences {
 
 export const DEFAULT_RESOLVED_PREFERENCES: ResolvedPreferences = resolvePreferences(undefined);
 
-export type DeliveryBlock = "category_off" | "event_level" | "no_destination";
+type DeliveryBlock = "category_off" | "event_level" | "no_destination";
 export type DeliveryDecision = { deliver: true } | { deliver: false; reason: DeliveryBlock };
 
 export interface DeliveryCandidate {
@@ -69,9 +68,4 @@ export function evaluateDelivery(candidate: DeliveryCandidate): DeliveryDecision
   }
   if (!candidate.hasDestination) return { deliver: false, reason: "no_destination" };
   return { deliver: true };
-}
-
-/** Convenience for fan-outs that already know the level and destination: is the category switch on? */
-export function categoryEnabled(preferences: ResolvedPreferences, channel: NotificationChannel, kind: NotificationKind): boolean {
-  return preferences[channel][NOTIFICATION_KINDS[kind].category];
 }

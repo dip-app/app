@@ -34,7 +34,7 @@ const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filt
 const roleOf = (value: unknown): Role => (value === "admin" || value === "organizer" ? value : "member");
 
 /** AdminMemberSummary (listMembersV1 / getMemberV1) -> portal Member. `pointsBalance` is present for admins only. */
-export function memberFromSummary(d: DocumentData): Member {
+function memberFromSummary(d: DocumentData): Member {
   return {
     id: str(d.userId), email: str(d.email), displayName: str(d.displayName), role: roleOf(d.role), teamIds: strings(d.teamIds),
     workLocation: str(d.workLocation), department: str(d.department), jobTitle: str(d.jobTitle),
@@ -45,7 +45,7 @@ export function memberFromSummary(d: DocumentData): Member {
 }
 
 /** A roster entry (listRosterV1 `RosterEntry`, or the raw document). Claimed entries show their member's status. */
-export function rosterFromDoc(id: string, d: DocumentData): RosterRow {
+function rosterFromDoc(id: string, d: DocumentData): RosterRow {
   const claimed = d.status === "claimed";
   return {
     entryId: id, email: str(d.email), displayName: str(d.displayName), role: roleOf(d.role), teamIds: strings(d.teamIds), workLocation: str(d.workLocation),
@@ -78,7 +78,7 @@ function usageFromWire(value: unknown): AiUsage {
 }
 const DEFAULT_CREDIT_COST = { suggest: 1, generate: 10, regenerate: 10, weeklyEmail: 3, coverPick: 1, venueSearch: 1 };
 /** The credits block of a response; a missing or malformed one reads as zero credits left (the paid buttons stay off). */
-export function creditsFromWire(value: unknown): AiCredits {
+function creditsFromWire(value: unknown): AiCredits {
   const c = obj(value);
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0);
   const cost = obj(c.creditCost);
@@ -89,7 +89,7 @@ export function creditsFromWire(value: unknown): AiCredits {
   };
 }
 /** GetEventIdeaContextResponse -> EventIdeaContext. */
-export function ideaContextFromWire(d: DocumentData): EventIdeaContext {
+function ideaContextFromWire(d: DocumentData): EventIdeaContext {
   const theme = d.currentTheme ? obj(d.currentTheme) : null;
   return {
     enabled: d.enabled === true, interestDataAvailable: d.interestDataAvailable === true,
@@ -104,7 +104,7 @@ export function ideaContextFromWire(d: DocumentData): EventIdeaContext {
 const SUGGEST_QUESTIONS: readonly string[] = ["interest", "goal", "groupSize", "setting", "budget", "timing"];
 const SUGGEST_PROVIDERS: readonly string[] = ["jev", "openai", "heuristic", "none"];
 /** GetEventIdeaSuggestionsResponse -> EventIdeaSuggestions; malformed entries are dropped (no suggestion). */
-export function suggestionsFromWire(d: DocumentData): EventIdeaSuggestions {
+function suggestionsFromWire(d: DocumentData): EventIdeaSuggestions {
   const provider = (SUGGEST_PROVIDERS.includes(str(d.provider)) ? str(d.provider) : "none") as AiSuggestionProvider;
   const suggestions = list(d.suggestions)
     .filter((s) => SUGGEST_QUESTIONS.includes(str(s.question)) && str(s.value) && typeof s.probability === "number" && s.probability >= 0 && s.probability <= 1)
@@ -128,7 +128,7 @@ const IDEA_GOALS: readonly string[] = ["team_bonding", "wellness", "learning", "
 const IDEA_SETTINGS: readonly string[] = ["indoors", "outdoors", "offsite"];
 const IDEA_TIMINGS: readonly string[] = ["weekday_lunch", "after_work", "weekend"];
 /** One DipbotIdea; null when anything the card needs is missing or malformed (that idea is dropped, the rest still show). */
-export function dipbotIdeaFromWire(value: unknown): DipbotIdea | null {
+function dipbotIdeaFromWire(value: unknown): DipbotIdea | null {
   const d = obj(value);
   const c = obj(d.choices);
   const draft = obj(d.draft);
@@ -153,7 +153,7 @@ export function dipbotIdeaFromWire(value: unknown): DipbotIdea | null {
   };
 }
 /** GetDipbotIdeasResponse -> DipbotIdeas; malformed ideas are dropped. */
-export function dipbotIdeasFromWire(d: DocumentData): DipbotIdeas {
+function dipbotIdeasFromWire(d: DocumentData): DipbotIdeas {
   const status = d.status === "fresh" || d.status === "stale" || d.status === "computed" ? d.status : "fallback";
   return {
     enabled: d.enabled === true,
@@ -170,7 +170,7 @@ export function dipbotIdeasFromWire(d: DocumentData): DipbotIdeas {
 }
 const THEME_KEYS: readonly string[] = ["fitness", "outdoors", "food", "arts", "games", "music", "learning", "volunteering", "wellness"];
 /** One ThemeSuggestion from the wire; null when a required field is missing (the server already validated it). */
-export function themeSuggestionFromWire(value: unknown): ThemeSuggestion | null {
+function themeSuggestionFromWire(value: unknown): ThemeSuggestion | null {
   const d = obj(value);
   if (!str(d.id) || !str(d.title) || !str(d.description) || !THEME_KEYS.includes(str(d.themeKey))) return null;
   const fit = d.fitLabel === "perfect" || d.fitLabel === "great" || d.fitLabel === "good" ? d.fitLabel : undefined;
@@ -192,21 +192,21 @@ export function suggestThemeFromWire(d: DocumentData): SuggestThemeResult {
   };
 }
 /** GenerateEventDraftsResponse -> GenerateDraftsResult. */
-export function draftsFromWire(d: DocumentData): GenerateDraftsResult {
+function draftsFromWire(d: DocumentData): GenerateDraftsResult {
   return { drafts: list(d.drafts).map((x) => x as unknown as GeneratedEventDraft), usage: usageFromWire(d.usage), credits: creditsFromWire(d.credits), replay: d.replay === true };
 }
 
 const VENUE_SETTINGS: readonly string[] = ["outdoor", "indoor", "unknown"];
 const VENUE_REASONS: readonly string[] = ["theme_match", "outdoor_fit", "indoor_fit", "close", "group_fit"];
 /** A `CompanyOffice` from the wire or the company document; null when the position is missing or 0/0 (not set). */
-export function officeFromWire(d: DocumentData): CompanyOffice | null {
+function officeFromWire(d: DocumentData): CompanyOffice | null {
   const latitude = typeof d.latitude === "number" ? d.latitude : NaN;
   const longitude = typeof d.longitude === "number" ? d.longitude : NaN;
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || (latitude === 0 && longitude === 0)) return null;
   return { address: str(d.address), locality: str(d.locality), latitude, longitude };
 }
 /** ResolvedPlace from the wire; null when it has no usable position. */
-export function placeFromWire(d: DocumentData): ResolvedPlace | null {
+function placeFromWire(d: DocumentData): ResolvedPlace | null {
   if (!str(d.placeId) || typeof d.latitude !== "number" || typeof d.longitude !== "number") return null;
   return {
     placeId: str(d.placeId), name: str(d.name) || null, address: str(d.address), locality: str(d.locality), latitude: d.latitude, longitude: d.longitude,
@@ -214,7 +214,7 @@ export function placeFromWire(d: DocumentData): ResolvedPlace | null {
   };
 }
 /** FindVenuesResponse -> FindVenuesResult; malformed venues are dropped. */
-export function venuesFromWire(d: DocumentData): FindVenuesResult {
+function venuesFromWire(d: DocumentData): FindVenuesResult {
   const venues = list(d.venues).filter((v) => str(v.id) && str(v.name) && str(v.placeId) && typeof v.latitude === "number" && typeof v.longitude === "number").map((v): VenueOption => ({
     id: str(v.id), name: str(v.name), address: str(v.address), locality: str(v.locality), latitude: v.latitude as number, longitude: v.longitude as number,
     kind: (str(v.kind) || "other") as VenueOption["kind"], setting: (VENUE_SETTINGS.includes(str(v.setting)) ? str(v.setting) : "unknown") as VenueOption["setting"],
@@ -227,7 +227,7 @@ export function venuesFromWire(d: DocumentData): FindVenuesResult {
   };
 }
 
-export function auditFromDoc(id: string, d: DocumentData): AuditEntry {
+function auditFromDoc(id: string, d: DocumentData): AuditEntry {
   const changes = Array.isArray(d.changes) ? (d.changes as Record<string, unknown>[]).map((c) => ({ field: str(c.field), before: str(c.before), after: str(c.after) })) : [];
   return {
     id, at: iso(d.createdAt), actorId: str(d.actorId), actorName: str(d.actorName), actorRole: roleOf(d.actorRole), action: str(d.action),
@@ -262,7 +262,7 @@ export function bugReportFromWire(d: DocumentData): BugReport {
 }
 
 /** A ChallengeSubmission from listChallengeSubmissionsV1 (dates arrive as RFC 3339 strings). */
-export function submissionFromWire(d: DocumentData): Submission {
+function submissionFromWire(d: DocumentData): Submission {
   return {
     id: str(d.id), challengeId: str(d.challengeId), userId: str(d.userId), userName: str(d.userName), ...(str(d.photoURL) ? { photoURL: str(d.photoURL) } : {}), ...(str(d.userAvatarId) ? { avatarId: str(d.userAvatarId) } : {}), caption: str(d.caption), progress: Number(d.progress ?? 0),
     status: d.status === "approved" ? "approved" : d.status === "rejected" ? "rejected" : "submitted", createdAt: iso(d.createdAt), updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : iso(d.updatedAt), // sent back verbatim as expectedUpdatedAt
@@ -316,7 +316,7 @@ export function insightsFromWire(d: DocumentData): CompanyInsights {
 }
 
 /** Import rows to EmployeeRecordInput. Blank cells are left out so they keep the current value. */
-export function employeeInput(row: ImportRow) {
+function employeeInput(row: ImportRow) {
   return {
     email: row.email,
     ...(row.displayName ? { displayName: row.displayName } : {}),

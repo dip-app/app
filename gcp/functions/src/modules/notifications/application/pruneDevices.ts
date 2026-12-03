@@ -4,7 +4,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface PruneOptions { maxAgeDays: number; pageSize: number; maxPages: number }
 
-export const DEFAULT_PRUNE: PruneOptions = { maxAgeDays: 60, pageSize: 300, maxPages: 20 };
+const DEFAULT_PRUNE: PruneOptions = { maxAgeDays: 60, pageSize: 300, maxPages: 20 };
 
 /**
  * Deletes registry rows whose `lastSeenAt` is older than `maxAgeDays`. The app re-registers its token on every

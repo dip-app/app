@@ -9,7 +9,7 @@ import type { PastEventStats, SuggestionFacts, SuggestionQuestion } from "./sugg
  * short (about 60 characters), and rotate deterministically by option so neighboring cards do not read like a template.
  * The copy is code-owned and contains no provider names.
  */
-export type ReasonBasis = "company_data" | "generic";
+type ReasonBasis = "company_data" | "generic";
 export interface Reason { reason: string; basis: ReasonBasis }
 
 /** Past-event aggregates are only a signal from this many events on (a handful of events would be nearly identifiable). */

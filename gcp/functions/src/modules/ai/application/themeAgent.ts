@@ -13,7 +13,7 @@ import type { AgentItem, AgentModelPort, AgentTurnOutcome, LlmUsage } from "./po
  * answer, a whole-run deadline that aborts the provider call. The tools read the snapshot only.
  */
 
-export const THEME_INSTRUCTIONS = [
+const THEME_INSTRUCTIONS = [
   "You are Dipbot, the assistant in a workplace social app. You suggest a weekly theme for one company's HR admin: a light challenge members join for a week and post a photo or short note as proof.",
   "",
   "This company's data is already in the conversation as tool results: past and scheduled themes, member interests, free weeks, recent events and catalog theme ideas for the season. It is enough: answer right away. Call another tool only if something specific is missing, at most twice.",
@@ -39,7 +39,7 @@ export const THEME_INSTRUCTIONS = [
 /** Tools whose results the server puts in the conversation before the first turn. */
 export const THEME_PREFETCH_TOOLS = ["getPastThemes", "getTagUsage", "getAvailableWeeks", "getPastEvents", "getThemeCatalog"] as const;
 
-export const THEME_RETRY_TEXT = "Return only the JSON object with 4 themes.";
+const THEME_RETRY_TEXT = "Return only the JSON object with 4 themes.";
 
 export interface ThemeRunInput {
   snapshot: ThemeSnapshot;
@@ -60,7 +60,7 @@ export interface ThemeAgentDeps {
   prefetch?: boolean;
 }
 
-export type ThemeAgentOutcome = "ok" | "malformed" | "deadline" | "unavailable" | "refusal";
+type ThemeAgentOutcome = "ok" | "malformed" | "deadline" | "unavailable" | "refusal";
 
 export interface ThemeAgentResult {
   modelThemes: ModelTheme[] | null;

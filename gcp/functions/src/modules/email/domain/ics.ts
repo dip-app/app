@@ -86,13 +86,13 @@ export function buildEventIcs(facts: IcsFacts, now: Date): string {
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Invite mailbox. The domain is verified with the provider; the mailbox itself need not exist (replies go to support@). */
-export const INVITE_ORGANIZER_EMAIL = "events@letsdip.work";
-export const INVITE_ORGANIZER_NAME = "DIP Events";
+const INVITE_ORGANIZER_EMAIL = "events@letsdip.work";
+const INVITE_ORGANIZER_NAME = "DIP Events";
 /** From header of invite emails; replies go to support@letsdip.work. */
 export const INVITE_FROM = `${INVITE_ORGANIZER_NAME} <${INVITE_ORGANIZER_EMAIL}>`;
 export const INVITE_REPLY_TO = "support@letsdip.work";
 /** Minutes before the start for the reminder alarm of a REQUEST. */
-export const INVITE_ALARM_MINUTES = 30;
+const INVITE_ALARM_MINUTES = 30;
 
 export type InviteMethod = "REQUEST" | "CANCEL";
 

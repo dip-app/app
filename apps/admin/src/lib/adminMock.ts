@@ -25,7 +25,7 @@ import { buildMockIdeas, ideasScenarioFromSearch } from "./ideasForYouMock";
 import { buildMockThemeSuggestions, themeSuggestScenarioFromSearch } from "./themeSuggestMock";
 
 /** What the ops mock needs to know about an event; supplied by createMockApi so counts stay consistent. */
-export interface MockEventView {
+interface MockEventView {
   id: string; title: string; capacity: number; attendeeCount: number; startTime: string; endTime: string; status: string; pointsValue: number;
 }
 export interface MockOpsDeps {
@@ -112,7 +112,7 @@ const isoAgo = (now: Date, days: number) => new Date(now.getTime() - days * 86_4
 /** The stored photo and avatar id a person list carries (empty ones are left out, as the live adapter does). */
 const profileOf = (m: { photoURL?: string; avatarId?: string }) => ({ ...(m.photoURL ? { photoURL: m.photoURL } : {}), ...(m.avatarId ? { avatarId: m.avatarId } : {}) });
 
-export function seedOps(now: Date): OpsState {
+function seedOps(now: Date): OpsState {
   const teams = TEAMS.map((name) => ({ id: `team-${slug(name)}`, name }));
   const companies: Record<string, CompanyInfo> = {
     acme: { id: "acme", name: "Acme", emailDomain: "acme.com", teams },

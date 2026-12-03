@@ -16,7 +16,7 @@ export interface EmployeeRecord {
   jobTitle?: string;
 }
 
-export type TeamRef = TeamRefLike;
+type TeamRef = TeamRefLike;
 export interface RowIssue { field: string; code: string; message: string }
 export interface EmployeeContext {
   companyDomain: string;
@@ -26,7 +26,7 @@ export interface EmployeeContext {
 }
 
 export const MAX_TEAMS_PER_MEMBER = 20;
-export const EMPLOYEE_KEYS = ["email", "displayName", "role", "teamIds", "workLocation", "department", "jobTitle"] as const;
+const EMPLOYEE_KEYS = ["email", "displayName", "role", "teamIds", "workLocation", "department", "jobTitle"] as const;
 /**
  * Fields DIP no longer stores (docs/design/roster-data-minimization.md): nothing read them. An old file or an old portal tab
  * may still send them; they are accepted and ignored (never validated, never stored) instead of failing the row.

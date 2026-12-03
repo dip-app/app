@@ -13,7 +13,7 @@ import { DipbotCoverTag } from "./DipbotCoverTag";
 import { DipbotAction } from "./DipbotAction";
 import { Button } from "@/components/kit";
 
-export interface CoverPickerEvent { title: string; description?: string; tagIds?: readonly string[]; theme?: CoverThemeKey }
+interface CoverPickerEvent { title: string; description?: string; tagIds?: readonly string[]; theme?: CoverThemeKey }
 
 interface Props {
   value: string;
@@ -43,8 +43,8 @@ type Note = { kind: "picked"; text: string; badge: string; dipbot: boolean; fres
 /** Thumbnails above this index lazy-load inside the scroll region; the first screenful loads eagerly so tiles are never blank. */
 const EAGER_THUMBS = 16;
 /** Phones show the library in the page flow (no inner scroller, which trapped the page scroll): this many tiles, then "Show more". */
-export const PHONE_FIRST = 6;
-export const PHONE_STEP = 12;
+const PHONE_FIRST = 6;
+const PHONE_STEP = 12;
 const PHONE_QUERY = "(max-width: 699px)";
 
 /** True on phone widths (the same breakpoint as the picker's phone styles). */

@@ -1,10 +1,10 @@
 import type { AiEventChoices, GeneratedEventDraft } from "../../../generated/models";
 import type { CoverCategory } from "../../ai/domain/vocabulary";
 
-export type AiGoal = AiEventChoices["goal"];
-export type AiBudget = AiEventChoices["budget"];
+type AiGoal = AiEventChoices["goal"];
+type AiBudget = AiEventChoices["budget"];
 export type AiDaypart = GeneratedEventDraft["suggestedDaypart"];
-export type AiVenueType = GeneratedEventDraft["venueType"];
+type AiVenueType = GeneratedEventDraft["venueType"];
 
 /** The nine weekly-theme keys (apps/admin/public/img/themes/ACCENTS.md). */
 export const THEME_KEYS = ["fitness", "outdoors", "food", "arts", "games", "music", "learning", "volunteering", "wellness"] as const;

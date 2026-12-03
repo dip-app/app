@@ -1,12 +1,10 @@
-import type { InsightsActivityDay } from "../../../generated/models";
-
 /** Pure helpers for the company insights summary (docs/contracts/admin.md, getCompanyInsightsV1). */
 
-export const WINDOW_DAYS = 30;
+const WINDOW_DAYS = 30;
 /** A cached summary newer than this is served as is. */
 export const CACHE_TTL_MS = 10 * 60_000;
 /** `refresh: true` is honored only when the cached summary is at least this old. */
-export const REFRESH_MIN_AGE_MS = 60_000;
+const REFRESH_MIN_AGE_MS = 60_000;
 /** Distinct-member sampling cap: reads are billed per document, so activity counts stop here (and say so). */
 export const ACTIVE_SAMPLE_LIMIT = 1000;
 /** Completed events considered for the attendance rate (one count query each). */
@@ -18,7 +16,7 @@ const DAY_MS = 86_400_000;
 
 export interface DayBucket { date: string; from: Date; to: Date }
 
-export function utcDayStart(date: Date): Date {
+function utcDayStart(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
@@ -50,10 +48,6 @@ export function distinctStrings(values: ReadonlyArray<unknown>): number {
 export const toCount = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
 
 export const isDate = (value: unknown): value is Date => value instanceof Date && Number.isFinite(value.getTime());
-
-export function totalOf(activity: ReadonlyArray<InsightsActivityDay>, key: "rsvps" | "photos"): number {
-  return activity.reduce((n, d) => n + d[key], 0);
-}
 
 /** Cache age in ms, or null when the stored cache is unusable (wrong shape, from the future). */
 export function cacheAge(generatedAt: unknown, now: Date): number | null {

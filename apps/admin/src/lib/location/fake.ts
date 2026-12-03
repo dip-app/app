@@ -20,7 +20,7 @@ export const FAKE_PLACES: readonly ResolvedPlace[] = [
 
 const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
-export const toSuggestion = (p: ResolvedPlace): PlaceSuggestion => ({
+const toSuggestion = (p: ResolvedPlace): PlaceSuggestion => ({
   placeId: p.placeId, primary: p.name ?? p.address, secondary: p.name ? `${p.address}, ${p.locality}` : p.locality, isPlace: p.name !== null,
 });
 

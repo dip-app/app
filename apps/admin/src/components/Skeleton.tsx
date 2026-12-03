@@ -21,7 +21,7 @@ export function Sk({ w = "100%", className = "" }: { w?: Size; className?: strin
 }
 
 /** A fixed-height bar (use `Sk` when it stands in for text). */
-export function SkeletonLine({ w = "100%", h = 12, className = "" }: { w?: Size; h?: Size; className?: string }) {
+function SkeletonLine({ w = "100%", h = 12, className = "" }: { w?: Size; h?: Size; className?: string }) {
   return <span className={`sk sk-line ${className}`.trim()} style={{ width: px(w), height: px(h) }} aria-hidden />;
 }
 
@@ -37,19 +37,6 @@ export function SkeletonCircle({ size = 32, className = "" }: { size?: number; c
 /** Same 32 px circle as the portal's `Avatar`. */
 export function SkeletonAvatar({ size = 32 }: { size?: number }) {
   return <SkeletonCircle size={size} className="sk-avatar" />;
-}
-
-/** Title and subtitle placeholders in the sizes of `.page-header`, for pages whose title depends on the data. */
-export function SkeletonPageHeader({ subtitle = true, action = false }: { subtitle?: boolean; action?: boolean }) {
-  return (
-    <header className="page-header sk-page-header" aria-hidden>
-      <div className="titles">
-        <h1 className="page-title"><Sk w={220} /></h1>
-        {subtitle && <p className="subtitle"><Sk w={380} /></p>}
-      </div>
-      {action && <div className="header-action"><SkeletonBlock w={120} h={36} /></div>}
-    </header>
-  );
 }
 
 /** One `.stat-tile`: label, big number, note. Heights follow the tile's own fonts. */
@@ -119,7 +106,7 @@ export function SkeletonCardGrid({ count, min = 220, height = 84, gap = 10, chil
 }
 
 /** True under `prefers-reduced-motion: reduce`; the shimmer stays off then. */
-export function usePrefersReducedMotion(): boolean {
+function usePrefersReducedMotion(): boolean {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;

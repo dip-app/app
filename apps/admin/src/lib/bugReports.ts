@@ -1,16 +1,15 @@
 import type { BugCategory, BugDiagnostics, BugReport, BugReportDetail, BugStatus } from "./adminTypes";
 
-export const BUG_CATEGORY_LABEL: Record<BugCategory, string> = {
+const BUG_CATEGORY_LABEL: Record<BugCategory, string> = {
   bug: "Bug", confusing: "Confusing", looksWrong: "Looks wrong", idea: "Idea", unspecified: "No category",
 };
-export const BUG_STATUS_LABEL: Record<BugStatus, string> = { new: "New", triaged: "Triaged", resolved: "Resolved" };
 export const BUG_STATUSES: readonly BugStatus[] = ["new", "triaged", "resolved"];
 export const BUG_CATEGORIES: readonly BugCategory[] = ["bug", "confusing", "looksWrong", "idea", "unspecified"];
 
 const SCREEN_LABEL: Record<string, string> = {
   home: "Home", rewards: "Rewards", myEvents: "My events", profile: "Profile", event: "Event", participants: "Participants", album: "Album", challenge: "Challenge", other: "Other",
 };
-export const screenLabel = (screen: string) => SCREEN_LABEL[screen] ?? screen;
+const screenLabel = (screen: string) => SCREEN_LABEL[screen] ?? screen;
 
 /** Diagnostics in display order with labels; empty values are left out. */
 export function diagnosticRows(d: BugDiagnostics | null): { label: string; value: string }[] {

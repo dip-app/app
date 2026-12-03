@@ -39,7 +39,7 @@ const StoredIdea = z.object({
 
 export type IdeasProvider = "openai" | "demo";
 
-export const IdeasCacheSchema = z.object({
+const IdeasCacheSchema = z.object({
   ideas: z.array(StoredIdea).min(1).max(12),
   fingerprint: z.string().min(8),
   provider: z.enum(["openai", "demo"]),
@@ -103,7 +103,7 @@ export function readIdeasMeta(doc: Record<string, unknown> | null | undefined): 
 export const manualCountOn = (meta: IdeasMeta, day: string): number => (meta.manualRefreshes?.day === day ? meta.manualRefreshes.count : 0);
 
 /** The later of when the ideas were generated and when an unchanged-inputs check last confirmed them. */
-export const lastConfirmedAt = (cache: StoredIdeas): Date => (cache.checkedAt.getTime() > cache.generatedAt.getTime() ? cache.checkedAt : cache.generatedAt);
+const lastConfirmedAt = (cache: StoredIdeas): Date => (cache.checkedAt.getTime() > cache.generatedAt.getTime() ? cache.checkedAt : cache.generatedAt);
 
 /** Fresh while the last confirmation is younger than `maxAgeMs`, else stale. */
 export function ideasStatus(cache: StoredIdeas, now: Date, maxAgeMs: number): "fresh" | "stale" {

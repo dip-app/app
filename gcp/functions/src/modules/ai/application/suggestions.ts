@@ -45,7 +45,7 @@ export interface SuggestionDeps extends AiDeps {
 }
 
 /** Generous input bound for pricing one suggestion call (the state plus the step and consideration questions). */
-export const SUGGEST_INPUT_TOKENS = 6000;
+const SUGGEST_INPUT_TOKENS = 6000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RequestSchema = z.strictObject({

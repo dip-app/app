@@ -6,7 +6,7 @@ import type { AiSettings } from "../application/ports";
 export const RUN_DEADLINE_MS = 240_000;
 export const RESERVATION_TTL_MS = 7 * 60_000;
 
-export interface PendingReservation { uid: string; micros: number; expiresAt: Date }
+interface PendingReservation { uid: string; micros: number; expiresAt: Date }
 /** Spend and tokens of one UTC day of the month, keyed by "DD" in `MonthState.days`. */
 export interface DaySpend { spentMicros: number; inputTokens: number; outputTokens: number }
 export interface MonthState {
@@ -50,7 +50,7 @@ function toDate(value: unknown): Date | null {
 /** "DD" (UTC) key of a date inside the month document's `days` map. */
 export const dayOfMonth = (now: Date) => String(now.getUTCDate()).padStart(2, "0");
 
-export const emptyMonth = (): MonthState => ({ generations: 0, spentMicros: 0, inputTokens: 0, outputTokens: 0, days: {}, pending: {} });
+const emptyMonth = (): MonthState => ({ generations: 0, spentMicros: 0, inputTokens: 0, outputTokens: 0, days: {}, pending: {} });
 
 function readDays(raw: unknown): Record<string, DaySpend> {
   const value = raw ?? {};

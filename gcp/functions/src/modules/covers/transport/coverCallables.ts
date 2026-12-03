@@ -14,7 +14,7 @@ import { buildLiveCoverDeps, coverObjectReader, dynamicCoverCatalog } from "./li
  * Create the secret with `firebase functions:secrets:set PIXABAY_API_KEY` (the owner does; `none` turns the live
  * fallback off). Read inside the handler only, through `.value()`; never logged.
  */
-export const PIXABAY_API_KEY = defineSecret("PIXABAY_API_KEY");
+const PIXABAY_API_KEY = defineSecret("PIXABAY_API_KEY");
 
 /** Live deps, or undefined when the key is absent or a placeholder, or the offline demo provider is active. */
 async function liveDeps(): Promise<LiveCoverDeps | undefined> {

@@ -7,7 +7,7 @@ import { FirestoreTagReconcileStore } from "../infrastructure/firestoreTagReconc
 import { FirestoreTagCatalog } from "../infrastructure/firestoreTagStats";
 
 /** Report counts only: no corrections array, no PII. */
-export const reportLogFields = (report: ReconcileReport) => ({
+const reportLogFields = (report: ReconcileReport) => ({
   companyId: report.companyId, checked: report.checked, corrected: report.corrected, deleted: report.deleted, unchanged: report.unchanged,
   skippedRecent: report.skippedRecent, skippedConcurrent: report.skippedConcurrent, drift: report.drift,
 });

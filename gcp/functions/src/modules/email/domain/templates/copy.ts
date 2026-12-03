@@ -9,26 +9,12 @@ export function eventURL(eventId: string): string {
   return `${SHARE_ORIGIN}/e/${encodeURIComponent(eventId)}`;
 }
 
-export const SUBJECT_MAX = 78;
+const SUBJECT_MAX = 78;
 
 /** Category noun for the footer sentence "You are getting this because <noun> emails are on." (catalog `email.reason.*`). */
 export function categoryReason(category: EmailCategory, locale: Locale = "en"): string {
   return tEmail(locale, `email.reason.${category}`);
 }
-
-/** English category nouns (kept for callers that predate the catalog). */
-export const CATEGORY_REASON: Readonly<Record<EmailCategory, string>> = {
-  invites: categoryReason("invites"),
-  event_updates: categoryReason("event_updates"),
-  reminders: categoryReason("reminders"),
-  challenges: categoryReason("challenges"),
-  discovery: categoryReason("discovery"),
-  calendar_invites: categoryReason("calendar_invites"),
-  admin_suggestions: categoryReason("admin_suggestions"),
-  weekly_themes: categoryReason("weekly_themes"),
-  admin_digest: categoryReason("admin_digest"),
-  day_before_reminders: categoryReason("day_before_reminders"),
-};
 
 /** Plain-text pieces of one email, before layout. Everything here is unescaped. */
 export interface EmailCopy {
@@ -70,15 +56,15 @@ export interface EmailCopy {
 }
 
 /** Sign-in links of the account emails: members use the app (the site links the App Store), organizers and admins the portal. */
-export const APP_URL = `${SHARE_ORIGIN}/`;
-export const PORTAL_URL = `${SHARE_ORIGIN}/admin/`;
+const APP_URL = `${SHARE_ORIGIN}/`;
+const PORTAL_URL = `${SHARE_ORIGIN}/admin/`;
 /** Admin digest links: the roster page and Your settings, where the digest is switched on and off. */
 /** Members in the admin portal (the Roster moved there in PR #370; the digest links it directly, not the old redirect). */
-export const MEMBERS_URL = `${SHARE_ORIGIN}/admin/members/`;
-export const SETTINGS_URL = `${SHARE_ORIGIN}/admin/account/`;
+const MEMBERS_URL = `${SHARE_ORIGIN}/admin/members/`;
+const SETTINGS_URL = `${SHARE_ORIGIN}/admin/account/`;
 
 /** Weekly theme accents (apps/admin/public/img/themes/ACCENTS.md), also the art tile background while images load. */
-export const THEME_ACCENT: Readonly<Record<SuggestionTheme, string>> = {
+const THEME_ACCENT: Readonly<Record<SuggestionTheme, string>> = {
   fitness: "#FB72E4", outdoors: "#6BE5D0", food: "#FF7C73", arts: "#7B88FA", games: "#FFCC3E",
   music: "#66D9FF", learning: "#6BFF9B", volunteering: "#1E212B", wellness: "#FF7C73",
 };
@@ -86,12 +72,12 @@ export const THEME_ACCENT: Readonly<Record<SuggestionTheme, string>> = {
 const NEUTRAL_ACCENT = "#E8EAF8";
 
 /** Art tile of a catalog theme (the same 224x224 tiles as the ideas email, `ideas/<key>.png`). */
-export function themeArtURL(key: SuggestionTheme): string {
+function themeArtURL(key: SuggestionTheme): string {
   return `${SHARE_ORIGIN}/img/email/ideas/${key}.png`;
 }
 
 /** "Thursday, November 19" for a `YYYY-MM-DD` day key (a calendar day, so formatted in UTC). */
-export function dayLabel(dayKey: string, locale: Locale): string {
+function dayLabel(dayKey: string, locale: Locale): string {
   const date = new Date(`${dayKey}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return dayKey;
   return new Intl.DateTimeFormat(intlTag(locale), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(date);
@@ -115,7 +101,7 @@ const isStaff = (role: string): boolean => role === "organizer" || role === "adm
 
 
 /** "time", "time and location", "time, location, and title"; other languages use Intl.ListFormat ("la hora y el lugar"). */
-export function joinWords(words: readonly string[], locale: Locale = "en"): string {
+function joinWords(words: readonly string[], locale: Locale = "en"): string {
   if (locale !== "en") return new Intl.ListFormat(intlTag(locale), { style: "long", type: "conjunction" }).format(words);
   if (words.length <= 1) return words[0] ?? "";
   if (words.length === 2) return `${words[0]} and ${words[1]}`;

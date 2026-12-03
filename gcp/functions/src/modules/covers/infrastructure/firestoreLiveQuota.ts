@@ -1,13 +1,13 @@
 import type { LiveQuota, QuotaDenial } from "../application/livePorts";
 import { DAY_MS, type FirestoreLike } from "./firestoreTypes";
 
-export const LIVE_USAGE_COLLECTION = "coverLiveUsage";
+const LIVE_USAGE_COLLECTION = "coverLiveUsage";
 const WINDOW_MS = 60_000;
 
 export interface LiveQuotaLimits { companyDaily: number; platformDaily: number; instancePerMinute: number }
 
 /** UTC day key, e.g. 2026-11-18. */
-export const usageDayKey = (now: Date): string => now.toISOString().slice(0, 10);
+const usageDayKey = (now: Date): string => now.toISOString().slice(0, 10);
 
 /**
  * Per-instance sliding window (non-blocking: Pixabay allows 100 requests per minute per key across instances), then

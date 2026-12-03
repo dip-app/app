@@ -13,7 +13,7 @@ import { AdminError, stored } from "../domain/errors";
 import { paths, SERVER_TIME } from "../domain/ops";
 import { parseListRoster, parseResendRoster, parseRevokeRoster, parseUpsertRoster } from "../domain/requests";
 import { authorize, once, requireCaller, writeAudit, type Actor, consumeAfterAuth } from "./context";
-import type { AdminDeps, AdminTransaction, Caller, Doc, Entry } from "./ports";
+import type { AdminDeps, AdminTransaction, Caller, Entry } from "./ports";
 import { pagedScan } from "./sortedScan";
 import { createTeams } from "./teams";
 
@@ -246,4 +246,3 @@ export async function listRoster(deps: AdminDeps, caller: Caller | null, data: u
   });
 }
 
-export type { Doc };

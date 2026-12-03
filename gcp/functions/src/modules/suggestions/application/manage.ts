@@ -57,7 +57,7 @@ export function fieldsOf(error: z.ZodError): string[] {
 
 interface ParsedRequest { companyId: string; action: (typeof ACTIONS)[number]; schedule: Schedule | null }
 
-export function parseManageRequest(data: unknown): ParsedRequest {
+function parseManageRequest(data: unknown): ParsedRequest {
   const parsed = RequestSchema.safeParse(data);
   if (!parsed.success) throw invalid(fieldsOf(parsed.error));
   const { companyId, action, schedule } = parsed.data;

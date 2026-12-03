@@ -7,18 +7,18 @@ export interface SnapshotLike {
   readonly id: string;
   data(): Record<string, unknown> | undefined;
 }
-export interface DocRefLike {
+interface DocRefLike {
   get(): Promise<SnapshotLike>;
   create(data: Record<string, unknown>): Promise<unknown>;
   set(data: Record<string, unknown>): Promise<unknown>;
   update(data: Record<string, unknown>): Promise<unknown>;
 }
-export interface QueryLike {
+interface QueryLike {
   orderBy(field: string, direction?: "asc" | "desc"): QueryLike;
   limit(n: number): QueryLike;
   get(): Promise<{ docs: SnapshotLike[] }>;
 }
-export interface CollectionLike extends QueryLike { doc(id: string): DocRefLike }
+interface CollectionLike extends QueryLike { doc(id: string): DocRefLike }
 export interface TransactionLike {
   get(ref: DocRefLike): Promise<SnapshotLike>;
   set(ref: DocRefLike, data: Record<string, unknown>): unknown;
@@ -27,7 +27,7 @@ export interface FirestoreLike {
   collection(name: string): CollectionLike;
   runTransaction<T>(fn: (tx: TransactionLike) => Promise<T>): Promise<T>;
 }
-export interface BucketFileLike {
+interface BucketFileLike {
   save(data: Buffer, options: { resumable: boolean; contentType: string; metadata: { cacheControl: string } }): Promise<unknown>;
   download(): Promise<[Buffer]>;
 }

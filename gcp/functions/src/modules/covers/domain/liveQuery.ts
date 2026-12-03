@@ -6,8 +6,8 @@ import { queryThemes, stem, STOPWORDS, tokenize, type CoverQuery } from "./short
  * numbers and digits are removed; words before a possessive ('s) and capitalized mid-sentence words of the description
  * (probable names) are dropped; only 3..20 letter lowercase words that are not stopwords survive (at most 4).
  */
-export const MAX_QUERY_WORDS = 4;
-export const MAX_QUERY_CHARS = 100;
+const MAX_QUERY_WORDS = 4;
+const MAX_QUERY_CHARS = 100;
 const MIN_WORD = 3;
 const MAX_WORD = 20;
 
@@ -56,7 +56,7 @@ function words(text: string, dropCapitalized: boolean): string[] {
  * Words that describe the mood, size or timing of an event rather than what is in the picture. They never count as a
  * distinctive term and never lead a search ("Crazy insane clown show" searches for "clown").
  */
-export const GENERIC_WORDS: ReadonlySet<string> = new Set([
+const GENERIC_WORDS: ReadonlySet<string> = new Set([
   "crazy", "insane", "awesome", "amazing", "epic", "great", "best", "super", "mega", "ultimate", "wild", "cool", "funny", "happy",
   "big", "little", "small", "grand", "special", "official", "annual", "monthly", "weekly", "daily", "quarterly", "yearly", "first",
   "last", "next", "late", "early", "show", "night", "evening", "morning", "afternoon", "weekend", "today", "tonight", "session",

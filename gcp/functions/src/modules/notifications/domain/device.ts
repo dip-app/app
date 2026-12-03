@@ -3,7 +3,7 @@ import { NotificationsError } from "./errors";
 
 /** Upper bound of registered devices per user; the least recently refreshed are evicted first. */
 export const MAX_DEVICES_PER_USER = 10;
-export const DEVICE_PLATFORMS = ["ios"] as const;
+const DEVICE_PLATFORMS = ["ios"] as const;
 export type DevicePlatform = (typeof DEVICE_PLATFORMS)[number];
 
 // FCM registration tokens are opaque URL-safe strings (~160 chars today); keep a generous bound.

@@ -136,8 +136,6 @@ export function modelDraftsSchema(catalogTagIds: readonly string[], bounds?: Sch
   return z.object({ drafts: z.array(draft).min(count).max(count) }).strict();
 }
 
-export type ModelDrafts = z.infer<ReturnType<typeof modelDraftsSchema>>;
-
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export interface GeneratePromptInput {

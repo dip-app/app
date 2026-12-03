@@ -71,7 +71,7 @@ function millis(value: unknown): number {
   return maybe && typeof maybe.toDate === "function" ? maybe.toDate().getTime() : 0;
 }
 
-export const themeSuggestDisabled = () => new AdminError("failed-precondition", "AI_THEME_SUGGEST_DISABLED", "Challenge suggestions are turned off for this company.");
+const themeSuggestDisabled = () => new AdminError("failed-precondition", "AI_THEME_SUGGEST_DISABLED", "Challenge suggestions are turned off for this company.");
 const limitReached = () => new AdminError("resource-exhausted", "AI_THEME_SUGGEST_LIMIT", "You have used today's challenge suggestions. Try again tomorrow.");
 const inProgress = () => new AdminError("aborted", "REQUEST_IN_PROGRESS", "These ideas are still being written. Wait a moment.");
 const reused = () => new AdminError("failed-precondition", "REQUEST_REUSED", "This request ID was already used with different details.", ["requestId"]);

@@ -4,7 +4,7 @@ import { tPush } from "./i18n";
 import type { PushKind } from "./subscription";
 
 /** Push kinds: the subscription-driven kinds plus `invite`, which targets one recipient and ignores subscriptions. */
-export type PushType =
+type PushType =
   | PushKind | "invite" | "attendee_added" | "attendee_removed" | "invite_answered" | "challenge_approved" | "challenge_changes_requested" | "weekly_theme"
   | "photo_comment" | "photo_added";
 
@@ -16,7 +16,7 @@ const TITLE_MAX = 60;
  * FCM `data` keys (all values are strings). The iOS app routes on `type` + `eventId`; `deepLink` is the
  * equivalent URL form (`dip://events/{eventId}` or `dip://events/{eventId}/chat`).
  */
-export interface PushData {
+interface PushData {
   [key: string]: string;
   type: PushType;
   companyId: string;
@@ -62,7 +62,6 @@ export const APNS_CATEGORIES = {
   /** Everything with nothing to do but look: event_cancelled, attendee_removed, invite_answered, photo_added, challenges. */
   open: "DIP_OPEN",
 } as const;
-export type ApnsCategory = typeof APNS_CATEGORIES[keyof typeof APNS_CATEGORIES];
 
 /** `aps.category` of invite pushes (PUSH-8). The iOS actions are `DIP_INVITE_ACCEPT` and `DIP_INVITE_DECLINE` (docs/design/push-client.md). */
 export const INVITE_APNS_CATEGORY = APNS_CATEGORIES.invite;

@@ -6,7 +6,7 @@ import type { DeliveryLog } from "./routerPorts";
 export const MULTICAST_LIMIT = 500;
 
 /** Tokens FCM will never accept again; their registry documents are deleted. */
-export const INVALID_TOKEN_ERRORS: ReadonlySet<string> = new Set([
+const INVALID_TOKEN_ERRORS: ReadonlySet<string> = new Set([
   "messaging/registration-token-not-registered",
   "messaging/invalid-registration-token",
 ]);
@@ -15,7 +15,7 @@ export const INVALID_TOKEN_ERRORS: ReadonlySet<string> = new Set([
  * FCM codes that mean our credentials or project setup are wrong (for example a missing or wrong APNs key), not that
  * a single token is stale. When every send fails with one of these the log is an error so alerting can see it.
  */
-export const CREDENTIAL_ERRORS: ReadonlySet<string> = new Set([
+const CREDENTIAL_ERRORS: ReadonlySet<string> = new Set([
   "messaging/third-party-auth-error",
   "messaging/authentication-error",
   "messaging/invalid-apns-credentials",

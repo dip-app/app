@@ -29,7 +29,7 @@ export function liveTrigger(
 
 const RELEVANCE_WEIGHT = 4;
 const POPULARITY_WEIGHT = 0.5;
-export const MIN_PICK_RELEVANCE = 0.5;
+const MIN_PICK_RELEVANCE = 0.5;
 const MAX_OPTION_TAGS = 8;
 const MAX_STATIC_OPTIONS = 3;
 

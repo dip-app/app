@@ -1,5 +1,5 @@
 /** Near-duplicate detection of cover photos by their 64-bit difference hash (16 hex characters; same algorithm as scripts/covers/pixabay.ts). */
-export const NEAR_DUPLICATE_MAX_DISTANCE = 6;
+const NEAR_DUPLICATE_MAX_DISTANCE = 6;
 const HEX64 = /^[0-9a-f]{16}$/i;
 
 /** Number of differing bits between two 16-hex-character hashes; 64 (maximally different) when either is malformed. */

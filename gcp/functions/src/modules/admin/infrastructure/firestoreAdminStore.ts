@@ -9,7 +9,7 @@ import type {
 } from "../application/ports";
 
 /** Domain value -> Firestore value: Dates become Timestamps, markers become field values, undefined is dropped. */
-export function toFirestore(value: unknown): unknown {
+function toFirestore(value: unknown): unknown {
   if (value instanceof Date) return Timestamp.fromDate(value);
   if (Array.isArray(value)) return value.map(toFirestore);
   if (value && typeof value === "object") {
@@ -26,7 +26,7 @@ export function toFirestore(value: unknown): unknown {
 }
 
 /** Firestore value -> domain value: Timestamps become Dates. */
-export function fromFirestore(value: unknown): unknown {
+function fromFirestore(value: unknown): unknown {
   if (value instanceof Timestamp) return value.toDate();
   if (Array.isArray(value)) return value.map(fromFirestore);
   if (value && typeof value === "object") {
@@ -195,8 +195,8 @@ export class AuthSessions implements SessionRevoker {
   }
 }
 
-export const ADMIN_RATE_LIMIT = 120;
-export const ADMIN_RATE_WINDOW_MS = 60_000;
+const ADMIN_RATE_LIMIT = 120;
+const ADMIN_RATE_WINDOW_MS = 60_000;
 
 /** One bounded server-only record per caller (adminRateLimits/{uid}); expiresAt supports an optional TTL policy. */
 export class FirestoreAdminRateLimiter implements RateLimiter {

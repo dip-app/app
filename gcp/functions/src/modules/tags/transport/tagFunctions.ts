@@ -9,7 +9,7 @@ import { FirestoreTagCatalog, FirestoreTagStatsStore } from "../infrastructure/f
 const REGION = "us-central1";
 
 /** Pure handler for tests: no Firebase runtime. Logs counts only (never uids, tag ids or names). */
-export async function handleUserInterestsWritten(
+async function handleUserInterestsWritten(
   deps: { catalog: TagCatalog; store: TagStatsStore },
   event: { id: string; data?: { before: { data(): unknown }; after: { data(): unknown } } | undefined },
 ): Promise<ApplyResult | null> {

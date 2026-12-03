@@ -44,11 +44,11 @@ async function guarded<T>(name: string, work: () => Promise<T>): Promise<T> {
 
 type Request = Pick<CallableRequest, "auth" | "data">;
 
-export const handleSendInvite = (store: InviteStore, notifier: InviteNotifier | null, request: Request, now?: () => Date) =>
+const handleSendInvite = (store: InviteStore, notifier: InviteNotifier | null, request: Request, now?: () => Date) =>
   guarded("sendInviteV1", () => sendInvite(store, notifier, callerFromRequest(request), request.data, now));
-export const handleRespondToInvite = (store: InviteStore, request: Request, now?: () => Date, notifier: InviteAnswerNotifier | null = null) =>
+const handleRespondToInvite = (store: InviteStore, request: Request, now?: () => Date, notifier: InviteAnswerNotifier | null = null) =>
   guarded("respondToInviteV1", () => respondToInvite(store, callerFromRequest(request), request.data, now, notifier));
-export const handleListCoworkers = (store: InviteStore, request: Request, now?: () => Date) =>
+const handleListCoworkers = (store: InviteStore, request: Request, now?: () => Date) =>
   guarded("listCoworkersV1", () => listCoworkers(store, callerFromRequest(request), request.data, now));
 
 const emulator = () => process.env.FUNCTIONS_EMULATOR === "true";

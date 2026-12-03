@@ -1,4 +1,4 @@
-import { SHARE_ORIGIN, collapseWhitespace, escapeHtml, truncateAtWord } from "../../../share/domain/sharePage";
+import { collapseWhitespace, escapeHtml, truncateAtWord } from "../../../share/domain/sharePage";
 import { EMAIL_ASSET_BASE, FINE, HAIRLINE, INK, MUTED, FONT, HEAD_FONT, STRIKE, SUPPORT_EMAIL, layoutShell, primaryButton } from "./layout";
 import { renderAdminSuggestions, validateAdminSuggestions } from "./adminSuggestions";
 import { intlTag, localeOrDefault, splitAround, type Locale } from "../../../i18n";
@@ -14,7 +14,6 @@ const TITLE_MAX = 200;
 const NAME_MAX = 80;
 const VENUE_MAX = 120;
 const ADDRESS_MAX = 200;
-const ID_MAX = 128;
 const URL_MAX = 1024;
 const COMPANY_MAX = 120;
 const ROLES = ["member", "organizer", "admin"] as const;

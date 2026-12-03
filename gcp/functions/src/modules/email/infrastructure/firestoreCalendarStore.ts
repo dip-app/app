@@ -6,7 +6,7 @@ import type {
 import { inviteEventFromDoc } from "../application/calendarInvites";
 
 /** `emailInviteState/{sha256(companyId|eventId|uid)}`: server-only (deny-all rules), Firestore TTL on `expireAt`. */
-export const INVITE_STATE_COLLECTION = "emailInviteState";
+const INVITE_STATE_COLLECTION = "emailInviteState";
 
 /** Timestamps become Dates so the application layer never sees the Admin SDK. */
 export function plainDoc(data: DocumentData): Record<string, unknown> {

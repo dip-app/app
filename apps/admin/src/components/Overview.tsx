@@ -33,11 +33,11 @@ interface TileProps { label: string; value: string; note?: string; accent?: bool
 const off = (insights: CompanyInsights, section: InsightsSection) => insights.unavailable.includes(section);
 
 /** A section whose numbers the server could not compute this time: never show its placeholder zeros. */
-export function SectionUnavailable() {
+function SectionUnavailable() {
   return <p className="section-unavailable" role="status">{t("overview.unavailable.section")}</p>;
 }
 
-export function StatTile({ label, value, note, accent, unavailable }: TileProps) {
+function StatTile({ label, value, note, accent, unavailable }: TileProps) {
   return (
     <div className={`stat-tile${accent ? " accent" : ""}`} role="group" aria-label={label}>
       <p className="stat-label">{label}</p>
@@ -349,7 +349,7 @@ export function TopMembers({ insights }: { insights: CompanyInsights }) {
 }
 
 /** Grid / List switch for the Interests card: a two-button segmented control with icon-only buttons (tooltip and accessible name). */
-export function InterestsViewToggle({ view, onChange }: { view: InterestsView; onChange: (next: InterestsView) => void }) {
+function InterestsViewToggle({ view, onChange }: { view: InterestsView; onChange: (next: InterestsView) => void }) {
   const items: { id: InterestsView; label: string; d: string }[] = [
     { id: "grid", label: t("overview.interests.grid"), d: "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" },
     { id: "list", label: t("overview.interests.list"), d: "M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01" },

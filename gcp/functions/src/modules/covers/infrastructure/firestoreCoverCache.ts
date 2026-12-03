@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import type { CoverSearchCache, PixabayHit } from "../application/livePorts";
 import { DAY_MS, toDate, type FirestoreLike } from "./firestoreTypes";
 
-export const SEARCH_CACHE_COLLECTION = "coverSearchCache";
-export const CANDIDATES_COLLECTION = "coverLiveCandidates";
+const SEARCH_CACHE_COLLECTION = "coverSearchCache";
+const CANDIDATES_COLLECTION = "coverLiveCandidates";
 const CACHE_VERSION = "v1";
 
 /** Document id of a cached query: the hash only, so the (anonymized) query text is never stored. */

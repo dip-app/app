@@ -3,18 +3,18 @@ import type { CompanySignals, CompanySummary } from "./signals";
 
 /** Deterministic parts of the ranking: prefilter, prior score, shortlist and the final diversity rules. */
 
-export const MAX_COST_CENTS = 5000;
+const MAX_COST_CENTS = 5000;
 export const REPEAT_WINDOW_DAYS = 42;
 export const GAP_DAYS = 42;
-export const SHORTLIST_SIZE = 12;
-export const MAX_PER_THEME_IN_SHORTLIST = 2;
-export const BUSY_EVENTS = 6;
-export const QUIET_EVENTS = 2;
-export const GOAL_CLOSE = 0.05;
+const SHORTLIST_SIZE = 12;
+const MAX_PER_THEME_IN_SHORTLIST = 2;
+const BUSY_EVENTS = 6;
+const QUIET_EVENTS = 2;
+const GOAL_CLOSE = 0.05;
 const DAY_MS = 86_400_000;
 
 /** Weights of the prior score (sum 1). */
-export const PRIOR_WEIGHTS = { interest: 0.35, history: 0.25, gap: 0.2, weeklyTheme: 0.1, lowKey: 0.1 } as const;
+const PRIOR_WEIGHTS = { interest: 0.35, history: 0.25, gap: 0.2, weeklyTheme: 0.1, lowKey: 0.1 } as const;
 
 export interface Scored { idea: IdeaTemplate; score: number }
 
@@ -25,13 +25,13 @@ const STOP_WORDS = new Set([
 ]);
 
 /** Lowercase words without punctuation, with a trailing plural "s" removed. */
-export function words(text: string): string[] {
+function words(text: string): string[] {
   return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean)
     .map(w => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
 }
 
 /** The distinctive words of an idea title; a recent event with any of them counts as the same activity. */
-export function keywordsOf(idea: IdeaTemplate): string[] {
+function keywordsOf(idea: IdeaTemplate): string[] {
   const significant = words(idea.title).filter(w => !STOP_WORDS.has(w) && w.length > 2);
   return significant.length > 0 ? significant : words(idea.title);
 }

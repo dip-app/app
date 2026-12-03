@@ -4,7 +4,7 @@ import { Fragment, useSyncExternalStore } from "react";
 import { type Locale, getLocale, subscribeLocale } from "@/lib/i18n";
 
 /** The current locale; components re-render when it changes. The static HTML is always English. */
-export function useLocale(): Locale {
+function useLocale(): Locale {
   return useSyncExternalStore(subscribeLocale, getLocale, () => "en");
 }
 

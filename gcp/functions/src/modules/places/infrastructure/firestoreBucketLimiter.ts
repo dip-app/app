@@ -3,8 +3,8 @@ import type { RateLimiter } from "../../admin/application/ports";
 import { AdminError } from "../../admin/domain/errors";
 
 /** Per-user burst limit of the place lookups: tolerant of debounced typing (about one request per second), separate from the admin bucket. */
-export const PLACES_RATE_LIMIT = 60;
-export const PLACES_RATE_WINDOW_MS = 60_000;
+const PLACES_RATE_LIMIT = 60;
+const PLACES_RATE_WINDOW_MS = 60_000;
 
 /** One bounded server-only record per caller (placesRateLimits/{uid}); expiresAt supports an optional TTL policy. */
 export class FirestorePlacesRateLimiter implements RateLimiter {

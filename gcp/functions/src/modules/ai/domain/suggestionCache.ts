@@ -12,7 +12,7 @@ import { SUGGESTION_QUESTIONS } from "./suggestions";
  */
 
 /** Bump when the question set or the way answers are built changes: it invalidates every saved answer. */
-export const SUGGESTION_ALGORITHM_VERSION = 1;
+const SUGGESTION_ALGORITHM_VERSION = 1;
 export const DEFAULT_CACHE_MAX_AGE_DAYS = 7;
 export const DAY_MS = 24 * 60 * 60_000;
 /** A refresh in flight holds the lease this long; a crashed holder is taken over after it. */
@@ -90,7 +90,7 @@ const SuggestionRow = z.object({
 });
 
 /** The stored document. `computedAt` and `leaseUntil` are Dates (Firestore Timestamps are converted by the store). */
-export const CacheSchema = z.object({
+const CacheSchema = z.object({
   provider: z.enum(["jev", "openai"]),
   suggestions: z.array(SuggestionRow).max(6),
   considerations: z.array(z.object({ id: z.string(), probability: z.number().min(0).max(1) })).max(80).default([]),

@@ -11,9 +11,9 @@ import { CHOICE_LABELS } from "./vocabulary";
  * the only safety gate. Thresholds follow TypeSafe's guidance (act on Noul >= 0.7, treat <= 0.3 as no; require a
  * concentrated Choice before trusting it): https://docs.typesafe.ai/confidence.md
  */
-export const NOUL_YES = 0.7;
+const NOUL_YES = 0.7;
 export const CHOICE_MIN_PROBABILITY = 0.6;
-export const SCORE_LEVELS = [
+const SCORE_LEVELS = [
   "Unrelated to the requested interests, goal or setting",
   "Loosely related",
   "A reasonable fit",

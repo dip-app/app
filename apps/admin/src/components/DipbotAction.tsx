@@ -6,8 +6,8 @@ import { creditCostLabel } from "@/lib/credits";
 import { t } from "@/lib/i18n";
 import { DipbotMark } from "./DipbotMark";
 
-export type DipbotActionVariant = "outline" | "solid" | "ghost" | "link";
-export type DipbotActionSize = "sm" | "md";
+type DipbotActionVariant = "outline" | "solid" | "ghost" | "link";
+type DipbotActionSize = "sm" | "md";
 
 /**
  * The cost of a Dipbot action as muted text: "1 credit", "10 credits". `divider` puts the thin vertical rule in front of

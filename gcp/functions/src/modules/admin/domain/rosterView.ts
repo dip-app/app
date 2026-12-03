@@ -3,13 +3,13 @@ import { isRole } from "./permissions";
 
 type Doc = Record<string, unknown>;
 
-export type RosterState = "invited" | "active" | "deactivated" | "revoked";
+type RosterState = "invited" | "active" | "deactivated" | "revoked";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const toIso = (value: unknown) => (value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : "");
 
 /** What the roster shows for an entry: invited / revoked as stored, claimed entries by their member's status. */
-export function rosterStateOf(entry: Doc): RosterState {
+function rosterStateOf(entry: Doc): RosterState {
   if (entry.status === "revoked") return "revoked";
   if (entry.status === "claimed") return entry.memberStatus === "deactivated" ? "deactivated" : "active";
   return "invited";
@@ -61,8 +61,8 @@ export const MAX_RESENDS = 10;
 /** Invitation emails per roster entry, and the minimum gap between two of them (sendRosterInviteEmailV1). */
 export const MAX_INVITE_EMAILS = 5;
 export const INVITE_EMAIL_GAP_MS = 60 * 60 * 1000;
-export const SIGN_IN_URL_MEMBER = "https://letsdip.work";
-export const SIGN_IN_URL_ADMIN = "https://letsdip.work/admin/";
+const SIGN_IN_URL_MEMBER = "https://letsdip.work";
+const SIGN_IN_URL_ADMIN = "https://letsdip.work/admin/";
 
 /**
  * The text an admin copies to nudge an invited person. DIP sends no email, so a resend records the event and hands back a

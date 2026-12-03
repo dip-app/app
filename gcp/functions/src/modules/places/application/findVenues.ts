@@ -20,16 +20,16 @@ import { consumePlacesQuota, DEFAULT_PLACES_DAILY_LIMIT, placesErrorCode } from 
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const DEFAULT_RADIUS_MILES = 5;
+const DEFAULT_RADIUS_MILES = 5;
 export const DEFAULT_DAILY_LIMIT = 40;
 /** Nearby Search returns at most 20 places per call. */
-export const SEARCH_LIMIT = 20;
+const SEARCH_LIMIT = 20;
 const CACHE_TTL_MS = 24 * 3_600_000;
 const USAGE_TTL_MS = 3 * 24 * 3_600_000;
 const DECISION_TIMEOUT_MS = 20_000;
 
 /** Strict schema of findVenuesV1 (contract FindVenuesRequest). */
-export const FindVenuesRequestSchema = z.strictObject({
+const FindVenuesRequestSchema = z.strictObject({
   contractVersion: z.literal(1),
   companyId: z.string().regex(ID_PATTERN),
   requestId: z.string().regex(UUID_PATTERN),
@@ -90,7 +90,7 @@ type Provider = "jev" | "openai" | "heuristic" | null;
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /** Cache key: office rounded to about 100 m, radius, normalized title, description hash, sorted tags and the buckets. */
-export function searchCacheKey(office: CompanyOffice, radiusMiles: number, query: {
+function searchCacheKey(office: CompanyOffice, radiusMiles: number, query: {
   title: string; description?: string | undefined; tagIds?: readonly string[] | undefined; isOutdoor?: boolean | undefined; capacity?: number | undefined; costCents?: number | undefined;
 }): string {
   const cost = query.costCents === undefined ? "-" : query.costCents === 0 ? "free" : query.costCents <= 1500 ? "low" : query.costCents <= 5000 ? "medium" : "high";

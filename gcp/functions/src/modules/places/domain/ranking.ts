@@ -33,7 +33,7 @@ const LOCALITY_MAX = 120;
 const clip = (value: string, max: number) => (value.length <= max ? value : value.slice(0, max));
 
 /** Drops nameless, unusable or duplicate places (same name and coordinates rounded to about 100 m). Keeps the first. */
-export function normalizeCandidates(candidates: readonly PlaceDetails[]): PlaceDetails[] {
+function normalizeCandidates(candidates: readonly PlaceDetails[]): PlaceDetails[] {
   const seen = new Set<string>();
   const out: PlaceDetails[] = [];
   for (const candidate of candidates) {

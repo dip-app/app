@@ -43,12 +43,12 @@ export const THEME_LIMITS = {
 } as const;
 
 /** The portal's theme weeks are Monday to Sunday in this zone (apps/admin/src/lib/weeks.ts THEME_TIME_ZONE). */
-export const THEME_TIME_ZONE = "America/New_York";
+const THEME_TIME_ZONE = "America/New_York";
 
-export const THEME_TOOL_NAMES = [
+const THEME_TOOL_NAMES = [
   "getTagUsage", "getPastThemes", "getPastEvents", "getAttendanceTrends", "getAvailableWeeks", "getThemeCatalog",
 ] as const;
-export type ThemeToolName = (typeof THEME_TOOL_NAMES)[number];
+type ThemeToolName = (typeof THEME_TOOL_NAMES)[number];
 
 /** One weekly theme of the company (past, running or scheduled). */
 export interface ThemeRecord {
@@ -89,7 +89,7 @@ function zoneOffset(instant: number): number {
 }
 
 /** 00:00 of a civil date in the theme zone, as an instant (DST safe, like the portal's startOfDay). */
-export function themeDayStart(civil: Date): Date {
+function themeDayStart(civil: Date): Date {
   const guess = civil.getTime();
   const first = guess - zoneOffset(guess);
   return new Date(guess - zoneOffset(first));
@@ -108,7 +108,7 @@ export function themeKeyOfUrl(url: unknown): ThemeKey | null {
 }
 
 /** Free and taken Mondays in the window: a week is taken when any theme overlaps Monday 00:00 to Sunday 23:59:59. */
-export function weekSlots(themes: readonly ThemeRecord[], now: Date, weeks: number = THEME_LIMITS.weeksAhead): Pick<ThemeSnapshot, "freeWeeks" | "takenWeeks"> {
+function weekSlots(themes: readonly ThemeRecord[], now: Date, weeks: number = THEME_LIMITS.weeksAhead): Pick<ThemeSnapshot, "freeWeeks" | "takenWeeks"> {
   const freeWeeks: string[] = [];
   const takenWeeks: ThemeSnapshot["takenWeeks"] = [];
   const first = nextThemeMonday(now);
@@ -281,5 +281,5 @@ export function modelThemesSchema(catalogTagIds: readonly string[], freeWeeks: r
   }).strict();
   return z.object({ themes: z.array(theme).describe("4 different weekly themes, best first, with different illustrations.") }).strict();
 }
-export type ModelThemes = z.infer<ReturnType<typeof modelThemesSchema>>;
+type ModelThemes = z.infer<ReturnType<typeof modelThemesSchema>>;
 export type ModelTheme = ModelThemes["themes"][number];

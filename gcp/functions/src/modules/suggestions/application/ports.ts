@@ -1,4 +1,4 @@
-import type { AiLog, AiSettings, DecisionPort, InterestSource, TagCatalog } from "../../ai/application/ports";
+import type { AiLog, DecisionPort, InterestSource, TagCatalog } from "../../ai/application/ports";
 import type { Engine, RankedIdea } from "../domain/rank";
 import type { DataLevel, PastEvent, UpcomingEvent, WeeklyThemeInfo } from "../domain/signals";
 
@@ -73,7 +73,7 @@ export interface SuggestionsStore {
 export interface SuggestionEngines { jev: DecisionPort | null; openai: DecisionPort | null }
 
 /** Model ids used to price the worst case of each engine. */
-export interface EngineModels { jev: string; openai: string }
+interface EngineModels { jev: string; openai: string }
 
 /**
  * Shares the company's AI budget (monthly and daily) without counting a generation, and charges the weekly email's
@@ -110,4 +110,3 @@ export interface SuggestionsConfig {
   origin: string;
 }
 
-export type { AiSettings };

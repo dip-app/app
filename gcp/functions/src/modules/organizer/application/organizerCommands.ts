@@ -38,7 +38,7 @@ async function requireOrganizer(tx: OrganizerTransaction, caller: Caller, compan
 const iso = (date: Date) => date.toISOString();
 
 /** The changed fields of an update, as short audit facts. Free text is only flagged as edited, never copied. */
-export function eventChanges(current: StoredEvent, next: ParsedDraft, status: string, points?: PointsWrite): AuditChange[] {
+function eventChanges(current: StoredEvent, next: ParsedDraft, status: string, points?: PointsWrite): AuditChange[] {
   const before = {
     title: current.title, capacity: current.capacity, costCents: current.costCents, isOutdoor: current.isOutdoor, tagIds: current.tagIds,
     coverImageURL: current.coverImageURL, startTime: iso(current.startTime), endTime: iso(current.endTime), venue: current.venueName, status: current.status,

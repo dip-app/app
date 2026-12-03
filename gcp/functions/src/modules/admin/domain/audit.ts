@@ -4,7 +4,7 @@ import { SERVER_TIME, type ServerTime } from "./ops";
 import { isRole, type Role } from "./permissions";
 import { length } from "./reader";
 
-export type AuditTargetType = "member" | "event" | "photo" | "comment" | "attendee" | "roster" | "import" | "team" | "company" | "points" | "bugReport" | "challenge" | "submission" | "cover";
+type AuditTargetType = "member" | "event" | "photo" | "comment" | "attendee" | "roster" | "import" | "team" | "company" | "points" | "bugReport" | "challenge" | "submission" | "cover";
 
 export interface AuditChange { field: string; before: string | null; after: string | null }
 
@@ -25,7 +25,7 @@ export interface AuditInput {
   selfTarget?: true | undefined;
 }
 
-export interface AuditSummaryParam { name: string; value: string }
+interface AuditSummaryParam { name: string; value: string }
 
 export interface AuditActor { uid: string; name: string; role: Role }
 
@@ -39,7 +39,7 @@ export interface AuditDocument {
 const clip = (value: string, max: number) => (length(value) <= max ? value : `${[...value].slice(0, max - 1).join("")}…`);
 
 /** Short, redacted string form of a changed value (never whole documents). */
-export function shown(value: unknown): string | null {
+function shown(value: unknown): string | null {
   if (value === undefined || value === null) return null;
   if (Array.isArray(value)) return clip(value.map(String).join(", "), 200);
   return clip(typeof value === "string" ? value : String(value), 200);

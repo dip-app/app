@@ -15,7 +15,7 @@ import { setCompanyOffice } from "../../functions/src/modules/places/application
 import { deriveTypes, kindOf, MAX_TYPES, settingOf } from "../../functions/src/modules/places/domain/categories";
 import { rankVenues } from "../../functions/src/modules/places/domain/ranking";
 import { applyVenueAnswer, venueQuestion } from "../../functions/src/modules/places/domain/venueQuestion";
-import { FAKE_PLACES, FakePlaces } from "../../functions/src/modules/places/infrastructure/fakePlaces";
+import { FakePlaces } from "../../functions/src/modules/places/infrastructure/fakePlaces";
 import { FIELD_MASKS, GooglePlaces, localityOf, streetLine } from "../../functions/src/modules/places/infrastructure/googlePlaces";
 import { CredentialTokenSource } from "../../functions/src/modules/places/infrastructure/googleToken";
 import { placesWiring } from "../../functions/src/modules/places/transport/placesCallables";

@@ -15,7 +15,7 @@ import {
   manageRequest, resolveRequest, scheduleValid,
 } from "./suggestions";
 
-export const SUGGESTION_CALLABLES = { manage: "manageSuggestionsEmailV1", resolve: "resolveSuggestedIdeaV1" } as const;
+const SUGGESTION_CALLABLES = { manage: "manageSuggestionsEmailV1", resolve: "resolveSuggestedIdeaV1" } as const;
 
 export interface SuggestionsApi {
   manage(action: SuggestionsAction, schedule?: SuggestionsSchedule): Promise<ManageSuggestionsResponse>;

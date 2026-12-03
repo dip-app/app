@@ -8,8 +8,8 @@ import { addSpend, dayOfMonth, effectiveLimits, monthDocument, readMonth, RESERV
 import type { SuggestionBudget } from "./ports";
 
 /** Per-chunk token ceilings used to bound the cost of one ranking call. */
-export const CHUNK_INPUT_TOKENS = 6000;
-export const CHUNK_OUTPUT_TOKENS = 2000;
+const CHUNK_INPUT_TOKENS = 6000;
+const CHUNK_OUTPUT_TOKENS = 2000;
 
 /** Upper bound of a whole ranking run for an engine: every chunk at the token ceilings, priced on the engine's model. */
 export function worstCaseFor(model: string, chunks: number): number {

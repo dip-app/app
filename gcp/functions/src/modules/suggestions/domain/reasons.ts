@@ -4,7 +4,7 @@ import { BEST_FILL, WEEKDAY_NAMES, weekLabel, type CompanySignals, type CompanyS
 import { GAP_DAYS, activeThemeTagIds } from "./rules";
 import { bucketText } from "./questions";
 
-export const MAX_REASONS = 2;
+const MAX_REASONS = 2;
 const REASON_MAX = 120;
 
 function cut(text: string, max: number): string {
@@ -55,7 +55,7 @@ export function reasonsFor(idea: IdeaTemplate, summary: CompanySummary, signals:
   return out;
 }
 
-export const NO_DATA_NOTE = "We don't have much activity from your team yet, so these come from our catalog of crowd favorites.";
+const NO_DATA_NOTE = "We don't have much activity from your team yet, so these come from our catalog of crowd favorites.";
 
 export function dataNote(level: DataLevel): string | null {
   return level === "none" ? NO_DATA_NOTE : null;
@@ -81,14 +81,14 @@ export function whenHint(idea: IdeaTemplate, summary: CompanySummary): string | 
   return `Try a ${day} ${DAYPART_LABEL[daypart]}, ${week}`;
 }
 
-export function durationText(minutes: number): string {
+function durationText(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-export function costText(costCents: number): string {
+function costText(costCents: number): string {
   if (costCents === 0) return "Free";
   for (const dollars of [15, 25, 35, 50]) if (costCents < dollars * 100) return `Under $${dollars} per person`;
   return "Up to $50 per person";

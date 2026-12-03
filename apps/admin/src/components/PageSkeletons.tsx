@@ -15,7 +15,7 @@ export type SkeletonLayout =
   | "bugs" | "bugDetail" | "audit" | "ideas" | "suggestions" | "form" | "attendees" | "album" | "list";
 
 /** Row counts per table, in one place (the first screen of each real list is this long or longer). */
-export const SKELETON_ROWS = { events: 8, themes: 6, challenges: 6, members: 10, roster: 10, audit: 10, attendees: 8, importPreview: 6, queue: 6 } as const;
+const SKELETON_ROWS = { events: 8, themes: 6, challenges: 6, members: 10, roster: 10, audit: 10, attendees: 8, importPreview: 6, queue: 6 } as const;
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** A plausible text width in px for row `i` (about `base` percent of a 160 px cell, varied a little per row). */

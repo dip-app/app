@@ -8,7 +8,7 @@ import { sha256 } from "./reader";
  */
 
 /** Longest team name (Team.name maxLength). Longer names are skipped, not truncated. */
-export const MAX_TEAM_NAME = 80;
+const MAX_TEAM_NAME = 80;
 /** New teams one import (or one Add person) may create; further new names are skipped and listed. */
 export const MAX_NEW_TEAMS_PER_IMPORT = 50;
 /** Teams a company may hold before imports stop creating more (the catalog read is capped at this size). */
@@ -21,7 +21,7 @@ export interface SkippedTeam { name: string; reason: TeamSkipReason }
 export type TeamResolution = { kind: "existing"; id: string } | { kind: "new"; id: string; name: string } | { kind: "skipped"; name: string; reason: TeamSkipReason };
 
 /** Display form: trimmed, inner whitespace collapsed to one space. */
-export const cleanTeamName = (raw: string) => raw.replace(/\s+/g, " ").trim();
+const cleanTeamName = (raw: string) => raw.replace(/\s+/g, " ").trim();
 /** Match key: display form without accents, lower case ("Ingeniería " and "ingenieria" share a key). */
 export const teamKey = (raw: string) => cleanTeamName(raw).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 /** Deterministic id of a team created from a name; the path is company scoped, so equal names in two companies never meet. */

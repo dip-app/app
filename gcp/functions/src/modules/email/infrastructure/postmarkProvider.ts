@@ -94,7 +94,7 @@ export class PostmarkProvider implements EmailProviderPort {
 // ---------------------------------------------------------------------------------------------------------------------
 
 export const MAX_WEBHOOK_BYTES = 256 * 1024;
-export const MIN_WEBHOOK_PASSWORD = 24;
+const MIN_WEBHOOK_PASSWORD = 24;
 const OUTBOX_ID = /^[A-Za-z0-9_-]{1,300}$/;
 const HARD = new Set(["HardBounce", "BadEmailAddress", "ManuallyDeactivated"]);
 const SOFT = new Set(["SoftBounce", "Transient", "DnsError"]);

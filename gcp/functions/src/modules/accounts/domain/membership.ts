@@ -3,11 +3,11 @@ import { AccountsError } from "./errors";
 import { normalizeGooglePhotoUrl } from "./photoUrl";
 import { isPersonalEmailDomain, rootDomainOfEmail } from "./emailDomain";
 
-export type MembershipRole = "member" | "organizer" | "admin";
+type MembershipRole = "member" | "organizer" | "admin";
 
 /** V1 sign-in providers that may resolve a company (ADR 0007: Google only). */
-export const ALLOWED_SIGN_IN_PROVIDERS: ReadonlySet<string> = new Set(["google.com"]);
-export const MAX_DISPLAY_NAME_LENGTH = 80;
+const ALLOWED_SIGN_IN_PROVIDERS: ReadonlySet<string> = new Set(["google.com"]);
+const MAX_DISPLAY_NAME_LENGTH = 80;
 
 /** Trusted caller identity, derived only from the verified Firebase ID token. */
 export interface AuthIdentity {
@@ -55,7 +55,7 @@ export interface RosterClaim {
 
 /** What the join does to the company roster (everyone who joins is listed there). */
 export type RosterAction = "claim" | "create" | "overwrite";
-export interface RosterJoin { entryId: string; action: RosterAction }
+interface RosterJoin { entryId: string; action: RosterAction }
 
 /** Profile written for a first-time member. createdAt is assigned by the store (server time). */
 export interface NewMemberProfile {
@@ -81,7 +81,7 @@ export interface NewMemberProfile {
 }
 
 /** Documented default travel radius for new profiles (miles). */
-export const DEFAULT_TRAVEL_RADIUS_MILES = 20;
+const DEFAULT_TRAVEL_RADIUS_MILES = 20;
 
 /**
  * Display name from OAuth (ADR 0007): the token's `name`, else the email's

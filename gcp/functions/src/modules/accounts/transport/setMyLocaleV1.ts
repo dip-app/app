@@ -9,7 +9,7 @@ import { defaultAdminApp } from "./resolveMembershipV1";
 
 const GENERIC_INTERNAL_MESSAGE = "Something went wrong. Try again later.";
 
-export function localeCallerFromRequest(request: Pick<CallableRequest, "auth">): LocaleCaller | null {
+function localeCallerFromRequest(request: Pick<CallableRequest, "auth">): LocaleCaller | null {
   const auth = request.auth;
   if (!auth) return null;
   const provider: unknown = auth.token.firebase?.sign_in_provider;

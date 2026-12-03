@@ -22,7 +22,7 @@ const SEARCH_BUDGET_MS = 20_000;
 const IMPORT_BUDGET_MS = 40_000;
 
 /** Strict schema of searchCoverPhotosV1 (contract SearchCoverPhotosRequest). */
-export const SearchCoverPhotosRequestSchema = z.strictObject({
+const SearchCoverPhotosRequestSchema = z.strictObject({
   contractVersion: z.literal(1),
   companyId: z.string().regex(ID_PATTERN),
   requestId: z.string().regex(UUID_PATTERN),
