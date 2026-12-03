@@ -18,7 +18,6 @@ public actor DIPMockRepository: DIPRepository {
     private var failures: [DIPMockOperation: String] = [:]
     /// Review only: how long the first observer waits for its first snapshot (shows the loading state).
     private var firstSnapshotDelay: Duration
-    public var subscriberCount: Int { observers.count }
 
     public init(initialSnapshot: DIPAppSnapshot = DIPMockFixtures.reference, initiallyJoinedEventIDs: Set<String> = [], initialFailures: [DIPMockOperation: String] = [:], firstSnapshotDelay: Duration = .zero) {
         self.firstSnapshotDelay = firstSnapshotDelay

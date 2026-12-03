@@ -9,7 +9,6 @@ enum OnboardingTheme {
     static let ink = Color(token: DIPTokens.Color.textPrimary)
     static let inverse = Color(token: DIPTokens.Color.textInverse)
     static let accent = Color(token: DIPTokens.Color.actionPrimary)
-    static let onAccent = Color(token: DIPTokens.Color.textOnAccent)
     static let challenge = Color(token: DIPTokens.Color.challengeAccent)
     static let notification = Color(token: DIPTokens.Color.notificationAccent)
 }

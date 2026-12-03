@@ -210,6 +210,4 @@ public final class DIPInvitePickerModel {
             return false
         }
     }
-
-    public func dismissRowError(_ id: String) { rowErrors[id] = nil }
 }

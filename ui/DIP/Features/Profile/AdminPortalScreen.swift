@@ -1,4 +1,3 @@
-import DIPCore
 import DIPDesignSystem
 import SwiftUI
 import UIKit

@@ -87,7 +87,6 @@ public final class DIPAppViewModel {
     public func originalPhotoData(eventID: String, photoID: String) async throws -> Data {
         try await repository.originalPhotoData(eventID: eventID, photoID: photoID)
     }
-    public func dismissCommandError() { commandError = nil }
 
     private func perform(_ key: String, action: () async throws -> Void) async throws {
         guard !pendingCommands.contains(key) else { throw DIPCommandInProgress() }

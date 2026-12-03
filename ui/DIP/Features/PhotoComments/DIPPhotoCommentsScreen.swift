@@ -266,7 +266,7 @@ struct DIPPhotoCommentsScreen: View {
         return ZStack(alignment: .topLeading) {
             ForEach(Array(layout.items.enumerated()), id: \.element.id) { index, item in
                 if let comment = byID[item.id] {
-                    bubble(comment, index: index)
+                    bubble(comment)
                         .position(x: origin.x + item.center.x, y: origin.y + item.center.y)
                         .opacity(bubblesShown || reduceMotion ? 1 : 0)
                         .scaleEffect(bubblesShown || reduceMotion ? 1 : 0.8)
@@ -296,7 +296,7 @@ struct DIPPhotoCommentsScreen: View {
         .frame(width: width, height: photoTop + Self.photoHeight, alignment: .topLeading)
     }
 
-    @ViewBuilder private func bubble(_ comment: DIPPhotoComment, index: Int) -> some View {
+    @ViewBuilder private func bubble(_ comment: DIPPhotoComment) -> some View {
         if selectedCommentID == comment.id {
             Color.clear.frame(width: 134, height: 44)
         } else {

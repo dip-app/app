@@ -5334,30 +5334,6 @@
         }
       }
     },
-    "submission.copy.sheetTitle" : {
-      "comment" : "Entry sheet title (uppercase eyebrow)",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "ADD YOUR ENTRY"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AGREGA TU PARTICIPACIÓN"
-          }
-        },
-        "tlh" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TA'LIJ YICHEL"
-          }
-        }
-      }
-    },
     "submission.detail.approved" : {
       "comment" : "Challenge entry detail: approved without points",
       "extractionState" : "extracted_with_value",

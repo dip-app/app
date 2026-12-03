@@ -2,7 +2,6 @@ import Foundation
 import Observation
 import DIPContracts
 import DIPCore
-import DIPAccounts
 
 /// Bridge from company event reads (and, when provided, RSVP participation) into the existing
 /// app projection. Never mixes live events with fixture state.

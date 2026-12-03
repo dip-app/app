@@ -102,11 +102,6 @@ import UIKit
         emit(entry)
     }
 
-    func failStream(_ failure: DIPSubmissionFailure) {
-        continuations.values.forEach { $0.finish(throwing: failure) }
-        continuations.removeAll()
-    }
-
     func stop() {
         stopped = true
         continuations.values.forEach { $0.finish() }; continuations.removeAll()

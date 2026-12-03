@@ -238,7 +238,6 @@ public enum DIPSubmissionFailure: Error, Equatable, Sendable {
 public enum DIPSubmissionCopy {
     public static var sectionTitle: String { String(localized: "submission.copy.sectionTitle", defaultValue: "Your entry", bundle: .module, comment: "Challenge details section title") }
     public static var sheetIntro: String { String(localized: "submission.copy.sheetIntro", defaultValue: "How much did you do? A note and a photo are optional.", bundle: .module, comment: "Entry sheet intro") }
-    public static var sheetTitle: String { String(localized: "submission.copy.sheetTitle", defaultValue: "ADD YOUR ENTRY", bundle: .module, comment: "Entry sheet title (uppercase eyebrow)") }
     public static var explain: String { String(localized: "submission.copy.explain", defaultValue: "Tell us how much you did, add a short note and optionally a photo. An organizer reviews every entry before points are awarded.", bundle: .module, comment: "Entry sheet explanation") }
     public static var loadFailure: String { String(localized: "submission.copy.loadFailure", defaultValue: "Couldn’t load your entry.", bundle: .module, comment: "Error loading the member entry") }
     public static var photoRules: String { String(localized: "submission.copy.photoRules", defaultValue: "JPEG, PNG or HEIC. We resize it to fit.", bundle: .module, comment: "Entry sheet photo hint") }

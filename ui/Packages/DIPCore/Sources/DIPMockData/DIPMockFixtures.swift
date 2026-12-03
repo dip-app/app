@@ -188,9 +188,6 @@ public enum DIPMockFixtures {
         return DIPAppSnapshot(home: home, activeEvents: active, memories: memories, profile: profile, eventDetails: details, participants: participantLists, albums: albums, messages: messages, challengeDetails: [DIPChallengeFixtures.referenceID: DIPChallengeFixtures.referenceDetail])
     }
 
-    /// Opt-in interaction-review data; original frame fixtures remain unchanged.
-    public static var photoCommentReview: DIPAppSnapshot { photoCommentReview(count: 5) }
-
     /// Review data with `count` comments on each of the first four photos (`--comment-count=N`): placement, overflow and empty states.
     public static func photoCommentReview(count: Int) -> DIPAppSnapshot {
         var snapshot = reference

@@ -1,4 +1,3 @@
-import DIPCore
 import UserNotifications
 import XCTest
 @testable import DIP

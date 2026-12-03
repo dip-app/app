@@ -55,7 +55,6 @@ struct PeopleInviteCanvas: View {
         static let heroTop: CGFloat = -120
         static let width: CGFloat = 350
         static let peopleTop: CGFloat = 224
-        static let actionTop: CGFloat = 316
         static let chip = CGRect(x: 95, y: 376, width: 200, height: 50)
         static let sheet = CGRect(x: 0, y: 213, width: 390, height: 327)
     }

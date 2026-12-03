@@ -27,7 +27,6 @@ struct DIPNotificationsScreen: View {
     /// Reference date for grouping and relative times; injectable for tests.
     var now: () -> Date = { Date() }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The permission banner can be put away for this visit.
     @State private var bannerDismissed = false
 
