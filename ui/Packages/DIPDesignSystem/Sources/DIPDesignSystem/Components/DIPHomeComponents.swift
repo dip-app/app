@@ -479,7 +479,7 @@ public enum DIPBadgeCount {
             switch self {
             case .home: "HeroiconsSolidHome"
             case .rewards: "HeroiconsOutlineGift"
-            case .events: "HeroiconsOutlineTicket"
+            case .events: "HeroiconsOutlineCalendarCheck"
             case .profile: "HeroiconsOutlineUserCircle"
             }
         }
@@ -532,7 +532,7 @@ public enum DIPBadgeCount {
             switch tab {
             case .home: return selected ? "HeroiconsSolidHome" : "profile_HeroiconsOutlineHome"
             case .events:
-                return selected ? "navigation_HeroiconsSolidTicket" : "HeroiconsOutlineTicket"
+                return selected ? "navigation_HeroiconsSolidCalendarCheck" : "HeroiconsOutlineCalendarCheck"
             case .profile:
                 return selected ? "profile_HeroiconsSolidUserCircle" : "HeroiconsOutlineUserCircle"
             case .rewards:
@@ -632,7 +632,7 @@ public enum DIPBadgeCount {
                             DIPReferenceAssets.image(asset(for: tab, selected: true)).resizable()
                                 .opacity(selected == tab ? 1 : 0)
                         }
-                        .frame(width: tab == .events ? 24 : 30, height: tab == .events ? 24 : 30)
+                        .frame(width: 30, height: 30)
                         .animation(DIPMotion.navigation(reduceMotion: reduceMotion), value: selected)
                         .accessibilityHidden(true)
                         .frame(width: 80, height: 80)

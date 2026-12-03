@@ -159,7 +159,7 @@ struct DIPDuoRail: View {
     private func asset(_ tab: DIPHomeTab, selected: Bool) -> String {
         switch tab {
         case .home: selected ? "HeroiconsSolidHome" : "profile_HeroiconsOutlineHome"
-        case .events: selected ? "navigation_HeroiconsSolidTicket" : "HeroiconsOutlineTicket"
+        case .events: selected ? "navigation_HeroiconsSolidCalendarCheck" : "HeroiconsOutlineCalendarCheck"
         case .profile: selected ? "profile_HeroiconsSolidUserCircle" : "HeroiconsOutlineUserCircle"
         case .rewards: selected ? "navigation_HeroiconsSolidGift" : "HeroiconsOutlineGift"
         }
@@ -193,7 +193,7 @@ struct DIPDuoRail: View {
             ForEach(DIPHomeTab.allCases) { tab in
                 Button { onSelect(tab) } label: {
                     DIPReferenceAssets.image(asset(tab, selected: selected == tab)).resizable()
-                        .frame(width: tab == .events ? 24 : 28, height: tab == .events ? 24 : 28)
+                        .frame(width: 28, height: 28)
                         .accessibilityHidden(true)
                         .frame(width: Self.item, height: Self.item)
                         .contentShape(Circle())

@@ -113,5 +113,10 @@
     "name": "HeroiconsOutlineGift",
     "source": "heroicons v2 optimized/24/outline/gift.svg (MIT), recoloured to the tab stroke #B5B8C0",
     "sha256": "5a2c2ddc28fc11d10d4e25664d88206d67bcdb2668102a3a2a9d17ece13d8cfb"
+  },
+  {
+    "name": "HeroiconsOutlineCalendarCheck",
+    "source": "heroicons v2 optimized/24/outline/calendar.svg (MIT) with a 1.5-stroke check in the body, tab stroke #B5B8C0",
+    "sha256": "42d982b8cbb5d5df044cbba90fd9b5a8b360a259260b26895a1c51e532f6dfdf"
   }
 ]

@@ -556,5 +556,11 @@
     "screen": "navigation",
     "source": "heroicons v2 optimized/24/solid/gift.svg (MIT), ink fill #1E212B",
     "sha256": "bc22adbae1924226ce5e39bef71b6b50a50c3e5994daef24bd4d187698897fc9"
+  },
+  {
+    "name": "navigation_HeroiconsSolidCalendarCheck",
+    "screen": "navigation",
+    "source": "heroicons v2 optimized/24/solid/calendar.svg (MIT) outer contour as one tile, with the header line and check knocked out at 1.5 (like the solid gift's gaps), ink fill #1E212B",
+    "sha256": "d6b1ad3a4693bb47ba472ede9557a9e6b2ffbe580a4dd67b4cc60ccd83a2e670"
   }
 ]
