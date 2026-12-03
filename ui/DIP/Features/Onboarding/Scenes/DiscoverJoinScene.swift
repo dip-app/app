@@ -238,7 +238,6 @@ struct DiscoverJoinCanvas: View {
         static let heroHeight: CGFloat = 264
         static let titleHeight: CGFloat = 50
         static let peopleTop: CGFloat = 264
-        static let actionTop: CGFloat = 356
         static let rowRise: CGFloat = 16
         /// The fourth avatar slot's centre: x 20 + 3 × 50 + 20, y people top + header 22 + 10 + 20.
         static let fourthSlot = CGPoint(x: 170, y: 316)

@@ -14,9 +14,6 @@ struct TourLayout: Equatable {
     static let headerTop: CGFloat = 70
     static let headerHeight: CGFloat = 44
     static let stageTop: CGFloat = 134
-    static let perchSize: CGFloat = 40
-    /// A0/A1/A2's Stage (the welcome card) that B0 and the resume entrance morph from.
-    static let welcomeStage = CGRect(x: 20, y: 60, width: 362, height: 225)
     static let stripHeight: CGFloat = 196
 
     var width: CGFloat { size.width }
@@ -28,8 +25,6 @@ struct TourLayout: Equatable {
     /// B5's Stage strip (y 134–330).
     var strip: CGRect { CGRect(x: Self.side, y: Self.stageTop, width: width - 2 * Self.side, height: Self.stripHeight) }
     var welcome: CGRect { CGRect(x: Self.side, y: 60, width: width - 2 * Self.side, height: 225) }
-    /// Perch: 40 pt at x 322–362 on 402, centred on the Stage top edge.
-    var perch: CGPoint { CGPoint(x: width - 60, y: Self.stageTop) }
     var barCenterY: CGFloat { size.height - DIPFloatingNavigation.barCenterInset }
     /// B5's secondary text action (y 717–761 on 874).
     var secondaryCenterY: CGFloat { size.height - 135 }

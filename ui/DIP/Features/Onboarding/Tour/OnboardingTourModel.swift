@@ -178,11 +178,6 @@ final class OnboardingTourModel {
             onFinished?()
         }
     }
-
-    func cancel() {
-        handoffTask?.cancel()
-        handoffTask = nil
-    }
 }
 
 /// One face in the header's Crew stack.

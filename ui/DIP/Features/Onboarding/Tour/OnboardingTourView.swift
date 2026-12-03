@@ -46,7 +46,7 @@ struct OnboardingTourView: View {
             let layout = TourLayout(size: CGSize(width: width, height: geometry.size.height))
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
-                    accessibleLayout(layout)
+                    accessibleLayout()
                 } else {
                     standardLayout(layout)
                 }
@@ -98,7 +98,7 @@ struct OnboardingTourView: View {
                 .fill(OnboardingTheme.surface, style: FillStyle(eoFill: true))
                 .animation(motion(OnboardingMotion.reveal), value: revealStarted)
                 .accessibilityHidden(true)
-            stageCard(layout, step: step, frame: stageFrame)
+            stageCard(step: step, frame: stageFrame)
                 .opacity(stageContentFaded ? 0 : 1)
             header(layout)
                 .opacity(chromeShown && !revealStarted ? 1 : 0)
@@ -127,7 +127,7 @@ struct OnboardingTourView: View {
         }
     }
 
-    private func stageCard(_ layout: TourLayout, step: OnboardingStep, frame: CGRect) -> some View {
+    private func stageCard(step: OnboardingStep, frame: CGRect) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20, style: .continuous).fill(stageFill(step))
             stageContent(step)
@@ -456,7 +456,7 @@ struct OnboardingTourView: View {
     // MARK: Accessibility sizes
 
     /// Every step scrolls with the Bar pinned; the header wraps to two rows; demos become SF Symbol rows.
-    private func accessibleLayout(_ layout: TourLayout) -> some View {
+    private func accessibleLayout() -> some View {
         let step = model.step ?? .interests
         let copy = OnboardingCopy.make(step, firstName: firstName, features: features)
         return ScrollView {

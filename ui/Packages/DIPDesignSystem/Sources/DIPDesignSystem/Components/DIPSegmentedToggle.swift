@@ -95,7 +95,7 @@ public struct DIPSegmentedGeometry: Equatable, Sendable {
                         .accessibilityHidden(true)
                     HStack(spacing: 0) {
                         ForEach(Array(segments.enumerated()), id: \.element.id) { index, segment in
-                            Button { choose(index, geometry: geometry) } label: {
+                            Button { choose(index) } label: {
                                 Text(segment.title)
                                     .font(DIPReferenceAssets.font("Figtree-Regular", size: fontSize))
                                     .foregroundStyle(labelColor(selected: index == liveIndex))
@@ -118,7 +118,7 @@ public struct DIPSegmentedGeometry: Equatable, Sendable {
                         }
                         .onEnded { value in
                             let x = geometry.clampedThumbX(value.location.x - geometry.thumbWidth / 2)
-                            choose(geometry.nearestIndex(thumbX: x), geometry: geometry)
+                            choose(geometry.nearestIndex(thumbX: x))
                         })
             }
             .frame(height: height)
@@ -129,7 +129,7 @@ public struct DIPSegmentedGeometry: Equatable, Sendable {
 
         private func labelColor(selected: Bool) -> Color { selected ? accent : .white }
 
-        private func choose(_ index: Int, geometry: DIPSegmentedGeometry) {
+        private func choose(_ index: Int) {
             let next = segments[min(max(index, 0), segments.count - 1)].id
             withAnimation(settle) { dragThumbX = nil }
             if next != selection {

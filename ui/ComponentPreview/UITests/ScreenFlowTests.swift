@@ -88,7 +88,6 @@ final class ScreenFlowTests: XCTestCase {
             ]
             for (index, y, height) in frames {
                 let photo = app.buttons["album.photo.\(index)"]
-                print("Album geometry", index, photo.frame)
                 XCTAssertEqual(photo.frame.minY, y, accuracy: 0.5)
                 XCTAssertEqual(photo.frame.height, height, accuracy: 0.5)
             }

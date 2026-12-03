@@ -146,7 +146,7 @@ struct AccountsStageView: View {
         ZStack(alignment: .topLeading) {
             link(formation)
             ForEach(formation.slots, id: \.member) { slot in
-                face(slot, formation: formation)
+                face(slot)
                     .position(x: midX + slot.x, y: slot.y)
                     .zIndex(slot.zIndex)
                     // Faces grow out of the Stage colour, 60 ms apart, left to right.
@@ -160,7 +160,7 @@ struct AccountsStageView: View {
                    value: formation)
     }
 
-    private func face(_ slot: CrewSlot, formation: CrewFormation) -> some View {
+    private func face(_ slot: CrewSlot) -> some View {
         var rig = slot.rig
         rig.gaze = glance
         if slot.member == .yellow, let yellowEye { rig.eyeOpen = yellowEye }

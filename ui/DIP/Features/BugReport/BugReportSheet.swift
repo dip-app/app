@@ -17,7 +17,6 @@ struct BugReportSheet: View {
     @FocusState private var descriptionFocused: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(model: BugReportFormModel) { _model = State(initialValue: model) }
 

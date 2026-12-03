@@ -46,7 +46,6 @@ public struct DIPAlbumSaveProgress: Equatable, Sendable {
 
     /// "Saving 4 of 12": the photo being saved now, never past the total.
     public var label: String { String(localized: "album.save.progress", defaultValue: "Saving \(min(processed + 1, max(total, 1))) of \(total)", bundle: .module, comment: "Progress while saving all album photos; first %lld = photo being saved, second %lld = total") }
-    public var spokenLabel: String { label }
 
     public mutating func recordSaved() { saved += 1 }
     public mutating func recordFailed(_ photoID: String) { failed.append(photoID) }

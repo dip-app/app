@@ -572,7 +572,7 @@ struct DIPPrototypeApp: View {
                     onClearInterestFilters: {
                         withAnimation(DIPMotion.filter(reduceMotion: reduceMotion)) { interestChips.clear() }
                     },
-                    eventsPhase: eventsPhase(snapshot, hasEvents: !lists.discovery.isEmpty),
+                    eventsPhase: eventsPhase(hasEvents: !lists.discovery.isEmpty),
                     onRetryEvents: { observationID = UUID() },
                     calendarOverlaps: calendarOverlaps))
             case .events:
@@ -642,7 +642,7 @@ struct DIPPrototypeApp: View {
 
     /// Freshness of Home's events. The snapshot only exists after a successful read, so a load error with a
     /// snapshot means the list on screen is the last good one (offline); without events it is a failure.
-    private func eventsPhase(_ snapshot: DIPAppSnapshot, hasEvents: Bool) -> DIPHomeEventsPhase {
+    private func eventsPhase(hasEvents: Bool) -> DIPHomeEventsPhase {
         if let forced = Self.previewEventsPhase { return forced }
         if model.loadError != nil {
             return hasEvents ? .offline : .failed(String(localized: "home.events.error.message", defaultValue: "Check your connection and try again.", comment: "Home error state message when the events could not be loaded and nothing is cached"))

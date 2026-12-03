@@ -14,7 +14,6 @@ struct DemoCallout: View {
     var appearance: Double = 1
 
     static let tailHeight: CGFloat = 6
-    static let minimumHold = 1.4
     nonisolated static let entrance = OnboardingAnimation.hop
 
     var body: some View {

@@ -30,9 +30,6 @@ struct FaceRig: Equatable, Sendable {
         case .wink: self = .wink
         }
     }
-
-    func with(gaze: Double) -> FaceRig { var copy = self; copy.gaze = gaze; return copy }
-    func with(eyeOpen: Double) -> FaceRig { var copy = self; copy.eyeOpen = eyeOpen; return copy }
 }
 
 /// Original onboarding illustration in the app's avatar style: a coloured character on a dark

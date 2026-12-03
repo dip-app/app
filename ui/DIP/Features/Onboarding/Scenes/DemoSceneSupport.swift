@@ -139,17 +139,3 @@ struct DemoPlaceholderTag: View {
             .foregroundStyle(OnboardingTheme.ink.opacity(0.6))
     }
 }
-
-extension View {
-    /// Places a view's centre at a canvas point inside a top-leading `ZStack`.
-    func demoPosition(_ point: CGPoint) -> some View { position(point) }
-
-    /// Wipes in left to right with `progress` (0 → 1).
-    func demoWipe(_ progress: Double) -> some View {
-        mask(alignment: .leading) {
-            GeometryReader { geometry in
-                Rectangle().frame(width: geometry.size.width * min(1, max(0, progress)))
-            }
-        }
-    }
-}

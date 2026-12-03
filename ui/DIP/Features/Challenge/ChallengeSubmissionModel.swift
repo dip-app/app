@@ -93,7 +93,6 @@ final class ChallengeSubmissionModel {
     var canIncrease: Bool { progressValue < goal - 0.0001 }
     func nudge(_ direction: Double) { progressValue += direction * step }
     var issues: [DIPSubmissionIssue] { draft.issues(goal: goal, goalText: goalText) }
-    var canSend: Bool { !phase.isBusy && issues.isEmpty }
     var hasPhoto: Bool { photo != nil || keepsExistingPhoto }
     var failure: DIPSubmissionFailure? { if case .failed(let failure) = phase { failure } else { nil } }
     /// True when the sheet has something the member would lose by closing it.

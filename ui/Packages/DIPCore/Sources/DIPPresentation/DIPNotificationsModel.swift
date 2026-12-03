@@ -159,8 +159,6 @@ public final class DIPNotificationsModel {
         return true
     }
 
-    public func clearMarkAllError() { markAllError = nil }
-
     /// Loads the next older page. Safe to call repeatedly from a scroll trigger.
     public func loadMore() async {
         guard canLoadMore, !loadingMore, let last = items.last else { return }
