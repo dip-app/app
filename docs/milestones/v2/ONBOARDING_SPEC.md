@@ -647,7 +647,7 @@ Element names: `miniBar`, `tabMarker`, `myEventsList`, `callout.myEvents`, `sect
 
 **Accessibility.**
 - Description: "Example: the My Events tab holds your upcoming and past events. A past event opens its photo album, where you can add your own photos."
-- At accessibility sizes: rows "ticket · My Events holds upcoming and past events", "clock.arrow.circlepath · Past events keep their photo album", "photo.badge.plus · Add your own photos".
+- At accessibility sizes: rows "calendar.badge.checkmark · My Events holds upcoming and past events", "clock.arrow.circlepath · Past events keep their photo album", "photo.badge.plus · Add your own photos".
 
 ### B5 Interests
 
