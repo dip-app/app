@@ -7,7 +7,7 @@ import { tMaybe } from "./aiStrings";
 import { ApiError } from "./contract";
 import { type MessageKey, hasMessage, isCatalogText, t, translate } from "./i18n";
 
-export type ErrorKind =
+type ErrorKind =
   | "message" // a sentence of our own or the server's, safe to show as is
   | "network" | "busy" | "signedOut" | "permission" | "rateLimit" | "validation" | "notFound" | "conflict" | "unavailable" | "unknown";
 
@@ -117,7 +117,7 @@ export const LEAK_PATTERNS: readonly RegExp[] = [
 ];
 
 /** LEAK_PATTERNS plus what only makes sense for a caught error's text (a bare code word, a URL, a stack frame). */
-export const TECHNICAL_PATTERNS: readonly RegExp[] = [
+const TECHNICAL_PATTERNS: readonly RegExp[] = [
   ...LEAK_PATTERNS,
   /\b(?:undefined|null|NaN)\b/,
   /^[a-z]+(?:[-_][a-z]+)*\.?$/, // a bare code: "internal", "permission-denied"

@@ -8,7 +8,7 @@
  * - `reminders`: reminders only
  * - `none`: nothing
  */
-export const SUBSCRIPTION_LEVELS = ["all", "changes", "reminders", "none"] as const;
+const SUBSCRIPTION_LEVELS = ["all", "changes", "reminders", "none"] as const;
 export type SubscriptionLevel = (typeof SUBSCRIPTION_LEVELS)[number];
 
 export const DEFAULT_LEVEL_ON_JOIN: SubscriptionLevel = "changes";

@@ -5,8 +5,8 @@
 import Link from "next/link";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "outline" | "danger" | "plain";
-export type ButtonSize = "md" | "sm";
+type ButtonVariant = "primary" | "outline" | "danger" | "plain";
+type ButtonSize = "md" | "sm";
 
 // One variant name per look. The class names are the portal's existing .pill-btn modifiers, so the CSS stays in one place
 // (pro.scss). "dark" used to be a second spelling of primary.

@@ -37,7 +37,7 @@ export interface ResolvedPlace {
 
 export type ResolveRequest = { placeId: string; sessionToken?: string } | { query: string };
 
-export interface AutocompleteOptions {
+interface AutocompleteOptions {
   /** One per typing session (crypto.randomUUID()); the same token goes with the resolve that ends the session. */
   sessionToken: string;
   signal?: AbortSignal;

@@ -16,12 +16,12 @@ import type { CompanySettingsReader, EmailPreferencesStore } from "./ports";
 /** Local hour (company zone) from which yesterday's digest goes out; later hourly runs the same morning catch up. */
 export const DIGEST_HOUR = 8;
 /** Hours after DIGEST_HOUR in which a missed run still sends (so a scheduler outage does not skip the day). */
-export const DIGEST_CATCH_UP_HOURS = 4;
+const DIGEST_CATCH_UP_HOURS = 4;
 /** Companies handled per run, like the weekly ideas job. */
-export const MAX_COMPANIES_PER_RUN = 500;
+const MAX_COMPANIES_PER_RUN = 500;
 /** Roster entries and import jobs read per company day (bounded reads; counts above this read as this many). */
-export const MAX_JOINS_READ = 1000;
-export const MAX_IMPORTS_READ = 50;
+const MAX_JOINS_READ = 1000;
+const MAX_IMPORTS_READ = 50;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface RosterJoin { displayName: string; claimedAt: Date }

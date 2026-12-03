@@ -7,8 +7,8 @@ import type { LocationProvider } from "./ports";
  * Google's terms allow caching latitude/longitude for at most 30 consecutive days. The job runs daily and touches anything
  * older than 25 days, which leaves five days of retries when Google is down.
  */
-export const REFRESH_AFTER_DAYS = 25;
-export const DEFAULT_BATCH = 200;
+const REFRESH_AFTER_DAYS = 25;
+const DEFAULT_BATCH = 200;
 const DAY_MS = 86_400_000;
 
 export interface RefreshDeps {

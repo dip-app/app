@@ -11,10 +11,10 @@ import { PhotoError } from "./errors";
  * - Limits: at most PHOTO_SLOTS objects per member per event (one create-only Storage object per slot),
  *   each 1 byte..10 MiB, `image/jpeg`, `image/png` or `image/heic` with matching file signature.
  */
-export const PHOTO_SLOTS = 20;
+const PHOTO_SLOTS = 20;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-export const MAX_CAPTION_LENGTH = 280;
-export const ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/png", "image/heic"] as const;
+const MAX_CAPTION_LENGTH = 280;
+const ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/png", "image/heic"] as const;
 export type PhotoContentType = (typeof ALLOWED_CONTENT_TYPES)[number];
 
 // An opaque wire ID: one Firestore document segment of safe characters.

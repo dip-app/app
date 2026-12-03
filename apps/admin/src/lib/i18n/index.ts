@@ -16,7 +16,7 @@ export type Locale = "en" | "es" | "pseudo";
 /** What the person picked in Your settings; "auto" follows the browser. */
 export type LocalePreference = Locale | "auto";
 
-export const LOCALES: readonly Locale[] = ["en", "es", "pseudo"];
+const LOCALES: readonly Locale[] = ["en", "es", "pseudo"];
 /** Languages people can pick. The pseudo-locale is a layout test and only offered outside live mode. */
 export const SHIPPED_LOCALES: readonly Locale[] = ["en", "es"];
 /** Names shown in the picker, each in its own language (never translated). */
@@ -46,7 +46,7 @@ let current: Locale = "en";
 const listeners = new Set<() => void>();
 const warned = new Set<string>();
 
-export function isLocale(value: unknown): value is Locale {
+function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }
 
@@ -177,13 +177,4 @@ export function formatDate(date: Date, options: Intl.DateTimeFormatOptions): str
 
 export function formatTime(date: Date, options: Intl.DateTimeFormatOptions): string {
   return date.toLocaleTimeString(intlLocale(), options);
-}
-
-export function dateTimeFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat(intlLocale(), options);
-}
-
-/** "A, B and C" in the current language. */
-export function formatList(items: readonly string[], type: "conjunction" | "disjunction" = "conjunction"): string {
-  return new Intl.ListFormat(intlLocale(), { style: "long", type }).format(items);
 }

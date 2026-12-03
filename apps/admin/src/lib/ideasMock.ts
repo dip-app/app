@@ -23,7 +23,7 @@ export const MOCK_CREDITS_USED = 88;
 export const MOCK_CREDIT_COSTS = { suggest: 1, generate: 10, regenerate: 10, weeklyEmail: 3, coverPick: 1, venueSearch: 1, ideas: 3, themeSuggest: 2 };
 
 /** First day of next month at local midnight (the mock's reset date). */
-export function mockResetsAt(now: Date): string {
+function mockResetsAt(now: Date): string {
   return new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString();
 }
 

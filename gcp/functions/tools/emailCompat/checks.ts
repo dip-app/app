@@ -75,10 +75,6 @@ function textOf(node: Node): string {
   return s;
 }
 
-function lineOf(html: string, index: number | undefined): number | undefined {
-  return index === undefined ? undefined : html.slice(0, index).split("\n").length;
-}
-
 /** Splits "a:b;c:url(x;y)" on top-level semicolons. */
 function splitDecls(style: string): Array<[string, string]> {
   const out: Array<[string, string]> = [];

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Challenge, ChallengeDraft } from "../../../generated/models";
 import { ChallengeError } from "./errors";
 
-export const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RFC3339_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
 const DAY_MS = 86_400_000;
@@ -79,7 +79,7 @@ export interface ParsedChallengeDraft extends Omit<ChallengeDraft, "startDate" |
 const DRAFT_KEYS = ["title", "description", "tagIds", "type", "goal", "goalUnit", "coverImageURL", "startDate", "endDate", "pointsReward"] as const;
 
 /** Validates and normalizes an untrusted ChallengeDraft. Pure: no store access. */
-export function parseChallengeDraft(data: unknown): ParsedChallengeDraft {
+function parseChallengeDraft(data: unknown): ParsedChallengeDraft {
   const record = asRecord(data, "draft");
   exactKeys(record, DRAFT_KEYS, "draft");
   const title = text(record, "title", 1, CHALLENGE_LIMITS.titleMax);

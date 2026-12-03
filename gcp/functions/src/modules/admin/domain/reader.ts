@@ -6,7 +6,7 @@ export function validWireId(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= 128 && /^[A-Za-z0-9_-]+$/.test(value) && !/^__.*__$/.test(value);
 }
 
-export const validRequestId = (value: unknown): value is string =>
+const validRequestId = (value: unknown): value is string =>
   typeof value === "string" && value.length >= 8 && value.length <= 128 && /^[A-Za-z0-9_-]+$/.test(value);
 
 export const length = (value: string) => [...value].length;
@@ -102,7 +102,7 @@ export class Reader {
 }
 
 /** Deterministic JSON (sorted keys) for idempotency hashes. */
-export function stableJson(value: unknown): string {
+function stableJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
   if (value instanceof Date) return JSON.stringify(value.toISOString());
   if (value && typeof value === "object") {

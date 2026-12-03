@@ -80,7 +80,7 @@ function ineligible(event: StoredPoints | null, now: Date, options: AssignOption
 }
 
 /** Worst case of one points call: the decision input bound and the step's output ceiling. */
-export function pointsWorstCaseMicros(model: string, maxOutputTokens: number): number {
+function pointsWorstCaseMicros(model: string, maxOutputTokens: number): number {
   return costMicros(model, { inputTokens: DECISION_MAX_INPUT_TOKENS, cachedInputTokens: 0, outputTokens: maxOutputTokens, reasoningTokens: 0 });
 }
 

@@ -79,7 +79,7 @@ function rules(locale: string): Intl.PluralRules {
   return r;
 }
 
-export function formatNumberIn(locale: string, n: number): string {
+function formatNumberIn(locale: string, n: number): string {
   let f = numberFormats.get(locale);
   if (!f) { f = new Intl.NumberFormat(locale); numberFormats.set(locale, f); }
   return f.format(n);

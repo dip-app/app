@@ -8,7 +8,7 @@ function int(raw: string | undefined, fallback: number): number {
 }
 
 /** Sent to clients in place of Infinity (JSON cannot carry it); the portal hides the per-admin counter at or above this. */
-export const UNLIMITED_DAILY_GENERATIONS = 1_000_000;
+const UNLIMITED_DAILY_GENERATIONS = 1_000_000;
 function unlimitedOr(raw: string | undefined, fallback: number): number {
   return raw?.trim().toLowerCase() === "infinity" ? UNLIMITED_DAILY_GENERATIONS : int(raw, fallback);
 }
@@ -28,8 +28,8 @@ export function providerFromEnv(env: NodeJS.ProcessEnv, warn?: (message: string)
  * Budget defaults per company, sized for the cheap default models (about $0.001 typical and under $0.01 reserved per
  * generation): the generation caps bind long before these do. They mainly stop a costly model override from running away.
  */
-export const DEFAULT_MONTHLY_BUDGET_CENTS = 200;
-export const DEFAULT_DAILY_BUDGET_CENTS = 50;
+const DEFAULT_MONTHLY_BUDGET_CENTS = 200;
+const DEFAULT_DAILY_BUDGET_CENTS = 50;
 
 /** The demo provider needs no key, so there the flag alone enables the feature. */
 export function settingsFromEnv(env: NodeJS.ProcessEnv, secrets: { openai: string | undefined; jev?: string | undefined }): AiSettings {

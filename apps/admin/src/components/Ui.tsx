@@ -71,7 +71,7 @@ export function SearchBox({ value, onChange, label, placeholder, id, shortcut: w
 /** Informational chip (components/kit/Chip): outline only, never pressable. */
 export const Info = Chip;
 
-export { Avatar, initials } from "./Avatar";
+export { Avatar } from "./Avatar";
 
 export function formatDate(iso: string): string {
   const d = new Date(iso);

@@ -9,7 +9,7 @@ import { ChallengeError } from "../domain/errors";
 export const randomChallengeIds: ChallengeIdGenerator = { challengeId: () => randomBytes(15).toString("base64url") };
 
 /** Receipts share companies/{c}/commandReceipts with events; the prefix keeps the key spaces disjoint. */
-export function challengeReceiptId(uid: string, requestId: string): string {
+function challengeReceiptId(uid: string, requestId: string): string {
   return `challenge_${uid}_${requestId}`;
 }
 

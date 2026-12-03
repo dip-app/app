@@ -15,7 +15,7 @@ const JPEG_MAX_BYTES = 150 * 1024;
 const open = (bytes: Buffer) => sharp(bytes, { limitInputPixels: LIMIT_INPUT_PIXELS, failOn: "error" });
 
 /** 64-bit difference hash of a 9x8 greyscale thumbnail as 16 hex characters (same algorithm as scripts/covers/pixabay.ts). */
-export async function differenceHash(bytes: Buffer): Promise<string> {
+async function differenceHash(bytes: Buffer): Promise<string> {
   const px = await open(bytes).rotate().resize(9, 8, { fit: "fill" }).greyscale().raw().toBuffer();
   let bits = 0n;
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits = (bits << 1n) | ((px[y * 9 + x] ?? 0) < (px[y * 9 + x + 1] ?? 0) ? 1n : 0n);

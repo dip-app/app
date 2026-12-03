@@ -51,8 +51,6 @@ export async function consumeAfterAuth(deps: AdminDeps, caller: Caller, companyI
   await deps.limiter.consume(caller.uid);
 }
 
-export interface Receipt { command: string; hash: string; response: Doc }
-
 /**
  * Idempotency: the first execution stores a private receipt in the same transaction. The same key with the same
  * command and payload returns the stored response (`replay: true`, no writes); any other use fails REQUEST_REUSED.

@@ -8,14 +8,14 @@ import { tPush, type PushKey } from "./i18n";
  */
 export const CHANGE_LOG_LIMIT = 50;
 /** Long text values are shortened so 50 entries stay far below the 1 MiB document limit. */
-export const CHANGE_VALUE_MAX = 200;
-export const UNKNOWN_EDITOR = "organizer";
+const CHANGE_VALUE_MAX = 200;
+const UNKNOWN_EDITOR = "organizer";
 
-export const TRACKED_FIELDS = [
+const TRACKED_FIELDS = [
   "title", "description", "tagIds", "coverImageURL", "startTime", "endTime",
   "venue.name", "venue.address", "venue.locality", "costCents", "costNote", "capacity", "isOutdoor", "status",
 ] as const;
-export type TrackedField = (typeof TRACKED_FIELDS)[number];
+type TrackedField = (typeof TRACKED_FIELDS)[number];
 
 export interface FieldChange { field: TrackedField; from: string | null; to: string | null }
 export interface ChangeLogEntry { at: Date; by: string; revision: number; changes: FieldChange[] }
@@ -44,7 +44,7 @@ function raw(doc: Doc, field: TrackedField): unknown {
 }
 
 /** Normalized display value: RFC3339 UTC for times, sorted comma list for tags, decimal/boolean text otherwise. */
-export function displayValue(doc: Doc, field: TrackedField): string | null {
+function displayValue(doc: Doc, field: TrackedField): string | null {
   const value = raw(doc, field);
   if (value === undefined || value === null) return null;
   if (field === "startTime" || field === "endTime") return asDate(value)?.toISOString() ?? null;

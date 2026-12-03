@@ -19,7 +19,7 @@ import { EmulatorOutboxMessaging, FcmMessaging } from "../infrastructure/messagi
  * legacy path. New triggers (attendee added, invite answered, challenge reviewed, weekly theme) always use the
  * router. Rollback: set PUSH_ROUTER_ENABLED=false in the functions environment and redeploy.
  */
-export const PUSH_ROUTER_ENABLED = defineBoolean("PUSH_ROUTER_ENABLED", { default: true });
+const PUSH_ROUTER_ENABLED = defineBoolean("PUSH_ROUTER_ENABLED", { default: true });
 
 export function pushRouterEnabled(): boolean {
   // BooleanParam.value() is false when the variable is unset (the default is only applied by the CLI at deploy

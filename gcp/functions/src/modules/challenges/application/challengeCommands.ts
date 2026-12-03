@@ -52,7 +52,7 @@ async function requireOrganizer(tx: ChallengeTransaction, caller: Caller, compan
 const iso = (date: Date) => date.toISOString();
 
 /** The changed fields of a theme update. The description is only flagged as edited, never copied into the entry. */
-export function challengeChanges(current: StoredChallenge, next: ParsedChallengeDraft): AuditChange[] {
+function challengeChanges(current: StoredChallenge, next: ParsedChallengeDraft): AuditChange[] {
   const pick = (c: { title: string; type: string; goal: number; goalUnit: string; tagIds: readonly string[]; coverImageURL: string; startDate: Date; endDate: Date; pointsReward: number }) => ({
     title: c.title, type: c.type, goal: c.goal, goalUnit: c.goalUnit, tagIds: [...c.tagIds], coverImageURL: c.coverImageURL,
     startDate: iso(c.startDate), endDate: iso(c.endDate), pointsReward: c.pointsReward,

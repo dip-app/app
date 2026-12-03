@@ -50,7 +50,7 @@ export function venueNameOf(eventDoc: Doc): unknown {
 const ADDRESS_MAX = 200;
 
 /** One line "address, locality" (either part may be missing), capped at the template's limit; undefined when empty. */
-export function addressLine(address: unknown, locality: unknown): string | undefined {
+function addressLine(address: unknown, locality: unknown): string | undefined {
   const parts = [address, locality].filter((p): p is string => typeof p === "string" && p.trim().length > 0).map((p) => p.trim());
   return parts.length > 0 ? parts.join(", ").slice(0, ADDRESS_MAX) : undefined;
 }
@@ -85,11 +85,11 @@ export function changedFieldsOf(fields: readonly string[]): ChangedField[] {
   return [...out];
 }
 
-export interface PreviousValues { startTime?: string; endTime?: string; venueName?: string; venueAddress?: string; eventTitle?: string }
+interface PreviousValues { startTime?: string; endTime?: string; venueName?: string; venueAddress?: string; eventTitle?: string }
 export interface ChangeLike { field: string; from: string | null; to: string | null }
 
 /** Old values for the fields whose visible value differs from the new facts; empty when nothing visible changed. */
-export function previousOf(changes: readonly ChangeLike[], facts: Facts, after: Doc): PreviousValues {
+function previousOf(changes: readonly ChangeLike[], facts: Facts, after: Doc): PreviousValues {
   const by = new Map(changes.map((c) => [c.field, c]));
   const out: PreviousValues = {};
   const differs = (old: string | null | undefined, now: unknown): old is string => typeof old === "string" && old.trim().length > 0 && old !== now;

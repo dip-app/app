@@ -5,13 +5,13 @@
 import type { AiCredits, DipbotIdea, DipbotIdeas } from "./adminTypes";
 import { type AiStringKey, t } from "./aiStrings";
 import { MAX_CONSIDERATIONS, isConsiderationId } from "./considerations";
-import { creditsText, resetDate } from "./credits";
+import { resetDate } from "./credits";
 import { type Answers, MAX_FOCUS, emptyAnswers } from "./ideas";
 import { relativeAgo } from "./suggestCache";
 
-export const IDEAS_COLLAPSED_KEY = "dip.ideasForYou.collapsed";
+const IDEAS_COLLAPSED_KEY = "dip.ideasForYou.collapsed";
 /** What a run costs when the server does not say (CREDIT_COSTS.ideas). */
-export const DEFAULT_IDEAS_COST = 3;
+const DEFAULT_IDEAS_COST = 3;
 
 export function readCollapsed(): boolean {
   try { return window.localStorage.getItem(IDEAS_COLLAPSED_KEY) === "1"; } catch { return false; }
@@ -69,4 +69,3 @@ export function answersFromIdea(idea: Pick<DipbotIdea, "choices" | "consideratio
 
 export const openAria = (title: string) => t("ideasForYou.useAria", { title });
 export const customizeAria = (title: string) => t("ideasForYou.customizeAria", { title });
-export const refreshAria = (credits: AiCredits) => t("ideasForYou.refreshAria", { cost: creditsText(ideasCost(credits)) });

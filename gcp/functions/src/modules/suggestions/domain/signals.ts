@@ -1,4 +1,4 @@
-import { SUPPRESSION_THRESHOLD, bucketFor } from "../../ai/domain/interests";
+import { bucketFor } from "../../ai/domain/interests";
 import { THEME_KEYS, themeForTags, type AiDaypart, type ThemeKey } from "./catalog";
 
 /** Company aggregates the ranking reads. Plain data in, no IO; the application layer builds this from Firestore. */
@@ -24,14 +24,14 @@ export interface CompanySignals {
   tagNames: Record<string, string>;
 }
 
-export const HISTORY_DAYS = 180;
-export const PAST_EVENT_CAP = 200;
+const HISTORY_DAYS = 180;
+const PAST_EVENT_CAP = 200;
 const DAY_MS = 86_400_000;
 /** A past event this full counts as a standout example. */
 export const BEST_FILL = 0.7;
 
 export type Season = "winter" | "spring" | "summer" | "fall";
-export type InterestBucket = "5-9" | "10-19" | "20+";
+type InterestBucket = "5-9" | "10-19" | "20+";
 
 export interface LocalParts { isoWeekday: number; hour: number; year: number; month: number; day: number }
 
@@ -120,7 +120,7 @@ export function daypartOf(start: Date, timeZone: string): AiDaypart {
   return "after_work";
 }
 
-export interface ThemeStats {
+interface ThemeStats {
   theme: ThemeKey;
   events: number;
   /** Mean of attendees / capacity (each capped at 1) over events with a capacity; null when none. */
@@ -130,7 +130,7 @@ export interface ThemeStats {
   best: { title: string; attendeeCount: number; capacity: number } | null;
 }
 
-export interface InterestEntry {
+interface InterestEntry {
   tagId: string;
   name: string;
   /** Exact members; stays on the server, only `bucket` is ever shown. */
@@ -181,7 +181,7 @@ function tagNameOf(signals: CompanySignals, tagId: string): string {
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
-export function eligibleEvents(signals: CompanySignals): PastEvent[] {
+function eligibleEvents(signals: CompanySignals): PastEvent[] {
   const earliest = signals.now.getTime() - HISTORY_DAYS * DAY_MS;
   return signals.pastEvents
     .filter(e => e.status.toLowerCase() !== "canceled" && e.status.toLowerCase() !== "cancelled"
@@ -283,5 +283,3 @@ export function summarize(signals: CompanySignals): CompanySummary {
     dataLevel,
   };
 }
-
-export { SUPPRESSION_THRESHOLD, tagNameOf };

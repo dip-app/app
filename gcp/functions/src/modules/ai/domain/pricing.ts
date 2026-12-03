@@ -79,8 +79,8 @@ const callCost = (model: string, inputTokens: number, outputTokens: number) =>
   costMicros(model, { inputTokens, cachedInputTokens: 0, outputTokens, reasoningTokens: 0 });
 
 /** Generate attempts per run (one retry) and the draft cap per attempt; review runs inside every attempt. */
-export const GENERATE_ATTEMPTS = 2;
-export const MAX_DRAFTS = 3;
+const GENERATE_ATTEMPTS = 2;
+const MAX_DRAFTS = 3;
 
 type PricedStep = "triage" | "generate" | "draftCheck";
 

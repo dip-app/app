@@ -4,10 +4,10 @@
  * `users/{uid}.locale` is optional and server-owned (written only by `setMyLocaleV1`). A missing, unknown or malformed
  * value means English: nothing is derived from the browser, the device or the email domain on the server.
  */
-export const SUPPORTED_LOCALES = ["en", "es"] as const;
+const SUPPORTED_LOCALES = ["en", "es"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "en";
+const DEFAULT_LOCALE: Locale = "en";
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(value);

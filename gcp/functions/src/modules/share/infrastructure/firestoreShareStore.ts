@@ -4,7 +4,7 @@ import type { ShareEvent } from "../domain/sharePage";
 import { COMPANY_SETTINGS_COLLECTION } from "../../email/domain/outbox";
 
 /** Top-level, server-owned index `eventShares/{eventId}` -> `{ companyId }` (docs/design/share-links.md). */
-export const EVENT_SHARES = "eventShares";
+const EVENT_SHARES = "eventShares";
 
 /** Firestore field mask: the event's venue, tags, counts and audit fields are never read. */
 const EVENT_FIELDS = ["companyId", "title", "description", "startTime", "coverImageURL", "status"];

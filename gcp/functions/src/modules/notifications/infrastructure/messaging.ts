@@ -6,7 +6,7 @@ import type { MessagingPort, SendResult } from "../application/ports";
 import type { PushMessage } from "../domain/push";
 
 /** Alert push at normal user-visible priority, optionally collapsing and expiring. Contains no secrets. */
-export function apnsHeaders(message: PushMessage): Record<string, string> {
+function apnsHeaders(message: PushMessage): Record<string, string> {
   return {
     "apns-priority": "10",
     "apns-push-type": "alert",

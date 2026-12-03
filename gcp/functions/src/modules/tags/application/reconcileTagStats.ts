@@ -95,7 +95,7 @@ export interface ReconcileAllResult { reports: ReconcileReport[]; failedCompanie
 
 const PAGE_SIZE = 100;
 /** Companies reconciled at once; each runs one count() pair per catalog tag, so keep it small. */
-export const COMPANY_CONCURRENCY = 4;
+const COMPANY_CONCURRENCY = 4;
 
 /** Runs `task` over `items` with at most `limit` in flight; results keep the order of `items`. */
 async function mapLimit<T, R>(items: readonly T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {

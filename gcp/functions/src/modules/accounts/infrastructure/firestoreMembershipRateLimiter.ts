@@ -2,8 +2,8 @@ import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import type { MembershipRateLimiter } from "../application/ports";
 import { AccountsError } from "../domain/errors";
 
-export const MEMBERSHIP_RATE_LIMIT = 5;
-export const MEMBERSHIP_RATE_WINDOW_MS = 60_000;
+const MEMBERSHIP_RATE_LIMIT = 5;
+const MEMBERSHIP_RATE_WINDOW_MS = 60_000;
 
 /** One bounded server-only record per UID. expiresAt supports optional Firestore TTL cleanup. */
 export class FirestoreMembershipRateLimiter implements MembershipRateLimiter {

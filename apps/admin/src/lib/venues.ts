@@ -4,13 +4,13 @@
 
 export interface CompanyOffice { address: string; locality: string; latitude: number; longitude: number }
 
-export type VenueKind =
+type VenueKind =
   | "park" | "garden" | "beach" | "trail" | "playground" | "restaurant" | "cafe" | "bar" | "brewery" | "food_court" | "museum" | "gallery"
   | "theatre" | "cinema" | "music_venue" | "bowling" | "escape_room" | "arcade" | "mini_golf" | "climbing" | "sports_centre" | "fitness"
   | "swimming" | "zoo" | "aquarium" | "community_centre" | "event_venue" | "library" | "hotel" | "other";
 
 export type VenueReason = "theme_match" | "outdoor_fit" | "indoor_fit" | "close" | "group_fit";
-export type VenueSetting = "outdoor" | "indoor" | "unknown";
+type VenueSetting = "outdoor" | "indoor" | "unknown";
 
 export interface VenueOption {
   id: string;

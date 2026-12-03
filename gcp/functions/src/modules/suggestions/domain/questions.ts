@@ -4,7 +4,7 @@ import { monthAbbr, MONTH_NAMES, type CompanySignals, type CompanySummary } from
 
 /** Weights of the composite score (sum 1). */
 export const SUGGEST_WEIGHTS = { interest: 0.35, appeal: 0.25, fresh: 0.2, theme: 0.1, prior: 0.1 } as const;
-export const MAX_QUESTIONS_PER_REQUEST = 24;
+const MAX_QUESTIONS_PER_REQUEST = 24;
 
 export const INTEREST_LEVELS = [
   "No listed interest relates to it",
@@ -26,7 +26,6 @@ export const APPEAL_LEVELS = [
 ] as const;
 
 export type QuestionKind = "interest" | "fresh" | "appeal" | "theme";
-export const QUESTION_KINDS: readonly QuestionKind[] = ["interest", "fresh", "appeal", "theme"];
 
 const LEVELS: Readonly<Record<Exclude<QuestionKind, "theme">, readonly string[]>> = {
   interest: INTEREST_LEVELS, fresh: FRESH_LEVELS, appeal: APPEAL_LEVELS,
@@ -50,7 +49,7 @@ export function sizeBucket(memberCount: number | null): string {
   return "over 250 members";
 }
 
-export function fillWords(fill: number | null): string {
+function fillWords(fill: number | null): string {
   if (fill === null) return "unknown";
   if (fill >= 0.95) return "nearly full";
   return `about ${Math.round(fill * 10) * 10}% full`;

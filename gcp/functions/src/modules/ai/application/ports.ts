@@ -13,12 +13,12 @@ export interface LlmUsage {
 }
 
 /** Steps of the flow. Each has its own provider and model id in the config module (infrastructure/aiConfig.ts). */
-export type DecisionStep = "triage" | "draftCheck" | "coverPick" | "venuePick";
+type DecisionStep = "triage" | "draftCheck" | "coverPick" | "venuePick";
 /**
  * "generate" drafts events; "eventPoints" scores one event's attendance points; decision steps reach the LLM only through
  * the OpenAI fallback of the DecisionPort.
  */
-export type GenerationStep = "generate" | "eventPoints" | DecisionStep;
+type GenerationStep = "generate" | "eventPoints" | DecisionStep;
 
 /**
  * One structured-output generation call. The zod schema is the single source of truth: the adapter turns it into the
@@ -116,7 +116,7 @@ export type AgentItem =
   | { type: "opaque"; item: unknown };
 
 /** A read-only tool as the provider sees it: name, description and a strict zod object of arguments. */
-export interface AgentToolDefinition { name: string; description: string; args: z.ZodObject<z.ZodRawShape> }
+interface AgentToolDefinition { name: string; description: string; args: z.ZodObject<z.ZodRawShape> }
 
 /** One model turn of a tool-using agent: it either calls tools or returns the final structured answer. */
 export interface AgentTurnRequest<T> {

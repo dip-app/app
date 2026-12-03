@@ -13,7 +13,7 @@ import { parseGetCompanyInsights } from "../domain/requests";
 import { authorize, requireCaller, consumeAfterAuth } from "./context";
 import type { AdminDeps, Caller } from "./ports";
 
-export type InsightsSection = NonNullable<GetCompanyInsightsResponse["unavailable"]>[number];
+type InsightsSection = NonNullable<GetCompanyInsightsResponse["unavailable"]>[number];
 
 /**
  * getCompanyInsightsV1 (insights.read: organizer, admin). Design: a short-lived server-owned cache document
@@ -52,7 +52,7 @@ export async function getCompanyInsights(deps: AdminDeps, caller: Caller | null,
 }
 
 /** Organizers never receive points or member balances (nor learn whether the points section failed). */
-export function project(summary: GetCompanyInsightsResponse, role: string): GetCompanyInsightsResponse {
+function project(summary: GetCompanyInsightsResponse, role: string): GetCompanyInsightsResponse {
   if (role === "admin") return summary;
   const { points: _points, unavailable, ...rest } = summary;
   const visible = (unavailable ?? []).filter(s => s !== "points");

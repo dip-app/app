@@ -57,7 +57,7 @@ export function receiptIdFor(eventId: string): string {
   return /^[A-Za-z0-9_-]{1,200}$/.test(eventId) ? eventId : createHash("sha256").update(eventId, "utf8").digest("hex");
 }
 
-export interface InterestEntry { tagId: string; name: string; memberCount: number | null; suppressed: boolean }
+interface InterestEntry { tagId: string; name: string; memberCount: number | null; suppressed: boolean }
 export interface InterestSummary { top: InterestEntry[]; thin: InterestEntry[]; tagsWithStats: number }
 
 /** Top and thin interests for one company with small-cell suppression (counts under `minCount` are hidden so

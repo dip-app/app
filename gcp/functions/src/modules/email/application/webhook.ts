@@ -5,7 +5,7 @@ import type { Clock, DeliveryEvent, EmailPreferencesStore, EmailWebhookVerifier,
 
 /** Applies provider delivery events: suppress bad addresses, and turn every category off after a spam complaint. */
 
-export const MAX_WEBHOOK_EVENTS = 500;
+const MAX_WEBHOOK_EVENTS = 500;
 
 export interface WebhookDeps {
   suppressions: SuppressionStore;

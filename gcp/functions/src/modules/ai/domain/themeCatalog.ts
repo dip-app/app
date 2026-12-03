@@ -76,6 +76,3 @@ export const THEME_IDEAS: readonly ThemeIdea[] = [
   { id: "th-gratitude", theme: "wellness", title: "Gratitude Notes", tagIds: ["tag-wellness", "tag-social"], months: YEAR,
     description: "Write down one thing you are grateful for each day. Post one note to the team at the end of the week." },
 ];
-
-const BY_ID: ReadonlyMap<string, ThemeIdea> = new Map(THEME_IDEAS.map(i => [i.id, i]));
-export const themeIdeaById = (id: string): ThemeIdea | undefined => BY_ID.get(id);

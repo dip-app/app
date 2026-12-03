@@ -56,7 +56,7 @@ function warnLegacyOnce(): void {
   logger.warn("PUSH_ROUTER_ENABLED=false: legacy push path bypasses notification preferences and rate caps; use only as a short rollback", { mode: "legacy" });
 }
 
-export function callerFromRequest(request: Pick<CallableRequest, "auth">): Caller | null {
+function callerFromRequest(request: Pick<CallableRequest, "auth">): Caller | null {
   const auth = request.auth;
   if (!auth) return null;
   const provider: unknown = auth.token.firebase?.sign_in_provider;
@@ -80,7 +80,7 @@ export function handleRegisterDevice(registry: DeviceRegistry, request: Pick<Cal
   return callable("registerDeviceV1", () => registerDevice(registry, callerFromRequest(request), request.data));
 }
 
-export function handleUnregisterDevice(registry: DeviceRegistry, request: Pick<CallableRequest, "auth" | "data">) {
+function handleUnregisterDevice(registry: DeviceRegistry, request: Pick<CallableRequest, "auth" | "data">) {
   return callable("unregisterDeviceV1", () => unregisterDevice(registry, callerFromRequest(request), request.data));
 }
 

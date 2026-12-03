@@ -68,7 +68,7 @@ import { dynamicCoverCatalog } from "../functions/src/modules/covers/transport/l
 import { GooglePlaces } from "../functions/src/modules/places/infrastructure/googlePlaces";
 import { nyInstant, requestId, pickMembers, undoSummary, undoOrder, type Manifest } from "./seed-demo-helpers";
 import { backfillDemoTimes } from "./seed-demo-backdate";
-import { CHALLENGES, CHALLENGE_ACTIVITY, EVENTS, MEMBERS, PAST, type DemoMember } from "./demo-content/developer-team-winter-2026";
+import { CHALLENGES, CHALLENGE_ACTIVITY, EVENTS, MEMBERS, PAST } from "./demo-content/developer-team-winter-2026";
 
 const PHASES = ["members", "challenges", "events", "rsvps", "past", "submissions"] as const;
 /** Phases that run only when named in --only. */

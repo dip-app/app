@@ -8,10 +8,10 @@ import { authorize, once, requireCaller, writeAudit, consumeAfterAuth } from "./
 import type { AdminDeps, AdminStore, AdminTransaction, Caller, Doc } from "./ports";
 
 export interface BackfillResult { scanned: number; created: number; existing: number; skipped: number }
-export interface BackfillPage extends BackfillResult { nextPageToken?: string; done: boolean }
+interface BackfillPage extends BackfillResult { nextPageToken?: string; done: boolean }
 
 /** Members handled per call; keeps one transaction at 100 reads plus at most 100 creates. */
-export const BACKFILL_PAGE = 100;
+const BACKFILL_PAGE = 100;
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -20,7 +20,7 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
  * (invited, claimed or revoked) is never touched, so re-running creates nothing. Members without an email are skipped. With
  * `dryRun` it only counts what it would create. Runs inside the caller's transaction.
  */
-export async function backfillRosterPage(tx: AdminTransaction, companyId: string, options: { afterId?: string | undefined; dryRun: boolean; now: Date }): Promise<BackfillPage> {
+async function backfillRosterPage(tx: AdminTransaction, companyId: string, options: { afterId?: string | undefined; dryRun: boolean; now: Date }): Promise<BackfillPage> {
   const members = await tx.list("users", { where: [["companyId", companyId]], limit: BACKFILL_PAGE, ...(options.afterId ? { afterId: options.afterId } : {}) });
   const result: BackfillPage = { scanned: members.length, created: 0, existing: 0, skipped: 0, done: members.length < BACKFILL_PAGE };
   const targets = members.map(member => ({ member, email: normalizeEmail(text(member.data.email)) }));

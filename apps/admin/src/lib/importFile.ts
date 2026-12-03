@@ -9,7 +9,7 @@ export function fieldLabel(field: string): string {
   return hasMessage(key) ? t(key) : field;
 }
 
-export const TEMPLATE_HEADER: string[] = [...IMPORT_FIELDS];
+const TEMPLATE_HEADER: string[] = [...IMPORT_FIELDS];
 const TEMPLATE_EXAMPLE = ["sam.rivera@example.com", "Sam Rivera", "member", "Platform;Mentors", "Engineering", "Software engineer", "Pittsburgh"];
 
 export function templateCsv(domain: string): string {

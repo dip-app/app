@@ -46,11 +46,11 @@ type Request = Pick<CallableRequest, "auth" | "data">;
 
 export const handleSubmitChallenge = (store: SubmissionStore, objects: PhotoObjects, request: Request, now?: () => Date) =>
   run("submitChallengeV1", request, () => submitChallenge(store, objects, callerFromRequest(request), request.data, now));
-export const handleApproveChallenge = (store: SubmissionStore, request: Request, notifier: SubmissionReviewNotifier | null = null) =>
+const handleApproveChallenge = (store: SubmissionStore, request: Request, notifier: SubmissionReviewNotifier | null = null) =>
   run("approveChallengeV1", request, () => approveChallenge(store, callerFromRequest(request), request.data, notifier));
-export const handleRejectChallenge = (store: SubmissionStore, request: Request, notifier: SubmissionReviewNotifier | null = null) =>
+const handleRejectChallenge = (store: SubmissionStore, request: Request, notifier: SubmissionReviewNotifier | null = null) =>
   run("rejectChallengeV1", request, () => rejectChallenge(store, callerFromRequest(request), request.data, notifier));
-export const handleListChallengeSubmissions = (store: SubmissionStore, request: Request) =>
+const handleListChallengeSubmissions = (store: SubmissionStore, request: Request) =>
   run("listChallengeSubmissionsV1", request, () => listChallengeSubmissions(store, callerFromRequest(request), request.data));
 
 const app = () => defaultAdminApp();

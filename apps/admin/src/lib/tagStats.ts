@@ -21,7 +21,7 @@ export interface InterestRow {
 }
 
 /** The server count can briefly dip below zero (trigger races); the portal never shows that. */
-export const clampCount = (value: number): number => (Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
+const clampCount = (value: number): number => (Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
 
 /** Counts by tag ID, clamped at zero. A null list (no access) gives an empty map. */
 export function countsByTag(stats: readonly TagStat[] | null | undefined): Map<string, number> {

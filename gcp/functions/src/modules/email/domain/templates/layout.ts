@@ -12,15 +12,13 @@ export const MUTED = "#5B6070";
 export const STRIKE = "#6B7080";
 export const SUPPORT_EMAIL = "support@letsdip.work";
 export const HAIRLINE = "#E6E7EE";
-export const ART_BG = "#F2F3FC";
-/** Dark page colour; the header and footer bands use it too, so dark mode has two tones (page and card). */
-export const DARK_BG = "#121318";
-export const FONT_URL = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fjalla+One&display=swap";
+const ART_BG = "#F2F3FC";
+const FONT_URL = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fjalla+One&display=swap";
 export const FONT = "Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 export const HEAD_FONT = "'Fjalla One', 'Arial Narrow', Arial, sans-serif";
 export const EMAIL_ASSET_BASE = `${SHARE_ORIGIN}/img/email/`;
 
-export const STYLE = `
+const STYLE = `
   @import url('${FONT_URL}');
   body, table, td { margin: 0; padding: 0; }
   img { -ms-interpolation-mode: bicubic; }
@@ -54,7 +52,7 @@ export const STYLE = `
   [data-ogsb] .border { border-color: #2C2F38 !important; }
 `;
 
-export const MSO_STYLE = `<!--[if mso]>
+const MSO_STYLE = `<!--[if mso]>
 <style type="text/css">body, table, td, a, p, div, span, h1 { font-family: Arial, sans-serif !important; }</style>
 <![endif]-->`;
 
@@ -62,7 +60,7 @@ export const MSO_STYLE = `<!--[if mso]>
 const e = escapeHtml;
 
 /** Invisible filler after the preheader so inbox previews stop there instead of continuing into the body ("Hi Sam, ..."). */
-export const PREHEADER_PAD = "&#847;&zwnj;&nbsp;".repeat(90);
+const PREHEADER_PAD = "&#847;&zwnj;&nbsp;".repeat(90);
 
 /**
  * Bulletproof primary button (purple fill, 44px) with a VML roundrect fallback for classic Outlook. Label colour rule:

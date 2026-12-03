@@ -1,6 +1,6 @@
 /** Pure reconcile planning for tag stats (docs/design/stretch/tag-interest-counts.md). No Firebase imports. */
 
-export const DEFAULT_RECENT_WINDOW_MS = 10 * 60 * 1000;
+const DEFAULT_RECENT_WINDOW_MS = 10 * 60 * 1000;
 
 export interface ExistingStat { tagId: string; memberCount: number; updatedAtMs: number | null }
 export interface Correction { tagId: string; from: number | null; to: number }
@@ -17,7 +17,7 @@ export interface ReconcilePlan {
 }
 
 /** More than this share of existing stat docs planned for deletion is treated as a bad catalog read, not an orphan cleanup. */
-export const MAX_DELETION_SHARE = 0.5;
+const MAX_DELETION_SHARE = 0.5;
 
 export function planReconcile(input: {
   catalogTagIds: readonly string[];

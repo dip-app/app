@@ -153,7 +153,7 @@ export const THEME_URLS = THEMES.map((theme) => theme.url);
 /** Neutral gray (tokens `gray`), shown for an unknown or future theme key so nothing crashes. */
 export const FALLBACK_ACCENT = "#ECECEC";
 
-export function themeFor(url: string): ThemeOption | undefined {
+function themeFor(url: string): ThemeOption | undefined {
   return THEMES.find((theme) => theme.url === url);
 }
 

@@ -3,7 +3,7 @@ import { intlTag, localeOrDefault, splitAround, type Locale } from "../../../i18
 import { truncate, fitSubject } from "./copy";
 import { storedText, tEmail } from "./i18n";
 import {
-  EMAIL_ASSET_BASE, FINE, FONT, HAIRLINE, HEAD_FONT, INK, MUTED, SUPPORT_EMAIL, ACCENT, layoutShell, primaryButton,
+  EMAIL_ASSET_BASE, FINE, FONT, HAIRLINE, HEAD_FONT, INK, MUTED, SUPPORT_EMAIL, layoutShell, primaryButton,
 } from "./layout";
 import {
   SUGGESTION_THEMES, type RenderContext, type RenderedEmail, type SuggestionFitLabel, type SuggestionIdeaVariables,
@@ -18,10 +18,10 @@ import {
 
 type Vars = TemplateVariables["admin_suggestions"];
 
-export const IDEA_LINK_PREFIX = `${SHARE_ORIGIN}/admin/ideas/suggested/?t=`;
-export const IDEAS_URL = `${SHARE_ORIGIN}/admin/ideas/`;
-export const MANAGE_URL = `${SHARE_ORIGIN}/admin/suggestions/`;
-export const IDEA_MAX = 5;
+const IDEA_LINK_PREFIX = `${SHARE_ORIGIN}/admin/ideas/suggested/?t=`;
+const IDEAS_URL = `${SHARE_ORIGIN}/admin/ideas/`;
+const MANAGE_URL = `${SHARE_ORIGIN}/admin/suggestions/`;
+const IDEA_MAX = 5;
 
 /** Opaque tile background (also the `bgcolor` fallback while images load), from apps/admin/public/img/themes/ACCENTS.md. */
 const THEME_ACCENT: Readonly<Record<SuggestionTheme, string>> = {
@@ -30,12 +30,9 @@ const THEME_ACCENT: Readonly<Record<SuggestionTheme, string>> = {
 };
 
 /** Fit label text in the recipient language (catalog `email.ideas.fit.*`). */
-export function fitText(label: SuggestionFitLabel, locale: Locale = "en"): string {
+function fitText(label: SuggestionFitLabel, locale: Locale = "en"): string {
   return tEmail(locale, `email.ideas.fit.${label}`);
 }
-
-/** English fit labels (kept for callers that predate the catalog). */
-export const FIT_TEXT: Readonly<Record<SuggestionFitLabel, string>> = { perfect: fitText("perfect"), great: fitText("great"), good: fitText("good") };
 
 // ---------------------------------------------------------------------------------------------
 // Validation (strict allow-list)

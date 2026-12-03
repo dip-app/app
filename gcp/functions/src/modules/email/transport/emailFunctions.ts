@@ -34,24 +34,24 @@ import { ResendProvider, ResendWebhookVerifier } from "../infrastructure/resendP
  * `emailSettings/{companyId}`. Secret values are bound per function and never logged.
  */
 export const EMAIL_ENABLED = defineBoolean("EMAIL_ENABLED", { default: false, description: "Master switch for all email sending." });
-export const EMAIL_PROVIDER = defineString("EMAIL_PROVIDER", { default: "log", description: "postmark | resend | log (log-only fake)." });
-export const EMAIL_OPEN_TRACKING = defineBoolean("EMAIL_OPEN_TRACKING", { default: false, description: "Add an approximate open-tracking pixel to emails." });
-export const EMAIL_DEFAULT_TIME_ZONE = defineString("EMAIL_DEFAULT_TIME_ZONE", { default: "America/New_York", description: "IANA zone for times when the company has none." });
-export const POSTMARK_MESSAGE_STREAM = defineString("POSTMARK_MESSAGE_STREAM", { default: "notifications", description: "Postmark message stream id for optional notifications." });
+const EMAIL_PROVIDER = defineString("EMAIL_PROVIDER", { default: "log", description: "postmark | resend | log (log-only fake)." });
+const EMAIL_OPEN_TRACKING = defineBoolean("EMAIL_OPEN_TRACKING", { default: false, description: "Add an approximate open-tracking pixel to emails." });
+const EMAIL_DEFAULT_TIME_ZONE = defineString("EMAIL_DEFAULT_TIME_ZONE", { default: "America/New_York", description: "IANA zone for times when the company has none." });
+const POSTMARK_MESSAGE_STREAM = defineString("POSTMARK_MESSAGE_STREAM", { default: "notifications", description: "Postmark message stream id for optional notifications." });
 export const EMAIL_UNSUBSCRIBE_KEY = defineSecret("EMAIL_UNSUBSCRIBE_KEY");
-export const POSTMARK_SERVER_TOKEN = defineSecret("POSTMARK_SERVER_TOKEN");
-export const EMAIL_WEBHOOK_PASSWORD = defineSecret("EMAIL_WEBHOOK_PASSWORD");
+const POSTMARK_SERVER_TOKEN = defineSecret("POSTMARK_SERVER_TOKEN");
+const EMAIL_WEBHOOK_PASSWORD = defineSecret("EMAIL_WEBHOOK_PASSWORD");
 // Resend (alternative provider). A functions deploy needs every bound secret to exist: create placeholder values
 // first (docs/ops/email-runbook.md); they are only read when EMAIL_PROVIDER=resend.
-export const RESEND_API_KEY = defineSecret("RESEND_API_KEY");
-export const RESEND_WEBHOOK_SECRET = defineSecret("RESEND_WEBHOOK_SECRET");
+const RESEND_API_KEY = defineSecret("RESEND_API_KEY");
+const RESEND_WEBHOOK_SECRET = defineSecret("RESEND_WEBHOOK_SECRET");
 
 const REGION = "us-central1";
 const WEBHOOK_USERNAME = "dip-email-webhook";
 const emulator = () => process.env.FUNCTIONS_EMULATOR === "true";
 /** Emulator-only key so the local suite can exercise unsubscribe links; production always uses the Secret Manager value. */
 const EMULATOR_UNSUBSCRIBE_KEY = "emulator-only-unsubscribe-key-not-a-secret-0000";
-export const EMULATOR_WEBHOOK_PASSWORD = "emulator-only-webhook-password-0000";
+const EMULATOR_WEBHOOK_PASSWORD = "emulator-only-webhook-password-0000";
 
 function webhookPassword(): string {
   const value = EMAIL_WEBHOOK_PASSWORD.value();

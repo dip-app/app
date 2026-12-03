@@ -119,9 +119,9 @@ export class ResendProvider implements EmailProviderPort {
 // Webhook (Svix signatures, https://docs.svix.com/receiving/verifying-payloads/how-manual)
 // ---------------------------------------------------------------------------------------------------------------------
 
-export const MAX_RESEND_WEBHOOK_BYTES = 256 * 1024;
+const MAX_RESEND_WEBHOOK_BYTES = 256 * 1024;
 /** Replay window: a delivery whose timestamp differs from now by more than this is refused (both directions). */
-export const WEBHOOK_TOLERANCE_SECONDS = 5 * 60;
+const WEBHOOK_TOLERANCE_SECONDS = 5 * 60;
 const SECRET_PREFIX = "whsec_";
 const MIN_SECRET_BYTES = 16;
 const OUTBOX_ID = /^[A-Za-z0-9_-]{1,300}$/;

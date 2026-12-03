@@ -5,8 +5,8 @@ import { weekKey as weekKeyOf, type CompanySignals } from "../domain/signals";
 import { worstCaseFor } from "./budget";
 import type { BuildDeps, StoredDigest } from "./ports";
 
-export const LEASE_MS = 5 * 60_000;
-export const DIGEST_TTL_DAYS = 120;
+const LEASE_MS = 5 * 60_000;
+const DIGEST_TTL_DAYS = 120;
 const DAY_MS = 86_400_000;
 
 /** Loads the raw company signals (shared with Dipbot daily ideas). */

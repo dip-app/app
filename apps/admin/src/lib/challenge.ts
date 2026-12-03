@@ -124,7 +124,7 @@ export function validateThemeDraft(draft: ThemeDraft, options: { knownTagIds?: s
 }
 
 /** Windows are inclusive (the end is Sunday 23:59:59), so touching weeks never overlap. */
-export function windowsOverlap(a: { startDate: string; endDate: string }, b: { startDate: string; endDate: string }): boolean {
+function windowsOverlap(a: { startDate: string; endDate: string }, b: { startDate: string; endDate: string }): boolean {
   return Date.parse(a.startDate) <= Date.parse(b.endDate) && Date.parse(b.startDate) <= Date.parse(a.endDate);
 }
 
@@ -151,7 +151,7 @@ export interface WeekOption {
 }
 
 /** How many Mondays the start picker offers, from the current week on. */
-export const WEEKS_AHEAD = 26;
+const WEEKS_AHEAD = 26;
 
 /**
  * Start picker: Mondays from this Eastern week on (plus the theme's own, older start when editing), each

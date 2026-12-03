@@ -4,9 +4,9 @@ import { t as tAi, tn } from "./aiStrings";
 import { formatDate, t } from "./i18n";
 
 /** Below this share of the monthly allowance the portal shows a low-credits state. */
-export const LOW_CREDITS_SHARE = 0.2;
+const LOW_CREDITS_SHARE = 0.2;
 
-export type CreditLevel = "ok" | "low" | "out";
+type CreditLevel = "ok" | "low" | "out";
 
 export interface CreditsView {
   left: number;

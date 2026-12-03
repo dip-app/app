@@ -25,7 +25,6 @@ Scale: 10 to 100 in steps of 5. Most events earn 15 to 40.
 export const pointsSchema = z.object({
   points: z.number().int().min(EVENT_POINTS.min).max(EVENT_POINTS.max).multipleOf(EVENT_POINTS.step),
 }).strict();
-export type PointsAnswer = z.infer<typeof pointsSchema>;
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DESCRIPTION_MAX = 400;

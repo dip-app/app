@@ -7,8 +7,8 @@ import type { Metadata } from "next";
  */
 export const ORIGIN = "https://letsdip.work";
 export const ADMIN_URL = `${ORIGIN}/admin/`;
-export const OG_IMAGE = `${ORIGIN}/img/og-admin.jpg`;
-export const OG_ALT =
+const OG_IMAGE = `${ORIGIN}/img/og-admin.jpg`;
+const OG_ALT =
   "DIP Admin: the organizer portal for DIP company events, shown as a portal window with event rows and the app's avatar characters.";
 export const DESCRIPTION =
   "The DIP organizer portal: create and manage your company's events, albums and moderation, attendees, members and roster, bulk imports and challenge review.";

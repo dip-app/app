@@ -10,7 +10,7 @@ import { userErrorMessage } from "./userError";
 
 export type SuggestionsAction = "status" | "preview" | "sendTest" | "subscribe" | "unsubscribe" | "setSchedule";
 export type SuggestionsEngine = "jev" | "openai" | "heuristic";
-export type TestReason = "EMAIL_DISABLED" | "NOT_SUBSCRIBED" | "TEST_LIMIT" | "COMPANY_EMAIL_DISABLED";
+type TestReason = "EMAIL_DISABLED" | "NOT_SUBSCRIBED" | "TEST_LIMIT" | "COMPANY_EMAIL_DISABLED";
 
 export interface SuggestionsSchedule { weekday: number; hour: number }
 export interface SuggestionsPreview {

@@ -12,7 +12,7 @@ import { intlLocale, t } from "@/lib/i18n";
 /** "YYYY-MM-DD" in local time. Lexicographic order is chronological order. */
 export type DayKey = string;
 
-export const STEP = 15; // minutes
+const STEP = 15; // minutes
 export const DAY_MIN = 24 * 60;
 export const HALF_DAY = 12 * 60;
 
@@ -152,10 +152,6 @@ export function sliderKey(key: string, minutes: number): number | null {
     case "End": return DAY_MIN - STEP;
     default: return null;
   }
-}
-
-export function snap(minutes: number): number {
-  return Math.min(DAY_MIN - STEP, Math.max(0, Math.round(minutes / STEP) * STEP));
 }
 
 // ---------------------------------------------------------------- 12-hour text

@@ -10,7 +10,7 @@ function invalid(): never {
 }
 
 /** Reads a stored submission defensively; a malformed document is a server fault, never a client error. */
-export function readSubmission(data: DocumentData | undefined): StoredSubmission | null {
+function readSubmission(data: DocumentData | undefined): StoredSubmission | null {
   if (!data) return null;
   const status = data.status;
   const createdAt = toDate(data.createdAt);

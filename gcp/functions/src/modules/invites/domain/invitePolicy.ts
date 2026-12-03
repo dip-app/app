@@ -3,15 +3,15 @@ import { inviteNotice } from "../../notifications/domain/notices";
 import { InviteError } from "./errors";
 import { isRole } from "../../admin/domain/permissions";
 
-export const MESSAGE_MAX = 200;
+const MESSAGE_MAX = 200;
 export const SEND_LIMIT = 20;
 export const SEND_WINDOW_MS = 60 * 60_000;
 export const SEARCH_LIMIT = 30;
 export const SEARCH_WINDOW_MS = 10 * 60_000;
 /** Most members read per directory search (a bounded scan; the response says when it truncated). */
 export const DIRECTORY_SCAN_CAP = 1000;
-export const DEFAULT_RESULTS = 20;
-export const MAX_RESULTS = 25;
+const DEFAULT_RESULTS = 20;
+const MAX_RESULTS = 25;
 
 const WIRE_ID = /^[A-Za-z0-9_-]+$/;
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,128}$/;

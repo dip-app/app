@@ -6,7 +6,7 @@ import { t, tn } from "@/lib/aiStrings";
 import { highlightParts } from "@/lib/location/highlight";
 import { LocationError, type LocationProvider, type PlaceSuggestion, type ResolvedPlace, isAbort } from "@/lib/location/types";
 
-export const MIN_CHARS = 3;
+const MIN_CHARS = 3;
 export const DEBOUNCE_MS = 300;
 export const MAX_RESULTS = 5;
 

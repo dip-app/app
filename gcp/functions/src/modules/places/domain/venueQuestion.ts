@@ -4,13 +4,13 @@ import { block } from "../../ai/domain/prompt";
 import { kindLabel } from "./categories";
 import { capacityBucket, type RankedVenue } from "./ranking";
 
-export const VENUE_INSTRUCTIONS = "Which venue is the best place to hold this workplace event? Prefer a venue that suits the activity, the group size and the indoor or outdoor setting.";
+const VENUE_INSTRUCTIONS = "Which venue is the best place to hold this workplace event? Prefer a venue that suits the activity, the group size and the indoor or outdoor setting.";
 /** Offered to the model: the heuristic top of the candidates. */
 export const MAX_OPTIONS = 20;
 export const MAX_RESULTS = 5;
-export const MIN_RESULTS = 3;
+const MIN_RESULTS = 3;
 /** Probability below which an option drops out of the model's ordering (heuristic order fills the minimum). */
-export const PROBABILITY_FLOOR = 0.03;
+const PROBABILITY_FLOOR = 0.03;
 const DESCRIPTION_CHARS = 600;
 
 export interface VenueEventFacts {

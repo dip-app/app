@@ -40,7 +40,7 @@ type Phase =
   | { kind: "error"; text: string; tone: "warn" | "error"; retry: boolean };
 
 /** Plain words for a failed search; never unmounts the block. `reason` is the server's stable code, `code` the transport code. */
-export function venueFailure(error: unknown, resetsAt: string): Extract<Phase, { kind: "error" }> {
+function venueFailure(error: unknown, resetsAt: string): Extract<Phase, { kind: "error" }> {
   const reason = error instanceof ApiError ? error.reason : undefined;
   const code = error instanceof ApiError ? error.code : undefined;
   if (reason === "AI_VENUES_DISABLED" || reason === "PLACES_DISABLED") return { kind: "error", text: t("venues.disabled"), tone: "warn", retry: true };
@@ -61,7 +61,7 @@ const metaOf = (v: VenueOption) => [
 ].filter(Boolean).join(" · ");
 
 /** The short "why" line, composed from the reason codes the server grounded: never ratings, hours or prices. */
-export function whyLine(reasons: readonly string[]): string {
+function whyLine(reasons: readonly string[]): string {
   return reasons.map((r) => tMaybe(`venue.reason.${r}`)).filter((x): x is string => !!x).slice(0, 2).join(" · ");
 }
 

@@ -54,7 +54,7 @@ export const PREFETCHED_EXTRA_CALLS = 2;
 /** Language of the model-written text. */
 export type IdeaLocale = "en" | "es";
 
-export const LANGUAGE_NAMES: Readonly<Record<IdeaLocale, string>> = { en: "US English", es: "Latin American Spanish (informal tú)" };
+const LANGUAGE_NAMES: Readonly<Record<IdeaLocale, string>> = { en: "US English", es: "Latin American Spanish (informal tú)" };
 
 export interface IdeaAgentDeps {
   model: AgentModelPort;
@@ -68,7 +68,7 @@ export interface IdeaAgentDeps {
   prefetch?: boolean;
 }
 
-export type IdeaAgentOutcome = "ok" | "malformed" | "deadline" | "unavailable" | "refusal";
+type IdeaAgentOutcome = "ok" | "malformed" | "deadline" | "unavailable" | "refusal";
 
 export interface IdeaAgentResult {
   /** The validated model answer, or null (the caller then falls back to the catalog and refunds the run). */

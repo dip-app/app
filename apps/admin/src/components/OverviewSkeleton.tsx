@@ -36,7 +36,7 @@ function RankRows({ rows, person = false }: { rows: number; person?: boolean }) 
 }
 
 /** The Interests card while the counts load; follows the saved grid/list choice. `count` is the catalog size once it is known. */
-export function InterestsSkeleton({ count = L.interestCards }: { count?: number }) {
+function InterestsSkeleton({ count = L.interestCards }: { count?: number }) {
   const [view] = useInterestsView();
   return (
     <section className="panel interests-panel" aria-hidden>

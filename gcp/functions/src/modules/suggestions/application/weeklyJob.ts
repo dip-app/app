@@ -10,7 +10,7 @@ import { DEFAULT_SCHEDULE, type BuildDeps, type SuggestionsConfig } from "./port
 import { digestVariables } from "./variables";
 
 /** Companies handled per hourly run; the rest wait for the next run (the list is small by design). */
-export const MAX_COMPANIES_PER_RUN = 500;
+const MAX_COMPANIES_PER_RUN = 500;
 const TWO_DAYS_MS = 2 * 86_400_000;
 
 export interface WeeklyJobDeps {

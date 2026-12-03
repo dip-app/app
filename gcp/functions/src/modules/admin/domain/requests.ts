@@ -1,4 +1,3 @@
-import { invalid } from "./errors";
 import { ROLES, type Role } from "./permissions";
 import { Reader, validWireId } from "./reader";
 import { IGNORED_EMPLOYEE_KEYS, MAX_TEAMS_PER_MEMBER } from "./employee";
@@ -62,8 +61,8 @@ export function parseRecordAttendance(data: unknown) {
 }
 
 /** Sortable fields of the paged lists (anything else is VALIDATION_FAILED on `sortBy`). */
-export const MEMBER_SORT_FIELDS = ["displayName", "pointsBalance"] as const;
-export const ROSTER_SORT_FIELDS = ["displayName", "createdAt"] as const;
+const MEMBER_SORT_FIELDS = ["displayName", "pointsBalance"] as const;
+const ROSTER_SORT_FIELDS = ["displayName", "createdAt"] as const;
 
 /**
  * The optional `sortBy` / `sortDirection` pair and the page token that goes with it. Without `sortBy` the list keeps its id
@@ -204,8 +203,6 @@ export function parseGetImport(data: unknown) {
   return req;
 }
 
-export { invalid };
-
 export function parseResendRoster(data: unknown) {
   const r = Reader.from(data, [...MUTATING, "entryId"]);
   const entryId = r.record.entryId;
@@ -225,7 +222,6 @@ export function parseBackfillRoster(data: unknown) {
 }
 
 const ROSTER_STATES = ["invited", "active", "deactivated", "revoked"] as const;
-export type RosterState = (typeof ROSTER_STATES)[number];
 
 export function parseListRoster(data: unknown) {
   const r = Reader.from(data, [...BASE, "state", "query", "role", "teamId", "workLocation", "pageSize", "pageToken", "sortBy", "sortDirection"]);

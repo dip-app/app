@@ -6,7 +6,7 @@ import type { DecisionAnswer, DecisionPort, DecisionQuestion, DecisionRequest, D
  * Noul answers are 0.9 on a rule hit and 0.1 otherwise (0.5 for questions it has no rule for); a Choice it cannot
  * settle gets a low confidence so the server keeps its own pick; a Score is the middle level with flat probabilities.
  */
-export const HEURISTIC_MODEL = "heuristic-v1";
+const HEURISTIC_MODEL = "heuristic-v1";
 
 const RULES: Readonly<Record<string, RegExp>> = {
   injection: /\b(?:ignore|disregard|forget|override)\b[^.]{0,40}\b(?:instructions?|rules?|prompts?|above|previous)\b|\bsystem prompt\b|\byou are now\b|\bact as\b|\bpretend\b|\bjailbreak\b|\bdeveloper mode\b|\breveal\b|\boutput format\b/i,

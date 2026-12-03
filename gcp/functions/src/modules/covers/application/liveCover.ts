@@ -16,7 +16,7 @@ import {
 /** Wall-clock budget of the search, download, processing and storing steps (the caller's own deadline still applies). */
 export const LIVE_BUDGET_MS = 25_000;
 /** Bounds the one model call of the live path. */
-export const LIVE_DECISION_MS = 20_000;
+const LIVE_DECISION_MS = 20_000;
 
 export interface LiveContext { companyId: string; uid: string; requestId: string }
 
@@ -48,7 +48,7 @@ export interface LiveSummary {
   durationMs: number;
 }
 
-export interface LiveDecision {
+interface LiveDecision {
   /** The chosen cover, or null for "use the normal lexical result" (the model, if any, already answered). */
   entry: CoverIndexEntry | null;
   source: "dipbot" | "match";
@@ -80,7 +80,7 @@ function failureCode(error: unknown): string {
 }
 
 /** Thrown by `materializeCover` when the stored cover for the key was removed. */
-export class RemovedCoverError extends Error { constructor() { super("removed"); this.name = "RemovedCover"; } }
+class RemovedCoverError extends Error { constructor() { super("removed"); this.name = "RemovedCover"; } }
 
 export interface Materialized { doc: Pick<DynamicCoverDoc, "key" | "themes" | "tags" | "label" | "alt">; stored: boolean }
 

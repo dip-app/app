@@ -18,7 +18,7 @@ export interface ChallengeReceipt {
 }
 
 /** A stored weekly challenge window, as returned by the overlap query. */
-export interface ChallengeWindow {
+interface ChallengeWindow {
   challengeId: string;
   type: string;
   startDate: Date;

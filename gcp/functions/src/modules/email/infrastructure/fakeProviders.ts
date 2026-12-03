@@ -16,7 +16,7 @@ function unfold(value: string): string {
 }
 
 /** What the emulator record shows instead of the recipient address (roster invitations and calendar files contain it). */
-export const REDACTED_RECIPIENT = "[recipient]";
+const REDACTED_RECIPIENT = "[recipient]";
 
 /**
  * Emulator-only provider: never contacts a mail service. Each message is recorded in `emulatorEmailOutbox`

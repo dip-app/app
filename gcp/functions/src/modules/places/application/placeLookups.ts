@@ -14,7 +14,7 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{1,512}$/;
 const MAX_SUGGESTIONS = 5;
 /** Typeahead is biased (not restricted) to this radius around the office. */
-export const BIAS_RADIUS_METERS = 30_000;
+const BIAS_RADIUS_METERS = 30_000;
 
 export interface PlaceLookupDeps {
   store: AdminStore;
@@ -29,14 +29,14 @@ export interface PlaceLookupDeps {
   now: () => Date;
 }
 
-export const AutocompleteRequestSchema = z.strictObject({
+const AutocompleteRequestSchema = z.strictObject({
   contractVersion: z.literal(1),
   companyId: z.string().regex(ID_PATTERN),
   sessionToken: z.string().min(1).max(128),
   input: z.string().transform(value => value.trim()).pipe(z.string().min(3).max(200)),
 });
 
-export const ResolveRequestSchema = z.strictObject({
+const ResolveRequestSchema = z.strictObject({
   contractVersion: z.literal(1),
   companyId: z.string().regex(ID_PATTERN),
   sessionToken: z.string().min(1).max(128).optional(),
@@ -45,7 +45,7 @@ export const ResolveRequestSchema = z.strictObject({
 }).refine(value => (value.placeId === undefined) !== (value.query === undefined), { message: "placeId or query", path: ["placeId"] });
 
 /** The shared front of the lookup callables: caller, authorization (event.manage), burst limit, kill switch. */
-export async function guardLookup(deps: Pick<PlaceLookupDeps, "store" | "places" | "enabled" | "limiter">, rawCaller: Caller | null, companyId: string) {
+async function guardLookup(deps: Pick<PlaceLookupDeps, "store" | "places" | "enabled" | "limiter">, rawCaller: Caller | null, companyId: string) {
   const caller = requireCaller(rawCaller);
   await deps.store.runReadOnly(tx => authorize(tx, caller, companyId, "event.manage"));
   await deps.limiter?.consume(caller.uid);
@@ -54,13 +54,13 @@ export async function guardLookup(deps: Pick<PlaceLookupDeps, "store" | "places"
 }
 
 /** The company office as a location bias, or null when no office is set. */
-export async function officeBias(store: AdminStore, companyId: string): Promise<LocationBias | null> {
+async function officeBias(store: AdminStore, companyId: string): Promise<LocationBias | null> {
   const office = officeOf(await store.getDoc(`companies/${companyId}`));
   return office ? { latitude: office.latitude, longitude: office.longitude, radiusMeters: BIAS_RADIUS_METERS } : null;
 }
 
 /** Fits a provider place to the contract's ResolvedPlace (name only when the tier returned one). */
-export function toResolvedPlace(place: PlaceDetails): ResolvedPlace {
+function toResolvedPlace(place: PlaceDetails): ResolvedPlace {
   const kind = kindOf(place.types, place.primaryType);
   return {
     placeId: place.placeId, name: place.name ? place.name.slice(0, 120) : null, address: place.address.slice(0, 200), locality: place.locality.slice(0, 120),

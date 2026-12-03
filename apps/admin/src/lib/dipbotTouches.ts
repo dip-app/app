@@ -109,7 +109,7 @@ export function nextWeekday(from: DayKey, weekday: number): DayKey {
 }
 
 // The Dipbot page remembers the best timing bucket it saw in this tab, so the editor can offer it without a request.
-export const TIMING_KEY = "dip.dipbotTiming.v1";
+const TIMING_KEY = "dip.dipbotTiming.v1";
 const TIMINGS: readonly string[] = ["weekday_lunch", "after_work", "weekend"];
 
 export function rememberTimeHint(store: Store, hint: TimeHint | null): void {
@@ -128,8 +128,8 @@ export function readTimeHint(store: Store): TimeHint | null {
 
 // ---------- The partly filled New event form, kept while the admin visits Dipbot
 
-export const EDITOR_STASH_KEY = "dip.eventDraftStash.v1";
-export const EDITOR_STASH_TTL_MS = 60 * 60 * 1000;
+const EDITOR_STASH_KEY = "dip.eventDraftStash.v1";
+const EDITOR_STASH_TTL_MS = 60 * 60 * 1000;
 
 export function stashEditor(store: Store, value: unknown, now: number = Date.now()): void {
   try { store.setItem(EDITOR_STASH_KEY, JSON.stringify({ value, savedAt: now })); } catch { /* the form then starts fresh when the admin returns */ }

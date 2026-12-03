@@ -32,7 +32,7 @@ interface Manifest { version: number; baseURL: string; themeDefaults: Record<str
 const manifest = manifestJson as unknown as Manifest;
 
 export const COVER_LIBRARY: readonly CoverEntry[] = manifest.covers;
-export const THEME_DEFAULT_KEYS: Readonly<Record<string, string>> = manifest.themeDefaults;
+const THEME_DEFAULT_KEYS: Readonly<Record<string, string>> = manifest.themeDefaults;
 
 /** The nine cover themes in display order, named like the weekly themes. */
 export const THEMES: readonly { key: CoverThemeKey; label: string }[] = (
@@ -151,7 +151,7 @@ export function buildPickRequest(event: CoverEvent, exclude: readonly string[] =
   };
 }
 
-export type CoverPickSource = "dipbot" | "match" | "default";
+type CoverPickSource = "dipbot" | "match" | "default";
 export interface PickEventCoverResult {
   coverImageURL: string;
   source: CoverPickSource;
@@ -175,7 +175,7 @@ export interface CoverPhotoCandidate {
   /** Already stored on the server (importing needs no download). */
   stored: boolean;
 }
-export type CoverSearchStatus = "ok" | "rate_limited" | "quota" | "unavailable";
+type CoverSearchStatus = "ok" | "rate_limited" | "quota" | "unavailable";
 export interface SearchCoverPhotosResult { candidates: CoverPhotoCandidate[]; status: CoverSearchStatus }
 export interface ImportCoverPhotoResult { coverImageURL: string; coverAlt: string; newPhoto: boolean }
 

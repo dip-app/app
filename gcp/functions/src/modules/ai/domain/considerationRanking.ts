@@ -40,7 +40,7 @@ function pastContext(past: PastEventStats | null): Pick<ConsiderationContext, "g
 }
 
 /** The company-level context the rules can see: member interest tags, the weekly theme and the habits of past events. */
-export function considerationContext(facts: SuggestionFacts): ConsiderationContext {
+function considerationContext(facts: SuggestionFacts): ConsiderationContext {
   const tagIds = [...facts.interests.map(i => i.tagId), ...(facts.theme?.tagIds ?? [])];
   return { tagIds, ...pastContext(facts.past) };
 }

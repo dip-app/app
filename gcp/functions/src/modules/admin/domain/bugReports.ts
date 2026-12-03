@@ -2,9 +2,9 @@ import type { AdminBugReport, AdminBugReportDiagnostics } from "../../../generat
 import { validDate } from "./employee";
 
 export const BUG_STATUSES = ["new", "triaged", "resolved"] as const;
-export type BugStatus = (typeof BUG_STATUSES)[number];
+type BugStatus = (typeof BUG_STATUSES)[number];
 export const BUG_CATEGORIES = ["bug", "confusing", "looksWrong", "idea", "unspecified"] as const;
-export type BugCategory = (typeof BUG_CATEGORIES)[number];
+type BugCategory = (typeof BUG_CATEGORIES)[number];
 export const MAX_NOTE = 2000;
 /** Screenshots are capped at 400 KB by storage.rules, so an inline fallback stays small. */
 export const MAX_INLINE_SCREENSHOT = 512 * 1024;

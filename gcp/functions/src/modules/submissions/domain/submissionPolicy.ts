@@ -14,12 +14,12 @@ import { SubmissionError } from "./errors";
  * - Evidence is optional: one create-only Storage object per slot (0..4), so at most 5 uploads per member
  *   per challenge; each 1 byte..10 MiB, jpeg/png/heic (validated like album photos).
  */
-export const SUBMISSION_SLOTS = 5;
-export const MAX_CAPTION_LENGTH = 280;
-export const MAX_REASON_LENGTH = 280;
-export const MAX_PROGRESS = 10000;
-export const DEFAULT_LIST_LIMIT = 25;
-export const MAX_LIST_LIMIT = 50;
+const SUBMISSION_SLOTS = 5;
+const MAX_CAPTION_LENGTH = 280;
+const MAX_REASON_LENGTH = 280;
+const MAX_PROGRESS = 10000;
+const DEFAULT_LIST_LIMIT = 25;
+const MAX_LIST_LIMIT = 50;
 export const SUBMISSION_STATUSES = ["submitted", "approved", "rejected"] as const;
 export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
 
@@ -75,7 +75,7 @@ export function parseSubmitRequest(data: unknown, uid: string): ParsedSubmit {
   const request = r as unknown as SubmitChallengeRequest;
   let storagePath: string | null = null;
   if (request.storagePath !== undefined) {
-    const ok = [0, 1, 2, 3, 4].some(slot => request.storagePath === evidencePath(request.companyId, request.challengeId, uid, slot));
+    const ok = Array.from({ length: SUBMISSION_SLOTS }, (_, slot) => slot).some(slot => request.storagePath === evidencePath(request.companyId, request.challengeId, uid, slot));
     if (!ok) invalid(["storagePath"]);
     storagePath = request.storagePath ?? null;
   }

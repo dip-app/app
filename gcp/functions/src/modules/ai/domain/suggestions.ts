@@ -15,7 +15,6 @@ import { BUDGETS, GOALS, GROUP_SIZES, SETTINGS, TIMINGS } from "./vocabulary";
 
 export const SUGGESTION_QUESTIONS = ["interest", "goal", "groupSize", "setting", "budget", "timing"] as const;
 export type SuggestionQuestion = (typeof SUGGESTION_QUESTIONS)[number];
-export type SuggestionProvider = "jev" | "openai" | "heuristic";
 
 export interface Suggestion {
   question: SuggestionQuestion;
@@ -111,7 +110,7 @@ export function suggestionState(facts: SuggestionFacts): string {
 }
 
 /** Option values of a question, in display order (ties go to the earlier option). */
-export function optionsOf(question: SuggestionQuestion, facts: SuggestionFacts): readonly string[] {
+function optionsOf(question: SuggestionQuestion, facts: SuggestionFacts): readonly string[] {
   switch (question) {
     case "interest": return facts.interests.slice(0, INTEREST_CANDIDATES).map(i => i.tagId);
     case "goal": return GOALS;
@@ -206,12 +205,6 @@ function normalized(options: readonly string[], weights: Record<string, number>)
   return best;
 }
 
-function mostCommon<K extends string>(record: Record<K, number>, options: readonly K[]): { key: K; count: number } | null {
-  let best: { key: K; count: number } | null = null;
-  for (const key of options) if ((record[key] ?? 0) > 0 && (best === null || record[key] > best.count)) best = { key, count: record[key] };
-  return best;
-}
-
 /**
  * Weights from interest buckets and past-event counts, normalized per question. Deliberately flat priors, so the
  * heuristic rarely clears the portal's label thresholds without real data; the portal also caps its label.
@@ -267,14 +260,14 @@ export function timingOf(date: Date, timeZone = "America/New_York"): AiEventChoi
   return null;
 }
 
-export function budgetOf(costCents: number): AiEventChoices["budget"] {
+function budgetOf(costCents: number): AiEventChoices["budget"] {
   if (costCents <= 0) return "free";
   if (costCents < 1500) return "under_15";
   if (costCents <= 5000) return "from_15_to_50";
   return "over_50";
 }
 
-export function sizeOf(capacity: number): AiEventChoices["groupSize"] {
+function sizeOf(capacity: number): AiEventChoices["groupSize"] {
   if (capacity < 10) return "small";
   if (capacity <= 30) return "team";
   return "company";

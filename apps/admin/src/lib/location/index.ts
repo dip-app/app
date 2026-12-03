@@ -5,7 +5,7 @@ import { LocationError, type LocationProvider, isAbort } from "./types";
 export * from "./types";
 
 /** Server answers worth telling apart: PLACES_DISABLED (not set up) and PLACES_LIMIT (resting for today). */
-export function toLocationError(error: unknown): unknown {
+function toLocationError(error: unknown): unknown {
   if (isAbort(error) || error instanceof LocationError) return error;
   const reason = error instanceof ApiError ? error.reason : undefined;
   return new LocationError(reason === "PLACES_DISABLED" ? "disabled" : reason === "PLACES_LIMIT" ? "limit" : reason === "PLACE_NOT_FOUND" ? "notFound" : "failed");

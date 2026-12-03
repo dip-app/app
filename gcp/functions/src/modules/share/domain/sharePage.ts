@@ -14,26 +14,23 @@ import { coverJpegURL } from "../../covers/domain/coverCatalog";
 export const SHARE_ORIGIN = "https://letsdip.work";
 
 /** Previous default Hosting origin; still served, and still accepted for stored preview images. */
-export const LEGACY_SHARE_ORIGIN = "https://team05-dip.web.app";
-
-/** App Store wiring lives in config/launch.ts (docs/ops/launch-switches.md); re-exported for existing importers. */
-export { APP_STORE_ID, TESTFLIGHT_URL, USE_OFFICIAL_APP_STORE_BADGE };
+const LEGACY_SHARE_ORIGIN = "https://team05-dip.web.app";
 
 /** Default time zone for the coarse date when the company has none set (`emailSettings/{companyId}.timeZone`). */
-export const PREVIEW_TIME_ZONE = "America/New_York";
+const PREVIEW_TIME_ZONE = "America/New_York";
 
-export const GENERIC_TITLE = "DIP";
-export const GENERIC_DESCRIPTION = "Join activities with your coworkers on DIP.";
+const GENERIC_TITLE = "DIP";
+const GENERIC_DESCRIPTION = "Join activities with your coworkers on DIP.";
 /** Generic page for an event link: says nothing about whether the event exists, is canceled or is private. */
 export const GENERIC_EVENT_TITLE = "An event on DIP";
-export const GENERIC_EVENT_DESCRIPTION = "Open this link in the DIP app on your iPhone to see the event.";
+const GENERIC_EVENT_DESCRIPTION = "Open this link in the DIP app on your iPhone to see the event.";
 /** Description used when the organizer wrote none; the page body hides it (it only fills the preview). */
-export const FALLBACK_DESCRIPTION = "Join this activity on DIP.";
+const FALLBACK_DESCRIPTION = "Join this activity on DIP.";
 const TESTFLIGHT_JOIN = /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]{4,32}$/;
-export const THEME_COLOR = "#7B88FA";
+const THEME_COLOR = "#7B88FA";
 
-export const PREVIEW_IMAGE = { width: 1200, height: 630, type: "image/jpeg" } as const;
-export const CATALOG_CATEGORIES: ReadonlySet<string> = new Set(["fitness", "outdoors", "hiking", "games", "cooking"]);
+const PREVIEW_IMAGE = { width: 1200, height: 630, type: "image/jpeg" } as const;
+const CATALOG_CATEGORIES: ReadonlySet<string> = new Set(["fitness", "outdoors", "hiking", "games", "cooking"]);
 const CATALOG_PREFIX = "catalog://default/";
 const COVER_LIBRARY_PREFIX = "catalog://cover/";
 
@@ -46,10 +43,10 @@ const APPROVED_IMAGE_PREFIXES: readonly string[] = [
   "https://firebasestorage.googleapis.com/v0/b/team05-dip.firebasestorage.app/",
 ];
 
-export const TITLE_MAX = 90;
+const TITLE_MAX = 90;
 /** The page heading has room for longer titles than link previews. */
-export const PAGE_TITLE_MAX = 160;
-export const DESCRIPTION_MAX = 180;
+const PAGE_TITLE_MAX = 160;
+const DESCRIPTION_MAX = 180;
 
 /** The only event fields the share page ever receives. */
 export interface ShareEvent {

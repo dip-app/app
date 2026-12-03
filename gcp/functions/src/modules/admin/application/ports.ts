@@ -3,7 +3,7 @@ import type { ListSort, SortPosition } from "../domain/listSort";
 export type Doc = Record<string, unknown>;
 
 export interface Entry { id: string; data: Doc }
-export type Where = ReadonlyArray<readonly [field: string, value: unknown]>;
+type Where = ReadonlyArray<readonly [field: string, value: unknown]>;
 
 export interface ListQuery {
   /** Equality filters. */
@@ -41,7 +41,7 @@ export interface AdminTransaction {
   delete(path: string): void;
 }
 
-export interface NewestQuery {
+interface NewestQuery {
   /** Timestamp field to order by, descending (ties by document id, descending). */
   field: string;
   limit: number;

@@ -7,7 +7,7 @@ import { nextCounts, type RateClass, type RateCounter, type RateLimitState } fro
 
 const RECEIPT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 /** A claim whose sender crashed becomes claimable again after this lease. */
-export const RECEIPT_LEASE_MS = 5 * 60 * 1000;
+const RECEIPT_LEASE_MS = 5 * 60 * 1000;
 const RATE_LIMIT_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 const PARALLEL_TRANSACTIONS = 20;
 

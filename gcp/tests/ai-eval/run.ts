@@ -452,7 +452,6 @@ async function main() {
   }
 
   const now = new Date();
-  const primary = providers[0]!;
   const rows: Row[] = [];
   let spent = 0;
   let stopped: string | null = null;

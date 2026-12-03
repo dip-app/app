@@ -20,7 +20,7 @@ const ADMIN_CAPS: readonly Capability[] = [
   "import.run", "roster.manage", "audit.view", "bugreports.manage", "insights.points", "ai.generate",
 ];
 
-export function capabilitiesOf(role: Role): readonly Capability[] {
+function capabilitiesOf(role: Role): readonly Capability[] {
   return role === "admin" ? ADMIN_CAPS : role === "organizer" ? ORGANIZER_CAPS : [];
 }
 export function can(role: Role | undefined, capability: Capability): boolean {
@@ -152,7 +152,7 @@ export interface RosterRow {
 export const LIST_PAGE_SIZE = 25;
 
 /** Server-side order of a paged list (the callables' optional sortBy/sortDirection); ties keep a fixed order. */
-export type ListSortDir = "asc" | "desc";
+type ListSortDir = "asc" | "desc";
 /** Points is for admins only (organizers read people without balances). */
 export interface MemberSort { by: "name" | "points"; dir: ListSortDir }
 export interface RosterSort { by: "name" | "added"; dir: ListSortDir }
@@ -168,7 +168,7 @@ export interface MemberPage {
   statusCounts: { active: number; deactivated: number } | null;
 }
 
-export type RosterState = RosterRow["state"];
+type RosterState = RosterRow["state"];
 /** Role, team and location use the member list's values ("all" or empty means no filter). */
 export interface RosterQuery { query: string; state: RosterState | "all"; role?: Role | "all"; teamId?: string; workLocation?: string; sort?: RosterSort }
 export interface RosterCounts { all: number; invited: number; active: number; deactivated: number; revoked: number }
@@ -321,9 +321,9 @@ export interface ImportPlanResponse {
   skippedTeams?: PlanSkippedTeam[];
 }
 
-export type ApplyOutcome = "created" | "updated" | "unchanged" | "failed";
+type ApplyOutcome = "created" | "updated" | "unchanged" | "failed";
 export interface ApplyRowResult { rowNumber: number; email: string; outcome: ApplyOutcome; message?: string }
-export interface ImportProgress { processed: number; total: number; created: number; updated: number; unchanged: number; failed: number; teamsCreated?: number }
+interface ImportProgress { processed: number; total: number; created: number; updated: number; unchanged: number; failed: number; teamsCreated?: number }
 export interface ApplyStepResponse {
   status: "planned" | "running" | "completed" | "completed_with_errors";
   done: boolean;
@@ -334,7 +334,6 @@ export interface ApplyStepResponse {
 // ---------- Challenge submissions (docs/contracts/challenge-submissions.md)
 
 export type SubmissionStatus = "submitted" | "approved" | "rejected";
-export const SUBMISSION_STATUS_LABEL: Record<SubmissionStatus, string> = { submitted: "Pending", rejected: "Changes requested", approved: "Approved" };
 
 export interface Submission {
   /** `{challengeId}_{userId}` */
@@ -363,8 +362,8 @@ export interface SubmissionPage { submissions: Submission[]; nextCursor: string 
 
 // ----- Company insights (getCompanyInsightsV1, docs/contracts/admin.md, "Company insights")
 export interface InsightsDay { date: string; rsvps: number; photos: number }
-export interface InsightsEvent { eventId: string; title: string; startTime: string; attendeeCount: number; capacity: number; status: "scheduled" | "completed" }
-export interface InsightsTheme {
+interface InsightsEvent { eventId: string; title: string; startTime: string; attendeeCount: number; capacity: number; status: "scheduled" | "completed" }
+interface InsightsTheme {
   challengeId: string; title: string; /** `catalog://theme/<key>`: picks the bundled illustration (optional). */ coverImageURL?: string; startDate: string; endDate: string; participantCount: number; completedCount: number; pendingReviews: number;
 }
 /** Submissions still waiting for review on one challenge (reviews stay open after the week ends). */
@@ -443,8 +442,8 @@ export interface BugReportUpdate { status: BugStatus; note: string; assigneeId: 
 // AiInterestTag, AiUsageSummary, GetEventIdeaContextResponse, AiEventChoices and GeneratedEventDraft.
 
 export type AiBucket = "5-9" | "10-19" | "20+";
-export interface AiInterestTag { tagId: string; bucket: AiBucket }
-export interface AiIdeaTheme { title: string; tagIds: string[] }
+interface AiInterestTag { tagId: string; bucket: AiBucket }
+interface AiIdeaTheme { title: string; tagIds: string[] }
 export interface AiUsage {
   monthlyGenerationLimit: number;
   monthlyGenerationsUsed: number;
@@ -538,7 +537,7 @@ export type AiSuggestionProvider = "jev" | "openai" | "heuristic" | "none";
 /** `reasonBasis`: "company_data" when the company\u2019s own data drove it; "generic" reasons never imply personalization. */
 export interface AiStepSuggestion { question: AiSuggestionQuestion; value: string; probability: number; reason: string; reasonBasis: "company_data" | "generic" }
 /** fresh: saved answer, inputs unchanged. stale: saved answer shown as is (nothing recomputed). computed: this call ran the model (or the free heuristic). */
-export type AiCacheStatus = "fresh" | "stale" | "computed";
+type AiCacheStatus = "fresh" | "stale" | "computed";
 /** One consideration chip (catalog id) with its relevance for this company; the list holds every consideration, best first. */
 export interface AiConsiderationRank { id: string; probability: number }
 export interface EventIdeaSuggestions {
@@ -553,9 +552,9 @@ export interface GenerateDraftsResult { drafts: GeneratedEventDraft[]; usage: Ai
 
 // ---------- Ideas for you (docs/design/stretch/dipbot-daily-ideas.md). Mirrors GetDipbotIdeasRequest/Response and DipbotIdea.
 
-export type DipbotIdeaMode = "load" | "auto" | "refresh";
-export type DipbotTheme = "fitness" | "outdoors" | "food" | "arts" | "games" | "music" | "learning" | "volunteering" | "wellness";
-export type DipbotFitLabel = "perfect" | "great" | "good";
+type DipbotIdeaMode = "load" | "auto" | "refresh";
+type DipbotTheme = "fitness" | "outdoors" | "food" | "arts" | "games" | "music" | "learning" | "volunteering" | "wellness";
+type DipbotFitLabel = "perfect" | "great" | "good";
 export interface DipbotIdea {
   id: string;
   title: string;
@@ -579,7 +578,7 @@ export interface DipbotIdea {
   draft: GeneratedEventDraft;
   source: "agent" | "catalog";
 }
-export type DipbotIdeasStatus = "fresh" | "stale" | "computed" | "fallback";
+type DipbotIdeasStatus = "fresh" | "stale" | "computed" | "fallback";
 export interface DipbotIdeas {
   enabled: boolean;
   ideas: DipbotIdea[];

@@ -39,7 +39,7 @@ const ACTIVE = /fitness|sport|energetic|active|athlet|deporte|activo|en[eé]rg/i
 const GIVING = /volunteer|voluntari|community|comunidad/i;
 const OUTDOOR = /outdoor|aire libre|nature|naturaleza/i;
 
-export const roundToStep = (value: number) => Math.round(value / EVENT_POINTS.step) * EVENT_POINTS.step;
+const roundToStep = (value: number) => Math.round(value / EVENT_POINTS.step) * EVENT_POINTS.step;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** A valid Dipbot or rule value: inside the range and a multiple of the step. */
@@ -83,7 +83,7 @@ function zoneOffsetMinutes(at: Date, timeZone: string): number {
 }
 
 /** The product's home zone when nothing better is known (the pilot companies are in Pittsburgh). */
-export const DEFAULT_POINTS_TIME_ZONE = "America/New_York";
+const DEFAULT_POINTS_TIME_ZONE = "America/New_York";
 
 /**
  * Local weekday and hour of an instant: the company's time zone when known, else the venue's longitude (15 degrees an

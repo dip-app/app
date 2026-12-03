@@ -71,7 +71,7 @@ export interface AdminApi extends AdminOpsApi {
 
 export type PersonaId = "admin" | "organizer" | "member" | "otherAdmin";
 
-export const PERSONAS: Record<PersonaId, Session> = {
+const PERSONAS: Record<PersonaId, Session> = {
   admin: { uid: "uid-admin", name: "Alex Admin", email: "alex@acme.com", companyId: "acme", role: "admin" },
   otherAdmin: { uid: "uid-other-admin", name: "Gale Globex", email: "gale@globex.com", companyId: "globex", role: "admin" },
   organizer: { uid: "uid-casey-novak", name: "Casey Novak", email: "casey.novak@acme.com", companyId: "acme", role: "organizer" },
@@ -199,7 +199,7 @@ function hashOf(draft: EventDraft, suggestedPoints?: number): string {
  * The mock's stand-in for Dipbot's points (the real rule and model run on the server, organizer/domain/eventPoints.ts):
  * longer, outdoor and evening events earn more, 10 to 100 in steps of 5.
  */
-export function mockDipbotPoints(draft: Pick<EventDraft, "startTime" | "endTime" | "isOutdoor" | "costCents">): number {
+function mockDipbotPoints(draft: Pick<EventDraft, "startTime" | "endTime" | "isOutdoor" | "costCents">): number {
   const minutes = (Date.parse(draft.endTime) - Date.parse(draft.startTime)) / 60_000;
   const base = minutes <= 45 ? 10 : minutes <= 75 ? 15 : minutes <= 120 ? 20 : minutes <= 180 ? 25 : minutes <= 300 ? 35 : 45;
   const evening = new Date(draft.startTime).getHours() >= 17 ? 5 : 0;

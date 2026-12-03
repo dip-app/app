@@ -13,7 +13,7 @@ import { type MessageKey, t as tText } from "./i18n";
 import type { Answers } from "./ideas";
 
 /** What the admin's choices so far say, for the local reorder. */
-export function considerationContext(a: Answers): ConsiderationContext {
+function considerationContext(a: Answers): ConsiderationContext {
   return { tagIds: a.focusTagIds, goal: a.goal, groupSize: a.groupSize, setting: a.setting, budget: a.budget, timing: a.timing };
 }
 
@@ -98,7 +98,7 @@ const ITEM_TEXT: Readonly<Record<string, readonly [label: MessageKey, hint: Mess
 export const considerationLabel = (item: Pick<Consideration, "id" | "label">): string => (ITEM_TEXT[item.id] ? tText(ITEM_TEXT[item.id][0]) : item.label);
 export const considerationHint = (item: Pick<Consideration, "id" | "hint">): string => (ITEM_TEXT[item.id] ? tText(ITEM_TEXT[item.id][1]) : item.hint);
 
-export const groupLabel = (group: ConsiderationGroup): string => t(`consider.group.${group}` as AiStringKey);
+const groupLabel = (group: ConsiderationGroup): string => t(`consider.group.${group}` as AiStringKey);
 
 /**
  * Every consideration grouped by category, in group order, each group ordered by relevance. A query keeps the entries

@@ -6,13 +6,13 @@ import type { ScoredCover } from "./shortlist";
  * The typed "Choice" question Jev (or the OpenAI fallback) answers over a lexical shortlist. Criteria keys are the cover
  * keys; each value is the human label plus its tags and themes, which is all the model ever sees of a picture (text only).
  */
-export const COVER_INSTRUCTIONS = "Which cover picture best fits this event? Prefer the picture of the specific activity over a generic one.";
+const COVER_INSTRUCTIONS = "Which cover picture best fits this event? Prefer the picture of the specific activity over a generic one.";
 
 /** Below the standard confident-choice threshold, an argmax answer is still accepted when the lexical match has no clear winner. */
-export const ARGMAX_MIN_PROBABILITY = 0.35;
+const ARGMAX_MIN_PROBABILITY = 0.35;
 /** A lexical winner is clear when it scores at least this much and leads the runner-up by at least CLEAR_MARGIN. */
-export const CLEAR_MIN_SCORE = 3;
-export const CLEAR_MARGIN = 3;
+const CLEAR_MIN_SCORE = 3;
+const CLEAR_MARGIN = 3;
 
 const ALT_CHARS = 60;
 const truncate = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);

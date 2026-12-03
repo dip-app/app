@@ -4,10 +4,10 @@ import {
 } from "../application/ports";
 
 const BASE = "https://places.googleapis.com/v1";
-export const GOOGLE_PLACES_TIMEOUT_MS = 8000;
+const GOOGLE_PLACES_TIMEOUT_MS = 8000;
 /** Google rejects circle radii above 50,000 m. */
 export const MAX_RADIUS_METERS = 50_000;
-export const MAX_NEARBY_RESULTS = 20;
+const MAX_NEARBY_RESULTS = 20;
 
 /** Field masks per tier. They decide the billing SKU (Essentials, Pro): keep them minimal. */
 export const FIELD_MASKS = {

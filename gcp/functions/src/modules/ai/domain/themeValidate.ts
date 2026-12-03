@@ -57,8 +57,8 @@ export function titleSimilarity(a: string, b: string): number {
 }
 
 /** Thresholds: a theme title this close to a recent or scheduled theme, or this close to a recent event, is a repeat. */
-export const SIMILAR_THEME = 0.6;
-export const SIMILAR_EVENT = 0.75;
+const SIMILAR_THEME = 0.6;
+const SIMILAR_EVENT = 0.75;
 
 /** Titles this suggestion must not repeat: themes in the duplicate window and every scheduled one, and recent events. */
 export interface Taken { themes: string[]; events: string[] }
@@ -147,7 +147,7 @@ export function serverWhy(theme: ThemeKey, tagIds: readonly string[], snapshot: 
 }
 
 /** Deterministic prior 0..1: interest buckets of the tags, a fresh illustration, past fill of the theme's events. */
-export function themePrior(theme: ThemeKey, tagIds: readonly string[], snapshot: ThemeSnapshot): number {
+function themePrior(theme: ThemeKey, tagIds: readonly string[], snapshot: ThemeSnapshot): number {
   const { summary } = snapshot.idea;
   const members = new Map(summary.interests.map(i => [i.tagId, i.bucket]));
   const interest = summary.interests.length === 0 ? 0.3 : Math.max(0, ...tagIds.map(t => BUCKET_VALUE[members.get(t) ?? ""] ?? 0));
@@ -182,7 +182,7 @@ export function repairTags(raw: readonly unknown[], theme: ThemeKey, snapshot: T
 }
 
 /** The model's why lines that survive: cleaned, clamped, no contact data, every number grounded in this run's tool output. */
-export function groundedWhy(lines: readonly string[], traces: readonly ThemeTrace[]): { why: string[]; companyNumbers: boolean } {
+function groundedWhy(lines: readonly string[], traces: readonly ThemeTrace[]): { why: string[]; companyNumbers: boolean } {
   const all = groundedNumbers(traces as never);
   const company = groundedNumbers(traces.filter(t => !NON_COMPANY_TOOLS.has(t.name)) as never);
   const why: string[] = [];
@@ -241,7 +241,7 @@ function finalize(d: Draft, index: number, snapshot: ThemeSnapshot): ThemeSugges
 }
 
 /** Catalog ideas ranked by the prior: no repeats, at most one per illustration, seasonal first then the rest. */
-export function catalogDrafts(ctx: ThemeContext, count: number, exclude: { titles: string[]; themes: Set<ThemeKey> }): Draft[] {
+function catalogDrafts(ctx: ThemeContext, count: number, exclude: { titles: string[]; themes: Set<ThemeKey> }): Draft[] {
   const taken = takenTitles(ctx.snapshot);
   const pool = [...catalogFor(ctx.snapshot), ...THEME_IDEAS.filter(i => !catalogFor(ctx.snapshot).includes(i))];
   const ranked = pool
