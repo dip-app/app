@@ -86,6 +86,49 @@ test("cancel without a previous join retains a cancelled row without decrementin
   assert.equal(store.get(eventPath)?.attendeeCount, 0);
 });
 
+test("every four-step join/leave sequence matches the attendee model", async () => {
+  const actions = [
+    { uid: "a", status: "going" },
+    { uid: "a", status: "cancelled" },
+    { uid: "b", status: "going" },
+    { uid: "b", status: "cancelled" },
+  ] as const;
+  const sequenceLength = 4;
+  for (const capacity of [1, 2]) {
+    for (let sequence = 0; sequence < actions.length ** sequenceLength; sequence++) {
+      const store = fixture({ capacity });
+      const attendees = new Set<string>();
+      const history: string[] = [];
+      for (let step = 0; step < sequenceLength; step++) {
+        const actionIndex = Math.floor(sequence / actions.length ** step) % actions.length;
+        const { uid, status } = actions[actionIndex]!;
+        history.push(`${uid}:${status}`);
+        const context = `capacity ${capacity}, ${history.join(" → ")}`;
+        const seated = attendees.has(uid);
+        if (status === "going" && !seated && attendees.size === capacity) {
+          const writes = store.writes;
+          await rejected(call(store, status, uid), "resource-exhausted", "EVENT_FULL");
+          assert.equal(store.writes, writes, context);
+        } else {
+          if (status === "going") attendees.add(uid);
+          else attendees.delete(uid);
+          const result = await call(store, status, uid);
+          assert.equal(result.attendeeCount, attendees.size, context);
+
+          const writes = store.writes;
+          assert.deepEqual(await call(store, status, uid), result, context);
+          assert.equal(store.writes, writes, context);
+        }
+        assert.equal(store.get(eventPath)?.attendeeCount, attendees.size, context);
+        for (const member of ["a", "b"]) {
+          const row = store.get(`${eventPath}/rsvps/${member}`);
+          assert.equal(row?.status === "going", attendees.has(member), context);
+        }
+      }
+    }
+  }
+});
+
 test("concurrent last-seat callers admit one and same-user replay applies one delta", async () => {
   const store = fixture({ capacity: 1 });
   const results = await Promise.allSettled([call(store, "going", "a"), call(store, "going", "b")]);
