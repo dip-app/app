@@ -45,6 +45,7 @@ test("SDK callables: invite, accept through the RSVP path, decline, directory, r
     return {
       app, auth, firestore,
       send: httpsCallable(functions, "sendInviteV1"), respond: httpsCallable(functions, "respondToInviteV1"),
+      rsvp: httpsCallable(functions, "setRsvpV1"),
       search: httpsCallable(functions, "listCoworkersV1"),
     };
   });
@@ -125,14 +126,51 @@ test("SDK callables: invite, accept through the RSVP path, decline, directory, r
       await rejects(friend.respond({ ...body, response: "declined" }), "failed-precondition", "INVITE_ALREADY_RESPONDED");
     });
     await t.test("a full event rejects acceptance as a whole and the invite stays pending", async () => {
-      await seed({ attendeeCount: 1, capacity: 2 });
+      await seed({ attendeeCount: 0, capacity: 1 });
       await sender.send(payload(uidFriend));
-      await eventRef.update({ attendeeCount: 2 });
-      await rejects(friend.respond({ contractVersion: 1, companyId, inviteId: `${eventId}_${uidFriend}`, response: "accepted" }), "resource-exhausted", "EVENT_FULL");
-      assert.equal((await db.doc(`companies/${companyId}/invites/${eventId}_${uidFriend}`).get()).get("status"), "pending");
+      const rsvp = { contractVersion: 1, companyId, eventId };
+      const inviteId = `${eventId}_${uidFriend}`;
+      const inviteRef = db.doc(`companies/${companyId}/invites/${inviteId}`);
+      const accept = { contractVersion: 1, companyId, inviteId, response: "accepted" };
+      await late.rsvp({ ...rsvp, status: "going" });
+      await rejects(friend.respond(accept), "resource-exhausted", "EVENT_FULL");
+      assert.equal((await inviteRef.get()).get("status"), "pending");
       assert.equal((await eventRef.collection("rsvps").doc(uidFriend).get()).exists, false);
-      assert.equal((await eventRef.get()).get("attendeeCount"), 2);
+      assert.equal((await eventRef.get()).get("attendeeCount"), 1);
       await rejects(sender.send(payload(uidLate, `${stamp}-request-3`)), "failed-precondition", "EVENT_FULL");
+
+      await late.rsvp({ ...rsvp, status: "cancelled" });
+      assert.deepEqual((await friend.respond(accept)).data, {
+        contractVersion: 1, inviteId, status: "accepted", rsvpStatus: "going", attendeeCount: 1,
+      });
+      await friend.rsvp({ ...rsvp, status: "cancelled" });
+      assert.deepEqual((await friend.respond(accept)).data, {
+        contractVersion: 1, inviteId, status: "accepted", attendeeCount: 0,
+      });
+      assert.equal((await eventRef.collection("rsvps").doc(uidFriend).get()).get("status"), "cancelled");
+      assert.equal((await eventRef.get()).get("attendeeCount"), 0);
+    });
+    await t.test("a direct join racing an invite acceptance shares the last seat", async () => {
+      await seed({ attendeeCount: 0, capacity: 1 });
+      await sender.send(payload(uidFriend));
+      const inviteId = `${eventId}_${uidFriend}`;
+      const [acceptance, directJoin] = await Promise.allSettled([
+        friend.respond({ contractVersion: 1, companyId, inviteId, response: "accepted" }),
+        late.rsvp({ contractVersion: 1, companyId, eventId, status: "going" }),
+      ]);
+      const inviteWon = acceptance.status === "fulfilled";
+      const winner = inviteWon ? acceptance : directJoin;
+      const loser = inviteWon ? directJoin : acceptance;
+      assert.equal(winner.status, "fulfilled");
+      assert.equal(loser.status, "rejected");
+      assert.equal(loser.reason.code, "functions/resource-exhausted");
+      assert.equal(loser.reason.details?.reason, "EVENT_FULL");
+
+      const going = await eventRef.collection("rsvps").where("status", "==", "going").get();
+      assert.deepEqual(going.docs.map(row => row.id), [inviteWon ? uidFriend : uidLate]);
+      assert.equal((await eventRef.get()).get("attendeeCount"), going.size);
+      const inviteRef = db.doc(`companies/${companyId}/invites/${inviteId}`);
+      assert.equal((await inviteRef.get()).get("status"), inviteWon ? "accepted" : "pending");
     });
     await t.test("declining keeps the event untouched; cancelled and started events refuse invitations", async () => {
       await seed();
