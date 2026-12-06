@@ -45,7 +45,7 @@ export interface SuggestThemeDeps extends AiDeps {
   agentDeadlineMs?: number;
 }
 
-const DEFAULT_SETTINGS: ThemeSuggestSettings = { enabled: true, model: "gpt-4o-mini", companyDailyLimit: 40 };
+const DEFAULT_SETTINGS: ThemeSuggestSettings = { enabled: true, model: "gpt-6-luna", companyDailyLimit: 40 };
 const FIELDS = ["title", "description", "tags", "week", "illustration"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RequestSchema = z.strictObject({

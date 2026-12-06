@@ -45,15 +45,16 @@ export interface AiConfig {
 }
 
 /**
- * Defaults (owner decision, November 17, 2026): cheap, small, older OpenAI models, prompted well. gpt-4o-mini is the
- * cheapest still-available model with json_schema structured outputs (gpt-4.1-nano was shut down on October 23, 2026).
- * It is deprecated and shuts down on January 14, 2027: switch AI_MODEL_* before then.
+ * Defaults (owner decision, issue #260, December 2026): gpt-6-luna for every OpenAI step. gpt-4o-mini (the November 17
+ * default) shuts down on January 14, 2027; gpt-6-luna is OpenAI's named replacement and was the best-judged, fastest
+ * and cheapest model of the Dipbot comparison (docs/design/polish-2026-11/dipbot.md). It is a reasoning model, so the
+ * reasoning parameters and larger output ceilings apply automatically (`outputCeiling`).
  */
-export const DEFAULT_GENERATE_MODEL = "gpt-4o-mini";
-export const DEFAULT_DECISION_MODEL = "gpt-4o-mini";
+export const DEFAULT_GENERATE_MODEL = "gpt-6-luna";
+export const DEFAULT_DECISION_MODEL = "gpt-6-luna";
 const DEFAULT_JEV_MODEL = "jev-latest";
-/** Event points (owner decision, November 30, 2026): gpt-6-luna, the best-judged and cheapest model of the Dipbot comparison. */
-const DEFAULT_EVENT_POINTS_MODEL = "gpt-6-luna";
+/** Event points (owner decision, November 30, 2026): the same model. */
+const DEFAULT_EVENT_POINTS_MODEL = DEFAULT_DECISION_MODEL;
 /** Low temperatures: a little variety for drafting, none for typed decisions. */
 const GENERATE_TEMPERATURE = 0.3;
 const DECISION_TEMPERATURE = 0;

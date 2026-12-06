@@ -48,7 +48,7 @@ export interface IdeasDeps extends AiDeps {
   agentDeadlineMs?: number;
 }
 
-const DEFAULT_SETTINGS: IdeasSettings = { enabled: true, maxAgeHours: DEFAULT_IDEAS_MAX_AGE_HOURS, manualPerDay: DEFAULT_IDEAS_MANUAL_PER_DAY, model: "gpt-4o-mini" };
+const DEFAULT_SETTINGS: IdeasSettings = { enabled: true, maxAgeHours: DEFAULT_IDEAS_MAX_AGE_HOURS, manualPerDay: DEFAULT_IDEAS_MANUAL_PER_DAY, model: "gpt-6-luna" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RequestSchema = z.strictObject({

@@ -301,7 +301,7 @@ describe("daily ideas helpers", () => {
 
   test("settings read the switches and the worst case is a few cents", () => {
     const on = settingsFromEnv({ AI_EVENTS_ENABLED: "true", AI_PROVIDER: "openai" }, { openai: "sk-real" });
-    assert.deepEqual(on.ideas, { enabled: true, maxAgeHours: 24, manualPerDay: 3, model: "gpt-4o-mini" });
+    assert.deepEqual(on.ideas, { enabled: true, maxAgeHours: 24, manualPerDay: 3, model: "gpt-6-luna" });
     const off = settingsFromEnv({ AI_EVENTS_ENABLED: "true", AI_PROVIDER: "openai", AI_IDEAS_ENABLED: "false", AI_IDEAS_MAX_AGE_HOURS: "12", AI_IDEAS_MANUAL_PER_DAY: "1", AI_MODEL_IDEAS: "gpt-4.1-mini" }, { openai: "sk-real" });
     assert.deepEqual(off.ideas, { enabled: false, maxAgeHours: 12, manualPerDay: 1, model: "gpt-4.1-mini" });
     assert.equal(settingsFromEnv({ AI_IDEAS_ENABLED: "true" }, { openai: undefined }).ideas?.enabled, false, "needs AI events");
