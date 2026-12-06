@@ -174,7 +174,9 @@ Jev ranking and checks (about $0.00003 each).
 - The ideas cache is company-wide: when admins with different languages share a company, the last run's language wins
   until the next run.
 - Seasonal wording drifts across a month boundary ("November" for December weeks) on every model; the date window in
-  the input reduced but did not remove it.
+  the input reduced it, and since December 6, 2026 the server drops an idea whose title or description names a month
+  outside the scheduling window and replaces such a why line (`namesOtherMonth`, English and Spanish month names).
+  Seasons ("fall", "holiday") are not checked.
 - The interest-claim check reads English interest names only; Spanish why lines get number grounding but not the
   bucket and "top" check.
 - The cover library has no racket-sport picture (pickleball misses on every model); the live Pixabay fallback covers it

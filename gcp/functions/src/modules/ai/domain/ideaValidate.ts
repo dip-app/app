@@ -358,6 +358,28 @@ export function fitWhy(text: string, max: number): string {
   return first.length >= 12 && Array.from(first).length <= max ? first : "";
 }
 
+const MONTH_NAMES: readonly (readonly [RegExp, RegExp])[] = [
+  ["January", "enero"], ["February", "febrero"], ["March", "marzo"], ["April", "abril"], ["May", "mayo"], ["June", "junio"],
+  ["July", "julio"], ["August", "agosto"], ["September", "septiembre|setiembre"], ["October", "octubre"],
+  ["November", "noviembre"], ["December", "diciembre"],
+].map(([en, es]) => [new RegExp(`\\b${en}\\b`), new RegExp(`(?<![\\p{L}])(?:${es})(?![\\p{L}])`, "iu")] as const);
+
+/** Months (1..12) an idea can land in: every day of the scheduling window in the company's time zone. */
+export function windowMonths(now: Date, timeZone: string): Set<number> {
+  const today = civilDate(now, timeZone);
+  const months = new Set<number>();
+  for (let offset = IDEA_LIMITS.leadDays; offset <= IDEA_LIMITS.horizonDays; offset++) months.add(addDays(today, offset).getUTCMonth() + 1);
+  return months;
+}
+
+/**
+ * True when the text names a month the idea cannot fall in ("November" for a December window, eval 2026-11-26).
+ * English names match capitalized only, so the verb "may" is not a month; Spanish names match in any case.
+ */
+export function namesOtherMonth(text: string, allowed: ReadonlySet<number>): boolean {
+  return MONTH_NAMES.some(([en, es], i) => !allowed.has(i + 1) && (en.test(text) || es.test(text)));
+}
+
 const LUNCH_WORDS = /\b(?:lunch|almuerzo|comida del mediodía)\b/i;
 
 function repairAgent(m: ModelIdea, snapshot: IdeaSnapshot): Plan | null {
@@ -506,17 +528,20 @@ export function buildIdeas(snapshot: IdeaSnapshot, modelIdeas: ModelIdea[] | nul
   const titles = new Set<string>();
   const themeCounts = new Map<ThemeKey, number>();
   const ideas: DipbotIdea[] = [];
+  const months = windowMonths(now, snapshot.summary.timeZone);
 
   for (const m of modelIdeas ?? []) {
     if (ideas.length >= IDEA_LIMITS.maxIdeas) break;
     const plan = repairAgent(m, snapshot);
     if (!plan || titles.has(plan.title.toLowerCase())) continue;
+    // A title or description tied to another month cannot be fixed by the server; the catalog tops up instead.
+    if (namesOtherMonth(`${plan.title} ${plan.description}`, months)) continue;
     if ((themeCounts.get(plan.theme) ?? 0) >= IDEA_LIMITS.maxPerTheme) continue;
     const template = templateOfPlan(plan, "candidate");
     if (isRepeat(template, recent)) continue;
 
     const mentions = mentionsCompanyData(plan.why, snapshot, companyNumbers);
-    const keep = plan.why !== "" && isGrounded(plan.why, numbers) && interestClaimsHold(plan.why, snapshot) && !(snapshot.summary.dataLevel === "none" && mentions);
+    const keep = plan.why !== "" && !namesOtherMonth(plan.why, months) && isGrounded(plan.why, numbers) && interestClaimsHold(plan.why, snapshot) && !(snapshot.summary.dataLevel === "none" && mentions);
     if (keep) {
       plan.reasonBasis = snapshot.summary.dataLevel !== "none" && mentions ? "company_data" : "generic";
     } else if (locale !== "en") {

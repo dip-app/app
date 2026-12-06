@@ -7,7 +7,7 @@ import {
 } from "../../functions/src/modules/ai/domain/ideaTools";
 import { IDEA_LIMITS, type IdeaSnapshot, type ModelIdea, type ToolTrace } from "../../functions/src/modules/ai/domain/ideaTypes";
 import {
-  applyRanking, buildIdeas, fallbackIdeas, fitWhy, groundedNumbers, interestClaimsHold, isGrounded, parseModelIdeas, rankingRequest, zonedInstant,
+  applyRanking, buildIdeas, fallbackIdeas, fitWhy, groundedNumbers, interestClaimsHold, isGrounded, namesOtherMonth, parseModelIdeas, rankingRequest, windowMonths, zonedInstant,
 } from "../../functions/src/modules/ai/domain/ideaValidate";
 import { localParts, type CompanySignals, type PastEvent } from "../../functions/src/modules/suggestions/domain/signals";
 
@@ -248,6 +248,27 @@ describe("buildIdeas", () => {
     assert.equal(fitWhy("x".repeat(120), 96), "");
     assert.equal(cleanText("Fresh pasta \u2014 rolled by hand", 80), "Fresh pasta, rolled by hand", "no em dashes in house style");
     assert.equal(cleanText("5\u20139 members", 80), "5\u20139 members", "an unspaced en dash in a range stays");
+  });
+
+  test("month names outside the scheduling window are not kept (seasonal drift)", () => {
+    // NOW is Tuesday, November 17, 2026: the window (5 to 28 days out) is November 22 to December 15.
+    const months = windowMonths(NOW, "America/New_York");
+    assert.deepEqual([...months].sort((a, b) => a - b), [11, 12]);
+    assert.equal(namesOtherMonth("Warm up before December gets busy", months), false);
+    assert.equal(namesOtherMonth("Celebrate October with pumpkins", months), true);
+    assert.equal(namesOtherMonth("Anyone may join", months), false, "the verb is not a month");
+    assert.equal(namesOtherMonth("Ideal para octubre", months), true);
+    assert.equal(namesOtherMonth("Perfecto para diciembre", months), false);
+    const later = windowMonths(new Date("2026-12-20T15:00:00Z"), "America/New_York");
+    assert.equal(namesOtherMonth("A cozy November evening", later), true, "December 25 to January 17 window");
+
+    const built = buildIdeas(rich(), [
+      modelIdea({ why: "Perfect for a crisp October afternoon." }),
+      modelIdea({ title: "October harvest walk", theme: "outdoors", tagIds: ["tag-outdoors"], isOutdoor: true, venueType: "park_or_outdoors", why: "Fresh air." }),
+      ...goodSet().slice(1),
+    ], [], NOW);
+    assert.notEqual(built.ideas.find(i => i.title === "Pasta making workshop")!.why, "Perfect for a crisp October afternoon.");
+    assert.equal(built.ideas.some(i => i.title === "October harvest walk"), false, "a title tied to another month is dropped");
   });
 
   test("in Spanish an ungrounded why line falls back to the idea's own first sentence, never English server text", () => {
