@@ -12,6 +12,9 @@ struct DIPChallengeDetailsScreen: View {
     let onBack: () -> Void
     /// Opens the weekly rewards preview from the solid gift pill under Goal and Reward. nil hides it.
     var onPreviewRewards: (() -> Void)? = nil
+    /// True once the member has unlocked this week's challenge reward: the gift pill then reads "View unlocked rewards"
+    /// and the host opens the reward code instead of the preview.
+    var rewardsUnlocked: Bool = false
     /// Injected so previews and tests control "now" (phase and calendar eligibility depend on it).
     var now: Date = Date()
     @Environment(\.eventCalendarAdder) private var calendarAdder
@@ -177,18 +180,23 @@ struct DIPChallengeDetailsScreen: View {
     }
 
     /// A real action, so the shared pill in its solid (pressable) style, with the gift icon, in the row under Goal and Reward.
+    /// Before the reward is unlocked it previews this week's rewards; after, it opens the member's reward code.
     private func previewRewardsPill(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             DIPActionPill(
-                title: String(localized: "challenge.previewRewards", defaultValue: "Preview weekly rewards", comment: "Challenge page: solid button under the goal and reward pills that opens a preview of this week’s rewards"),
+                title: rewardsUnlocked
+                    ? String(localized: "challenge.viewUnlockedRewards", defaultValue: "View unlocked rewards", comment: "Challenge page: solid button under the goal and reward pills, once the member has unlocked the challenge reward; opens the reward code")
+                    : String(localized: "challenge.previewRewards", defaultValue: "Preview weekly rewards", comment: "Challenge page: solid button under the goal and reward pills that opens a preview of this week’s rewards"),
                 color: DIPTokens.Color.actionPrimary.swiftUIColor, style: .solid, iconLeading: true) {
                 DIPReferenceAssets.image("HeroiconsOutlineGift").renderingMode(.template).resizable().scaledToFit()
                     .accessibilityHidden(true)
             }
         }
         .buttonStyle(DIPPressFeedbackStyle())
-        .accessibilityHint(String(localized: "challenge.previewRewards.hint", defaultValue: "Shows what you can earn this week", comment: "Challenge page: VoiceOver hint for the Preview weekly rewards button"))
-        .accessibilityIdentifier("challenge.previewRewards")
+        .accessibilityHint(rewardsUnlocked
+            ? String(localized: "challenge.viewUnlockedRewards.hint", defaultValue: "Shows your reward code", comment: "Challenge page: VoiceOver hint for the View unlocked rewards button")
+            : String(localized: "challenge.previewRewards.hint", defaultValue: "Shows what you can earn this week", comment: "Challenge page: VoiceOver hint for the Preview weekly rewards button"))
+        .accessibilityIdentifier(rewardsUnlocked ? "challenge.viewUnlockedRewards" : "challenge.previewRewards")
     }
 
     /// Goal and Reward are informational, so they use the shared pill in its outline (non-pressable) style.

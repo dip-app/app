@@ -40,6 +40,7 @@ struct DIPPrototypeApp: View {
     @State private var showNotificationSettings = false
     /// The weekly challenge page's "Preview weekly rewards" sheet.
     @State private var showRewardsPreview = false
+    @State private var showChallengeRewardCode = false
     /// Profile > Admin portal (admins and organizers): nil hides the row.
     private let adminPortal: AdminPortalLauncher?
     @State private var adminPortalModel: AdminPortalModel?
@@ -458,6 +459,13 @@ struct DIPPrototypeApp: View {
                 onClose: { showRewardsPreview = false })
             .dipDuoSheetSizing(duoOpen)
         }
+        .sheet(isPresented: $showChallengeRewardCode) {
+            DIPRewardCodeSheet(
+                entry: DIPRewardsMock.challengeReward,
+                memberID: accountProfile?.id ?? model.snapshot?.profile.id ?? "",
+                repository: rewardCodesRepository) { showChallengeRewardCode = false }
+            .dipDuoSheetSizing(duoOpen)
+        }
         .fullScreenCover(item: $adminPortalModel) { model in
             AdminPortalScreen(model: model, onClose: { adminPortalModel = nil })
         }
@@ -692,6 +700,12 @@ struct DIPPrototypeApp: View {
             return hasEvents ? .offline : .failed(String(localized: "home.events.error.message", defaultValue: "Check your connection and try again.", comment: "Home error state message when the events could not be loaded and nothing is cached"))
         }
         return model.isLoading && !hasEvents ? .loading : .ready
+    }
+
+    /// Whether the member has unlocked this week's challenge reward. Only fixture (non-live) members see the mock
+    /// unlocked reward, the same rule as the Rewards tab; `--challenge-rewards-locked` shows the locked state (DEBUG).
+    private var challengeRewardUnlocked: Bool {
+        !eventReadsOnly && !MockLaunch.Flags.contains("--challenge-rewards-locked")
     }
 
     /// The points pill. A fixture profile (no account) or a non-live shell, which also shows the mock unlocked
@@ -1188,7 +1202,10 @@ struct DIPPrototypeApp: View {
                 } else { missingResource }
             case .challenge(let id):
                 if let challenge = challengeFeed?.detail(id) ?? snapshot.challengeDetails[id] {
-                    DIPChallengeDetailsScreen(challenge: challenge, onBack: pop, onPreviewRewards: { showRewardsPreview = true })
+                    DIPChallengeDetailsScreen(
+                        challenge: challenge, onBack: pop,
+                        onPreviewRewards: { if challengeRewardUnlocked { showChallengeRewardCode = true } else { showRewardsPreview = true } },
+                        rewardsUnlocked: challengeRewardUnlocked)
                 } else { missingResource }
             case .participants(let id):
                 if let people = snapshot.participants[id] {
