@@ -29,4 +29,4 @@ Fixed the failing Duo layout UI test. It still expected the phone's floating bot
 
 ## Handoff
 
-None.
+Nothing left: the Duo layout tests pass in both postures.
