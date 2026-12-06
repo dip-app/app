@@ -326,8 +326,9 @@ struct DIPRewardsScreen: View {
 }
 
 /// The member's code for the reward, large and copyable. It shows the code computed on the device at once and then the
-/// server's (getRewardCodesV1), which is the same value; a failed call keeps the local one.
-private struct DIPRewardCodeSheet: View {
+/// server's (getRewardCodesV1), which is the same value; a failed call keeps the local one. The Rewards tab's "Show code"
+/// and the challenge page's "View unlocked rewards" both open it.
+struct DIPRewardCodeSheet: View {
     let entry: DIPRewardEntry
     let memberID: String
     let repository: (any DIPRewardCodesRepository)?

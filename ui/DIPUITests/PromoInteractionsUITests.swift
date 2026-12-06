@@ -43,6 +43,26 @@ final class PromoInteractionsUITests: XCTestCase {
         XCTAssertTrue(toast.waitForNonExistence(timeout: 8), "the toast leaves by itself")
     }
 
+    /// Two invites in quick succession share one toast that names both people.
+    func testQuickInvitesShareOneToast() {
+        let app = launch(["--screen=invite-picker"])
+        let search = app.textFields["invite.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 20), "invite sheet did not open")
+        search.tap()
+        search.typeText("pr") // Priya and Prisha
+        let sends = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'invite.send.'"))
+        XCTAssertTrue(sends.element(boundBy: 1).waitForExistence(timeout: 10), "two coworkers can be invited")
+        let first = app.buttons[sends.element(boundBy: 0).identifier]
+        let second = app.buttons[sends.element(boundBy: 1).identifier]
+        first.tap()
+        second.tap()
+        let toast = app.descendants(matching: .any)["invite.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 10), "the sent toast drops in")
+        let both = NSPredicate(format: "label CONTAINS ' and '")
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: both, evaluatedWith: toast)], timeout: 5), .completed,
+                       "one toast names both people, not \(toast.label)")
+    }
+
     func testAlbumTileHeartTogglesTheMembersHeart() {
         let app = launch(["--screen=chat"])
         XCTAssertTrue(app.descendants(matching: .any)["event.chat.messages"].waitForExistence(timeout: 20))
