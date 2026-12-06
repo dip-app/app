@@ -2,7 +2,7 @@ import DIPCore
 import DIPDesignSystem
 import SwiftUI
 
-/// "Preview weekly rewards", opened from Home's challenge section: what a member can earn this week, at a glance,
+/// "Preview weekly rewards", opened from the weekly challenge page: what a member can earn this week, at a glance,
 /// with the member's points. Reads the same mock entries as the Rewards tab (`DIPRewardsMock`) and the same points
 /// pill; nothing here is redeemable. "See all rewards" is the way to the full Rewards tab.
 struct DIPWeeklyRewardsPreviewSheet: View {

@@ -7375,6 +7375,42 @@
         }
       }
     },
+    "challenge.previewRewards" : {
+      "comment" : "Challenge page: solid button under the goal and reward pills that opens a preview of this week’s rewards",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Preview weekly rewards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver recompensas de la semana"
+          }
+        }
+      }
+    },
+    "challenge.previewRewards.hint" : {
+      "comment" : "Challenge page: VoiceOver hint for the Preview weekly rewards button",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shows what you can earn this week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra lo que puedes ganar esta semana"
+          }
+        }
+      }
+    },
     "challenge.progressOfGoal" : {
       "comment" : "Progress summary; first %@ = amount done, second %@ = goal text e.g. 3 workouts",
       "extractionState" : "extracted_with_value",
@@ -11935,42 +11971,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "wIvmeylIj"
-          }
-        }
-      }
-    },
-    "home.previewRewards" : {
-      "comment" : "Home: solid button under This Week’s Challenge that opens a preview of this week’s rewards",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Preview weekly rewards"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver recompensas de la semana"
-          }
-        }
-      }
-    },
-    "home.previewRewards.hint" : {
-      "comment" : "Home: VoiceOver hint for the Preview weekly rewards button",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Shows what you can earn this week"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muestra lo que puedes ganar esta semana"
           }
         }
       }

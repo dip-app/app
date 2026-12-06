@@ -10,6 +10,8 @@ import SwiftUI
 struct DIPChallengeDetailsScreen: View {
     let challenge: DIPChallengeDetail
     let onBack: () -> Void
+    /// Opens the weekly rewards preview from the solid gift pill under Goal and Reward. nil hides it.
+    var onPreviewRewards: (() -> Void)? = nil
     /// Injected so previews and tests control "now" (phase and calendar eligibility depend on it).
     var now: Date = Date()
     @Environment(\.eventCalendarAdder) private var calendarAdder
@@ -61,6 +63,7 @@ struct DIPChallengeDetailsScreen: View {
                             }
                             .padding(.top, 10)
                             facts
+                            if let onPreviewRewards { previewRewardsPill(onPreviewRewards) }
                             infoCard
                             if let submission { DIPChallengeSubmissionSection(model: submission) }
                         }
@@ -169,6 +172,21 @@ struct DIPChallengeDetailsScreen: View {
                 VStack(alignment: .leading, spacing: 10) { ForEach(items, id: \.2) { fact($0) } }
             }
         }
+    }
+
+    /// A real action, so the shared pill in its solid (pressable) style, with the gift icon, in the row under Goal and Reward.
+    private func previewRewardsPill(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            DIPActionPill(
+                title: String(localized: "challenge.previewRewards", defaultValue: "Preview weekly rewards", comment: "Challenge page: solid button under the goal and reward pills that opens a preview of this week’s rewards"),
+                color: DIPTokens.Color.actionPrimary.swiftUIColor, style: .solid, iconLeading: true) {
+                DIPReferenceAssets.image("HeroiconsOutlineGift").renderingMode(.template).resizable().scaledToFit()
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(DIPPressFeedbackStyle())
+        .accessibilityHint(String(localized: "challenge.previewRewards.hint", defaultValue: "Shows what you can earn this week", comment: "Challenge page: VoiceOver hint for the Preview weekly rewards button"))
+        .accessibilityIdentifier("challenge.previewRewards")
     }
 
     /// Goal and Reward are informational, so they use the shared pill in its outline (non-pressable) style.

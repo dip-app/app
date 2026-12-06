@@ -38,7 +38,7 @@ struct DIPPrototypeApp: View {
     /// Profile > Notifications: nil unless the push client is enabled and there is a preferences adapter (the row is then hidden).
     @State private var notificationSettings: DIPNotificationSettingsModel?
     @State private var showNotificationSettings = false
-    /// Home's "Preview weekly rewards" sheet.
+    /// The weekly challenge page's "Preview weekly rewards" sheet.
     @State private var showRewardsPreview = false
     /// Profile > Admin portal (admins and organizers): nil hides the row.
     private let adminPortal: AdminPortalLauncher?
@@ -615,8 +615,7 @@ struct DIPPrototypeApp: View {
                     },
                     eventsPhase: eventsPhase(hasEvents: !lists.discovery.isEmpty),
                     onRetryEvents: { observationID = UUID() },
-                    calendarOverlaps: calendarOverlaps,
-                    onPreviewRewards: { showRewardsPreview = true }))
+                    calendarOverlaps: calendarOverlaps))
             case .events:
                 if participationUnavailable {
                     AnyView(DIPEmptyState(
@@ -1189,7 +1188,7 @@ struct DIPPrototypeApp: View {
                 } else { missingResource }
             case .challenge(let id):
                 if let challenge = challengeFeed?.detail(id) ?? snapshot.challengeDetails[id] {
-                    DIPChallengeDetailsScreen(challenge: challenge, onBack: pop)
+                    DIPChallengeDetailsScreen(challenge: challenge, onBack: pop, onPreviewRewards: { showRewardsPreview = true })
                 } else { missingResource }
             case .participants(let id):
                 if let people = snapshot.participants[id] {
