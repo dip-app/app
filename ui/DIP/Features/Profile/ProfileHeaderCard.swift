@@ -128,7 +128,8 @@ struct ProfileHeaderCard: View {
             rowContent(icon, value, isPlaceholder: false, id: id)
         } else {
             Button(action: onEdit) { rowContent(icon, placeholder, isPlaceholder: true, id: id) }
-                .buttonStyle(DIPPressFeedbackStyle())
+                // A full-width row: a rounded-rectangle highlight, not the capsule meant for pills.
+                .buttonStyle(DIPPressFeedbackStyle(cornerRadius: 12))
         }
     }
 
@@ -239,21 +240,24 @@ struct ProfileFlowLayout: Layout {
         let result = arrange(width: bounds.width, subviews: subviews)
         for (index, origin) in result.origins.enumerated() {
             subviews[index].place(
-                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: .unspecified)
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: ProposedViewSize(result.sizes[index]))
         }
     }
 
-    private func arrange(width: CGFloat, subviews: Subviews) -> (origins: [CGPoint], size: CGSize) {
-        var origins: [CGPoint] = []
+    /// A pill wider than the row (a long interest at large Dynamic Type) is offered the row width so its text wraps
+    /// instead of running past the card's edge.
+    private func arrange(width: CGFloat, subviews: Subviews) -> (origins: [CGPoint], sizes: [CGSize], size: CGSize) {
+        var origins: [CGPoint] = [], sizes: [CGSize] = []
         var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, maxX: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = subview.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
             if x > 0, x + size.width > width { x = 0; y += rowHeight + spacing; rowHeight = 0 }
             origins.append(CGPoint(x: x, y: y))
+            sizes.append(size)
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
             maxX = max(maxX, x - spacing)
         }
-        return (origins, CGSize(width: maxX, height: y + rowHeight))
+        return (origins, sizes, CGSize(width: maxX, height: y + rowHeight))
     }
 }

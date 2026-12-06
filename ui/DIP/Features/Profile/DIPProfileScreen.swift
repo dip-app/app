@@ -388,7 +388,8 @@ struct DIPProfileScreen: View {
                 }
                 .contentShape(RoundedRectangle(cornerRadius: DIPTokens.Radius.card, style: .continuous))
         }
-        .buttonStyle(DIPPressFeedbackStyle())
+        // The pressed highlight follows the tile's rounded corners (the default capsule turned the square tile into an oval).
+        .buttonStyle(DIPPressFeedbackStyle(cornerRadius: DIPTokens.Radius.card))
         .accessibilityLabel("Favorite memory, \(memory.dateLabel)")
         .accessibilityIdentifier("profile.memory.\(index)")
         .id(memory.id)
