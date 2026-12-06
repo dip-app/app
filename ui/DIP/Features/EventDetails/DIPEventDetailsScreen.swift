@@ -43,7 +43,6 @@ struct DIPEventDetailsScreen: View {
     @State private var showsConflictAlert = false
     @State private var showsAccessAlert = false
     @State private var toast: CalendarToast?
-    @State private var toastTask: Task<Void, Never>?
     /// The `.task` id the current `conflicts` were computed for; a tap before the first result waits for a fresh read.
     @State private var conflictsKey: String?
     /// DIP's calendar entry for this event exists and can be removed (checked against the calendar).
@@ -54,7 +53,13 @@ struct DIPEventDetailsScreen: View {
     @State private var descriptionClampedHeight: CGFloat = 0
 
     /// A short confirmation below the header; `canUndo` adds the Undo button.
-    struct CalendarToast: Equatable { let text: String; let canUndo: Bool }
+    struct CalendarToast: Identifiable, Equatable {
+        let id = UUID()
+        let text: String
+        let canUndo: Bool
+        var seconds: Double = 5
+        var announcement: String?
+    }
 
     init(
         event: DIPEventDetail,
@@ -117,12 +122,10 @@ struct DIPEventDetailsScreen: View {
                     .scrollIndicators(.hidden).dipTopEdgeFade()
                 }
                 .padding(.bottom, 22)
-                .overlay(alignment: .top) {
-                    if let toast {
-                        calendarToastView(toast)
-                            .padding(.top, topInset + 66)
-                            .transition(DIPMotion.toastTransition(reduceMotion: reduceMotion))
-                    }
+                .dipToast($toast, edge: .top, inset: topInset + 66, seconds: toast?.seconds ?? 5,
+                          announcement: { $0.announcement ?? $0.text }) { toast in
+                    DIPToast(toast.text, identifier: "event.calendarToast",
+                             action: toast.canUndo ? .init(String(localized: "Undo"), identifier: "event.calendarUndo", handler: undoAdd) : nil)
                 }
                 if showsBottomBar {
                     Button(action: primaryAction) {
@@ -333,45 +336,11 @@ struct DIPEventDetailsScreen: View {
     }
 
     /// Longer while an assistive technology is driving: Undo must outlast a swipe-and-double-tap.
-    private func toastDuration(_ seconds: Double) -> Double {
-        UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning ? max(seconds, 10) : seconds
-    }
-
     private func show(toast message: CalendarToast, seconds: Double, announcement: String? = nil) {
-        toastTask?.cancel()
-        withAnimation(DIPMotion.toastIn(reduceMotion: reduceMotion)) { toast = message }
-        AccessibilityNotification.Announcement(announcement ?? message.text).post()
-        let lifetime = toastDuration(seconds)
-        toastTask = Task {
-            try? await Task.sleep(for: .seconds(lifetime))
-            guard !Task.isCancelled else { return }
-            withAnimation(DIPMotion.toastOut(reduceMotion: reduceMotion)) { toast = nil }
-        }
-    }
-
-    private func calendarToastView(_ toast: CalendarToast) -> some View {
-        HStack(spacing: 8) {
-            Text(toast.text)
-                .font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body))
-                .foregroundStyle(.white)
-                .accessibilityIdentifier("event.calendarToast")
-                .accessibilityAction(named: "Undo") { if toast.canUndo { undoAdd() } }
-            if toast.canUndo {
-                // The whole 44 pt box is the button's label, so the hit area matches what VoiceOver outlines.
-                Button { undoAdd() } label: {
-                    Text("Undo")
-                        .font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body).weight(.bold))
-                        .foregroundStyle(.white).underline()
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("event.calendarUndo")
-            }
-        }
-        .padding(.leading, 20).padding(.trailing, toast.canUndo ? 12 : 20).padding(.vertical, 2).frame(minHeight: 44)
-        .background(DIPTokens.Color.navigationBackground.swiftUIColor, in: Capsule())
-        .padding(.horizontal, 20)
-        .accessibilityElement(children: .contain)
+        var message = message
+        message.seconds = seconds
+        message.announcement = announcement
+        toast = message
     }
 
     /// Opt-in card (CAL-3): shown until the member turns conflicts on or dismisses it.

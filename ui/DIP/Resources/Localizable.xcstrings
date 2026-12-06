@@ -13049,6 +13049,24 @@
         }
       }
     },
+    "invite.toast.sentMany" : {
+      "comment" : "Toast at the top of the invite sheet after several invitations were sent in a row; %@ = the first names as a list, e.g. Alex and Jordan",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Invites sent to %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitaciones enviadas a %@."
+          }
+        }
+      }
+    },
     "invites.retry" : {
       "comment" : "Invitations: retry button on an error state",
       "extractionState" : "extracted_with_value",

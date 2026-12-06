@@ -13,14 +13,25 @@ struct DIPInviteSheet: View {
     @FocusState private var searchFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// "Invitation sent to Alex": a short confirmation that drops in at the top of the sheet after an invite lands.
+    /// "Invites sent to Alex and Jordan": one confirmation at the top of the sheet. Invites sent while it shows join
+    /// it (the names and faces grow and the timer restarts) instead of stacking toasts.
     @State private var sentToast: SentToast?
-    @State private var toastTask: Task<Void, Never>?
 
-    private struct SentToast: Equatable {
-        let id = UUID()
-        let name: String
-        let avatar: MediaReference
+    struct SentToast: Identifiable, Equatable {
+        var id = UUID()
+        var people: [Person]
+        struct Person: Equatable { let firstName: String; let avatar: MediaReference }
+
+        /// "Invitation sent to Alex." for one person; "Invites sent to Alex and Jordan." (locale list format) for more.
+        var message: String {
+            let names = people.map(\.firstName)
+            guard names.count > 1 else {
+                let name = names.first ?? ""
+                return String(localized: "invite.toast.sent", defaultValue: "Invitation sent to \(name).", comment: "Toast at the top of the invite sheet after an invitation was sent; %@ = person name")
+            }
+            let list = names.formatted(.list(type: .and))
+            return String(localized: "invite.toast.sentMany", defaultValue: "Invites sent to \(list).", comment: "Toast at the top of the invite sheet after several invitations were sent in a row; %@ = the first names as a list, e.g. Alex and Jordan")
+        }
     }
 
     var body: some View {
@@ -38,28 +49,23 @@ struct DIPInviteSheet: View {
         .preferredColorScheme(.light)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .overlay(alignment: .top) {
-            if let sentToast {
-                InviteSentToast(name: sentToast.name, avatar: sentToast.avatar)
-                    .id(sentToast.id)
-                    .padding(.horizontal, 20).padding(.top, 12)
-                    .transition(DIPMotion.toastTransition(reduceMotion: reduceMotion))
+        .dipToast($sentToast, edge: .top, inset: 12, seconds: 3) { toast in
+            DIPToast(toast.message, identifier: "invite.toast") {
+                DIPToastFaces(count: toast.people.count) { DIPMedia(toast.people[$0].avatar).resizable().scaledToFill() }
             }
         }
         .task(id: model.query) { await model.queryChanged() }
-        .onDisappear { toastTask?.cancel() }
     }
 
     private func showSent(_ coworker: DIPCoworker) {
-        toastTask?.cancel()
-        withAnimation(DIPMotion.toastIn(reduceMotion: reduceMotion)) {
-            // First name only, like the promo's "Invitation sent to Alex."
-            sentToast = SentToast(name: coworker.name.split(separator: " ").first.map(String.init) ?? coworker.name, avatar: coworker.avatar)
-        }
-        toastTask = Task {
-            try? await Task.sleep(for: .seconds(2.5))
-            guard !Task.isCancelled else { return }
-            withAnimation(DIPMotion.toastOut(reduceMotion: reduceMotion)) { sentToast = nil }
+        // First name only, like the promo's "Invitation sent to Alex."
+        let person = SentToast.Person(firstName: coworker.name.split(separator: " ").first.map(String.init) ?? coworker.name, avatar: coworker.avatar)
+        // While a confirmation shows, the next invite joins it: same id, so it updates in place and its timer restarts.
+        if var current = sentToast {
+            current.people.append(person)
+            sentToast = current
+        } else {
+            sentToast = SentToast(people: [person])
         }
     }
 
@@ -255,33 +261,5 @@ struct DIPInviteSheet: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityIdentifier(id)
-    }
-}
-
-
-/// The promo's "Invitation sent to Alex." banner: the invitee's face and one line on a dark pill. Informational only
-/// (not a button); VoiceOver also hears the same sentence as an announcement when it appears.
-private struct InviteSentToast: View {
-    let name: String
-    let avatar: MediaReference
-
-    var body: some View {
-        HStack(spacing: 10) {
-            DIPMedia(avatar).resizable().frame(width: 28, height: 28).clipShape(Circle())
-            Text(String(localized: "invite.toast.sent", defaultValue: "Invitation sent to \(name).", comment: "Toast at the top of the invite sheet after an invitation was sent; %@ = person name"))
-                .font(DIPReferenceAssets.font("Inter-Medium", size: 14, relativeTo: .subheadline))
-                .foregroundStyle(.white)
-                .dipLineLimit(2)
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(DIPTokens.Color.eventsAccent.swiftUIColor)
-        }
-        .padding(.leading, 8).padding(.trailing, 14).padding(.vertical, 8)
-        .frame(minHeight: 44)
-        .background(DIPTokens.Color.navigationBackground.swiftUIColor, in: Capsule())
-        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "invite.toast.sent", defaultValue: "Invitation sent to \(name).", comment: "Toast at the top of the invite sheet after an invitation was sent; %@ = person name"))
-        .accessibilityIdentifier("invite.toast")
     }
 }

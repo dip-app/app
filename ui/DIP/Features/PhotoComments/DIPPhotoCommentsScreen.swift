@@ -22,8 +22,7 @@ struct DIPPhotoCommentsScreen: View {
     var eventID = ""
     var loadOriginal: (@MainActor (String) async throws -> Data)?
 
-    @State private var toast: String?
-    @State private var toastTask: Task<Void, Never>?
+    @State private var toast: DIPToastMessage?
     @State private var showsPermissionAlert = false
     @Environment(\.openURL) private var openURL
     @Environment(\.dipDuoOpen) private var duoOpen
@@ -75,8 +74,8 @@ struct DIPPhotoCommentsScreen: View {
             .overlay(alignment: .topTrailing) {
                 if position != nil || saver != nil { controlBar.padding(.trailing, 20).padding(.top, topInset) }
             }
-            .overlay(alignment: .top) {
-                if let toast { toastView(toast).padding(.top, 118).transition(DIPMotion.toastTransition(reduceMotion: reduceMotion)) }
+            .dipToast($toast, edge: .top, inset: 118, seconds: 2.5, announcement: { $0.text }) {
+                DIPToast($0.text, identifier: "photo.toast", tone: .light)
             }
         }
         .ignoresSafeArea(.container)
@@ -185,25 +184,7 @@ struct DIPPhotoCommentsScreen: View {
             removal: .move(edge: edge == .trailing ? .leading : .trailing).combined(with: .opacity).combined(with: .scale(scale: 0.96)))
     }
 
-    private func toastView(_ text: String) -> some View {
-        Text(text)
-            .font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body)).foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
-            .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 12).frame(minHeight: 44)
-            .background(.white, in: Capsule())
-            .padding(.horizontal, 20)
-            .accessibilityIdentifier("photo.toast")
-    }
-
-    private func show(toast message: String) {
-        toastTask?.cancel()
-        withAnimation(DIPMotion.toastIn(reduceMotion: reduceMotion)) { toast = message }
-        UIAccessibility.post(notification: .announcement, argument: message)
-        toastTask = Task {
-            try? await Task.sleep(for: .seconds(2.5))
-            guard !Task.isCancelled else { return }
-            withAnimation(DIPMotion.toastOut(reduceMotion: reduceMotion)) { toast = nil }
-        }
-    }
+    private func show(toast message: String) { toast = DIPToastMessage(message) }
 
     private func savePhoto() {
         guard let saver else { return }

@@ -117,15 +117,11 @@ struct DemoParticipantList: View {
     }
 }
 
-/// A short white capsule for demo toasts and status labels.
+/// Demo toasts use the app's real toast (`DIPToast`), so the tour shows exactly what members will see.
 struct DemoToast: View {
     let text: String
     var body: some View {
-        Text(text)
-            .font(DIPReferenceAssets.font("Inter-Medium", size: 14))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 16).frame(height: 36)
-            .background(OnboardingTheme.ink, in: Capsule())
+        DIPToast(text, identifier: "onboarding.demo.toast") { DIPToastIcon(.success) }
     }
 }
 

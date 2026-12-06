@@ -18,10 +18,9 @@ struct DIPInvitationsScreen: View {
     let onRetry: () -> Void
     let onClose: () -> Void
     @State private var tab: Tab
-    @State private var toast: String?
+    @State private var toast: DIPToastMessage?
     /// Bumped once the acceptance grace has passed, so the inbox is re-evaluated against the live RSVP state.
     @State private var graceTick = 0
-    @State private var toastTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -60,7 +59,7 @@ struct DIPInvitationsScreen: View {
         .preferredColorScheme(.light)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .safeAreaInset(edge: .bottom, spacing: 0) { toastView }
+        .dipToast($toast, edge: .bottom, inset: 12, seconds: 3.5) { DIPToast($0.text, identifier: "invitations.toast") }
         .task(id: nextBoundary) {
             // Rows for an activity that starts are dropped by the inbox; re-evaluate at that moment so they animate out.
             guard let boundary = nextBoundary else { return }
@@ -282,26 +281,7 @@ struct DIPInvitationsScreen: View {
 
     /// A short confirmation (an answered invitation would otherwise just vanish). There is no undo: the server
     /// treats the first answer as final, so the toast only confirms.
-    private func show(toast message: String) {
-        toastTask?.cancel()
-        withAnimation(InviteMotion.spring(reduceMotion: reduceMotion)) { toast = message }
-        toastTask = Task {
-            try? await Task.sleep(for: .seconds(3.5))
-            guard !Task.isCancelled else { return }
-            withAnimation(InviteMotion.spring(reduceMotion: reduceMotion)) { toast = nil }
-        }
-    }
-
-    @ViewBuilder private var toastView: some View {
-        if let toast {
-            Text(toast).font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body)).foregroundStyle(.white)
-                .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 12).frame(minHeight: 44)
-                .background(DIPTokens.Color.navigationBackground.swiftUIColor, in: Capsule())
-                .padding(.vertical, 12).padding(.horizontal, 20)
-                .transition(InviteMotion.swap(reduceMotion: reduceMotion))
-                .accessibilityIdentifier("invitations.toast")
-        }
-    }
+    private func show(toast message: String) { toast = DIPToastMessage(message) }
 
     /// Same convention as the cards and the sent list: the person leads, the activity follows; "Going" is an outlined chip.
     private func acceptedRow(_ invite: DIPInvite) -> some View {

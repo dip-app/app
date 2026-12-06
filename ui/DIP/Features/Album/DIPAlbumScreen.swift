@@ -26,8 +26,7 @@ struct DIPAlbumScreen: View {
     /// Reads a photo's stored bytes (original resolution) through the signed-in session; nil in previews and fixtures.
     private let loadOriginal: (@MainActor (String) async throws -> Data)?
     @State private var saver = AlbumPhotoSaver()
-    @State private var toast: String?
-    @State private var toastTask: Task<Void, Never>?
+    @State private var toast: DIPToastMessage?
     @State private var showsPermissionAlert = false
     /// Hearts on photos share the chat's reactions (`chatReactions`, target photo); nil hides the heart (not a participant).
     private let reactions: [DIPReaction]
@@ -135,18 +134,9 @@ struct DIPAlbumScreen: View {
         .dipCover(isPresented: Binding(get: { viewedPhoto != nil }, set: { if !$0 { viewedPhotoID = nil } }), open: duoOpen) {
             if let photo = viewedPhoto { photoViewer(photo) }
         }
-        .overlay(alignment: .bottom) {
-            if let toast {
-                Text(toast)
-                    .font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body)).foregroundStyle(.white)
-                    .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 12).frame(minHeight: 44)
-                    .background(DIPTokens.Color.navigationBackground.swiftUIColor, in: Capsule())
-                    .padding(.horizontal, 20)
-                    // 24 pt above the Add Photos pill (80 pt tall, 21 pt from the bottom), so it never covers photos.
-                    .padding(.bottom, 125)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
-                    .accessibilityIdentifier("album.toast")
-            }
+        // 24 pt above the Add Photos pill (80 pt tall, 21 pt from the bottom), so it never covers photos.
+        .dipToast($toast, edge: .bottom, inset: 125, seconds: 3, announcement: { $0.text }) {
+            DIPToast($0.text, identifier: "album.toast")
         }
         .alert("Allow saving photos", isPresented: $showsPermissionAlert) {
             Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
@@ -343,16 +333,7 @@ struct DIPAlbumScreen: View {
         show(toast: summary)
     }
 
-    private func show(toast message: String) {
-        toastTask?.cancel()
-        withAnimation(DIPMotion.toastIn(reduceMotion: reduceMotion)) { toast = message }
-        UIAccessibility.post(notification: .announcement, argument: message)
-        toastTask = Task {
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            withAnimation(DIPMotion.toastOut(reduceMotion: reduceMotion)) { toast = nil }
-        }
-    }
+    private func show(toast message: String) { toast = DIPToastMessage(message) }
 
     // MARK: Upload drafts
 
