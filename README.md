@@ -111,7 +111,7 @@ None of these need our Firebase project.
 | Command | What it runs |
 | --- | --- |
 | `npm ci` then `npm run test:swift` | Unit tests for the 4 Swift packages (DIPCore view models and domain logic, accounts, design system, contracts) |
-| `cd ui && xcodebuild test -project DIP.xcodeproj -scheme DIP -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:DIPTests CODE_SIGNING_ALLOWED=NO` | App unit tests: data mappers, RSVP, chat, album, push, calendar, onboarding. Pick any simulator from `xcodebuild -showdestinations` |
+| `cd ui && xcodebuild test -project DIP.xcodeproj -scheme DIP -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:DIPTests CODE_SIGNING_ALLOWED=NO` | App unit tests: data mappers, RSVP, chat, album, push, calendar, onboarding. Pick any simulator from `xcodebuild -showdestinations` |
 | `npm run check` | Backend unit tests, generated-code checks, localization checks |
 | `npm run test:rules` | Firestore and Storage rules against the emulator (needs JDK 21) |
 | `npm --prefix apps/admin test` | Admin portal tests |

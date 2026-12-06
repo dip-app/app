@@ -22,7 +22,11 @@ Rewrote the root README for the 67-443 final grading rubric, which tells TAs to 
 
 - `python3 scripts/session-log.py check --self-test` and `python3 -m unittest discover -s scripts/tests -p "test_*.py"` passed (39 OK, 1 skipped).
 - `python3 scripts/check-docs.py` passed (local Markdown links in 481 documents).
-- Written in a cloud session without Xcode. Still to verify on the Mac: a Debug simulator build with a Local.xcconfig that sets a free Personal Team and Config/DIP.entitlements, and the xcodebuild test command in the README.
+- Checked on the Mac (Xcode 27.2):
+  - A clean worktree with no `GoogleService-Info.plist` and a Local.xcconfig holding only DEVELOPMENT_TEAM and DIP_ENTITLEMENTS = Config/DIP.entitlements: `xcodegen generate` and a Debug simulator build succeed.
+  - On a fresh install, "Continue with Google" signs straight in as the demo member with no Google sheet. The tour follows, and Skip lands on Home.
+- The README's `xcodebuild test ... -only-testing:DIPTests CODE_SIGNING_ALLOWED=NO` passes: 352 tests, 2 skipped, 0 failures.
+  - Xcode 27.2 ships no "iPhone 17" simulator (its defaults are iPhone 17e, 18 Pro, 18 Pro Max and Air), so the README now names iPhone 18 Pro.
 
 ## Decisions
 
