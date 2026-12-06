@@ -30,6 +30,9 @@ struct DIPNotificationsScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The permission banner can be put away for this visit.
     @State private var bannerDismissed = false
+    /// When the list last scrolled; a row does not open from a touch that ended a scroll (a resting finger that then
+    /// dragged still delivered the tap). A class so updating it does not redraw the list.
+    @State private var scrollGuard = NotificationScrollGuard()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,6 +49,7 @@ struct DIPNotificationsScreen: View {
                 .animation(DIPMotion.reveal(reduceMotion: reduceMotion), value: model.phase)
             }
             .scrollIndicators(.hidden)
+            .modifier(NotificationScrollTracking(guard: scrollGuard))
             .refreshable {
                 // The restart is fire-and-forget at the call site; keep the spinner until the listener reports (or gives up).
                 onRetry()
@@ -251,7 +255,7 @@ struct DIPNotificationsScreen: View {
     private func row(_ item: DIPNotification, now: Date) -> some View {
         let time = DIPNotificationRules.relativeTime(item.createdAt, now: now)
         let accent = Self.accent(item.kind)
-        return Button { onOpen(item) } label: {
+        return Button { if !scrollGuard.recentlyScrolled { onOpen(item) } } label: {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: Self.symbol(item.kind))
                     .font(.system(size: 18, weight: .regular)).foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
@@ -461,8 +465,32 @@ private struct HorizontalSwipePan: UIGestureRecognizerRepresentable {
         /// Only a leftward, mostly horizontal drag starts the swipe; anything else fails at once and scrolls.
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
-            let velocity = pan.velocity(in: pan.view)
-            return velocity.x < 0 && abs(velocity.x) > abs(velocity.y) * 1.5
+            // Judge by the distance moved so far (a slow drag has almost no velocity); fall back to velocity for a flick.
+            let moved = pan.translation(in: pan.view)
+            let direction = hypot(moved.x, moved.y) >= 4 ? moved : pan.velocity(in: pan.view)
+            return direction.x < 0 && abs(direction.x) > abs(direction.y) * 1.5
+        }
+    }
+}
+
+/// Remembers whether the notifications list is (or just was) scrolling, so a touch that ended a scroll is not a tap.
+final class NotificationScrollGuard {
+    var isScrolling = false
+    var lastChange = Date.distantPast
+    var recentlyScrolled: Bool { isScrolling || Date().timeIntervalSince(lastChange) < 0.15 }
+}
+
+private struct NotificationScrollTracking: ViewModifier {
+    let `guard`: NotificationScrollGuard
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollPhaseChange { _, phase in
+                `guard`.isScrolling = phase != .idle
+                `guard`.lastChange = Date()
+            }
+        } else {
+            content
         }
     }
 }
