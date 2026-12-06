@@ -1,94 +1,9 @@
 import DIPDesignSystem
 import SwiftUI
 
-/// What the floating photo status above the chat composer shows: the member's own upload run (progress, then its
-/// outcome) or, when nothing of theirs is uploading, photos other people added since the chat opened.
-enum ChatPhotoStatus {
-    /// One photo of an upload run, as the pill counts it.
-    enum ItemState: Equatable {
-        /// Preparing or waiting (0) or uploading (0...1).
-        case pending(Double)
-        case sent
-        case failed
-
-        init(_ state: AlbumUploadQueue.State) {
-            switch state {
-            case .preparing, .waiting: self = .pending(0)
-            case .uploading(let value): self = .pending(min(1, max(0, value)))
-            case .done: self = .sent
-            case .failed: self = .failed
-            }
-        }
-
-        var isPending: Bool { if case .pending = self { true } else { false } }
-    }
-
-    enum Display: Equatable {
-        case hidden
-        /// `progress` is the run's combined progress: a sent photo counts 1, an uploading one its fraction.
-        case uploading(total: Int, sent: Int, progress: Double)
-        case finished(total: Int)
-        case partial(total: Int, sent: Int, failed: Int)
-        case newPhotos(count: Int)
-    }
-
-    /// Own uploads win over others' new photos. A run with work left shows progress; a settled run shows its outcome.
-    static func display(run: [ItemState], newPhotoCount: Int) -> Display {
-        if !run.isEmpty {
-            let sent = run.filter { $0 == .sent }.count
-            let failed = run.filter { $0 == .failed }.count
-            if run.contains(where: \.isPending) {
-                let done = run.reduce(0.0) { sum, item in
-                    switch item {
-                    case .sent: sum + 1
-                    case .pending(let value): sum + value
-                    case .failed: sum
-                    }
-                }
-                return .uploading(total: run.count, sent: sent, progress: min(1, done / Double(run.count)))
-            }
-            return failed > 0 ? .partial(total: run.count, sent: sent, failed: failed) : .finished(total: run.count)
-        }
-        return newPhotoCount > 0 ? .newPhotos(count: newPhotoCount) : .hidden
-    }
-}
-
-/// The member's current upload run: every photo added since the queue was last idle, kept after it leaves the
-/// queue (a finished draft is removed shortly after it lands in the album) so "K of N sent" stays stable.
-struct ChatUploadRun: Equatable {
-    private(set) var ids: [String] = []
-    private(set) var states: [String: ChatPhotoStatus.ItemState] = [:]
-
-    var items: [ChatPhotoStatus.ItemState] { ids.compactMap { states[$0] } }
-    /// Settled with every photo sent: the success state shows, then the run is cleared.
-    var isComplete: Bool { !ids.isEmpty && items.allSatisfy { $0 == .sent } }
-
-    /// Applies the queue's current drafts for the event, in queue order.
-    mutating func update(queue: [(id: String, state: ChatPhotoStatus.ItemState)]) {
-        let known = Set(ids)
-        let added = queue.filter { !known.contains($0.id) && $0.state != .sent }
-        // A run that has settled with nothing left to retry ends; new picks then start a fresh run.
-        if !added.isEmpty, !items.contains(where: { $0.isPending || $0 == .failed }) {
-            ids = []; states = [:]
-        }
-        let current = Dictionary(queue.map { ($0.id, $0.state) }, uniquingKeysWith: { _, last in last })
-        for id in ids where current[id] == nil {
-            // Gone from the queue: a failed draft was removed by the member; anything else was published.
-            if states[id] == .failed { states[id] = nil } else { states[id] = .sent }
-        }
-        ids.removeAll { states[$0] == nil }
-        for entry in queue {
-            if states[entry.id] != nil { states[entry.id] = entry.state }
-        }
-        for entry in added where states[entry.id] == nil {
-            ids.append(entry.id); states[entry.id] = entry.state
-        }
-    }
-
-    mutating func reset() { ids = []; states = [:] }
-}
-
-/// Floating status above the activity chat composer, styled like the app's white cards.
+/// Floating status above the activity chat composer. A composition of design-system pieces: the floating card
+/// surface, `DIPThumbnailStack`, `DIPLinearProgressBar` and `DIPStatusIconBadge`. What it shows comes from the pure
+/// `ChatPhotoStatus` mapping (ChatPhotoStatus.swift).
 struct DIPChatPhotoStatusPill: View {
     let display: ChatPhotoStatus.Display
     /// Local previews of the run's photos, most recent last; up to three are stacked.
@@ -96,8 +11,6 @@ struct DIPChatPhotoStatusPill: View {
     /// Opens the album (success and new photos); nil makes those states plain status.
     var onOpenAlbum: (() -> Void)?
     var onRetry: (() -> Void)?
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         switch display {
@@ -107,7 +20,7 @@ struct DIPChatPhotoStatusPill: View {
             uploading(total: total, sent: sent, progress: progress)
         case .finished(let total):
             tappable(label: Self.finishedTitle(total), identifier: "event.chat.uploadDone") {
-                icon("checkmark", color: DIPTokens.Color.actionPrimary.swiftUIColor)
+                DIPStatusIconBadge(systemName: "checkmark")
                 Text(Self.finishedTitle(total)).font(DIPReferenceAssets.font("Inter-Medium", size: 14))
                     .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
             }
@@ -115,7 +28,7 @@ struct DIPChatPhotoStatusPill: View {
             partial(total: total, sent: sent, failed: failed)
         case .newPhotos(let count):
             tappable(label: Self.newPhotosTitle(count), identifier: "event.chat.newPhotos") {
-                icon("photo.on.rectangle.angled", color: DIPTokens.Color.actionPrimary.swiftUIColor)
+                DIPStatusIconBadge(systemName: "photo.on.rectangle.angled")
                 Text(Self.newPhotosTitle(count)).font(DIPReferenceAssets.font("Inter-Medium", size: 14))
                     .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
             }
@@ -137,12 +50,12 @@ struct DIPChatPhotoStatusPill: View {
                         .foregroundStyle(.secondary).monospacedDigit()
                 }
                 .lineLimit(1)
-                ProgressBar(value: progress, reduceMotion: reduceMotion)
+                DIPLinearProgressBar(value: progress)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(.horizontal, 12).padding(.vertical, DIPTokens.Spacing.related)
         .frame(maxWidth: .infinity)
-        .modifier(PillSurface())
+        .dipFloatingCardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([Self.addingTitle(total), Self.progressSubtitle(sent: sent, total: total)].joined(separator: ", "))
         .accessibilityAddTraits(.updatesFrequently)
@@ -152,8 +65,8 @@ struct DIPChatPhotoStatusPill: View {
     private func partial(total: Int, sent: Int, failed: Int) -> some View {
         let title = Self.partialTitle(sent: sent, total: total, failed: failed)
         let retryTitle = String(localized: "chat.photo.retry", defaultValue: "Try again", comment: "Retry a failed chat photo upload")
-        return HStack(spacing: 10) {
-            icon("exclamationmark", color: DIPTokens.Color.textError.swiftUIColor)
+        return HStack(spacing: DIPTokens.Spacing.related) {
+            DIPStatusIconBadge(systemName: "exclamationmark", tint: DIPTokens.Color.textError.swiftUIColor)
             Text(title).font(DIPReferenceAssets.font("Inter-Medium", size: 14))
                 .foregroundStyle(DIPTokens.Color.textError.swiftUIColor)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
@@ -170,9 +83,9 @@ struct DIPChatPhotoStatusPill: View {
                 .accessibilityIdentifier("event.chat.uploadRetry")
             }
         }
-        .padding(.leading, 10).padding(.trailing, 8).padding(.vertical, 8)
+        .padding(.leading, DIPTokens.Spacing.related).padding(.trailing, 8).padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .modifier(PillSurface())
+        .dipFloatingCardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityAction { onRetry?() }
@@ -191,7 +104,7 @@ struct DIPChatPhotoStatusPill: View {
             }
         }
         .padding(.leading, 8).padding(.trailing, 14).frame(minHeight: 40)
-        .modifier(PillSurface())
+        .dipFloatingCardSurface()
         if let onOpenAlbum {
             Button(action: onOpenAlbum) { row }
                 .buttonStyle(DIPPressFeedbackStyle(cornerRadius: CGFloat(DIPTokens.Radius.card)))
@@ -210,37 +123,12 @@ struct DIPChatPhotoStatusPill: View {
 
     // MARK: Pieces
 
-    private func icon(_ symbol: String, color: Color) -> some View {
-        Image(systemName: symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(color)
-            .frame(width: 26, height: 26).background(color.opacity(0.12), in: Circle())
-            .accessibilityHidden(true)
-    }
-
-    /// Up to three overlapping rounded previews (a placeholder while none is prepared yet).
+    /// The run's newest previews (up to three), stacked; a placeholder tile while none is prepared yet.
     private var thumbnailStack: some View {
-        let shown = Array(thumbnails.suffix(3))
-        return ZStack(alignment: .leading) {
-            if shown.isEmpty {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(DIPTokens.Color.surfaceMuted.swiftUIColor)
-                    .frame(width: 36, height: 36)
-                    .overlay {
-                        Image(systemName: "photo").font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
-                    }
-            } else {
-                ForEach(Array(shown.enumerated()), id: \.offset) { index, bytes in
-                    DIPMedia(.data(bytes)).scaledToFill()
-                        .frame(width: 36, height: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(DIPTokens.Color.surfaceDefault.swiftUIColor, lineWidth: 2))
-                        .offset(x: CGFloat(index) * 8)
-                }
-            }
+        let shown = Array(thumbnails.suffix(DIPThumbnailStack<EmptyView>.maximumVisible))
+        return DIPThumbnailStack(count: shown.count) { index in
+            DIPMedia(.data(shown[index])).scaledToFill()
         }
-        .frame(width: 36 + CGFloat(max(0, shown.count - 1)) * 8, height: 36, alignment: .leading)
-        .accessibilityHidden(true)
     }
 
     // MARK: Text
@@ -265,38 +153,6 @@ struct DIPChatPhotoStatusPill: View {
         String(localized: "chat.newPhotos", defaultValue: "\(count) new photos", comment: "Chip in the activity chat that opens the album; %lld = number of photos added by others since the chat opened")
     }
 }
-
-/// White card surface with the hairline border and soft lift used for floating chat chrome.
-private struct PillSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: DIPTokens.Radius.card, style: .continuous)
-        content
-            .background(DIPTokens.Color.surfaceDefault.swiftUIColor, in: shape)
-            .overlay(shape.strokeBorder(DIPTokens.Color.surfaceMuted.swiftUIColor, lineWidth: 1))
-            .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
-    }
-}
-
-/// Thin rounded track with an action-colored fill that eases between values (a short linear step with Reduce Motion).
-private struct ProgressBar: View {
-    let value: Double
-    let reduceMotion: Bool
-
-    var body: some View {
-        Capsule().fill(DIPTokens.Color.surfaceMuted.swiftUIColor)
-            .frame(height: 4)
-            .overlay(alignment: .leading) {
-                GeometryReader { geometry in
-                    Capsule().fill(DIPTokens.Color.actionPrimary.swiftUIColor)
-                        .frame(width: max(4, geometry.size.width * min(1, max(0, value))))
-                }
-            }
-            .clipShape(Capsule())
-            .animation(reduceMotion ? DIPMotion.quick(reduceMotion: true) : .smooth(duration: 0.4), value: value)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Debug captures only: `--chat-upload-fixture=progress` shows a three-photo run mid-upload and
 /// `--chat-upload-fixture=done` its success state, without picking or uploading real photos. Always nil in Release.
 enum ChatUploadFixture {

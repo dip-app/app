@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
  * Placeholder reward codes (Rewards tab, mock rewards). A member's code for a reward is derived, not stored: SHA-256 of
  * `${REWARD_CODE_NAMESPACE}:${rewardId}:${uid}`, the first 50 bits written in Crockford base32 (no I, L, O or U) and
  * grouped as XXXXX-XXXXX. The same member always gets the same code for the same reward; the iOS app computes the
- * identical value offline (ui/DIP/Domain/Rewards/DIPRewardCode.swift), so both must change together.
+ * identical value offline (ui/Packages/DIPCore/Sources/DIPCore/DIPRewardCodes.swift), so both must change together.
  *
  * The namespace is not a secret: these are display placeholders until a partner issues real codes.
  */

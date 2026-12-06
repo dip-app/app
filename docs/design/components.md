@@ -17,6 +17,10 @@ Pill rule: a solid pill is pressable; an outlined pill is informational and not 
 | DIPChallengeCard | 46:1017 | Category, participation text, accessibility label, accent/title colours, optional artwork and optional avatar stack, callback; original mascot geometry. The app resolves artwork/accent from DIPThemeCatalog (`catalog://theme/<key>`; unknown keys get a neutral title-only card) and omits the stack when no faces exist. Live Home reads the current weekly theme; the detail is read-only (submissions are V2). |
 | DIPReferenceAssets | Original individual exports | Bundled image lookup and registered named fonts; temporary URLs never enter feature code. |
 | DIPAvatar / DIPAvatarGroup | 168:2951 | Loaded image/name inputs, size and aggregate count; explicit fallback and decorative-accessibility handling. |
+| DIPLinearProgressBar | No frame (chat upload status) | Atom. 4 pt `surfaceMuted` track with an `actionPrimary` fill; value clamped to 0...1; eases between values (short linear step with Reduce Motion). Decorative: the host states the progress in words. |
+| DIPThumbnailStack | No frame (chat upload status) | Component. Up to `maximumVisible` (3) overlapping rounded photo previews with a white keyline; the host supplies loaded preview views; an empty stack shows a muted photo tile. The photo counterpart of DIPAvatarGroup. Decorative. |
+| dipFloatingCardSurface() / DIPStatusIconBadge | No frame (chat upload status) | Floating white card surface (card radius, hairline border, soft lift) for status chrome, the light counterpart of the dark ink toasts; a 26 pt tinted icon circle that leads a status line. Used by the activity chat's DIPChatPhotoStatusPill. |
+| DIPOutlinePill | Rewards points pill | Atom for the pill rule's informational side: 2 pt outlined capsule in `tint` (default `actionPrimary`), at least 36 pt tall; never wrapped in a Button. The Rewards points pill composes it. |
 
 Presentation contracts differ from transport DTOs. Map domain values at the feature boundary; never pass Firestore snapshots, callable clients or server-owned write authority into these views.
 

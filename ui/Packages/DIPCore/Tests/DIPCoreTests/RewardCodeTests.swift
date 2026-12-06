@@ -1,5 +1,7 @@
+import DIPCore
+import DIPMockData
+import Foundation
 import XCTest
-@testable import DIP
 
 final class DIPRewardCodeTests: XCTestCase {
     /// Same vector as gcp/tests/unit/rewards.test.ts: the app and getRewardCodesV1 must agree.
@@ -38,7 +40,7 @@ final class DIPRewardCodeTests: XCTestCase {
         XCTAssertEqual(server, "AAAAA-BBBBB")
         let failed = await DIPRewardCode.resolve(rewardID: "challenge-strava", uid: "test-user-1", repository: Failing())
         XCTAssertEqual(failed, local)
-        let fixture = await DIPRewardCode.resolve(rewardID: "challenge-strava", uid: "test-user-1", repository: DIPLocalRewardCodesRepository(uid: "test-user-1"))
+        let fixture = await DIPRewardCode.resolve(rewardID: "challenge-strava", uid: "test-user-1", repository: DIPMockRewardCodesRepository(uid: "test-user-1"))
         XCTAssertEqual(fixture, local)
         let none = await DIPRewardCode.resolve(rewardID: "challenge-strava", uid: "test-user-1", repository: nil)
         XCTAssertEqual(none, local)
