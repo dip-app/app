@@ -238,8 +238,8 @@ struct DIPDuoRail: View {
         Button(action: onNotifications) {
             // Ink item like the tabs (no white disc, which marks the selected tab); the count is a pink badge.
             ZStack(alignment: .topTrailing) {
-                Image(systemName: "bell").font(.system(size: 24, weight: .regular))
-                    .foregroundStyle(DIPTokens.Color.notificationAccent.swiftUIColor)
+                // The same ringing bell as the phone header (the promo's rail), not the plain SF bell.
+                DIPReferenceAssets.image("HeroiconsOutlineBellAlert").resizable().frame(width: 25, height: 24)
                     .frame(width: 56, height: 56).accessibilityHidden(true)
                 if unreadCount > 0 {
                     Text(DIPBadgeCount.text(unreadCount))
@@ -247,9 +247,12 @@ struct DIPDuoRail: View {
                         .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22)
                         .background(DIPTokens.Color.eventsAccent.swiftUIColor, in: Capsule())
                         .offset(x: -2, y: 2).accessibilityHidden(true)
+                        .contentTransition(reduceMotion ? .identity : .numericText())
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.4).combined(with: .opacity))
                 }
             }
             .frame(width: 56, height: 56).contentShape(Circle())
+            .animation(reduceMotion ? .linear(duration: DIPMotion.reducedMotionDuration) : .spring(response: 0.38, dampingFraction: 0.6), value: unreadCount)
         }
         .buttonStyle(DIPIconPressStyle())
         .accessibilityLabel(String(localized: "duo.rail.notifications.a11y", defaultValue: "Notifications, \(unreadCount) unread",

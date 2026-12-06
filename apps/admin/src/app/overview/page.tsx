@@ -3,7 +3,7 @@
 // @i18n-migrated
 
 import { useEffect, useState } from "react";
-import { ActivityChart, InterestsCard, OverviewLoading, PeopleCard, PendingActions, QuietNotice, StatTiles, ThemeCard, TopEvents, TopMembers, UnavailableNotice } from "@/components/Overview";
+import { ActivityChart, DipbotNextUp, InterestsCard, OverviewLoading, PeopleCard, PendingActions, QuietNotice, StatTiles, ThemeCard, TopEvents, TopMembers, UnavailableNotice } from "@/components/Overview";
 import { Shell } from "@/components/Shell";
 import { ComingUp, LastSevenDays, RecentActivity } from "@/components/OverviewWeek";
 import { useBugBadge } from "@/lib/bugBadge";
@@ -30,6 +30,9 @@ export default function OverviewPage() {
   const canAudit = can(session?.role, "audit.view");
   const audit = useLoad((a) => (canAudit ? a.listAudit() : Promise.resolve(null)), `overview-audit-${canAudit}`);
   const bugBadge = useBugBadge();
+  // Dipbot's stored ideas ("load" never runs the model or spends credits), for the "Next up" pill. Failures just hide it.
+  const canIdeas = can(session?.role, "ai.generate");
+  const ideas = useLoad((a) => (canIdeas ? a.dipbotIdeas({ mode: "load" }) : Promise.resolve(null)), `overview-ideas-${canIdeas}`);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState("");
   const [now, setNow] = useState(() => new Date());
@@ -50,6 +53,7 @@ export default function OverviewPage() {
       const [fresh, stats, tags] = await Promise.allSettled([api.companyInsights(true), api.tagStats(), tagCatalog.reload()]);
       events.reload();
       audit.reload();
+      ideas.reload();
       const failed: RefreshSection[] = [];
       if (fresh.status === "fulfilled") insights.setData(fresh.value); else failed.push("insights");
       if (stats.status === "fulfilled") tagStats.setData(stats.value); else failed.push("interestCounts");
@@ -92,7 +96,7 @@ export default function OverviewPage() {
             <QuietNotice insights={data} />
             <LastSevenDays insights={data} events={events.data ?? (events.error ? [] : null)} role={role} now={now} />
             <div className="overview-row">
-              <PendingActions insights={data} role={role} now={now} newBugReports={bugBadge?.count ?? null} />
+              <PendingActions insights={data} role={role} now={now} newBugReports={bugBadge?.count ?? null} nextUp={<DipbotNextUp ideas={ideas.data} />} />
               <ComingUp events={events.data ?? (events.error ? [] : null)} now={now} />
             </div>
             <h2 className="overview-section-title">{t("overview.month.title")}</h2>
