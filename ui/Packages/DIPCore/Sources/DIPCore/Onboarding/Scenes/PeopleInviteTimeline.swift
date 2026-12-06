@@ -29,10 +29,10 @@ public enum PeopleInviteTimeline {
         public static let pulseRing = "pulseRing", ghost = "ghost"
     }
 
-    /// Canvas points the ghost aims at (390 × 540; the page sits 70 pt higher than in B1 so the invite
-    /// chip fits under the bar-height action row and above the mini bar).
+    /// Canvas points the ghost aims at (390 × 540; the page sits 40 pt higher than in B1 so the invite
+    /// chip fits above the mini bar).
     public enum Point {
-        public static let moreCapsule = DemoCoordinate(295, 246)
+        public static let moreCapsule = DemoCoordinate(295, 276)
         public static let inviteChip = DemoCoordinate(195, 401)
         public static let priyaRow = DemoCoordinate(195, 266)
         public static let sendInvite = DemoCoordinate(195, 499)

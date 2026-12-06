@@ -7,22 +7,10 @@ import UIKit
 /// `outline` means informational (not pressable). Wrap a `solid` pill in a Button or Link; never an `outline` one.
 struct DIPActionPill<Icon: View>: View {
     enum Style { case solid, outline }
-    /// `regular` (50 pt) for informational pills such as Goal and Reward; `bar` (80 pt, `DIPFloatingNavigation.height`)
-    /// for action rows that sit with the page's bottom action, so every action there is the Activity Chat height.
-    enum Size {
-        case regular, bar
-        var height: CGFloat { self == .bar ? DIPFloatingNavigation.height : 50 }
-        var circle: CGFloat { height - 10 }
-        var glyph: CGFloat { self == .bar ? 30 : 20 }
-        var fontSize: CGFloat { self == .bar ? 16 : 14 }
-        /// Bar pills keep their label on one line (shrinking to fit) so two can share a row next to the 70 pt circles.
-        var lineLimit: Int { self == .bar ? 1 : 4 }
-    }
 
     let title: String
     let color: Color
     var style: Style = .solid
-    var size: Size = .regular
     /// Icon circle on the left (informational pills) instead of the right (action pills).
     var iconLeading = false
     /// Owner decision (November 2026): the Share pill's label is white like the other pills, for consistency, although ink has more contrast on the pink.
@@ -33,14 +21,13 @@ struct DIPActionPill<Icon: View>: View {
         HStack(spacing: 0) {
             if iconLeading { iconCircle }
             Text(title)
-                .font(DIPReferenceAssets.font("Inter-Regular", size: size.fontSize))
+                .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
                 .foregroundStyle(style == .solid ? (whiteLabel ? .white : solidLabelColor) : color)
-                .lineLimit(size.lineLimit).minimumScaleFactor(0.75)
-                .padding(.horizontal, size == .bar ? 10 : 0).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: size.circle - 11)
+                .lineLimit(4).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 29)
             if !iconLeading { iconCircle }
         }
-        .padding(5).frame(minHeight: size.height)
+        .padding(5).frame(minHeight: 50)
         .background(style == .solid ? color : .clear, in: Capsule())
         .overlay { if style == .outline { Capsule().strokeBorder(color, lineWidth: 2) } }
         .contentShape(Capsule())
@@ -56,9 +43,9 @@ struct DIPActionPill<Icon: View>: View {
     }
 
     private var iconCircle: some View {
-        icon().frame(width: size.glyph, height: size.glyph)
+        icon().frame(width: 20, height: 20)
             .foregroundStyle(color)
-            .frame(width: size.circle, height: size.circle)
+            .frame(width: 40, height: 40)
             .background(style == .solid ? Color.white : color.opacity(0.14), in: Circle())
     }
 }
