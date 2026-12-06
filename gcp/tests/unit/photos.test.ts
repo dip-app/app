@@ -70,15 +70,16 @@ function setup() {
   store.seed("users/alice", { companyId: "alpha", role: "member", displayName: "Alice", avatarId: "a1" });
   store.seed("users/bob", { companyId: "alpha", role: "member", displayName: "Bob", avatarId: "b1" });
   store.seed("users/olga", { companyId: "beta", role: "member", displayName: "Olga", avatarId: "o1" });
-  const event = (end: string, status = "scheduled", c = "alpha") => ({
-    companyId: c, title: "Boat Ride", status, startTime: new Date("2030-01-01T10:00:00Z"), endTime: new Date(end),
+  const event = (end: string, status = "scheduled", c = "alpha", start = "2030-01-01T10:00:00Z") => ({
+    companyId: c, title: "Boat Ride", status, startTime: new Date(start), endTime: new Date(end),
   });
   store.seed("companies/alpha/events/boat", event("2030-01-01T12:00:00Z"));
-  store.seed("companies/alpha/events/live", event("2030-01-02T13:00:00Z"));
+  store.seed("companies/alpha/events/live", event("2030-01-02T13:00:00Z", "scheduled", "alpha", "2030-01-02T11:00:00Z"));
+  store.seed("companies/alpha/events/upcoming", event("2030-01-02T15:00:00Z", "scheduled", "alpha", "2030-01-02T13:00:00Z"));
   store.seed("companies/alpha/events/cancelled", event("2030-01-01T12:00:00Z", "cancelled"));
   store.seed("companies/alpha/events/done", event("2030-01-01T12:00:00Z", "completed"));
   store.seed("companies/beta/events/boat", event("2030-01-01T12:00:00Z", "scheduled", "beta"));
-  for (const e of ["boat", "live", "cancelled", "done"]) {
+  for (const e of ["boat", "live", "upcoming", "cancelled", "done"]) {
     store.seed(`companies/alpha/events/${e}/rsvps/alice`, { companyId: "alpha", eventId: e, userId: "alice", status: "going" });
   }
   store.seed("companies/alpha/events/boat/rsvps/bob", { companyId: "alpha", eventId: "boat", userId: "bob", status: "cancelled" });
@@ -158,17 +159,25 @@ test("field ownership: photoId and storagePath must name the caller's own slot; 
   assert.equal(store.writes, 0);
 });
 
-test("eligibility: going RSVP, ended event, not cancelled, event exists", async () => {
+test("eligibility: going RSVP, started event, not cancelled, event exists", async () => {
   const { store, objects } = setup();
   objects.put(path("bob"));
   await rejects(finalizeEventPhoto(store, objects, caller("bob"), request({}, "bob"), now), "permission-denied", "NOT_ATTENDEE");
   const at = (e: string) => request({ eventId: e, storagePath: photoStoragePath("alpha", e, "alice", 0) });
-  objects.put(photoStoragePath("alpha", "live", "alice", 0));
+  objects.put(photoStoragePath("alpha", "upcoming", "alice", 0));
   objects.put(photoStoragePath("alpha", "cancelled", "alice", 0));
-  await rejects(finalizeEventPhoto(store, objects, caller(), at("live"), now), "failed-precondition", "EVENT_NOT_ENDED");
+  await rejects(finalizeEventPhoto(store, objects, caller(), at("upcoming"), now), "failed-precondition", "EVENT_NOT_STARTED");
   await rejects(finalizeEventPhoto(store, objects, caller(), at("cancelled"), now), "failed-precondition", "EVENT_CANCELLED");
   await rejects(finalizeEventPhoto(store, objects, caller(), at("missing"), now), "not-found", "EVENT_NOT_FOUND");
   assert.equal(store.writes, 0);
+});
+
+test("a started event that has not ended yet accepts uploads (photos in the activity chat)", async () => {
+  const { store, objects } = setup();
+  objects.put(photoStoragePath("alpha", "live", "alice", 0));
+  const response = await finalizeEventPhoto(store, objects, caller(),
+    request({ eventId: "live", storagePath: photoStoragePath("alpha", "live", "alice", 0) }), now);
+  assert.equal(response.created, true);
 });
 
 test("a completed event accepts uploads like a scheduled one; only cancelled is refused", async () => {

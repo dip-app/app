@@ -211,28 +211,55 @@ public struct DIPMessageComposer: View {
 }
 
 /// Value-only message presentation; repository identities and SDK types remain outside the library.
+/// The body is text (default) or any content such as a photo; `reactions` is drawn straddling the bubble's bottom corner
+/// (left on the member's own messages, right on everyone else's), as in the promo.
 public struct DIPConversationBubble: View {
     private let showsAuthor: Bool
     private let showsTimestamp: Bool
     private let showsAvatar: Bool
     private let authorName: String
-    private let text: String
     private let timestamp: Date
     private let isOwn: Bool
     private let avatar: AnyView
+    private let content: AnyView
+    private let reactions: AnyView?
+    private let actions: AnyView?
+    private let identifier: String?
+    private let accessibilityContent: String
+
     public init<Avatar: View>(
-        authorName: String, text: String, timestamp: Date, isOwn: Bool, showsAuthor: Bool = true, showsTimestamp: Bool = true, showsAvatar: Bool = true, avatar: () -> Avatar
+        authorName: String, text: String, timestamp: Date, isOwn: Bool, showsAuthor: Bool = true, showsTimestamp: Bool = true, showsAvatar: Bool = true,
+        selectableText: Bool = true, avatar: () -> Avatar
+    ) {
+        self.init(authorName: authorName, timestamp: timestamp, isOwn: isOwn, showsAuthor: showsAuthor, showsTimestamp: showsTimestamp,
+                  showsAvatar: showsAvatar, accessibilityContent: text, avatar: avatar,
+                  content: { DIPConversationText(text: text, isOwn: isOwn, selectable: selectableText) },
+                  reactions: { EmptyView() }, actions: { EmptyView() })
+    }
+
+    /// `identifier` and `actions` belong to the message element itself; the reaction chips stay separate elements
+    /// (each its own button) beside it.
+    public init<Avatar: View, Content: View, Reactions: View, Actions: View>(
+        authorName: String, timestamp: Date, isOwn: Bool, showsAuthor: Bool = true, showsTimestamp: Bool = true, showsAvatar: Bool = true,
+        accessibilityContent: String, identifier: String? = nil, avatar: () -> Avatar, @ViewBuilder content: () -> Content,
+        @ViewBuilder reactions: () -> Reactions, @ViewBuilder actions: () -> Actions
     ) {
         self.showsAuthor = showsAuthor; self.showsTimestamp = showsTimestamp; self.showsAvatar = showsAvatar
-        self.authorName = authorName; self.text = text; self.timestamp = timestamp
-        self.isOwn = isOwn; self.avatar = AnyView(avatar())
+        self.authorName = authorName; self.timestamp = timestamp
+        self.isOwn = isOwn; self.avatar = AnyView(avatar()); self.content = AnyView(content())
+        self.reactions = Reactions.self == EmptyView.self ? nil : AnyView(reactions())
+        self.actions = Actions.self == EmptyView.self ? nil : AnyView(actions())
+        self.identifier = identifier
+        self.accessibilityContent = accessibilityContent
     }
+
     private var ownAuthorLabel: String {
         String(
             localized: "ds.conversation.you", defaultValue: "You", bundle: .module,
             comment: "Author label on the member's own chat messages")
     }
-    public var body: some View {
+
+    private var core: some View {
         HStack(alignment: .bottom, spacing: 8) {
             if isOwn { Spacer(minLength: 36) }
             else {
@@ -248,14 +275,10 @@ public struct DIPConversationBubble: View {
                         .font(DIPReferenceAssets.font("Figtree-Bold", size: 13))
                         .accessibilityHidden(true)
                 }
-                Text(text)
-                    .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
-                    .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
-                    .padding(.horizontal, 15).padding(.vertical, 12)
-                    .background(isOwn ? DIPTokens.Color.actionPrimary.swiftUIColor.opacity(0.16)
-                                      : DIPTokens.Color.surfaceMuted.swiftUIColor,
-                                in: RoundedRectangle(cornerRadius: 20))
-                    .textSelection(.enabled)
+                content
+                    .anchorPreference(key: BubbleBounds.self, value: .bounds) { $0 }
+                    // Room under the bubble for chips that hang half below its edge.
+                    .padding(.bottom, reactions == nil ? 0 : 18)
                 if showsTimestamp {
                     Text(timestamp, style: .time).font(.caption2).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
@@ -264,14 +287,163 @@ public struct DIPConversationBubble: View {
             if !isOwn { Spacer(minLength: 36) }
         }
         .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(
-            String(
-                localized: "ds.conversation.bubble.value",
-                defaultValue: "\(isOwn ? ownAuthorLabel : authorName), \(timestamp.formatted(date: .abbreviated, time: .shortened))",
-                bundle: .module,
-                comment: "Accessibility value of a chat message; %1$@ = author name or You, %2$@ = date and time sent")
-        )
+    }
+
+    public var body: some View {
+        core
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(accessibilityContent)
+            .accessibilityValue(
+                String(
+                    localized: "ds.conversation.bubble.value",
+                    defaultValue: "\(isOwn ? ownAuthorLabel : authorName), \(timestamp.formatted(date: .abbreviated, time: .shortened))",
+                    bundle: .module,
+                    comment: "Accessibility value of a chat message; %1$@ = author name or You, %2$@ = date and time sent")
+            )
+            .accessibilityActions { if let actions { actions } }
+            .modifier(OptionalIdentifier(identifier: identifier))
+            .overlayPreferenceValue(BubbleBounds.self) { anchor in
+                if let reactions, let anchor {
+                    GeometryReader { geometry in
+                        let rect = geometry[anchor]
+                        // Straddles the bubble's bottom corner: left on own messages, right on others' (promo). Only
+                        // 10 pt overlaps the bubble, inside its 12 pt text padding, so no text is covered.
+                        reactions
+                            .fixedSize()
+                            .alignmentGuide(.leading) { isOwn ? -(rect.minX - 10) : -(rect.maxX - $0.width + 10) }
+                            .alignmentGuide(.top) { _ in -(rect.maxY - 10) }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    }
+                }
+            }
+    }
+}
+
+private struct BubbleBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
+}
+
+private struct OptionalIdentifier: ViewModifier {
+    let identifier: String?
+    func body(content: Content) -> some View {
+        if let identifier { content.accessibilityIdentifier(identifier) } else { content }
+    }
+}
+
+/// The text body of a chat bubble: purple tint for the member's own messages, grey for everyone else's.
+public struct DIPConversationText: View {
+    private let text: String
+    private let isOwn: Bool
+    private let selectable: Bool
+    public init(text: String, isOwn: Bool, selectable: Bool = true) { self.text = text; self.isOwn = isOwn; self.selectable = selectable }
+    public var body: some View {
+        let label = Text(text)
+            .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
+            .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
+            .padding(.horizontal, 15).padding(.vertical, 12)
+            .background(isOwn ? DIPTokens.Color.actionPrimary.swiftUIColor.opacity(0.16)
+                              : DIPTokens.Color.surfaceMuted.swiftUIColor,
+                        in: RoundedRectangle(cornerRadius: 20))
+        if selectable { label.textSelection(.enabled) } else { label }
+    }
+}
+
+/// One reaction count on a chat item: a white pill with a soft shadow (promo), tinted when it is the member's own.
+/// Pressable (solid): tapping it gives or takes back that reaction.
+public struct DIPReactionChip: View {
+    public enum Kind: Sendable { case heart, thumbsUp }
+    private let kind: Kind
+    private let count: Int
+    private let isMine: Bool
+    private let action: () -> Void
+    public init(kind: Kind, count: Int, isMine: Bool, action: @escaping () -> Void) {
+        self.kind = kind; self.count = count; self.isMine = isMine; self.action = action
+    }
+
+    /// Heart pink and thumbs-up purple, as in the promo.
+    public static func color(_ kind: Kind) -> Color {
+        switch kind {
+        case .heart: Color(red: 0.91, green: 0.27, blue: 0.545)
+        case .thumbsUp: DIPTokens.Color.actionPrimary.swiftUIColor
+        }
+    }
+    public static func symbol(_ kind: Kind) -> String { kind == .heart ? "heart.fill" : "hand.thumbsup.fill" }
+
+    private var tint: Color { Self.color(kind) }
+
+    private var label: some View {
+        HStack(spacing: 4) {
+            Image(systemName: Self.symbol(kind)).font(.system(size: 13, weight: .semibold)).foregroundStyle(tint)
+            // A lone reaction shows just the symbol (promo); counts appear from two.
+            if count > 1 {
+                Text(count.formatted()).font(DIPReferenceAssets.font("Inter-Medium", size: 12))
+                    .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor).monospacedDigit()
+            }
+        }
+        .padding(.horizontal, 10).frame(minWidth: 39, minHeight: 27)
+    }
+
+    private var pill: some View {
+        let fill: Color = isMine ? tint.opacity(0.14) : .clear
+        let stroke: Color = isMine ? tint.opacity(0.5) : .clear
+        return label
+            .background(Capsule().fill(fill))
+            .background(Capsule().fill(Color.white))
+            .overlay(Capsule().strokeBorder(stroke, lineWidth: 1))
+            .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
+            .contentShape(Capsule())
+    }
+
+    private var hint: String {
+        isMine ? String(localized: "ds.reaction.hint.remove", defaultValue: "Removes your reaction", bundle: .module, comment: "VoiceOver hint of the member's own reaction chip")
+               : String(localized: "ds.reaction.hint.add", defaultValue: "Adds your reaction", bundle: .module, comment: "VoiceOver hint of a reaction chip the member has not given")
+    }
+
+    private var value: String {
+        isMine ? String(localized: "ds.reaction.mine", defaultValue: "Includes yours", bundle: .module, comment: "VoiceOver value of a chat reaction chip that includes the member's own reaction") : ""
+    }
+
+    public var body: some View {
+        Button(action: action) { pill.dipHitSlop(vertical: 8) }
+            .buttonStyle(DIPPressFeedbackStyle())
+            .accessibilityLabel(Self.accessibilityLabel(kind: kind, count: count))
+            .accessibilityValue(value)
+            .accessibilityHint(hint)
+    }
+
+    public static func accessibilityLabel(kind: Kind, count: Int) -> String {
+        switch kind {
+        case .heart: String(localized: "ds.reaction.hearts", defaultValue: "\(count) hearts", bundle: .module, comment: "VoiceOver label of a heart reaction chip; %lld = number of hearts")
+        case .thumbsUp: String(localized: "ds.reaction.thumbsUp", defaultValue: "\(count) thumbs up", bundle: .module, comment: "VoiceOver label of a thumbs-up reaction chip; %lld = number of thumbs up")
+        }
+    }
+}
+
+/// "Someone is typing": a grey bubble with three pulsing dots (still dots with Reduce Motion), and a caption.
+public struct DIPTypingBubble: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let caption: String
+    public init(caption: String) { self.caption = caption }
+    public var body: some View {
+        HStack(spacing: 8) {
+            TimelineView(.periodic(from: .now, by: 0.2)) { context in
+                let phase = Int(context.date.timeIntervalSinceReferenceDate / 0.2) % 6
+                HStack(spacing: 4) {
+                    ForEach(0..<3, id: \.self) { index in
+                        Circle().fill(DIPTokens.Color.textPrimary.swiftUIColor.opacity(reduceMotion || phase % 3 != index ? 0.35 : 0.8))
+                            .frame(width: 7, height: 7)
+                            .offset(y: reduceMotion || phase % 3 != index ? 0 : -2)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.2), value: phase)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .background(DIPTokens.Color.surfaceMuted.swiftUIColor, in: RoundedRectangle(cornerRadius: 20))
+            Text(caption).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(caption)
     }
 }
 

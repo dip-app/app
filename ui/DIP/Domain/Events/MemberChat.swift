@@ -54,5 +54,13 @@ enum ChatFailure: Error, Equatable {
     func sendMessage(scope: EventReadScope, eventID: String, messageID: String, text: String, author: ChatAuthor) async throws
     func notificationLevel(scope: EventReadScope, eventID: String) async throws -> DIPNotificationLevel?
     func setNotificationLevel(scope: EventReadScope, eventID: String, level: DIPNotificationLevel) async throws
+    /// Reactions on the event's chat items (newest 500 by createdAt), updated live; local pending writes included.
+    func observeReactions(scope: EventReadScope, eventID: String) -> AsyncThrowingStream<[DIPReaction], Error>
+    /// The member's reaction on one item; nil deletes it. One document per member per item.
+    func setReaction(scope: EventReadScope, eventID: String, target: DIPReactionTarget, kind: DIPReactionKind?) async throws
+    /// Members currently typing (documents may be expired: callers compare `expiresAt` with the clock).
+    func observeTyping(scope: EventReadScope, eventID: String) -> AsyncThrowingStream<[DIPTypingMember], Error>
+    /// Marks the member as typing until `expiresAt` (at most 30 s ahead, rules; 8 s used so phone clock skew still passes); nil clears it.
+    func setTyping(scope: EventReadScope, eventID: String, name: String, expiresAt: Date?) async throws
     func stopChat()
 }

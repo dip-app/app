@@ -16,7 +16,7 @@ struct DIPPrototypeApp: View {
     @State private var observationID = UUID()
     @State private var notice: String?
     @State private var rsvpError: String?
-    @State private var showChat = false
+    @State private var showChat = MockLaunch.Flags.value(of: "--screen=") == "chat"
     @State private var chatNotificationLevel: DIPNotificationLevel?
     @State private var chatEventID = "puppy-yoga"
     /// Coworker invitations (F4): nil when there is no invitations adapter (the bell then says "not connected").
@@ -133,7 +133,7 @@ struct DIPPrototypeApp: View {
             initialValue: screen == "profile" ? .profile : screen == "rewards" ? .rewards : ["events", "memories"].contains(screen) ? .events : .home)
         initialMemories = screen == "memories"
         switch screen {
-        case "event", "event-joined", "invite-picker": _routes = State(initialValue: [.event("puppy-yoga")])
+        case "event", "event-joined", "invite-picker", "chat": _routes = State(initialValue: [.event("puppy-yoga")])
         case "attendees": _routes = State(initialValue: [.participants("puppy-yoga")])
         case "past-event": _routes = State(initialValue: [.event("kayaking-memory")])
         case "album": _routes = State(initialValue: [.album("kayaking-memory")])
@@ -152,6 +152,8 @@ struct DIPPrototypeApp: View {
                 ? DIPMockFixtures.emptySocialReview
                 : MockLaunch.Flags.contains("--chat-grouping-fixtures")
                 ? DIPMockFixtures.chatGroupingReview
+                : MockLaunch.Flags.contains("--chat-photos-fixtures") || screen == "chat"
+                ? DIPMockFixtures.chatPhotosReview(spanish: Locale.current.language.languageCode?.identifier == "es")
                 : MockLaunch.Flags.contains("--chat-history-fixtures")
                 ? DIPMockFixtures.chatHistoryReview
                 : MockLaunch.Flags.contains("--comment-bubble-fixtures")
@@ -417,7 +419,19 @@ struct DIPPrototypeApp: View {
                     chatNotificationLevel = level
                     do { try await model.setNotificationLevel(eventID: chatEventID, level: level) }
                     catch { chatNotificationLevel = previous }
-                })
+                },
+                photos: model.snapshot?.albums[chatEventID]?.photos ?? [],
+                reactions: model.snapshot?.chatReactions[chatEventID] ?? [],
+                typing: model.snapshot?.typing[chatEventID] ?? [],
+                onReact: { target, kind in try await model.setReaction(eventID: chatEventID, target: target, kind: kind) },
+                onTyping: { typing in Task { await model.setTyping(eventID: chatEventID, isTyping: typing) } },
+                eventID: chatEventID, uploads: uploads, photoSelectionLimit: chatPhotoLimit,
+                onOpenPhoto: { photoID in openAlbumFromChat(photoID: photoID) },
+                onOpenAlbum: { openAlbumFromChat(photoID: nil) },
+                photosLoaded: model.snapshot?.albums[chatEventID]?.isLoaded ?? false,
+                heldHeartItemID: MockLaunch.Flags.value(of: "--chat-heart-pop="),
+                reviewScrollItemID: MockLaunch.Flags.value(of: "--chat-scroll-to="),
+                reviewShowsNewPhotos: MockLaunch.Flags.contains("--chat-new-photos"))
             .task(id: chatEventID) { chatNotificationLevel = await model.notificationLevel(eventID: chatEventID) }
             .dipDuoSheetSizing(duoOpen)
         }
@@ -1011,6 +1025,21 @@ struct DIPPrototypeApp: View {
         case .challenge: challengeBar.perform?()
         case nil: break
         }
+    }
+
+    /// Photo uploads from the chat composer: the album's rights and remaining slots, less drafts already queued.
+    private var chatPhotoLimit: Int {
+        guard let album = model.snapshot?.albums[chatEventID], album.isLoaded, album.canAddPhotos,
+              model.snapshot?.eventDetails[chatEventID]?.metadata?.status != .cancelled else { return 0 }
+        return max(0, (album.remainingUploads ?? 10) - uploads.reservedCount(for: chatEventID))
+    }
+
+    /// A photo (or the "new photos" chip) in the chat closes the sheet and opens the album, at that photo if given.
+    private func openAlbumFromChat(photoID: String?) {
+        let id = chatEventID
+        showChat = false
+        memoryPhotoIDs[id] = photoID
+        if routes.last != .album(id) { pushRoute(.album(id)) }
     }
 
     private func openChat(_ eventID: String) {

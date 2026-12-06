@@ -210,6 +210,82 @@ service cloud.firestore {
       allow create: if chatParticipant() && messageId.matches('^[A-Za-z0-9_-]{8,128}$')
         && validMessage(request.resource.data) && exists(chatEventPath()) && chatOpen();
     }
+    // Chat reactions (double-tap heart, long-press picker): one reaction per person per chat item, on a message or
+    // on an album photo shown in the chat. The document ID is `<targetType>_<targetId>_<uid>`, so a person can hold
+    // at most one reaction per item and a retry never duplicates. Going participants read (lists limit <= 500) and
+    // write only their own reaction while the chat is open (same window as messages); changing the kind is an update
+    // of `kind` only; removing is a delete. The target must exist in this event. No server fan-out (no push).
+    match /companies/{companyId}/events/{eventId}/chatReactions/{reactionId} {
+      function reactionEventPath() { return /databases/$(database)/documents/companies/$(companyId)/events/$(eventId); }
+      function reactionRsvpPath() { return /databases/$(database)/documents/companies/$(companyId)/events/$(eventId)/rsvps/$(request.auth.uid); }
+      function reactionParticipant() {
+        return sameCompany(companyId) && exists(reactionRsvpPath())
+          && get(reactionRsvpPath()).data.companyId == companyId && get(reactionRsvpPath()).data.status == 'going';
+      }
+      function reactionChatOpen() {
+        let event = get(reactionEventPath()).data;
+        return exists(reactionEventPath()) && event.companyId == companyId && event.status != 'cancelled'
+          && request.time < event.endTime + duration.value(24, 'h');
+      }
+      function reactionTargetExists(data) {
+        return (data.targetType == 'message'
+            && exists(/databases/$(database)/documents/companies/$(companyId)/events/$(eventId)/messages/$(data.targetId)))
+          || (data.targetType == 'photo'
+            && exists(/databases/$(database)/documents/companies/$(companyId)/events/$(eventId)/photos/$(data.targetId)));
+      }
+      function validReaction(data) {
+        return data.keys().hasOnly(['companyId', 'eventId', 'targetType', 'targetId', 'userId', 'kind', 'createdAt'])
+          && data.keys().hasAll(['companyId', 'eventId', 'targetType', 'targetId', 'userId', 'kind', 'createdAt'])
+          && data.companyId == companyId && data.eventId == eventId && data.userId == request.auth.uid
+          && data.targetType in ['message', 'photo'] && data.targetId is string
+          && data.targetId.matches('^[A-Za-z0-9_-]{1,128}$')
+          && reactionId == data.targetType + '_' + data.targetId + '_' + request.auth.uid
+          && data.kind in ['heart', 'thumbs_up'];
+      }
+      allow get: if reactionParticipant() && (resource == null || resource.data.companyId == companyId);
+      allow list: if reactionParticipant() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if reactionParticipant() && validReaction(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && reactionTargetExists(request.resource.data) && reactionChatOpen();
+      allow update: if reactionParticipant() && resource.data.userId == request.auth.uid
+        && validReaction(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kind'])
+        && reactionChatOpen();
+      allow delete: if reactionParticipant() && resource.data.userId == request.auth.uid
+        && resource.data.companyId == companyId && reactionChatOpen();
+    }
+    // Typing indicator: one document per member per event, ID = the member's uid, {companyId, eventId, userId,
+    // name, expiresAt}. Going participants read (lists limit <= 50) and write only their own while the chat is
+    // open; `name` must equal the caller's server-owned displayName and `expiresAt` lies at most 30 s ahead (the app writes 8 s; the slack covers fast phone clocks).
+    // Clients ignore expired documents, so no TTL is needed. The owner may always delete their own (also after
+    // leaving or once the chat closed).
+    match /companies/{companyId}/events/{eventId}/typing/{typingId} {
+      function typingEventPath() { return /databases/$(database)/documents/companies/$(companyId)/events/$(eventId); }
+      function typingRsvpPath() { return /databases/$(database)/documents/companies/$(companyId)/events/$(eventId)/rsvps/$(request.auth.uid); }
+      function typingParticipant() {
+        return sameCompany(companyId) && exists(typingRsvpPath())
+          && get(typingRsvpPath()).data.companyId == companyId && get(typingRsvpPath()).data.status == 'going';
+      }
+      function typingChatOpen() {
+        let event = get(typingEventPath()).data;
+        return exists(typingEventPath()) && event.companyId == companyId && event.status != 'cancelled'
+          && request.time < event.endTime + duration.value(24, 'h');
+      }
+      function validTyping(data) {
+        let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+        return data.keys().hasOnly(['companyId', 'eventId', 'userId', 'name', 'expiresAt'])
+          && data.keys().hasAll(['companyId', 'eventId', 'userId', 'name', 'expiresAt'])
+          && data.companyId == companyId && data.eventId == eventId
+          && typingId == request.auth.uid && data.userId == request.auth.uid
+          && data.name is string && data.name == profile.displayName
+          && data.expiresAt is timestamp && data.expiresAt > request.time
+          && data.expiresAt <= request.time + duration.value(30, 's');
+      }
+      allow get: if typingParticipant() && (resource == null || resource.data.companyId == companyId);
+      allow list: if typingParticipant() && request.query.limit != null && request.query.limit <= 50;
+      allow create, update: if typingParticipant() && validTyping(request.resource.data) && typingChatOpen();
+      allow delete: if sameCompany(companyId) && typingId == request.auth.uid;
+    }
     // Notification preference: own document only, {level, updatedAt} with a server timestamp; requires an
     // RSVP row (current or past) in this company. Missing document = "none". No delete; no list.
     match /companies/{companyId}/events/{eventId}/subscriptions/{userId} {

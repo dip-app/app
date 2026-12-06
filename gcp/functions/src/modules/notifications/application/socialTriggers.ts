@@ -83,7 +83,7 @@ export function photoAddedRequest(input: {
 }
 
 /**
- * A photo document was created (only finalizeEventPhotoV1 writes them, after the event ended): notifies the other
+ * A photo document was created (only finalizeEventPhotoV1 writes them, once the event has started): notifies the other
  * attendees who went. The first photo of an uploader's burst sends; later ones in the same hour are receipt duplicates.
  */
 export async function onPhotoAddedPushed(

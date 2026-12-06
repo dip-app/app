@@ -76,6 +76,9 @@ test("album upload, finalize, read and comment flow through the real SDKs and ru
     await db.doc(`companies/${companyId}/events/live`).set({ companyId, title: "Live", status: "scheduled",
       startTime: adminFirestore.Timestamp.fromMillis(Date.now() - 60_000), endTime: adminFirestore.Timestamp.fromMillis(Date.now() + 3_600_000) });
     await db.doc(`companies/${companyId}/events/live/rsvps/${uid}`).set({ companyId, eventId: "live", userId: uid, status: "going" });
+    await db.doc(`companies/${companyId}/events/upcoming`).set({ companyId, title: "Upcoming", status: "scheduled",
+      startTime: adminFirestore.Timestamp.fromMillis(Date.now() + 3_600_000), endTime: adminFirestore.Timestamp.fromMillis(Date.now() + 7_200_000) });
+    await db.doc(`companies/${companyId}/events/upcoming/rsvps/${uid}`).set({ companyId, eventId: "upcoming", userId: uid, status: "going" });
     const objectPath = (owner: string, slot: number, e = eventId) => `companies/${companyId}/events/${e}/photos/${owner}/${slot}`;
     const payload = (slot: number, overrides: Record<string, unknown> = {}) => ({
       contractVersion: 1, companyId, eventId, photoId: `${uid}_${slot}`, storagePath: objectPath(uid, slot), caption: "", ...overrides,
@@ -126,7 +129,7 @@ test("album upload, finalize, read and comment flow through the real SDKs and ru
       await rejects(updateDoc(doc(going.firestore, `companies/${companyId}/events/${eventId}/photos/${uid}_0`), { commentCount: 9 }), "firestore:permission-denied");
     });
 
-    await t.test("missing, mislabeled and live-event uploads are refused; an invalid object is deleted", async () => {
+    await t.test("missing, mislabeled and not-yet-started uploads are refused; an invalid object is deleted", async () => {
       await rejects(going.finalize(payload(2)), "failed-precondition", "UPLOAD_NOT_FOUND");
       await uploadBytes(ref(going.storage, objectPath(uid, 3)), GIF, { contentType: "image/jpeg" });
       await rejects(going.finalize(payload(3)), "failed-precondition", "UPLOAD_INVALID");
@@ -134,7 +137,12 @@ test("album upload, finalize, read and comment flow through the real SDKs and ru
       assert.equal(exists, false, "invalid object was removed, freeing the slot");
       await uploadBytes(ref(going.storage, objectPath(uid, 3)), JPEG, { contentType: "image/jpeg" });
       assert.equal(((await going.finalize(payload(3))).data as any).created, true);
-      await rejects(uploadBytes(ref(going.storage, objectPath(uid, 0, "live")), JPEG, { contentType: "image/jpeg" }), "storage/unauthorized");
+      await rejects(uploadBytes(ref(going.storage, objectPath(uid, 0, "upcoming")), JPEG, { contentType: "image/jpeg" }), "storage/unauthorized");
+      await rejects(going.finalize(payload(0, { eventId: "upcoming", storagePath: objectPath(uid, 0, "upcoming") })), "failed-precondition", "EVENT_NOT_STARTED");
+      // A started event that has not ended accepts uploads (photos shared in the activity chat).
+      await uploadBytes(ref(going.storage, objectPath(uid, 0, "live")), JPEG, { contentType: "image/jpeg" });
+      const live = await going.finalize(payload(0, { eventId: "live", storagePath: objectPath(uid, 0, "live") }));
+      assert.equal((live.data as any).created, true);
       await rejects(uploadBytes(ref(going.storage, objectPath(uid, 4)), new Uint8Array(10 * 1024 * 1024 + 1), { contentType: "image/jpeg" }), "storage/unauthorized");
     });
 

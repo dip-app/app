@@ -8,7 +8,7 @@ import { EventForm } from "@/components/EventForm";
 import Link from "next/link";
 import { Shell, useShellHeader } from "@/components/Shell";
 import { LoadError, Loading } from "@/components/Ui";
-import { ApiError, type AdminEvent, classify, formatWhen } from "@/lib/contract";
+import { ApiError, type AdminEvent, albumOpen, formatWhen } from "@/lib/contract";
 import { useSkeletonGate } from "@/components/useDelayedShow";
 import { t } from "@/lib/i18n";
 
@@ -40,7 +40,7 @@ function Editor() {
     meta: <>
       <span>{formatWhen(event.startTime, event.endTime)}</span>
       <span>{t("events.row.going", { count: event.attendeeCount, capacity: event.capacity })} · <Link href={`/events/attendees/?id=${encodeURIComponent(event.id)}`} className="inline-link">{t("events.row.attendees")}</Link></span>
-      {classify(event) === "past" && <Link href={`/events/album/?id=${encodeURIComponent(event.id)}`} className="inline-link">{t("events.row.album")}</Link>}
+      {albumOpen(event) && <Link href={`/events/album/?id=${encodeURIComponent(event.id)}`} className="inline-link">{t("events.row.album")}</Link>}
     </>,
   } : null);
 

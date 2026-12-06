@@ -102,6 +102,50 @@ public enum DIPMockFixtures {
         return snapshot
     }
 
+    /// Activity chat with photos, reactions and someone typing (screenshots, UI tests): puppy-yoga, joined, under way.
+    /// Matches the promo: messages, the member's own photo with a heart and a thumbs-up, then two coworkers' photos.
+    public static func chatPhotosReview(now: Date = Date(), spanish: Bool = false) -> DIPAppSnapshot {
+        var snapshot = v1Events(now: now)
+        let me = snapshot.profile
+        snapshot.eventDetails["puppy-yoga"]?.isJoined = true
+        // Anchored at 9:27 today so captures read naturally under a 9:41 status bar.
+        let start = Calendar.current.date(bySettingHour: 9, minute: 27, second: 0, of: now) ?? now.addingTimeInterval(-14 * 60)
+        typealias Row = (id: String, author: String, name: String, avatar: String, text: String, minute: Double)
+        let english: [Row] = [
+            ("m1", "priya-raman", "Priya Raman", "attendees_CoworkerProfilePicture2", "Booked the studio for 12:30", 0),
+            ("m2", "marcus-hill", "Marcus Hill", "attendees_CoworkerProfilePicture3", "Two minutes away", 1),
+            ("m3", me.id, me.displayName, "", "Saving you a spot.", 2),
+            ("m4", "priya-raman", "Priya Raman", "attendees_CoworkerProfilePicture2", "Here, got the window mats", 4),
+        ]
+        let spanishText = ["Reservé el estudio para las 12:30", "Llego en dos minutos", "Te guardo un lugar.", "Ya estoy, tengo las esterillas junto a la ventana"]
+        snapshot.messages["puppy-yoga"] = english.enumerated().map { index, row in
+            DIPMessage(id: row.id, authorID: row.author, text: spanish ? spanishText[index] : row.text, authorName: row.name,
+                       authorAvatar: row.author == me.id ? me.avatar : .asset(row.avatar),
+                       createdAt: start.addingTimeInterval(row.minute * 60))
+        }
+        let photos: [(String, String, String, String, String, Double)] = [
+            ("\(me.id)_0", me.id, me.displayName, "", "album_Rectangle931", 9),
+            ("priya-raman_0", "priya-raman", "Priya Raman", "attendees_CoworkerProfilePicture2", "album_Rectangle934", 11),
+            ("marcus-hill_0", "marcus-hill", "Marcus Hill", "attendees_CoworkerProfilePicture3", "album_Rectangle936", 11.5),
+        ]
+        let chatPhotos = photos.map { row in
+            DIPPhoto(id: row.0, image: .asset(row.4),
+                     attribution: .init(name: row.2, avatar: row.1 == me.id ? me.avatar : .asset(row.3)),
+                     uploaderID: row.1, createdAt: start.addingTimeInterval(row.5 * 60))
+        }
+        let title = snapshot.eventDetails["puppy-yoga"]?.title ?? "Puppy Yoga"
+        snapshot.albums["puppy-yoga"] = DIPAlbum(id: "album-puppy-yoga", eventID: "puppy-yoga", title: title, photos: chatPhotos.reversed())
+        snapshot.chatReactions["puppy-yoga"] = [
+            DIPReaction(target: .photo("\(me.id)_0"), userID: "priya-raman", kind: .heart),
+            DIPReaction(target: .photo("\(me.id)_0"), userID: "jordan-lee", kind: .heart),
+            DIPReaction(target: .photo("\(me.id)_0"), userID: "marcus-hill", kind: .thumbsUp),
+            DIPReaction(target: .message("m2"), userID: me.id, kind: .thumbsUp),
+            DIPReaction(target: .message("m4"), userID: "marcus-hill", kind: .heart),
+        ]
+        snapshot.typing["puppy-yoga"] = [DIPTypingMember(userID: "jordan-lee", name: "Jordan Lee", expiresAt: now.addingTimeInterval(3600))]
+        return snapshot
+    }
+
     public static var chatHistoryReview: DIPAppSnapshot {
         var snapshot = reference
         snapshot.messages["puppy-yoga"] = (0..<35).map { index in

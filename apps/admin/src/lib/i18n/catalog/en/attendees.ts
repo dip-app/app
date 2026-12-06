@@ -80,7 +80,7 @@ export const attendees = {
 
   // Album page: shell and loading
   "album.title": "Event album",
-  "album.subtitle": "Photos members shared after the event. Remove anything that doesn’t belong.",
+  "album.subtitle": "Photos members shared during and after the event. Remove anything that doesn’t belong.",
   "album.loading": "Loading album",
   "album.loadingComments": "Loading comments",
 
@@ -90,7 +90,7 @@ export const attendees = {
   "album.count.photos": "{count, plural, one {# photo} other {# photos}}",
   "album.count.comments": "{count, plural, one {# comment} other {# comments}}",
   "album.empty.title": "No photos yet",
-  "album.empty.body": "Members who went can add photos after the event ends. They show up here.",
+  "album.empty.body": "Members who are going can add photos once the event starts. They show up here.",
   "album.grid.label": "Album photos",
   "album.tile.label": "{name}, {date}, {count, plural, one {# comment} other {# comments}}: open photo",
 

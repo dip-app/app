@@ -1,9 +1,12 @@
 import DIPCore
 import DIPDesignSystem
+import PhotosUI
 import SwiftUI
 
 /// Native design-system composition; no high-fidelity chat frame was supplied.
 /// Conversation values arrive through repository observation, never a local append.
+/// Album photos added during or after the activity appear in the conversation as photo bubbles; members react to any
+/// message or photo with a double tap (heart) or a long press (heart or thumbs up).
 struct DIPActivityChatScreen: View {
     let eventTitle: String
     let messages: [DIPMessage]
@@ -12,6 +15,28 @@ struct DIPActivityChatScreen: View {
     /// Per-event notification preference (bell menu, top left). Hidden when `nil` (adapter without preferences).
     var notificationLevel: DIPNotificationLevel?
     var onSetNotificationLevel: ((DIPNotificationLevel) async -> Void)?
+    /// Album photos of the activity (shown in the conversation by time) and the reactions on chat items.
+    var photos: [DIPPhoto] = []
+    var reactions: [DIPReaction] = []
+    var typing: [DIPTypingMember] = []
+    /// Reacting; nil hides reactions (adapter without support). A nil kind removes the member's reaction.
+    var onReact: ((DIPReactionTarget, DIPReactionKind?) async throws -> Void)?
+    /// The member started (true) or stopped (false) typing.
+    var onTyping: ((Bool) -> Void)?
+    /// Photo sharing from the composer through the album upload queue; nil (or 0 left) hides the photo button.
+    var eventID: String = ""
+    var uploads: AlbumUploadQueue?
+    var photoSelectionLimit = 0
+    /// Opens a photo in the album viewer / opens the album.
+    var onOpenPhoto: ((String) -> Void)?
+    var onOpenAlbum: (() -> Void)?
+    /// False until the album's first read arrives: photos present then are "already seen", later ones are new.
+    var photosLoaded = true
+    /// Review captures only: holds the double-tap heart over this chat item (e.g. "message-m4"), opens the chat at
+    /// an item instead of the latest, and counts every coworker photo as new (the "N new photos" chip).
+    var heldHeartItemID: String?
+    var reviewScrollItemID: String?
+    var reviewShowsNewPhotos = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,6 +47,15 @@ struct DIPActivityChatScreen: View {
     @State private var isSending = false
     @State private var sendError: String?
     @State private var retryIntent: SendIntent?
+    @State private var reactionError: String?
+    /// The member's latest choice per item until the server's reactions catch up (a fast second double tap must
+    /// undo the first even before the listener has delivered it).
+    @State private var pendingReactions: [DIPReactionTarget: DIPReactionKind?] = [:]
+    /// The item whose big heart is popping after a double tap.
+    @State private var poppedHeart: String?
+    @State private var pickerItems: [PhotosPickerItem] = []
+    /// Photos present when the chat opened (or when the member last opened the album from the chip).
+    @State private var seenPhotoIDs: Set<String>?
 
     // The deployed chat rules accept 1 to 1000 characters.
     private static let maximumLength = 1_000
@@ -40,6 +74,30 @@ struct DIPActivityChatScreen: View {
         !isSending && !trimmedDraft.isEmpty && draft.count <= Self.maximumLength
     }
 
+    private var items: [DIPChatItem] { DIPChatTimeline.items(messages: messages, photos: photos) }
+
+    /// Server reactions with the member's not-yet-confirmed choices applied on top.
+    private var shownReactions: [DIPReaction] {
+        pendingReactions.reduce(reactions) { list, pending in
+            DIPReactionSummary.applying(pending.value, target: pending.key, userID: currentUserID, to: list)
+        }
+    }
+
+    /// Uploads started from this chat (or the album) that are not yet in the album: shown as own photo drafts.
+    private var drafts: [AlbumUploadQueue.Item] {
+        guard let uploads else { return [] }
+        let published = Set(photos.map(\.id))
+        return uploads.items(for: eventID).filter { item in
+            if case .done(let photoID) = item.state { return !published.contains(photoID) }
+            return true
+        }
+    }
+
+    private var newPhotoCount: Int {
+        guard let seenPhotoIDs else { return 0 }
+        return photos.filter { !seenPhotoIDs.contains($0.id) && $0.uploaderID != nil && $0.uploaderID != currentUserID }.count
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // The shared sheet header (title pill, event name under it, bell beside the round close), like every other sheet.
@@ -50,24 +108,27 @@ struct DIPActivityChatScreen: View {
                 GeometryReader { viewport in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 18) {
-                        if messages.isEmpty {
+                        if items.isEmpty && drafts.isEmpty {
                             emptyConversation
                         } else {
-                            let groups = DIPConversationGrouping.groups(messages)
+                            let groups = DIPChatTimeline.groups(items)
                             ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                                 if index == 0 || !Calendar.current.isDate(
-                                    groups[index - 1].messages[0].createdAt, inSameDayAs: group.messages[0].createdAt) {
-                                    dateSeparator(group.messages[0].createdAt)
+                                    groups[index - 1].items[0].createdAt, inSameDayAs: group.items[0].createdAt) {
+                                    dateSeparator(group.items[0].createdAt)
                                 }
                                 VStack(alignment: .leading, spacing: 6) {
-                                    ForEach(Array(group.messages.enumerated()), id: \.element.id) { index, message in
-                                        messageRow(message, first: index == 0, last: index == group.messages.count - 1)
+                                    ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
+                                        row(item, first: index == 0, last: index == group.items.count - 1)
                                     }
                                 }
                                 .accessibilityElement(children: .contain)
                                 .accessibilityIdentifier("event.chat.group.\(group.id)")
                             }
+                            ForEach(drafts) { draftRow($0) }
                         }
+                        typingRow
+                            .animation(DIPMotion.quick(reduceMotion: reduceMotion), value: typing)
                         Color.clear.frame(height: 1).id(Self.bottomAnchor)
                             .background(GeometryReader { geometry in
                                 Color.clear.preference(key: ChatBottomPosition.self,
@@ -75,6 +136,8 @@ struct DIPActivityChatScreen: View {
                             })
                     }
                     .padding(20)
+                    // A reaction arriving (or a chip appearing under a bubble) settles instead of jumping.
+                    .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.25, dampingFraction: 1), value: shownReactions)
                 }
                 .coordinateSpace(name: "chat-scroll")
                 .onPreferenceChange(ChatBottomPosition.self) { bottom in
@@ -90,17 +153,29 @@ struct DIPActivityChatScreen: View {
                 .scrollDismissesKeyboard(.interactively)
                 .accessibilityIdentifier("event.chat.messages")
                 .background(DIPTokens.Color.surfaceDefault.swiftUIColor)
-                .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    VStack(spacing: 10) {
+                        if newPhotoCount > 0, onOpenAlbum != nil { newPhotosChip.transition(.scale(scale: 0.8).combined(with: .opacity)) }
+                        composer
+                    }
+                    .animation(DIPMotion.quick(reduceMotion: reduceMotion), value: newPhotoCount > 0)
+                }
                 .task {
                     await Task.yield()
                     scroll.scrollTo(Self.bottomAnchor, anchor: .bottom)
+                    // Lazy rows (photos especially) settle their heights after the first pass (and the sheet is still sliding in): land on the latest again.
+                    try? await Task.sleep(for: .milliseconds(600))
+                    if let reviewScrollItemID { scroll.scrollTo(reviewScrollItemID, anchor: .center) }
+                    else { scroll.scrollTo(Self.bottomAnchor, anchor: .bottom) }
                 }
-                .onChange(of: messages.map(\.id)) { previous, _ in
-                    if DIPConversationScrollPolicy.shouldFollow(
-                        isNearBottom: followsLatest, previousIDs: previous,
-                        messages: messages, currentUserID: currentUserID) {
-                        scrollToBottom(scroll)
-                    }
+                .onChange(of: items.map(\.id) + drafts.map(\.id)) { previous, current in
+                    let added = Set(current).subtracting(previous)
+                    let ownAdded = items.contains { added.contains($0.id) && $0.authorID == currentUserID }
+                        || drafts.contains { added.contains($0.id) }
+                    if !added.isEmpty, followsLatest || ownAdded { scrollToBottom(scroll) }
+                }
+                .onChange(of: typingNames.isEmpty) { _, empty in
+                    if !empty, followsLatest { scrollToBottom(scroll) }
                 }
                 }
             }
@@ -109,6 +184,25 @@ struct DIPActivityChatScreen: View {
         .presentationDragIndicator(.visible)
         .tint(DIPTokens.Color.navigationBackground.swiftUIColor)
         .preferredColorScheme(.light)
+        .onAppear { if photosLoaded, seenPhotoIDs == nil { markPhotosSeen() } }
+        .onChange(of: photosLoaded) { _, loaded in if loaded, seenPhotoIDs == nil { markPhotosSeen() } }
+        .onChange(of: photos.map(\.id)) { _, ids in
+            uploads?.reconcile(eventID: eventID, publishedPhotoIDs: Set(ids))
+        }
+        .onChange(of: reactions) { _, _ in pendingReactions = [:] }
+        .onChange(of: draft) { _, text in
+            onTyping?(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .onDisappear { onTyping?(false) }
+        .onChange(of: pickerItems) { _, selection in importSelection(selection) }
+        .alert(String(localized: "chat.reaction.errorTitle", defaultValue: "Couldn’t react", comment: "Title of the alert when a chat reaction could not be saved"),
+               isPresented: Binding(get: { reactionError != nil }, set: { if !$0 { reactionError = nil } })) {
+            Button("OK") { reactionError = nil }
+        } message: { Text(reactionError ?? "") }
+    }
+
+    private func markPhotosSeen() {
+        seenPhotoIDs = reviewShowsNewPhotos ? Set(photos.filter { $0.uploaderID == currentUserID }.map(\.id)) : Set(photos.map(\.id))
     }
 
     /// Per-event notification level: the bell opens a menu of levels (checkmark on the current one).
@@ -158,27 +252,285 @@ struct DIPActivityChatScreen: View {
             .frame(maxWidth: .infinity)
     }
 
-    private func messageRow(_ message: DIPMessage, first: Bool, last: Bool) -> some View {
-        DIPConversationBubble(
-            authorName: message.authorName, text: message.text, timestamp: message.createdAt,
-            isOwn: message.authorID == currentUserID,
-            showsAuthor: first, showsTimestamp: last, showsAvatar: last,
-            avatar: { DIPMedia(message.authorAvatar).scaledToFill() }
-        )
-        .accessibilityIdentifier("event.chat.message.\(message.id)")
+    // MARK: Rows
+
+    @ViewBuilder private func row(_ item: DIPChatItem, first: Bool, last: Bool) -> some View {
+        let summary = DIPReactionSummary(target: item.reactionTarget, reactions: shownReactions, currentUserID: currentUserID)
+        // Without chips the bubble keeps no room for them underneath.
+        if onReact != nil, !summary.isEmpty {
+            bubble(item, first: first, last: last, summary: summary) { reactionChips(item, summary: summary) }
+        } else {
+            bubble(item, first: first, last: last, summary: summary) { EmptyView() }
+        }
     }
 
+    private func bubble<Chips: View>(_ item: DIPChatItem, first: Bool, last: Bool, summary: DIPReactionSummary,
+                                     @ViewBuilder chips: () -> Chips) -> some View {
+        let isOwn = item.authorID == currentUserID
+        return DIPConversationBubble(
+            authorName: item.authorName, timestamp: item.createdAt, isOwn: isOwn,
+            showsAuthor: first, showsTimestamp: last, showsAvatar: last,
+            accessibilityContent: accessibilityContent(item, summary: summary), identifier: identifier(item),
+            avatar: { DIPMedia(item.authorAvatar).scaledToFill() },
+            content: { bubbleContent(item, isOwn: isOwn) },
+            reactions: chips,
+            actions: { reactionActions(item, summary: summary) })
+    }
+
+    private func identifier(_ item: DIPChatItem) -> String {
+        switch item {
+        case .message(let message): "event.chat.message.\(message.id)"
+        case .photo(let photo, _, _): "event.chat.photo.\(photo.id)"
+        }
+    }
+
+    private func accessibilityContent(_ item: DIPChatItem, summary: DIPReactionSummary) -> String {
+        let base: String = switch item {
+        case .message(let message): message.text
+        case .photo: String(localized: "chat.photo.label", defaultValue: "Photo", comment: "VoiceOver label of a photo shown in the activity chat")
+        }
+        let counts = summary.entries.map { DIPReactionChip.accessibilityLabel(kind: $0.kind.chipKind, count: $0.count) }
+        return ([base] + counts).joined(separator: ", ")
+    }
+
+    @ViewBuilder private func bubbleContent(_ item: DIPChatItem, isOwn: Bool) -> some View {
+        Group {
+            switch item {
+            case .message(let message):
+                DIPConversationText(text: message.text, isOwn: isOwn, selectable: onReact == nil)
+            case .photo(let photo, _, _):
+                photoBubble(photo.image)
+            }
+        }
+        .overlay {
+            if poppedHeart == item.id || heldHeartItemID == item.id {
+                HeartPop(reduceMotion: reduceMotion, holds: heldHeartItemID == item.id)
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 20))
+        .onTapGesture(count: 2) { doubleTap(item) }
+        .onTapGesture { if case .photo(let photo, _, _) = item { onOpenPhoto?(photo.id) } }
+        .contextMenu { contextMenu(item) }
+    }
+
+    /// The promo's photo message: 4:3, the text bubble's 20 pt radius, no border or caption.
+    private func photoBubble(_ image: MediaReference) -> some View {
+        Color(DIPTokens.Color.surfaceMuted.swiftUIColor)
+            .frame(width: 220, height: 165)
+            .overlay { DIPMedia(image).scaledToFill() }
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func reactionChips(_ item: DIPChatItem, summary: DIPReactionSummary) -> some View {
+        HStack(spacing: 5) {
+                ForEach(summary.entries) { entry in
+                    DIPReactionChip(kind: entry.kind.chipKind, count: entry.count, isMine: entry.isMine) {
+                        react(item, kind: DIPReactionSummary.toggled(current: summary.mine, chosen: entry.kind))
+                    }
+                    .accessibilityIdentifier("\(identifier(item)).reaction.\(entry.kind.rawValue)")
+                    .transition(.scale(scale: 0.4).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.25, dampingFraction: 1), value: summary)
+    }
+
+    @ViewBuilder private func contextMenu(_ item: DIPChatItem) -> some View {
+        if onReact != nil {
+            let mine = DIPReactionSummary(target: item.reactionTarget, reactions: shownReactions, currentUserID: currentUserID).mine
+            ForEach(DIPReactionKind.allCases, id: \.self) { kind in
+                Button { react(item, kind: DIPReactionSummary.toggled(current: mine, chosen: kind)) } label: {
+                    Label(kind.actionTitle(given: mine == kind), systemImage: mine == kind ? kind.symbol : kind.outlineSymbol)
+                }
+            }
+        }
+        if case .message(let message) = item {
+            Button { UIPasteboard.general.string = message.text } label: {
+                Label(String(localized: "chat.menu.copy", defaultValue: "Copy", comment: "Chat message menu: copy the text"), systemImage: "doc.on.doc")
+            }
+        }
+    }
+
+    @ViewBuilder private func reactionActions(_ item: DIPChatItem, summary: DIPReactionSummary) -> some View {
+        if case .photo(let photo, _, _) = item, let onOpenPhoto {
+            Button(String(localized: "chat.photo.open", defaultValue: "Open photo", comment: "VoiceOver action on a photo in the activity chat: opens it in the album viewer")) { onOpenPhoto(photo.id) }
+        }
+        if onReact != nil {
+            ForEach(DIPReactionKind.allCases, id: \.self) { kind in
+                Button(kind.actionTitle(given: summary.mine == kind)) {
+                    react(item, kind: DIPReactionSummary.toggled(current: summary.mine, chosen: kind))
+                }
+            }
+        }
+    }
+
+    /// Double tap toggles the member's heart; the big heart pops only when one is given.
+    private func doubleTap(_ item: DIPChatItem) {
+        guard onReact != nil else { return }
+        let mine = DIPReactionSummary(target: item.reactionTarget, reactions: shownReactions, currentUserID: currentUserID).mine
+        let next = DIPReactionSummary.toggled(current: mine == .heart ? .heart : nil, chosen: .heart)
+        if next == .heart {
+            poppedHeart = item.id
+            Task { try? await Task.sleep(for: .milliseconds(700)); if poppedHeart == item.id { poppedHeart = nil } }
+        }
+        react(item, kind: next)
+    }
+
+    private func react(_ item: DIPChatItem, kind: DIPReactionKind?) {
+        guard let onReact else { return }
+        DIPHaptics.commit()
+        let target = item.reactionTarget
+        pendingReactions[target] = .some(kind)
+        Task { @MainActor in
+            do { try await onReact(target, kind) }
+            catch {
+                pendingReactions[target] = nil
+                DIPHaptics.failure()
+                reactionError = (error as? DIPRepositoryError)?.memberMessage
+                    ?? String(localized: "chat.error.reactionFailed", defaultValue: "Your reaction couldn’t be saved. Try again.", comment: "Error shown when a chat reaction could not be saved")
+            }
+        }
+    }
+
+    /// The member's own photo while it uploads (progress over the preview) or after it failed (retry / remove).
+    private func draftRow(_ item: AlbumUploadQueue.Item) -> some View {
+        DIPConversationBubble(
+            authorName: "", timestamp: Date(), isOwn: true, showsAuthor: false, showsTimestamp: false, showsAvatar: false,
+            accessibilityContent: draftLabel(item), identifier: "event.chat.upload.\(item.id)", avatar: { EmptyView() },
+            content: {
+                photoBubble(item.thumbnail.map(MediaReference.data) ?? .data(Data()))
+                    .overlay {
+                        switch item.state {
+                        case .failed:
+                            ZStack {
+                                Color.black.opacity(0.45)
+                                HStack(spacing: 12) {
+                                    Button { uploads?.retry(item.id) } label: { draftCircle("arrow.clockwise") }
+                                        .accessibilityLabel(String(localized: "chat.photo.retry", defaultValue: "Try again", comment: "Retry a failed chat photo upload"))
+                                    Button { uploads?.remove(item.id) } label: { draftCircle("xmark") }
+                                        .accessibilityLabel(String(localized: "chat.photo.remove", defaultValue: "Remove photo", comment: "Remove a failed chat photo upload"))
+                                }
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                        case .uploading(let value):
+                            ProgressView(value: value).progressViewStyle(.circular).tint(.white)
+                                .padding(10).background(.black.opacity(0.35), in: Circle())
+                        case .preparing, .waiting:
+                            ProgressView().tint(.white).padding(10).background(.black.opacity(0.35), in: Circle())
+                        case .done:
+                            EmptyView()
+                        }
+                    }
+            },
+            reactions: { EmptyView() },
+            actions: {
+                if case .failed = item.state {
+                    Button(String(localized: "chat.photo.retry", defaultValue: "Try again", comment: "Retry a failed chat photo upload")) { uploads?.retry(item.id) }
+                    Button(String(localized: "chat.photo.remove", defaultValue: "Remove photo", comment: "Remove a failed chat photo upload")) { uploads?.remove(item.id) }
+                }
+            })
+    }
+
+    private func draftCircle(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
+            .frame(width: 44, height: 44).background(.white, in: Circle())
+    }
+
+    private func draftLabel(_ item: AlbumUploadQueue.Item) -> String {
+        switch item.state {
+        case .failed(let message): String(localized: "chat.photo.failed", defaultValue: "Photo not sent. \(message)", comment: "VoiceOver label of a chat photo that failed to upload; %@ = the reason")
+        case .uploading(let value): String(localized: "chat.photo.uploading", defaultValue: "Sending photo, \(Int(value * 100)) percent", comment: "VoiceOver label of a chat photo uploading; %lld = percent done")
+        default: String(localized: "chat.photo.sending", defaultValue: "Sending photo", comment: "VoiceOver label of a chat photo being prepared")
+        }
+    }
+
+    // MARK: Typing and new photos
+
+    private var typingNames: [String] {
+        DIPTypingText.active(typing, currentUserID: currentUserID, now: Date()).map(\.name)
+    }
+
+    @ViewBuilder private var typingRow: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let names = DIPTypingText.active(typing, currentUserID: currentUserID, now: context.date).map(\.name)
+            if !names.isEmpty {
+                DIPTypingBubble(caption: Self.typingCaption(names))
+                    .padding(.leading, 40)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("event.chat.typing")
+            }
+        }
+    }
+
+    static func typingCaption(_ names: [String]) -> String {
+        let first = names.first.map { $0.split(separator: " ").first.map(String.init) ?? $0 } ?? ""
+        switch names.count {
+        case 1: return String(localized: "chat.typing.one", defaultValue: "\(first) is typing…", comment: "Typing indicator in the activity chat; %@ = first name")
+        case 2:
+            let second = names[1].split(separator: " ").first.map(String.init) ?? names[1]
+            return String(localized: "chat.typing.two", defaultValue: "\(first) and \(second) are typing…", comment: "Typing indicator when two people type; %1$@ and %2$@ = first names")
+        default: return String(localized: "chat.typing.many", defaultValue: "Several people are typing…", comment: "Typing indicator when three or more people type")
+        }
+    }
+
+    /// Promo: a dark ink pill with a green check, floating over the bottom of the thread; opens the album.
+    private var newPhotosChip: some View {
+        Button {
+            seenPhotoIDs = Set(photos.map(\.id))
+            onOpenAlbum?()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 20, height: 20).background(Color(red: 0.2, green: 0.72, blue: 0.42), in: Circle())
+                Text(String(localized: "chat.newPhotos", defaultValue: "\(newPhotoCount) new photos", comment: "Chip in the activity chat that opens the album; %lld = number of photos added by others since the chat opened"))
+                    .font(DIPReferenceAssets.font("Inter-Medium", size: 14)).foregroundStyle(.white)
+            }
+            .padding(.leading, 8).padding(.trailing, 14).frame(minHeight: 36)
+            .background(DIPTokens.Color.textPrimary.swiftUIColor, in: Capsule())
+            .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
+        }
+        .buttonStyle(DIPPressFeedbackStyle())
+        .accessibilityHint(String(localized: "chat.newPhotos.hint", defaultValue: "Opens the album", comment: "VoiceOver hint of the new photos chip in the chat"))
+        .accessibilityIdentifier("event.chat.newPhotos")
+    }
+
+    // MARK: Composer
+
     private var composer: some View {
-        DIPMessageComposer(
-            text: $draft, placeholder: String(localized: "chat.composer.placeholder", defaultValue: "Message", comment: "Placeholder of the activity chat message field"), isSending: isSending,
-            errorMessage: sendError, identifierPrefix: "event.chat", maximumLength: Self.maximumLength, onSend: send,
-            onFocusChange: { composerFocused = $0 }
-        )
+        HStack(alignment: .bottom, spacing: 10) {
+            if uploads != nil, photoSelectionLimit > 0 {
+                PhotosPicker(selection: $pickerItems, maxSelectionCount: min(photoSelectionLimit, 10), matching: .images) {
+                    Image(systemName: "photo.on.rectangle.angled").font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 50, height: 50)
+                        .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Circle())
+                }
+                .buttonStyle(DIPPressFeedbackStyle())
+                .accessibilityLabel(String(localized: "chat.photo.add", defaultValue: "Add photos", comment: "Chat composer button: share photos from the library (they also go to the album)"))
+                .accessibilityIdentifier("event.chat.addPhoto")
+            }
+            DIPMessageComposer(
+                text: $draft, placeholder: String(localized: "chat.composer.placeholder", defaultValue: "Message", comment: "Placeholder of the activity chat message field"), isSending: isSending,
+                errorMessage: sendError, identifierPrefix: "event.chat", maximumLength: Self.maximumLength, onSend: send,
+                onFocusChange: { composerFocused = $0 }
+            )
+        }
         .onChange(of: draft) { _, _ in sendError = nil }
         .padding(.horizontal, 20).padding(.vertical, 12)
         .background(.bar)
         .background(GeometryReader { geometry in
             Color.clear.preference(key: ChatComposerHeight.self, value: geometry.size.height)
+        })
+    }
+
+    private func importSelection(_ selection: [PhotosPickerItem]) {
+        guard !selection.isEmpty, let uploads else { return }
+        pickerItems = []
+        DIPHaptics.commit()
+        uploads.enqueue(eventID: eventID, loaders: selection.prefix(max(1, photoSelectionLimit)).map { item in
+            { @Sendable in
+                guard let data = try await item.loadTransferable(type: Data.self) else { throw AlbumImageProcessing.Failure.unreadable }
+                return data
+            }
         })
     }
 
@@ -209,6 +561,41 @@ struct DIPActivityChatScreen: View {
                 if let message = (error as? DIPRepositoryError)?.memberMessage { sendError = message }
                 else { sendError = String(localized: "chat.error.sendFailed", defaultValue: "Your message couldn’t be sent. Try again.", comment: "Error under the chat message field when sending failed") }
             }
+        }
+    }
+}
+
+/// The double-tap heart: grows in, holds, fades (opacity only with Reduce Motion).
+private struct HeartPop: View {
+    let reduceMotion: Bool
+    var holds = false
+    @State private var shown = false
+    var body: some View {
+        Image(systemName: "heart.fill")
+            .font(.system(size: 54, weight: .bold))
+            .foregroundStyle(DIPReactionChip.color(.heart))
+            .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
+            .scaleEffect(reduceMotion ? 1 : (shown ? 1 : 0.4))
+            .opacity(shown ? 1 : 0)
+            .onAppear {
+                withAnimation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.28, dampingFraction: 0.6)) { shown = true }
+                if !holds { withAnimation(.easeIn(duration: 0.2).delay(0.45)) { shown = false } }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+extension DIPReactionKind {
+    var chipKind: DIPReactionChip.Kind { self == .heart ? .heart : .thumbsUp }
+    var symbol: String { self == .heart ? "heart.fill" : "hand.thumbsup.fill" }
+    var outlineSymbol: String { self == .heart ? "heart" : "hand.thumbsup" }
+    func actionTitle(given: Bool) -> String {
+        switch (self, given) {
+        case (.heart, false): String(localized: "chat.react.heart", defaultValue: "Heart", comment: "Chat menu and VoiceOver action: put a heart on a message or photo")
+        case (.heart, true): String(localized: "chat.react.removeHeart", defaultValue: "Remove heart", comment: "Chat menu and VoiceOver action: take back the member's heart")
+        case (.thumbsUp, false): String(localized: "chat.react.thumbsUp", defaultValue: "Thumbs up", comment: "Chat menu and VoiceOver action: put a thumbs up on a message or photo")
+        case (.thumbsUp, true): String(localized: "chat.react.removeThumbsUp", defaultValue: "Remove thumbs up", comment: "Chat menu and VoiceOver action: take back the member's thumbs up")
         }
     }
 }

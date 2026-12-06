@@ -20,6 +20,10 @@ public protocol DIPRepository: Sendable {
     /// The stored photo bytes at original resolution (at most 2048 px JPEG, location removed), read through the signed-in
     /// Storage session. Used only to save a photo to the member's library; adapters without a store refuse.
     func originalPhotoData(eventID: String, photoID: String) async throws -> Data
+    /// Puts the member's reaction on a chat item, replacing their previous one; nil removes it.
+    func setReaction(eventID: String, target: DIPReactionTarget, kind: DIPReactionKind?) async throws
+    /// Tells the other members of the chat that this member is (or stopped) typing. Best effort: never throws.
+    func setTyping(eventID: String, isTyping: Bool) async
 }
 
 /// Text shown to the member when a command is refused. Build it only from a localized catalog lookup
@@ -53,6 +57,12 @@ public extension DIPRepository {
     func originalPhotoData(eventID: String, photoID: String) async throws -> Data {
         throw DIPRepositoryError.notFound(String(localized: "repository.error.photoUnavailable", defaultValue: "This photo can’t be saved right now", bundle: .module, comment: "Error when the original photo cannot be fetched for saving"))
     }
+
+    func setReaction(eventID: String, target: DIPReactionTarget, kind: DIPReactionKind?) async throws {
+        throw DIPRepositoryError.rejected(DIPMemberMessage(localized: String(localized: "repository.error.reactionsUnavailable", defaultValue: "Reactions aren’t available yet", bundle: .module, comment: "Error when the data source has no chat reaction support")))
+    }
+
+    func setTyping(eventID: String, isTyping: Bool) async {}
 
     /// The member removed a failed upload draft: adapters that reserve a slot per upload release it.
     func discardUpload(uploadID: String) async {}
