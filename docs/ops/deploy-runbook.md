@@ -9,7 +9,7 @@ Related: [launch switches](launch-switches.md) (noindex, App Store ID), [TestFli
 | Tool | Version | Why |
 | --- | --- | --- |
 | Firebase CLI | **14.x** (`npm i -g firebase-tools@14`) | CLI 13 cannot deploy the `nodejs22` runtime that `firebase.json` declares for Functions. |
-| Node for the deploy shell | **20** (use `nvm use 20` while running `firebase deploy --only functions`) | The Functions predeploy runs `npm --prefix gcp/functions run build`; Node 20 is what the CLI 14 Functions packaging was verified with. The repository checks run on Node 24.12+ (`npm ci`, `npm run check`); switch back for those. |
+| Node for the deploy shell | **22** (use `nvm use 22` while running `firebase deploy --only functions`) | The Functions predeploy runs `npm --prefix gcp/functions run build`. Under Node 20, `npm ci` skips `@google-cloud/firestore` 9.4 (it needs Node 22+), so the build fails. The repository checks run on Node 24.12+ (`npm ci`, `npm run check`); switch back for those. |
 | gcloud | current | Only for the one-time IAM, DNS and TTL steps below. |
 | Login | `firebase login` as a person with Owner or Editor on `team05-dip` | Never use or commit a key file. Credentials stay on the operator's machine. |
 

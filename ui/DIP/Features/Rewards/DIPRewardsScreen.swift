@@ -325,45 +325,6 @@ struct DIPRewardsScreen: View {
     }
 }
 
-/// The points balance as an outlined (informational, not pressable) pill, shared by the Rewards page and the weekly
-/// rewards preview. While loading it is a skeleton of the same size; unavailable shows a dash; a cached value offline
-/// carries a wifi.slash.
-struct DIPRewardsPointsPill: View {
-    let pointsDisplay: DIPPointsDisplay
-
-    var body: some View {
-        switch pointsDisplay {
-        case .loading:
-            DIPSkeleton(cornerRadius: -1).frame(width: 92, height: 36)
-        case .unavailable:
-            pill { Text("—").font(DIPReferenceAssets.font("Figtree-Regular", size: 16)) }
-        case .balance(let balance):
-            pill { balanceLabel(balance) }
-        case .stale(let balance):
-            pill {
-                Image(systemName: "wifi.slash").font(.system(size: 12)).accessibilityHidden(true)
-                balanceLabel(balance)
-            }
-        }
-    }
-
-    private func balanceLabel(_ balance: Int) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "star.fill").font(.system(size: 13)).accessibilityHidden(true)
-            Text(DIPPointsFormat.balance(balance))
-                .font(DIPReferenceAssets.font("Figtree-Regular", size: 16))
-                .contentTransition(.numericText(value: Double(balance)))
-        }
-    }
-
-    private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: 6) { content() }
-            .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
-            .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 36)
-            .overlay(Capsule().strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, lineWidth: 2))
-    }
-}
-
 /// The member's code for the reward, large and copyable. It shows the code computed on the device at once and then the
 /// server's (getRewardCodesV1), which is the same value; a failed call keeps the local one.
 private struct DIPRewardCodeSheet: View {
@@ -427,7 +388,7 @@ private struct DIPRewardCodeSheet: View {
             }
             .buttonStyle(DIPPressFeedbackStyle())
             .accessibilityIdentifier("rewards.code.copy")
-            Text(String(localized: "rewards.code.preview", defaultValue: "Preview: reward codes aren’t connected yet.", comment: "Rewards code sheet: footnote saying the code is a mock"))
+            Text(String(localized: "rewards.code.preview", defaultValue: "Placeholder code for this preview.", comment: "Rewards code sheet: footnote saying the code is a mock"))
                 .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)

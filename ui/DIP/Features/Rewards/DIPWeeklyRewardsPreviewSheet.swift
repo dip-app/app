@@ -2,9 +2,9 @@ import DIPCore
 import DIPDesignSystem
 import SwiftUI
 
-/// "Preview weekly rewards", opened from Home's challenge section: what a member can earn this week, at a glance,
+/// "Preview weekly rewards", opened from the weekly challenge page: what a member can earn this week, at a glance,
 /// with the member's points. Reads the same mock entries as the Rewards tab (`DIPRewardsMock`) and the same points
-/// pill; nothing here is redeemable. "See all rewards" is the way to the full Rewards tab.
+/// pill; nothing here is redeemable. "See all rewards", pinned to the bottom, is the way to the full Rewards tab.
 struct DIPWeeklyRewardsPreviewSheet: View {
     let pointsDisplay: DIPPointsDisplay
     /// Same rule as the Rewards tab: the unlocked challenge reward is mock content, shown to fixture members only.
@@ -42,22 +42,26 @@ struct DIPWeeklyRewardsPreviewSheet: View {
                     }
                     .padding(.top, 34)
                 }
-                DIPButton(
-                    String(localized: "rewards.preview.seeAll", defaultValue: "See all rewards", comment: "Weekly rewards preview sheet: button that opens the Rewards tab"),
-                    emphasis: .secondary, action: onSeeAll)
-                    .accessibilityIdentifier("rewards.preview.seeAll")
-                    .padding(.top, 28)
                 Text(String(localized: "rewards.preview.footnote", defaultValue: "Preview: rewards aren’t redeemable yet.", comment: "Weekly rewards preview sheet: footnote saying the rewards are mock content"))
                     .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 12)
+                    .padding(.top, 20)
             }
             .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        // Pinned under the cards so the way to the full Rewards tab is visible at the medium detent too.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            DIPButton(
+                String(localized: "rewards.preview.seeAll", defaultValue: "See all rewards", comment: "Weekly rewards preview sheet: button pinned to the bottom that opens the Rewards tab"),
+                action: onSeeAll)
+                .accessibilityIdentifier("rewards.preview.seeAll")
+                .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
+                .background(Rectangle().fill(Color.white.shadow(.drop(color: .black.opacity(0.06), radius: 8, y: -4))).ignoresSafeArea(edges: .bottom))
+        }
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary).frame(width: 44, height: 44)

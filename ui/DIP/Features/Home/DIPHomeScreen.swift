@@ -46,8 +46,6 @@ struct DIPHomeScreen: View {
     let onRetryEvents: (() -> Void)?
     /// Upcoming events that overlap another joined DIP event (amber) or only the member's own calendar (grey); computed after first paint. Empty changes nothing.
     let calendarOverlaps: DIPCalendarOverlaps
-    /// Opens the weekly rewards preview from the solid button under the challenge card. nil hides the button.
-    let onPreviewRewards: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Open iPhone Duo only: Home is the list pane, events are a two-column grid and the open one is outlined.
     @Environment(\.dipDuoOpen) private var duoOpen
@@ -63,9 +61,8 @@ struct DIPHomeScreen: View {
         eventFilter: DIPHomeEventFilter? = nil, onFilterScope: @escaping (DIPHomeEventScope) -> Void = { _ in },
         onToggleInterest: @escaping (String) -> Void = { _ in }, onClearInterestFilters: @escaping () -> Void = {},
         eventsPhase: DIPHomeEventsPhase = .ready, onRetryEvents: (() -> Void)? = nil,
-        calendarOverlaps: DIPCalendarOverlaps = .none, onPreviewRewards: (() -> Void)? = nil
+        calendarOverlaps: DIPCalendarOverlaps = .none
     ) {
-        self.onPreviewRewards = onPreviewRewards
         self.calendarOverlaps = calendarOverlaps
         self.eventsPhase = eventsPhase
         self.onRetryEvents = onRetryEvents
@@ -95,15 +92,10 @@ struct DIPHomeScreen: View {
                     )
                     ScrollView(.vertical) {
                         VStack(alignment: .leading, spacing: 22) {
-                            if challengeState != nil || onPreviewRewards != nil {
-                                VStack(alignment: .leading, spacing: 14) {
-                                    if let challengeState {
-                                        DIPHomeChallengeSection(state: challengeState, onOpen: onChallenge, onRetry: onRetryChallenge)
-                                            .animation(.easeInOut(duration: DIPMotion.reducedMotionDuration), value: challengeState)
-                                    }
-                                    if let onPreviewRewards { previewRewardsButton(onPreviewRewards) }
-                                }
-                                .padding(.top, 15)
+                            if let challengeState {
+                                DIPHomeChallengeSection(state: challengeState, onOpen: onChallenge, onRetry: onRetryChallenge)
+                                    .padding(.top, 15)
+                                    .animation(.easeInOut(duration: DIPMotion.reducedMotionDuration), value: challengeState)
                             }
                             eventsSection(width: geometry.size.width - 40)
                             recentAttendees
@@ -124,15 +116,6 @@ struct DIPHomeScreen: View {
         }
         .ignoresSafeArea()
         .preferredColorScheme(.light)
-    }
-
-    /// A real action, so the design system's solid primary button (not an outlined, informational pill).
-    private func previewRewardsButton(_ action: @escaping () -> Void) -> some View {
-        DIPButton(
-            String(localized: "home.previewRewards", defaultValue: "Preview weekly rewards", comment: "Home: solid button under This Week’s Challenge that opens a preview of this week’s rewards"),
-            action: action)
-            .accessibilityHint(String(localized: "home.previewRewards.hint", defaultValue: "Shows what you can earn this week", comment: "Home: VoiceOver hint for the Preview weekly rewards button"))
-            .accessibilityIdentifier("home.previewRewards")
     }
 
     // MARK: Events section

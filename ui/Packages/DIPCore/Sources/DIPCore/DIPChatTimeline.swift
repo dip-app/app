@@ -78,10 +78,12 @@ public enum DIPChatTimeline {
         return groups.map(DIPChatGroup.init)
     }
 
-    /// Photos added by other members after `since` (the "N new photos" chip); nil `since` counts none.
-    public static func newPhotoCount(_ photos: [DIPPhoto], since: Date?, currentUserID: String) -> Int {
-        guard let since else { return 0 }
-        return photos.filter { ($0.createdAt ?? .distantPast) > since && $0.uploaderID != currentUserID && $0.uploaderID != nil }.count
+    /// Photos other members added that are not in `seen` (the "N new photos" chip). `seen` is what the album held when
+    /// the chat opened, plus what the member has since acknowledged; nil (album not read yet) counts none. The member's
+    /// own photos never count.
+    public static func newPhotoCount(_ photos: [DIPPhoto], seen: Set<String>?, currentUserID: String) -> Int {
+        guard let seen else { return 0 }
+        return photos.filter { !seen.contains($0.id) && $0.uploaderID != nil && $0.uploaderID != currentUserID }.count
     }
 }
 

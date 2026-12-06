@@ -38,7 +38,7 @@ struct DIPPrototypeApp: View {
     /// Profile > Notifications: nil unless the push client is enabled and there is a preferences adapter (the row is then hidden).
     @State private var notificationSettings: DIPNotificationSettingsModel?
     @State private var showNotificationSettings = false
-    /// Home's "Preview weekly rewards" sheet.
+    /// The weekly challenge page's "Preview weekly rewards" sheet.
     @State private var showRewardsPreview = false
     /// Profile > Admin portal (admins and organizers): nil hides the row.
     private let adminPortal: AdminPortalLauncher?
@@ -615,8 +615,7 @@ struct DIPPrototypeApp: View {
                     },
                     eventsPhase: eventsPhase(hasEvents: !lists.discovery.isEmpty),
                     onRetryEvents: { observationID = UUID() },
-                    calendarOverlaps: calendarOverlaps,
-                    onPreviewRewards: { showRewardsPreview = true }))
+                    calendarOverlaps: calendarOverlaps))
             case .events:
                 if participationUnavailable {
                     AnyView(DIPEmptyState(
@@ -695,11 +694,12 @@ struct DIPPrototypeApp: View {
         return model.isLoading && !hasEvents ? .loading : .ready
     }
 
-    /// The points pill. A fixture profile (no account) shows the design's mock. Points ride on the profile, which has no
+    /// The points pill. A fixture profile (no account) or a non-live shell, which also shows the mock unlocked
+    /// challenge reward, shows the design's mock balance so the page never reads "0 points" next to "Unlocked". Points ride on the profile, which has no
     /// freshness signal of its own, so a data load error (the events feed is offline) flags the value as possibly out of date.
     private func pointsDisplay(_ real: Int?) -> DIPPointsDisplay {
         if let forced = Self.previewPointsDisplay { return forced }
-        guard let real else { return .balance(520) }
+        guard let real, eventReadsOnly else { return .balance(520) }
         return model.loadError == nil ? .balance(real) : .stale(real)
     }
 
@@ -1188,7 +1188,7 @@ struct DIPPrototypeApp: View {
                 } else { missingResource }
             case .challenge(let id):
                 if let challenge = challengeFeed?.detail(id) ?? snapshot.challengeDetails[id] {
-                    DIPChallengeDetailsScreen(challenge: challenge, onBack: pop)
+                    DIPChallengeDetailsScreen(challenge: challenge, onBack: pop, onPreviewRewards: { showRewardsPreview = true })
                 } else { missingResource }
             case .participants(let id):
                 if let people = snapshot.participants[id] {

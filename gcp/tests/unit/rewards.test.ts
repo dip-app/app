@@ -5,7 +5,7 @@ import { KNOWN_REWARD_IDS, REWARD_CODE_PATTERN, rewardCode } from "../../functio
 import { handleGetRewardCodes } from "../../functions/src/modules/rewards/transport/rewardCallables";
 
 // getRewardCodesV1: deterministic placeholder reward codes. The iOS app computes the same value
-// (ui/DIPTests/Rewards/DIPRewardCodeTests.swift holds the same test vector).
+// (ui/Packages/DIPCore/Tests/DIPCoreTests/RewardCodeTests.swift holds the same test vector).
 
 /** HttpsError comes from the functions workspace; match it structurally. */
 function isHttpsError(error: unknown): error is { code: string; message: string; details: Record<string, unknown> } {

@@ -33,8 +33,8 @@ enum DIPRewardsMock {
     /// its code is the member's placeholder from `DIPRewardCode` (getRewardCodesV1, or computed on the device).
     static let challengeReward = DIPRewardEntry(
         id: "challenge-strava", title: String(localized: "rewards.challenge.title", defaultValue: "Strava Premium", comment: "Rewards: unlocked challenge reward brand name (mock content)"),
-        subtitle: String(localized: "rewards.challenge.subtitle", defaultValue: "3 months free", comment: "Rewards: unlocked challenge reward headline (mock content)"),
-        body: String(localized: "rewards.challenge.body", defaultValue: "Strava Premium, 3 months free for finishing the challenge", comment: "Rewards: unlocked challenge reward description (mock content)"),
+        subtitle: String(localized: "rewards.challenge.subtitle", defaultValue: "Challenge reward", comment: "Rewards: unlocked challenge reward headline (mock content)"),
+        body: String(localized: "rewards.challenge.body", defaultValue: "Unlocked for finishing this week’s challenge", comment: "Rewards: unlocked challenge reward description (mock content)"),
         badge: nil, style: .challengeReward,
         trademark: String(localized: "rewards.challenge.trademark", defaultValue: "Strava is a registered trademark of Strava, Inc.", comment: "Rewards code sheet: small brand disclaimer under the reward name (Strava is a brand name; keep it)"))
 

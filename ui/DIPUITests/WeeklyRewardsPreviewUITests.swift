@@ -1,6 +1,6 @@
 import XCTest
 
-/// Home's "Preview weekly rewards" button in Debug mock-member mode: it opens the weekly rewards sheet, and
+/// The weekly challenge page's "Preview weekly rewards" button in Debug mock-member mode: it opens the weekly rewards sheet, and
 /// "See all rewards" goes on to the Rewards tab.
 final class WeeklyRewardsPreviewUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
@@ -11,8 +11,14 @@ final class WeeklyRewardsPreviewUITests: XCTestCase {
         app.launch()
         app.skipOnboardingTourIfShown()
 
-        let button = app.buttons["home.previewRewards"]
-        XCTAssertTrue(button.waitForExistence(timeout: 20), "Home shows the Preview weekly rewards button")
+        XCTAssertFalse(app.buttons["challenge.previewRewards"].exists, "Home itself has no rewards preview button")
+        let card = app.descendants(matching: .any)["home.challenge"]
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "Home shows this week's challenge")
+        card.tap()
+
+        let button = app.buttons["challenge.previewRewards"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "the challenge page shows the Preview weekly rewards button")
+        if !button.isHittable { app.swipeUp() }
         button.tap()
 
         let sheet = app.descendants(matching: .any)["rewards.preview.sheet"]

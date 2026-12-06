@@ -21,15 +21,21 @@ public enum DIPChallengeFixtures {
     }
 
     /// Reference Home card: the Figma frame's faces and "+ 128 others participating".
-    public static var referenceSummary: DIPChallengeSummary {
-        var summary = DIPChallengeProjection.summary(fitness())
+    public static var referenceSummary: DIPChallengeSummary { referenceSummary(relativeTo: nil) }
+
+    /// The reference card with its week centred on `now` (nil keeps the fixed Nov 9 to 15 week the unit tests use).
+    public static func referenceSummary(relativeTo now: Date?) -> DIPChallengeSummary {
+        var summary = DIPChallengeProjection.summary(fitness(relativeTo: now))
         summary.id = referenceID
         summary.avatars = ["CoworkerProfilePicture", "AvatarRed", "AvatarTeal"].map(MediaReference.asset)
         return summary
     }
 
-    public static var referenceDetail: DIPChallengeDetail {
-        var detail = DIPChallengeProjection.detail(fitness(), locale: .current)
+    public static var referenceDetail: DIPChallengeDetail { referenceDetail(relativeTo: nil) }
+
+    /// The reference detail with its week centred on `now` (nil keeps the fixed week).
+    public static func referenceDetail(relativeTo now: Date?) -> DIPChallengeDetail {
+        var detail = DIPChallengeProjection.detail(fitness(relativeTo: now), locale: .current)
         detail.id = referenceID
         return detail
     }
