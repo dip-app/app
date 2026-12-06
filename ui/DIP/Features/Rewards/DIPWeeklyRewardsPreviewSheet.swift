@@ -53,15 +53,7 @@ struct DIPWeeklyRewardsPreviewSheet: View {
             .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        // Pinned under the cards so the way to the full Rewards tab is visible at the medium detent too.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            DIPButton(
-                String(localized: "rewards.preview.seeAll", defaultValue: "See all rewards", comment: "Weekly rewards preview sheet: button pinned to the bottom that opens the Rewards tab"),
-                action: onSeeAll)
-                .accessibilityIdentifier("rewards.preview.seeAll")
-                .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
-                .background(Rectangle().fill(Color.white.shadow(.drop(color: .black.opacity(0.06), radius: 8, y: -4))).ignoresSafeArea(edges: .bottom))
-        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary).frame(width: 44, height: 44)
@@ -77,6 +69,20 @@ struct DIPWeeklyRewardsPreviewSheet: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(.white)
         .preferredColorScheme(.light)
+    }
+
+    /// The sheet's one action is the shared bottom-bar pill (same component and size as "Add your entry" and the
+    /// tab bar), pinned so the way to the full Rewards tab is visible at the medium detent too.
+    private var bottomBar: some View {
+        DIPFloatingNavigation(
+            selected: .rewards,
+            action: DIPBottomBarAction(
+                title: String(localized: "rewards.preview.seeAll", defaultValue: "See all rewards", comment: "Weekly rewards preview sheet: button pinned to the bottom that opens the Rewards tab"),
+                style: .accent, identifier: "rewards.preview.seeAll", kind: .navigate),
+            showsTabs: false, onSelect: { _ in }, onAction: onSeeAll)
+            .padding(.horizontal, DIPFloatingNavigation.horizontalInset)
+            .padding(.top, 10).padding(.bottom, 10)
+            .background(DIPTokens.Color.surfaceDefault.swiftUIColor)
     }
 
     private var header: some View {
