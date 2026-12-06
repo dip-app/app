@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: admin-interaction-1
-Agent: Claude (Opus), with Sonnet capture and Opus review subagents
 Status: completed
 
 ## Summary
@@ -33,12 +32,12 @@ rule. Also a mock-only `?latency=<ms>` parameter used for all timing measurement
 - `npx tsc --noEmit`, `npx eslint src`, `npm run check:admin-i18n`: clean.
 - `next build` static export in mock mode; Playwright (system Chrome) captures of computed states, frame sequences
   for dialog, toast, drawer, reduced motion, pending states in en and es. Before/after numbers in the area doc.
-- Design review: one fresh Opus reviewer round, PASS (no P1); the P2 contrast issue it found on the focusable
+- Design review: one fresh reviewer round, PASS (no P1); the P2 contrast issue it found on the focusable
   unavailable Cancel (about 2.3:1 from an older opacity rule) was fixed to 4.6:1.
 
 ## Decisions
 
-- Plan critiqued by an independent Opus subagent before building; adopted: no press scale inside tables or on small
+- Plan critiqued by an independent reviewer before building; adopted: no press scale inside tables or on small
   buttons, CSS `@starting-style` dialog enter with a timed exit only on Cancel/Escape, no route fade, palette deferred.
 - Exits are 140 ms (quicker than enters on purpose); reviewer noted it is under the 150 ms floor and accepted.
 - Reduced motion uses 1 ms durations rather than none so end events still fire; code waits with `motionMs()`.

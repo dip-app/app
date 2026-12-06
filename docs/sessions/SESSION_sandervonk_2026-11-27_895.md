@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-27
 Workstream: ios-organizer-signin
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -24,7 +23,7 @@ Organizers could not sign in to the iOS app. The app accepted only `member` and 
 - `node --import tsx --test` on gcp/tests/unit participation, photos, notifications, accounts-set-locale, accounts-roster-claim and the invite/submission unit files: 160 tests, 0 failures.
 - `tsc --noEmit` in gcp/functions: OK.
 - `swift test --package-path ui/Packages/DIPAccounts`: 34 tests passed.
-- `xcodebuild test` scheme DIP, `-only-testing:DIPTests/ProfileDataTests` on the Claude-DIP simulator under `/tmp/dip-sim-lock`: 7 tests passed (app build included).
+- `xcodebuild test` scheme DIP, `-only-testing:DIPTests/ProfileDataTests` on the Sim-DIP simulator under `/tmp/dip-sim-lock`: 7 tests passed (app build included).
 - `xcodebuild build` ComponentPreview scheme Preview (generic iOS Simulator): succeeded.
 - `npm run check:ios-i18n`: OK. DerivedData and SwiftPM scratch output deleted; lock released.
 

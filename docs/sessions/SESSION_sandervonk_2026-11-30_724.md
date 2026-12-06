@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: testflight-0-1-10
-Agent: Claude
 Status: completed
 
 ## Summary
 
-Bump the iOS marketing version to 0.1.10 for TestFlight, carrying the Full label contrast fix and specific load-failure copy from #383, and commit the shared polish quality bar so agent worktrees can read it.
+Bump the iOS marketing version to 0.1.10 for TestFlight, carrying the Full label contrast fix and specific load-failure copy from #383, and commit the shared polish quality bar so session worktrees can read it.
 
 ## Changes
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: V2 stream A event and theme pages
-Agent: Claude Code
 Status: active
 
 ## Summary

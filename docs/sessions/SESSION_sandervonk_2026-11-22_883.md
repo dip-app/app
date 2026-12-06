@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-22
 Workstream: email-e2e
-Agent: Claude Code (Opus 5.5), email end-to-end verification area owner
 Status: completed
 
 ## Summary

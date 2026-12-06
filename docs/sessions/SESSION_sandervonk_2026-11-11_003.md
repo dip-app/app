@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Event action row
-Agent: Claude Code
 Status: active
 
 ## Summary

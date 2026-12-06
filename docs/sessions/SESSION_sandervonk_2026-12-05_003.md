@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-05
 Workstream: ios
-Agent: Claude
 Status: completed
 
 ## Summary

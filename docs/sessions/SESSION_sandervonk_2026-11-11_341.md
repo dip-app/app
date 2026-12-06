@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: share-page-redesign
-Agent: Claude
 Status: complete
 
 ## Summary

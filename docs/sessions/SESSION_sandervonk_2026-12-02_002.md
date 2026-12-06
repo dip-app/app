@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-02
 Workstream: demo data: owner Active Events
-Agent: claude
 Status: completed
 
 ## Summary
@@ -39,4 +38,4 @@ Events joined (America/New_York):
 
 ## Handoff
 
-- Manifest for undo: `seed-manifests/seed-demo-company-join-owner-20261202.json` in the agent worktree (not committed). Undo without it: leave each event in the app, or rebuild a manifest listing `companies/pNVpp3OusRvgfUV8hv5R/events/<eventId>/rsvps/<ownerUid>` for the six event ids above.
+- Manifest for undo: `seed-manifests/seed-demo-company-join-owner-20261202.json` in the session worktree (not committed). Undo without it: leave each event in the app, or rebuild a manifest listing `companies/pNVpp3OusRvgfUV8hv5R/events/<eventId>/rsvps/<ownerUid>` for the six event ids above.

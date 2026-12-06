@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-push
-Agent: Claude (Opus lead, Sonnet subagents)
 Status: completed
 
 ## Summary
@@ -20,7 +19,7 @@ Stretch S4 (#204) wrap-up: wires the email channel (EML-8, from the email workst
 ## Validation
 
 - `tsc --noEmit`; unit notification, email, invites, challenge-submissions, admin-events 348/348 (includes `notificationEmailPayloads.test.ts`, payloads checked against the real template validator).
-- Emulator (subagent, temporary ports): `notifications-triggers.test.ts` 7/7; build output loads (`require` of `lib/index.js`).
+- Emulator (temporary ports): `notifications-triggers.test.ts` 7/7; build output loads (`require` of `lib/index.js`).
 
 ## Decisions
 

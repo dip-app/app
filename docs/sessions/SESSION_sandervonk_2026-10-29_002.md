@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-10-29
 Workstream: 01-ui-foundations
-Agent: Codex with three implementation/review agents
 Status: completed
 
 ## Summary
@@ -31,7 +30,7 @@ Built the requested Event Details, My Events and Profile pages on the original f
 - Verified113 image/SVG hashes and seven font hashes against manifests.
 - Captured eight stable native screen states at402x874 and saved source/native pairs, overlays, absolute differences and reports under ui/ComponentPreview/Review/Screens.
 - Mean absolute channel differences/255: Home2.1574; Event3.0618; Joined2.9221; ActiveEvents1.6675; Memories2.7476; Profile3.2476; Participants2.1867; Album5.4332. Nonzero raster/OS differences are explicitly documented. No zero-pixel-difference claim.
-- Independent agents inspected original asset slots and rendered pairs; BoatRide's custom crop and album badge/row geometry were corrected.
+- Independent reviewers inspected original asset slots and rendered pairs; BoatRide's custom crop and album badge/row geometry were corrected.
 
 ## Decisions
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-01
 Workstream: 01-ui-foundations
-Agent: Codex with scoped collaborating agents
 Status: completed
 
 ## Summary

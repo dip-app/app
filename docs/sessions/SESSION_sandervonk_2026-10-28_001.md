@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-10-28
 Workstream: setup-and-integration
-Agent: Codex with design-system, project-docs and Firebase setup subagents
 Status: handoff
 
 ## Summary
 
-Prepared the setup branch for coordinated human and agent development. Read the Sprint 3 archive, inspected Figma Home through MCP and indexed the Final page metadata. The user clarified setup only, requested gcp/contracts/ui/docs boundaries, independent workstreams, provenance, ADRs and session handoffs.
+Prepared the setup branch for coordinated parallel development. Read the Sprint 3 archive, inspected Figma Home through MCP and indexed the Final page metadata. The user clarified setup only, requested gcp/contracts/ui/docs boundaries, independent workstreams, provenance, ADRs and session handoffs.
 
 ## Changes
 

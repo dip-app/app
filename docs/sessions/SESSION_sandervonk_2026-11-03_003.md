@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-03
 Workstream: 02-accounts-profile
-Agent: Claude Code (Sonnet 5.5)
 Status: completed
 
 ## Summary

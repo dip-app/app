@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-i18n-2
-Agent: Claude (Sonnet 5.5 lead) with Sonnet helpers
 Status: completed
 
 ## Summary
@@ -12,7 +11,7 @@ Second admin phase of #259: migrated the 12 files that `--remaining` still liste
 catalogs, plus the user-visible validation messages in `importFile.ts` and `importMapping.ts`. Seven areas were added
 (`importer`, `roster`, `bugs`, `review`, `memberDetail`, `attendees` with `album.*`, `themeForm`), 1,842 keys in en and
 es now. The guardrail's `--remaining` count is zero. Based on the branch of PR #326 (phase 1) because it had not merged
-yet; this PR contains its commit and should merge after it. Seven Sonnet helpers migrated disjoint pages in parallel;
+yet; this PR contains its commit and should merge after it. Seven helpers migrated disjoint pages in parallel;
 the lead wired the catalogs, the guardrail exemption list, the phone-card CSS, docs, captures and verification.
 
 ## Changes
@@ -37,7 +36,7 @@ the lead wired the catalogs, the guardrail exemption list, the phone-card CSS, d
   identical on all 18 captures. Screenshots have identical dimensions; Album and Member detail are pixel identical, the
   rest differ by antialiasing only where text nodes were merged. The first CSS attempt moved phone-card labels up 2px;
   fixed with a 2px margin (cards, labels) and re-measured.
-- Spanish and pseudo captures of the same 9 pages at 1440 and 390 reviewed by a fresh design-auditor subagent: round 1
+- Spanish and pseudo captures of the same 9 pages at 1440 and 390 reviewed by a fresh design auditor: round 1
   PASS (no blockers or majors). Nits: pseudo-only mid-word label break on phone cards, one pseudo button slightly over
   the banner padding, and "incidencia" in the bug copy button (changed to "texto del problema" afterwards).
 - `npx tsc --noEmit` and `npx eslint src` in apps/admin: clean. `npm run check:admin-i18n`: OK (1,842 keys, 103 migrated

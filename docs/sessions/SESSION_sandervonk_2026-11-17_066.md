@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: admin-quality-audit
-Agent: Claude (Opus 5.5 lead, Sonnet subagents for reviews, fixes and tests)
 Status: handoff
 
 ## Summary
@@ -39,7 +38,7 @@ The fixes below went into one PR. Before the fixes, axe found serious color-cont
 - **apps/admin, targeted checks:**
   - `npx tsc --noEmit` and `npx eslint src`: clean.
   - `npx vitest run` on themes, api, insights and submissions: pass.
-  - The flows subagent ran the component and hook tests (80 passed). The only 2 failures were the known date-dependent ones in `adminTools.test.ts`, which fail the same way on main.
+  - The flows pass ran the component and hook tests (80 passed). The only 2 failures were the known date-dependent ones in `adminTools.test.ts`, which fail the same way on main.
 - **`npx next build`** (mock): 23 static pages, first load JS 132 to 150 kB per route, 102 kB shared. A grep of `out/` for secrets found nothing.
 - **Visual checks:** screenshots at 1440, 1280, 768 and 390, plus the shared design auditor. Round 1 failed, and the blocking items were fixed. Round 2 passed after three alignment fixes: the orphan phone filter, card label baselines and tablet cell wrapping.
 - `python3 scripts/check-docs.py`: OK.

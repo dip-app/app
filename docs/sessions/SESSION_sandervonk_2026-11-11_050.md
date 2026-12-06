@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Onboarding owner fixes (B2 width, My Events pointer, handoff snap)
-Agent: Claude Code
 Status: completed
 
 ## Summary

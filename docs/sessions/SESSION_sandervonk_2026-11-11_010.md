@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: AASA appAssociation fix
-Agent: Claude Code
 Status: completed
 
 ## Summary

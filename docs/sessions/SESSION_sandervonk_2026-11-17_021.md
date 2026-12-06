@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-calendar
-Agent: Claude (Opus lead with Sonnet subagents)
 Status: completed
 
 ## Summary
@@ -26,8 +25,8 @@ Built the V2 stretch item S1 "calendar conflicts and one-tap add" (parent #177) 
 
 - `swift test --filter CalendarConflictsTests` (DIPCore): 30 tests, 0 failures (includes FakeDeviceCalendarTests). `--filter CalendarEventTests` and `HomeEventsPresentationTests`: pass.
 - `swift test` in ui/Packages/DIPDesignSystem: 32 tests, 0 failures. `python3 scripts/generate-tokens.py --check`: clean.
-- `xcodegen generate` and `xcodebuild ... -destination 'platform=iOS Simulator,name=Claude-Base' build`: BUILD SUCCEEDED.
-- Manual on Claude-Base and Claude-Duo with `--mock-member --calendar-fake=...`: free, conflict (alert), direct add with toast, Undo (entry removed, pill back to free), added, teaser, Profile section, Home badges, Duo detail pane. Screenshots were kept in the session scratchpad only.
+- `xcodegen generate` and `xcodebuild ... -destination 'platform=iOS Simulator,name=Sim-Base' build`: BUILD SUCCEEDED.
+- Manual on Sim-Base and Sim-Duo with `--mock-member --calendar-fake=...`: free, conflict (alert), direct add with toast, Undo (entry removed, pill back to free), added, teaser, Profile section, Home badges, Duo detail pane. Screenshots were kept in the session scratchpad only.
 - Design crit: round 1 asked for a warning color distinct from the yellow back button and tighter teaser copy; round 2 PASS.
 - Not run: full app test suites (targeted tests only by standing instruction); no real-device EventKit run (no device, mock calendars only).
 

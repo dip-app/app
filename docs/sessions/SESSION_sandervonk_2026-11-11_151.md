@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: landing-frame-logo
-Agent: claude
 Status: complete
 
 ## Summary
@@ -18,7 +17,7 @@ Landing page (letsdip.work root): real iPhone 16 bezel around the phone, real si
 
 ## Validation
 
-- Screenshots from the Preview app (ui/ComponentPreview, feature/v2-remaining, fixtures only, no Firebase) on simulator Claude-DIP (iPhone 17 Pro, light, status bar 9:41) holding /tmp/dip-sim-lock; status bar cleared, app uninstalled, lock released, build output deleted.
+- Screenshots from the Preview app (ui/ComponentPreview, feature/v2-remaining, fixtures only, no Firebase) on simulator Sim-DIP (iPhone 17 Pro, light, status bar 9:41) holding /tmp/dip-sim-lock; status bar cleared, app uninstalled, lock released, build output deleted.
 - scripts/build-site.sh --skip-admin-build with a stub apps/admin/out; checked 375px and 1280px in the built-in browser, animations frozen per screen, no horizontal scroll.
 - npm run check (Node 24.12): 178 pass, 0 fail, 6 todo.
 

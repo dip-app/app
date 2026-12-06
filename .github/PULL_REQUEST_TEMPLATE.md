@@ -1,6 +1,6 @@
 ## Problem and resulting behavior
 
-<!-- Explain the concrete change for a reviewer who has not seen the chat. -->
+<!-- Explain the concrete change for a reviewer who was not part of the discussion. -->
 
 ## Scope
 

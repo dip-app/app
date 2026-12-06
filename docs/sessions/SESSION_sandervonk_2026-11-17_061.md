@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: ai-flow-suggestions
-Agent: Claude
 Status: completed
 
 ## Summary
 
-Dipbot Suggest for the admin AI flow: a new additive callable returns, per choice, the option the decision model ranks first (Jev, then the OpenAI triage model, then a deterministic heuristic), and the portal shows it as an informational outline tag ("Perfect fit", "Great choice", "Good match"; no percentages) with a "Use suggestions" action that fills only tagged choices. The AI features are now branded Dipbot (one copy module). Every option card carries a flat mascot illustration; loading, empty, generating and results states are illustrated. Design crit by a fresh auditor subagent: round 1 fixes (suggested vs selected state, merge on apply, art consistency, column breakpoints, copy), round 2 PASS.
+Dipbot Suggest for the admin AI flow: a new additive callable returns, per choice, the option the decision model ranks first (Jev, then the OpenAI triage model, then a deterministic heuristic), and the portal shows it as an informational outline tag ("Perfect fit", "Great choice", "Good match"; no percentages) with a "Use suggestions" action that fills only tagged choices. The AI features are now branded Dipbot (one copy module). Every option card carries a flat mascot illustration; loading, empty, generating and results states are illustrated. Design crit by a fresh auditor: round 1 fixes (suggested vs selected state, merge on apply, art consistency, column breakpoints, copy), round 2 PASS.
 
 ## Changes
 
@@ -31,7 +30,7 @@ Dipbot Suggest for the admin AI flow: a new additive callable returns, per choic
 ## Decisions
 
 - One decision call per visit with all six questions over one shared state (TypeSafe guidance: bundle questions that share state); this is within "at most one call per step".
-- Suggestions ride the triage step's OpenAI model and Jev model config, so `aiConfig.ts` and the decision-step union stay untouched (another agent owns them).
+- Suggestions ride the triage step's OpenAI model and Jev model config, so `aiConfig.ts` and the decision-step union stay untouched (another session owns them).
 - One tag per choice (group and budget steps have two choices each, so up to two tags there).
 - Labels: >= 0.85 Perfect fit, >= 0.70 Great choice, >= 0.55 Good match, nothing below; OpenAI fallback and heuristic capped at Good match.
 - Reasons are written by code from buckets and counts, never by a model. No Jev or TypeSafe logo is used, only the text credit "Powered by Jev".

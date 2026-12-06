@@ -3,14 +3,13 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: admin-structure-1
-Agent: Claude (Opus), admin structure and content owner
 Status: completed
 
 ## Summary
 
 Admin portal structure and content polish, waves 1 and 2 of docs/design/polish-2026-11/admin-structure.md.
 Audited every page in mock mode (126 captures: 21 screens at 1440, 1024, 768 and 390 px in English, 1440 and 390
-in Spanish) with three Sonnet sweeps, had an Opus reviewer critique the audit before building, then built the kit
+in Spanish) with three bulk sweeps, had an reviewer critique the audit before building, then built the kit
 pieces and the list pages (wave 1) and the Overview's "what changed and what is next" (wave 2). Wave 3 (bug reports
 layout, sticky form footer, settings layout) is the next PR.
 
@@ -47,7 +46,7 @@ layout, sticky form footer, settings layout) is the next PR.
   member detail, review, events i18n, adminTools, api, a11y, Shell.scroll, ui i18n, importer, editor, submissions,
   bugReports, Skeleton, bugs i18n, Overview i18n, OverviewRefresh, OverviewUnavailable, insights, ActivityChart,
   InterestsCard, overviewWeek: all pass. No full suite (owner rule: targeted tests only).
-- Design review: fresh Opus reviewers on before/after captures, three rounds (see Decisions).
+- Design review: fresh reviewers on before/after captures, three rounds (see Decisions).
 
 ## Decisions
 

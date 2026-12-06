@@ -1,6 +1,6 @@
-# iOS agent instructions
+# iOS contributor instructions
 
-Read root AGENTS.md, docs/milestones/V1.md, contracts/README.md, and docs/design/README.md first. This branch sets up work; do not interpret stubs as finished features.
+Read root AGENTS.md, docs/milestones/V1.md, contracts/README.md, and docs/design/README.md first. Do not interpret stubs or mock-only paths as finished features.
 
 Own one feature folder per branch. Put views and ViewModels in Features, repository interfaces in Domain, Firebase adapters in Data. Import DIPContracts and DIPDesignSystem; never hand-edit generated code. Firebase Timestamp/DocumentSnapshot mappings stay in Data; ISO JSON DTOs are not drop-in Firestore persistence structs. UI text, errors, loading and empty states belong to the feature.
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: testflight-0-1-11
-Agent: Claude
 Status: completed
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Weekly theme admin portal
-Agent: Claude Code
 Status: handoff
 
 ## Summary
@@ -40,7 +39,7 @@ Weekly theme workstream T3 (`feature/weekly-theme-admin`): the admin portal's "W
   - Editing this week's theme (128 joined): the start picker is disabled with the lock hint, and the counts are read-only.
   - Stale revision: after bumping the stored revision, Save showed "Reload latest", and reloading brought in the other edit.
 - Only the list screenshot was captured. The browser pane was hidden for the rest of the walkthrough, so those checks used page text and DOM state.
-- Not run: `npm run test:admin:live`, because T1's callables are not in this branch and that suite would skip anyway. Root `npm run check`, `test:rules` and `test:swift` were not run: no root, rules or Swift files changed, and building them would add disk use while other agents are building.
+- Not run: `npm run test:admin:live`, because T1's callables are not in this branch and that suite would skip anyway. Root `npm run check`, `test:rules` and `test:swift` were not run: no root, rules or Swift files changed, and building them would add disk use while other sessions are building.
 
 ## Decisions
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-03
 Workstream: my-events-icon
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -44,7 +43,7 @@ The My Events tab now uses a calendar with a check mark in place of the ticket f
 - The selected icon is a filled tile with cut-outs: Home, Gift and Profile all use solid shapes with cut-outs when selected. Heroicons' own solid calendar is a hollow frame, which looked like a bold outline next to them.
   - The 1.5 header split matches the gap width in the solid gift.
   - It also puts the outline's header line in the same place, so the icon does not jump between states.
-- Independent review (opus, comparison image only): it picked the same candidate, PASS. Minor, non-blocking notes:
+- Independent review (comparison image only): it picked the same candidate, PASS. Minor, non-blocking notes:
   - The selected tile is the heaviest solid in the set, close to the gift.
   - The check sits about 1 pt above the centre of the solid body because it is placed to match the outline.
   - Testers might read a check as "task done". Confirm in the next round of testing.

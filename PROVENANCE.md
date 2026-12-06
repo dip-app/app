@@ -26,7 +26,7 @@ The schedule supplies release commitments; Firebase Architecture and Models.swif
 - scripts/generate-tokens.py reads ui/DesignSystem/tokens.json and emits ui/Packages/DIPDesignSystem/Sources/DIPDesignSystem/Tokens.generated.swift.
 - XcodeGen generates the local Xcode project from ui/project.yml. Generated project files are ignored.
 - gcp/sample-data is synthetic local-emulator data, not copied production data. No real cloud project, membership, secret or signing credential is configured.
-- Codex and delegated agents prepared setup docs, scaffolding, contracts, generators and tests, reviewed by the root agent. Human team owners and acceptance of proposed ADRs remain explicit handoffs.
+- Team owners and acceptance of proposed ADRs remain explicit handoffs.
 
 ## Technical references
 

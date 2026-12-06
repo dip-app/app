@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-push
-Agent: Claude (Opus lead, Sonnet subagents)
 Status: handoff
 
 ## Summary
@@ -20,7 +19,7 @@ Stretch S4 (#204), PR 3: trigger migration onto the router (PUSH-3, #207), new t
 ## Validation
 
 - `tsc --noEmit`; unit notification, invites, challenge-submissions and admin-events tests 174/174.
-- Emulator (subagents, temporary port config): `notifications-triggers.test.ts` 7/7 with the router on and 7/7 with `PUSH_ROUTER_ENABLED=false`; `notifications-new-triggers.test.ts` 4/4; `invites-callable`, `challenge-submissions-callable` pass. `admin-adapter.test.ts` not run locally (fixed ports busy).
+- Emulator (temporary port config): `notifications-triggers.test.ts` 7/7 with the router on and 7/7 with `PUSH_ROUTER_ENABLED=false`; `notifications-new-triggers.test.ts` 4/4; `invites-callable`, `challenge-submissions-callable` pass. `admin-adapter.test.ts` not run locally (fixed ports busy).
 - `npm run check:generated`, `npm run test:contracts` 42/42, `npm run test:docs`.
 - iOS: `swift test --package-path ui/Packages/DIPCore --filter DIPNotificationSettingsModelTests` 15/15; `xcodebuild test -only-testing:DIPUITests/NotificationSettingsUITests` 3/3; design audit PASS on round 2 (screenshots in the session scratchpad, not committed).
 

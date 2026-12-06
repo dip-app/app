@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: admin-challenges-rows
-Agent: Codex
 Status: completed
 
 ## Summary

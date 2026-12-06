@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Stream B live albums iOS
-Agent: Claude Code
 Status: completed
 
 ## Summary
@@ -25,7 +24,7 @@ Stream B (F5, V2-05) iOS client on `feature/v2-stream-b-ios`, on top of the albu
 
 - `xcodebuild build-for-testing` (DIP, iOS Simulator 27.0): succeeded.
 - `swift test --package-path ui/Packages/DIPCore`: pass.
-- Shared simulator (Claude-DIP, under /tmp/dip-sim-lock), final run 03:02: DIPTests 179 executed, 0 failures (2 skipped emulator-only); DIPUITests/AlbumFlowUITests 2/2. An order assumption in the queue test was flaky (preparation is concurrent) and now checks each draft is sent once. `MockMemberLaunchUITests.testEventOpensWithVenueAndDirections` fails on the base too (it looks for a "100 Example Street" fixture string that no longer exists; F7 item).
+- Shared simulator (Sim-DIP, under /tmp/dip-sim-lock), final run 03:02: DIPTests 179 executed, 0 failures (2 skipped emulator-only); DIPUITests/AlbumFlowUITests 2/2. An order assumption in the queue test was flaky (preparation is concurrent) and now checks each draft is sent once. `MockMemberLaunchUITests.testEventOpensWithVenueAndDirections` fails on the base too (it looks for a "100 Example Street" fixture string that no longer exists; F7 item).
 - Screenshots: grid, upload drafts, empty (can upload / read-only), read-only album.
 - Not verified: a real device upload against production (needs #96 deployed), PhotosPicker selection inside UI tests (system picker is out of process).
 

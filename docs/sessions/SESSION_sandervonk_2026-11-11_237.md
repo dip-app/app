@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: V2-01 coworker invitations (F4)
-Agent: claude
 Status: active
 
 ## Summary

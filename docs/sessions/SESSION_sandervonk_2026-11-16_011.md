@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-16
 Workstream: duo-inner-screen
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -20,10 +19,10 @@ Replaced the centred phone column on the iPhone Duo's unfolded inner display (95
 
 ## Validation
 
-- `xcodebuild test -only-testing:DIPTests/DuoLayoutTests` on Claude-Base: 11 tests, 0 failures. Build of the DIP scheme for Claude-Duo succeeded.
-- Phones unchanged: Claude-Base (iPhone 17 Pro) captured with the DuoLayoutUITests capture test on origin/main and on this branch (home, event, my events, memories, rewards, profile, notifications, album, onboarding) and compared pixel by pixel. Rewards, profile, album and onboarding differ only in the status-bar clock digits. Home, event, my events, memories and notifications additionally differ only in mock event time text (26-39 px tall digit bands) derived from the launch clock. No other pixel differs. A final capture after the last code change is in the PR description.
+- `xcodebuild test -only-testing:DIPTests/DuoLayoutTests` on Sim-Base: 11 tests, 0 failures. Build of the DIP scheme for Sim-Duo succeeded.
+- Phones unchanged: Sim-Base (iPhone 17 Pro) captured with the DuoLayoutUITests capture test on origin/main and on this branch (home, event, my events, memories, rewards, profile, notifications, album, onboarding) and compared pixel by pixel. Rewards, profile, album and onboarding differ only in the status-bar clock digits. Home, event, my events, memories and notifications additionally differ only in mock event time text (26-39 px tall digit bands) derived from the launch clock. No other pixel differs. A final capture after the last code change is in the PR description.
 - Duo inner display captured with the iOS simulator control tool (the XCUITest screenshot returns the folded display, which is off, so no Duo UI test was added). Frames: home list+detail, my events, rewards, profile, album, photo viewer, notifications, chat, onboarding welcome, tour.
-- Design crit: fresh auditor subagent (the earlier auditor could not be resumed). Blocker (bell looked selected) fixed; polish items listed under Handoff. Independent code review subagent: sheet sizing gaps, sync key and auto-selection reset fixed.
+- Design crit: fresh auditor (the earlier auditor could not be resumed). Blocker (bell looked selected) fixed; polish items listed under Handoff. Independent code reviewer: sheet sizing gaps, sync key and auto-selection reset fixed.
 - Not run by design: full suites, SwiftLint-style checks beyond the build.
 
 ## Decisions

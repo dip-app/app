@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-tag-counts
-Agent: Claude Code
 Status: handoff
 
 ## Summary

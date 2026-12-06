@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: push-triggers
-Agent: Claude
 Status: handoff
 
 ## Summary
@@ -32,4 +31,4 @@ Targeted only: `tsc --noEmit` in gcp/functions (clean); node tests for notificat
 
 ## Handoff
 
-Owner steps: follow `docs/ops/push-apns-runbook.md` sections 1 and 2 (APNs key, deploy, never from an agent), then `docs/ops/push-device-verification.md` on two phones and record results in a session log. The deploy now includes two new Firestore triggers (`onPhotoCommentPush`, `onPhotoAddedPush`). iOS follow-ups are listed in `docs/design/push-catalog.md`. Remaining: iOS DIP_INVITE category and actions (PUSH-8), copy change for the Comments and photos row, rendering comment and photo_added notices in the center, optional emulator integration tests for the new triggers, event interest and theme-ending pushes.
+Owner steps: follow `docs/ops/push-apns-runbook.md` sections 1 and 2 (APNs key, deploy, never from a development session), then `docs/ops/push-device-verification.md` on two phones and record results in a session log. The deploy now includes two new Firestore triggers (`onPhotoCommentPush`, `onPhotoAddedPush`). iOS follow-ups are listed in `docs/design/push-catalog.md`. Remaining: iOS DIP_INVITE category and actions (PUSH-8), copy change for the Comments and photos row, rendering comment and photo_added notices in the center, optional emulator integration tests for the new triggers, event interest and theme-ending pushes.

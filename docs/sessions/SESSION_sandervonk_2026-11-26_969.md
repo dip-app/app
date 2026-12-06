@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: public-polish-2
-Agent: Claude (Opus), public surfaces polish owner
 Status: completed
 
 ## Summary
 
-Visual polish of every transactional email (the website and share pages are PR #357 from the same owner). Audit: every template rendered from the snapshot harness at 680 and 390 px in light, Apple Mail dark (prefers-color-scheme), forced inversion (Chrome auto-dark as a Gmail app approximation) and with `<style>` stripped, English and Spanish. Findings ranked in docs/design/polish-2026-11/public.md (PR #357); an Opus critique shaped the plan; fresh Opus reviewers ran rounds until PASS.
+Visual polish of every transactional email (the website and share pages are PR #357 from the same owner). Audit: every template rendered from the snapshot harness at 680 and 390 px in light, Apple Mail dark (prefers-color-scheme), forced inversion (Chrome auto-dark as a Gmail app approximation) and with `<style>` stripped, English and Spanish. Findings ranked in docs/design/polish-2026-11/public.md (PR #357); an independent critique shaped the plan; fresh reviewers ran rounds until PASS.
 
 ## Changes
 

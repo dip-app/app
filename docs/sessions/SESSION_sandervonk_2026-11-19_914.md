@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: email-deferred
-Agent: Claude (Opus), email area owner
 Status: completed
 
 ## Summary

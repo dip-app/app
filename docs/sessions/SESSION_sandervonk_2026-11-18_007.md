@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: card-image-stretch
-Agent: Claude
 Status: completed
 
 ## Summary

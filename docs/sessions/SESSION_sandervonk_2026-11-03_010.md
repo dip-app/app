@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-03
 Workstream: 04-organizer-events
-Agent: Claude Sonnet 5.5
 Status: handoff
 
 ## Summary
@@ -18,7 +17,7 @@ Restyled the admin portal to match the running iOS app and set up Firebase Hosti
 
 ## Validation
 
-- `npm test` (10), lint, `tsc` and the production build pass. A separate grading agent reviewed the running portal against the iOS app over several rounds (7.5, 8.3, 8.8, 8.9, then a final round); see the PR for the last result.
+- `npm test` (10), lint, `tsc` and the production build pass. A separate grader reviewed the running portal against the iOS app over several rounds (7.5, 8.3, 8.8, 8.9, then a final round); see the PR for the last result.
 - Not covered by automation: visual regression, real device/browser matrix.
 
 ## Decisions

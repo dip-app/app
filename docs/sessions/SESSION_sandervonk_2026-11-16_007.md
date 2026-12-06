@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-16
 Workstream: testflight-guard
-Agent: Claude
 Status: completed
 
 ## Summary

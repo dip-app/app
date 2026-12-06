@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-10-28
 Workstream: 01-ui-foundations
-Agent: Codex
 Status: handoff
 
 ## Summary

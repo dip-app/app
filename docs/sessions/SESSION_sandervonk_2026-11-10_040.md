@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Add to calendar button
-Agent: Claude Code
 Status: active
 
 ## Summary
@@ -23,7 +22,7 @@ Slice 1 of the event page work: add to calendar pill on the When card, natural-l
 ## Validation
 
 - npm run test:swift passed (DIPCore 106 tests including new ones).
-- DIP and Preview builds, AddToCalendarTests (2) passed on Claude-DIP.
+- DIP and Preview builds, AddToCalendarTests (2) passed on Sim-DIP.
 - ConversationFlowTests: 3 album/chat tests failed (empty chat, four bubbles, photo comment retry); they use flags unaffected by this change, not investigated.
 - No large-text tests run.
 

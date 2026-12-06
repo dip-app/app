@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: ops-demo-content-seed
-Agent: Claude (Opus)
 Status: completed
 
 ## Summary

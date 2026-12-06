@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: ios-uitest-triage
-Agent: Claude (Sonnet)
 Status: handoff
 
 ## Summary

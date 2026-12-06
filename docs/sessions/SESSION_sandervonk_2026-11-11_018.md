@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Stream B preview build fix
-Agent: Claude Code
 Status: completed
 
 ## Summary

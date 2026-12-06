@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: admin-backend
-Agent: Claude (Sonnet)
 Status: handoff
 
 ## Summary
@@ -37,4 +36,4 @@ Run locally (Node 24): `tsc -p gcp/functions --noEmit` clean; all `gcp/tests/uni
 
 ## Handoff
 
-Owner to run: `npm run check`, `npm run test:rules`, `npm run test:adminapi:integration`, `npm run test:organizer:integration`, `npm run test:accounts:integration`. Challenge callables are still admin-only (not on the `can` matrix); the portal agent should treat that as a known gap. No callable is deployed; Storage deletion needs the Functions service account's existing storage access.
+Owner to run: `npm run check`, `npm run test:rules`, `npm run test:adminapi:integration`, `npm run test:organizer:integration`, `npm run test:accounts:integration`. Challenge callables are still admin-only (not on the `can` matrix); the portal workstream should treat that as a known gap. No callable is deployed; Storage deletion needs the Functions service account's existing storage access.

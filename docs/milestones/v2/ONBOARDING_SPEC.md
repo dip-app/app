@@ -1,6 +1,6 @@
 # Onboarding (v4)
 
-> **Status.** This is a design spec. Nothing in it is built yet.
+> **Status.** Built: the tour ships in `ui/DIP/Features/Onboarding/` (launch with `--mock-onboarding` or `--reset-onboarding` to see it). This file is the original design spec.
 >
 > Onboarding is the uncommitted **O** item in `docs/milestones/v2/FRONTEND_PLAN.md`, so the team must approve it before work starts. It needs no change to contracts, rules or the backend.
 >

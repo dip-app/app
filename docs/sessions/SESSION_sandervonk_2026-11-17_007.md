@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: email-button-contrast
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -20,7 +19,7 @@ Primary purple email button: white label in light mode, ink (#1E212B) label in d
 
 - npm run check:email: No errors
 - node --import tsx --test email-templates, email-admin-suggestions, email-compat unit tests: pass
-- Screenshots at 600px light/dark (invite, reminder, event-updated, admin suggestions) reviewed by a design auditor subagent
+- Screenshots at 600px light/dark (invite, reminder, event-updated, admin suggestions) reviewed by a design auditor
 
 ## Decisions
 

@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: ios-quality-audit
-Agent: Claude (Opus lead, Sonnet reviewers and fixers)
 Status: handoff
 
 ## Summary
 
-Independent quality audit and hardening of the recently merged iOS work (calendar conflicts and one-tap add, Profile > Notifications incl. Email, push registration, iPhone Duo, weekly themes on Home, onboarding, invitations, album, photo comments and chat). Five read-only Sonnet reviews produced about 120 findings; the lead triaged them and three Sonnet fixers worked on disjoint file sets in this worktree with a shared, lock-serialized build (`/tmp/dip-sim-lock`). Phase 1 (this log's first PR) fixes correctness, privacy and performance defects without intended visual changes. Phase 2 (accessibility at AX sizes, contrast and visible polish) follows in a second PR. Findings and fix status: docs/quality/ios-audit-2026-11.md (added with phase 2).
+Independent quality audit and hardening of the recently merged iOS work (calendar conflicts and one-tap add, Profile > Notifications incl. Email, push registration, iPhone Duo, weekly themes on Home, onboarding, invitations, album, photo comments and chat). Five read-only reviews produced about 120 findings; the lead triaged them and three fixers worked on disjoint file sets in this worktree with a shared, lock-serialized build (`/tmp/dip-sim-lock`). Phase 1 (this log's first PR) fixes correctness, privacy and performance defects without intended visual changes. Phase 2 (accessibility at AX sizes, contrast and visible polish) follows in a second PR. Findings and fix status: docs/quality/ios-audit-2026-11.md (added with phase 2).
 
 ## Changes
 
@@ -22,11 +21,11 @@ Phase 1 (`quality/ios-audit-hardening`, first commit):
 
 ## Validation
 
-All through `scratchpad/dipbuild.sh` (lock-serialized xcodebuild / swift test, simulator Claude-Base):
+All through `scratchpad/dipbuild.sh` (lock-serialized xcodebuild / swift test, simulator Sim-Base):
 - `swift test` DIPCore `Calendar` (72 passed), `DIPNotificationSettingsModelTests|DIPShareLinkTests` (passed), `Challenge` (41 passed); DIPAccounts all (25 passed); DIPDesignSystem `MessageComposerStateTests` (passed).
 - `xcodebuild test` DIPTests: CalendarModelTests, PushRegistrarTests, DuoLayoutTests, OnboardingTourModelTests, ChatSourceTests, AlbumUploadQueueTests (70 tests, 0 failures, after the lead's changes); earlier fixer runs of NotificationDocumentMapperTests, AccountsStageTests, AccountsOnboardingTests, MemberEventAppRepositoryTests, MemberParticipationTests, LiveMemberEventReadTests, AlbumPolishTests, MemberAlbumTests (0 failures).
 - `xcodebuild build` DIP: succeeded.
-- Visual regression (regular iPhone, `--mock-member`, baseline origin/main vs branch, pixel diff): no unexpected change; only the new Profile "Notifications" row (intended, PUSH-Q6). Duo smoke on Claude-Duo renders the two-pane shell.
+- Visual regression (regular iPhone, `--mock-member`, baseline origin/main vs branch, pixel diff): no unexpected change; only the new Profile "Notifications" row (intended, PUSH-Q6). Duo smoke on Sim-Duo renders the two-pane shell.
 - Not run: full suites (by owner policy), device push, live Firestore offline behavior.
 
 ## Decisions

@@ -2,7 +2,7 @@
 
 **Area:** Discovery and participation. **Owner:** assign one human in the issue. Covers V1-03, V1-04, V1-06 through V1-09 from [V1](../../V1.md).
 
-## Pasteable agent brief
+## Pasteable task brief
 
 > Implement the V1 events/participation packet in `docs/milestones/v1/03-events-participation/README.md`. Read root/folder `AGENTS.md`, root `SESSION.md`, and both contract documents. Own only the listed UI/domain/data and participation-module paths in an isolated branch/worktree. Build feed/details, attendees, RSVP/cancel, My Events, default imagery integration, and standard sharing against shared fixtures and setRsvpV1. Use shared UI components and the accounts membership protocol. Coordinate rules, indexes, exports, schema changes, and app composition with the integrator. Record one session log per session, which may span multiple commits. Handoff test results and integration needs explicitly.
 
@@ -71,7 +71,7 @@ November 5 reconciliation: member lists require companyId, scheduled status and 
 
 ## Active bounded claim — November 3, 2026
 
-Human owner: OmerGursoy04, assisted by Codex. Branch: `feature/omergursoy04-rsvp`; isolated checkout: `app-omer-rsvp`, based on `origin/main` at `5e69d33`. Scope: participation backend service, Firestore transaction adapter, module-local callable adapter and feature-specific unit/emulator tests. No frontend ownership transfer is implied. No linked issue yet; the local tracker records the claim until reviewed publication.
+Owner: OmerGursoy04. Branch: `feature/omergursoy04-rsvp`; isolated checkout: `app-omer-rsvp`, based on `origin/main` at `5e69d33`. Scope: participation backend service, Firestore transaction adapter, module-local callable adapter and feature-specific unit/emulator tests. No frontend ownership transfer is implied. No linked issue yet; the local tracker records the claim until reviewed publication.
 
 The integrator remains unassigned. Root exports, rules/indexes, manifests, contracts and app composition stay unchanged. Provide an integration handoff instead. Organizer owner drek2991 (issue #14) and the future integrator must agree on eventStartTime propagation before event-time editing is released.
 

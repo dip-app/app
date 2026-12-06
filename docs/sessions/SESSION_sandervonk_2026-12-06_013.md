@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-06
 Workstream: polish-sweep
-Agent: none
 Status: completed
 
 ## Summary

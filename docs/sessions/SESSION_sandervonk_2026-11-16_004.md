@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-16
 Workstream: theme-catalog-followup
-Agent: Claude Code
 Status: completed
 
 ## Summary

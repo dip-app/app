@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: backend-quality-audit
-Agent: Claude Sonnet (audit fixer)
 Status: completed
 
 ## Summary

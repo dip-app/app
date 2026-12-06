@@ -2,7 +2,7 @@
 
 **Area:** Integration/release coordination. **Owner:** assign one human in the issue. Integrates the four feature workstreams and V1-10/V1-11 from [V1](../../V1.md).
 
-## Pasteable agent brief
+## Pasteable task brief
 
 > Coordinate V1 integration using `docs/milestones/v1/05-integration/README.md`. Read root `AGENTS.md`, `SESSION.md`, milestone scope, both contract documents, and each feature handoff. Own shared wiring only; do not rewrite feature owners' modules. Integrate reviewed exports, dependency/project changes, Firebase rule/index patches, test discovery, and app composition in dependency order. Preserve deny-all behavior until each opened permission has tests. Record one valid log per work session under `docs/sessions/`, allowing multiple commits; CI requires at least one new valid session log per PR, not one per commit. Report exact checks, coverage scope, manual evidence, and remaining release blockers. Do not deploy merely to test setup.
 

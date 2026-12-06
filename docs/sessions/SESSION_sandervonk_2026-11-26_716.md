@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: privacy-processors
-Agent: Codex
 Status: completed
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-user-settings
-Agent: Claude
 Status: completed
 
 ## Summary

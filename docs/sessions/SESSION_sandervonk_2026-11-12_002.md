@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-12
 Workstream: bundle-id
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -16,7 +15,7 @@ ui/project.yml, entitlements, AASA (AX2A775SS6.work.letsdip.app), docs, hosting 
 
 ## Validation
 
-DIP scheme builds for simulator; test_hosting_share_links passes; the three UI tests pass individually on Claude-DIP.
+DIP scheme builds for simulator; test_hosting_share_links passes; the three UI tests pass individually on Sim-DIP.
 
 ## Decisions
 

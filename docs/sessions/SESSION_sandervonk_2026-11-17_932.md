@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: cover-library-pixabay
-Agent: claude
 Status: completed
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-22
 Workstream: notification-followups
-Agent: Claude (Opus), area owner for notification follow-ups
 Status: completed
 
 ## Summary
@@ -23,7 +22,7 @@ Notification follow-ups for issues #204 and #214. (1) The weekly theme push and 
 - `node --import tsx --test` (from gcp/functions) on weekly-theme-audience, notification-text-i18n, notifications-new-triggers, email-optin, push-i18n, notificationEmailPayloads, invites, challenge-submissions, admin-events, admin-members and `tests/unit/notification*.test.ts`: all pass (35 + 185 + 51 tests across the runs, 0 failures).
 - `npx tsc --noEmit` (functions), `npm run check:backend-i18n`, `npm run check:email`, `npm run check:generated`, `npm run check:ios-i18n`: pass.
 - `swift test --package-path ui/Packages/DIPCore --filter "DIPNotificationCategoryTests|DIPNotificationSettingsModelTests"`: 11 + 30 tests pass.
-- App: `xcodebuild build-for-testing` (DIP scheme, simulator Claude-DIP, own DerivedData, deleted afterwards). `-only-testing:DIPUITests/NotificationSettingsUITests`:
+- App: `xcodebuild build-for-testing` (DIP scheme, simulator Sim-DIP, own DerivedData, deleted afterwards). `-only-testing:DIPUITests/NotificationSettingsUITests`:
   - first branch run: 5 of 5 failed at the shared `openSettings` helper ("Profile has no Notifications row");
   - clean `origin/main` (dfbd2d45, temporary detached worktree, deleted afterwards): 4 of 4 failed the same way, so the failure predates this branch;
   - root cause (UI hierarchy in the result bundle): a fresh mock member starts on the onboarding tour, which covers the shell and swallows the Profile tab tap;

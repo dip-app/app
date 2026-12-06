@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Frontend plan status board update
-Agent: Claude Code
 Status: completed
 
 ## Summary

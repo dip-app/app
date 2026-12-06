@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-ai-events
-Agent: Claude Opus 5.5 (lead) with Sonnet 5.5 subagents
 Status: handoff
 
 ## Summary

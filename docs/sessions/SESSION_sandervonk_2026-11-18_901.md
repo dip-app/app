@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: dipbot-cached-suggestions
-Agent: Codex
 Status: completed
 
 ## Summary
@@ -23,7 +22,7 @@ Visiting the Dipbot page no longer spends credits when a saved answer exists. Su
 - node --test gcp/tests/unit/ai-*.test.ts and covers.test.ts: 326 pass.
 - apps/admin: tsc clean, eslint clean on changed files, vitest full run 319 pass.
 - python3 scripts/generate-contracts.py run; generated output committed.
-- Screenshots at 1440 reviewed in the mock (fresh, stale, first run, exhausted, chips collapsed and expanded); no separate auditor agent was available, self-reviewed for calm and subtle hint.
+- Screenshots at 1440 reviewed in the mock (fresh, stale, first run, exhausted, chips collapsed and expanded); no separate auditor was available, self-reviewed for calm and subtle hint.
 - Not run: emulator rules/integration tests, Swift tests, full npm run check.
 
 ## Decisions

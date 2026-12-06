@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-02
 Workstream: stale-tests
-Agent: Claude
 Status: completed
 
 ## Summary

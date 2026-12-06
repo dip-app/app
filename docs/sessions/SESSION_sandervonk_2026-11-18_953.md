@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: backend-i18n
-Agent: Claude Opus 5.5 (with two Sonnet subagents on separate files: push, and audit/error keys plus the portal)
 Status: completed
 
 ## Summary
@@ -42,18 +41,18 @@ This session did the backend phase of issue #259: server-written copy in each me
   - `previewCases.ts` (`PREVIEW_CASES_ES`) and `preview.ts`.
   - `tools/emailCompat` (Spanish renders, and an unsubscribe rule that knows the language).
   - New Spanish golden files in `gcp/tests/unit/__snapshots__/email/es/`.
-- **Push** (subagent).
+- **Push** (separate pass).
   - Catalogs in `notifications/domain/i18n/`.
   - Locale-aware builders in `push.ts` and `summarizeChanges`.
   - The router gets `pushFor` and a `LocaleReader` (`FirestoreLocales`, wired in `routerDeps.ts`).
   - Router-mode handlers, `newTriggers` and `invitePushNotifier` pass the localized builder.
   - Later, the main session made a failing localized builder fall back to English per locale group.
-- **Audit and errors** (subagent).
+- **Audit and errors** (separate pass).
   - `admin/domain/auditSummaries.ts` (47 keys), and `audit.ts` writes `summaryKey` and `summaryParams`.
   - Every audit summary call site now passes a key, with the English unchanged.
   - The admin, organizer, challenges and submissions error mappers add `details.messageKey`.
   - `Actor.locale` renders the ideas email preview in the admin's language.
-- **Admin portal** (subagent).
+- **Admin portal** (separate pass).
   - New `errors` catalog area (107 keys, en and es) and `audit.summary.*` entries.
   - `apiErrorFrom` localizes messages outside English, and the audit page uses `auditSummary()`.
   - `LanguageSettings` calls `setMyLocaleV1`, and `applyMemberLocale` runs on load and sign-in.
@@ -84,7 +83,7 @@ This session did the backend phase of issue #259: server-written copy in each me
 - **Firestore rules emulator.** `accounts-profile.test.ts` passes 77/77. Port 8080 was held by another session's
   emulator, so this ran on a temporary config with port 8188. The temporary files were deleted.
 - **Swift.** `swift test --package-path ui/Packages/DIPContracts` passes 1/1, and `.build` was removed afterwards.
-- **Admin portal** (subagent): `npx tsc --noEmit`, `npx eslint src`, and vitest on 9 files (114/114) all pass. After
+- **Admin portal** (separate pass): `npx tsc --noEmit`, `npx eslint src`, and vitest on 9 files (114/114) all pass. After
   that, `apps/admin/node_modules` was removed.
 - **Not run:** the whole unit suite (`npm run test:unit`), the emulator integration suites, and an Xcode build. The
   app code did not change; only the generated models did.

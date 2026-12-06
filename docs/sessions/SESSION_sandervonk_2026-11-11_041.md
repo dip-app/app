@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Pill outline/solid rule
-Agent: Claude Code
 Status: active
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-22
 Workstream: swift-preview-fix
-Agent: Codex
 Status: completed
 
 ## Summary

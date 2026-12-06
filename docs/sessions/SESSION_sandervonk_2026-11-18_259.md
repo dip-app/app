@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: ios-i18n
-Agent: Claude (Opus lead, Sonnet extraction and translation subagents)
 Status: handoff
 
 ## Summary
@@ -38,7 +37,7 @@ and docs.
 
 - `swift test` passes for DIPCore (337 XCTest plus Swift Testing), DIPDesignSystem (37) and DIPAccounts (25).
 - Full app simulator build with these packages: passes.
-- English screenshots match the origin/main baseline on Claude-Base (see the part 2 log).
+- English screenshots match the origin/main baseline on Sim-Base (see the part 2 log).
 
 ## Decisions
 

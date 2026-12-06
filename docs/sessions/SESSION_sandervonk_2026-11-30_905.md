@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: admin-open-items
-Agent: Claude (Opus), with fresh Sonnet design reviewers
 Status: completed
 
 ## Summary
@@ -51,7 +50,7 @@ P3s from the structure audit, plus the Dipbot goal-card truncation left open by 
 
 ## Decisions
 
-Design review: two fresh Sonnet rounds (1440, 768, 390 px; en and es; before images at 1440 and 390).
+Design review: two fresh rounds (1440, 768, 390 px; en and es; before images at 1440 and 390).
 
 - Round 1 FAIL. Fixed: the goal card title still cut at 768 px Spanish (names now wrap); the mid-width sub line cut
   the points and venue (now two lines: price and points, then venue); the Event column squeezed at 1440 px Spanish

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Fix challenge-submissions integration test hang
-Agent: claude
 Status: completed
 
 ## Summary

@@ -6,7 +6,7 @@ Owners: repository maintainers; assign real reviewers before implementation
 
 ## Context
 
-The team needs multiple humans and agents to implement DIP in parallel without drifting contracts or overwriting shared files. V1 is due November 9, 2026; setup must enable work without pretending features are built.
+The team needs multiple contributors to implement DIP in parallel without drifting contracts or overwriting shared files. V1 is due November 9, 2026; setup must enable work without pretending features are built.
 
 ## Decision
 

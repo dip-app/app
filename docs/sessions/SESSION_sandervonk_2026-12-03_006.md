@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-03
 Workstream: swift-cleanup
-Agent: Claude
 Status: completed
 
 ## Summary

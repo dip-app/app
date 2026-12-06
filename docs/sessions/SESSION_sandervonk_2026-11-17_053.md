@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: secrets-wiring
-Agent: Claude Sonnet
 Status: handoff
 
 ## Summary

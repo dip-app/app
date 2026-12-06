@@ -1,6 +1,6 @@
-# Agent task brief
+# Task brief
 
-Use this template in the task issue or agent prompt; fill the fields before assigning work. Existing V1 packets already contain a starting brief.
+Use this template in the task issue; fill the fields before assigning work. Existing V1 packets already contain a starting brief.
 
 - Human owner and task/issue: identify who can make scope decisions.
 - Outcome and scope: one reviewable result; setup versus product implementation; committed milestone feature IDs.
@@ -13,4 +13,4 @@ Use this template in the task issue or agent prompt; fill the fields before assi
 - Tracking: claim the STATUS.md row or linked issue, create the session log at start, update it during work, and complete its handoff before the PR.
 - Completion: report changed paths, commands/results, remaining dependencies, compatibility decisions and the next owner/action.
 
-The agent checks actual Git status first, preserves unrelated changes, and narrows any missing information before editing dependent code. A mock, TODO, generated project or passing baseline is never evidence that a feature workflow is implemented.
+The assignee checks actual Git status first, preserves unrelated changes, and narrows any missing information before editing dependent code. A mock, TODO, generated project or passing baseline is never evidence that a feature workflow is implemented.

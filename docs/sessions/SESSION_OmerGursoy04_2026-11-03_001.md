@@ -3,7 +3,6 @@
 User: OmerGursoy04
 Date: 2026-11-03
 Workstream: 03-events-participation
-Agent: Codex
 Status: handoff
 
 ## Summary

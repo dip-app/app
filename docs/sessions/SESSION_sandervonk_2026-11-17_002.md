@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-push
-Agent: Claude (Opus lead, Sonnet subagents)
 Status: handoff
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: admin-backend
-Agent: Claude (Sonnet)
 Status: completed
 
 ## Summary

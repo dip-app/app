@@ -3,14 +3,13 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: duo-rail-orientation
-Agent: Claude (Opus)
 Status: completed
 
 ## Summary
 
 Owner report on the iPhone Duo: (1) the Duo navigation rail lacked the phone tab bar's drag behavior, (2) the folded outer display showed the app in landscape although that screen is portrait. Follow-up owner instruction: on the folded outer display the navigation belongs in the sensor column on the right, below the wifi / Control Center pill, not at the bottom.
 
-Root cause of (2), reproduced on the Claude-Duo simulator: the generated Info.plist has no `UISupportedInterfaceOrientations` key (checked in the installed DIP.app), so UIKit allows all orientations but upside down, and the app follows the device orientation. When the device orientation is landscape (on the simulator it stays landscape after a rotate or after using the inner display upright, while the folded bezel is still drawn portrait), the outer display rendered at 678x466 with the 430 pt phone column laid along the long edge. Debug probe line before the fix: `hinge=true closed=true interface=3 device=3 screen=678x466 safe=l84 r0 mask=2`. On the inner display the same device orientation maps to a tall 669x951 window, so the inner display itself was behaving as designed. On a physical Duo the outer display would only turn when the phone is really held sideways; we cannot confirm without hardware, so the app now enforces portrait there itself.
+Root cause of (2), reproduced on the Sim-Duo simulator: the generated Info.plist has no `UISupportedInterfaceOrientations` key (checked in the installed DIP.app), so UIKit allows all orientations but upside down, and the app follows the device orientation. When the device orientation is landscape (on the simulator it stays landscape after a rotate or after using the inner display upright, while the folded bezel is still drawn portrait), the outer display rendered at 678x466 with the 430 pt phone column laid along the long edge. Debug probe line before the fix: `hinge=true closed=true interface=3 device=3 screen=678x466 safe=l84 r0 mask=2`. On the inner display the same device orientation maps to a tall 669x951 window, so the inner display itself was behaving as designed. On a physical Duo the outer display would only turn when the phone is really held sideways; we cannot confirm without hardware, so the app now enforces portrait there itself.
 
 ## Changes
 
@@ -25,9 +24,9 @@ Root cause of (2), reproduced on the Claude-Duo simulator: the generated Info.pl
 ## Validation
 
 - `swift test --filter DIPTabMarkerTrackTests` in ui/Packages/DIPDesignSystem: 4 passed.
-- `xcodebuild test-without-building -only-testing:DIPTests/DuoLayoutTests` (Claude-Base, then Claude-Duo after the outer rail change): 24 and 25 passed.
+- `xcodebuild test-without-building -only-testing:DIPTests/DuoLayoutTests` (Sim-Base, then Sim-Duo after the outer rail change): 24 and 25 passed.
 - `npm run check:ios-i18n`: OK (no new strings).
-- Claude-Duo simulator: closed posture with device landscape stays portrait (466x678); rail drag mid-gesture and settled on the outer and inner displays; fold and unfold keep the selected tab (Rewards survived open to closed); half_open upright (rail) and sideways (phone layout); event page action bar on the outer display.
+- Sim-Duo simulator: closed posture with device landscape stays portrait (466x678); rail drag mid-gesture and settled on the outer and inner displays; fold and unfold keep the selected tab (Rewards survived open to closed); half_open upright (rail) and sideways (phone layout); event page action bar on the outer display.
 - iPhone 18 Pro simulator: floating bar before (DIPHomeComponents.swift from HEAD) vs after: Home and settled crops byte-identical; mid-drag differs only by a 1 pt finger jitter.
 - Design review round 1 (fresh reviewer): PASS, 2 P2, 3 P3.
 
@@ -41,7 +40,7 @@ Root cause of (2), reproduced on the Claude-Duo simulator: the generated Info.pl
 
 ## Follow-up: top space on Duo displays
 
-Owner question: why the Duo screens leave space at the top. Cause: every page reserved the phone's 60 pt status-bar allowance (`DIPDuoPaneLayout.topInset(open:)` returned 60 whenever the posture was not open, and the fixed tab header, the accounts stage, the header avatar flight frame and the Profile badge fallback hardcoded 60). On both Duo displays the real top safe area is 0 (debug probe: `safe=... t0`), because clock and status pill live in the side sensor column. Fix: `DIPDuoSensor.safeTop` carries the real top inset; `topInset(open:sensor:)` returns safeTop + 20 pt on any Duo display with a sensor column and 60 pt otherwise, exposed as `\.dipTopInset`. Used by the tab header, fixed header, Profile, event details, detail header, album, attendees, photo comments, accounts stage, avatar flight and badge fallback. Profile's status-bar fade is off on Duo displays. Not changed: the onboarding tour (fixed scene geometry, headerTop 70) and system sheets (own safe areas). Checks: `DuoLayoutTests` 26 passed (new `testDuoDisplaysDropThePhoneStatusBarAllowance`); Claude-Duo closed Home, Profile and event page before/after; design review PASS (P3 only: pre-existing control sizes and spacing). Regular iPhones get 60 pt by construction (no sensor); not re-captured on a phone simulator for this follow-up.
+Owner question: why the Duo screens leave space at the top. Cause: every page reserved the phone's 60 pt status-bar allowance (`DIPDuoPaneLayout.topInset(open:)` returned 60 whenever the posture was not open, and the fixed tab header, the accounts stage, the header avatar flight frame and the Profile badge fallback hardcoded 60). On both Duo displays the real top safe area is 0 (debug probe: `safe=... t0`), because clock and status pill live in the side sensor column. Fix: `DIPDuoSensor.safeTop` carries the real top inset; `topInset(open:sensor:)` returns safeTop + 20 pt on any Duo display with a sensor column and 60 pt otherwise, exposed as `\.dipTopInset`. Used by the tab header, fixed header, Profile, event details, detail header, album, attendees, photo comments, accounts stage, avatar flight and badge fallback. Profile's status-bar fade is off on Duo displays. Not changed: the onboarding tour (fixed scene geometry, headerTop 70) and system sheets (own safe areas). Checks: `DuoLayoutTests` 26 passed (new `testDuoDisplaysDropThePhoneStatusBarAllowance`); Sim-Duo closed Home, Profile and event page before/after; design review PASS (P3 only: pre-existing control sizes and spacing). Regular iPhones get 60 pt by construction (no sensor); not re-captured on a phone simulator for this follow-up.
 
 ## Handoff
 

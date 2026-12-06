@@ -1,6 +1,6 @@
 # Current development state
 
-Last audited: November 11, 2026 (ops and launch refresh below; sections further down keep their own dates). Read Git/CI and the work tracker alongside this handoff.
+Last audited: November 11, 2026, with production deploy notes through December 6, 2026 below (sections keep their own dates). Older sections that say a feature is "not deployed" predate the December 6 deploys, which put all functions, rules and Hosting live. For a grader-oriented summary read the root README. Read Git/CI and the work tracker alongside this handoff.
 
 ## Ops, launch switches and locked decisions (November 11, 2026)
 

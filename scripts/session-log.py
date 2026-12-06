@@ -21,7 +21,7 @@ def validate(path, text):
         raise ValueError(f'Invalid session filename: {path}')
     dt.date.fromisoformat(match[2])
     metadata = {}
-    for key in ('User', 'Date', 'Workstream', 'Agent', 'Status'):
+    for key in ('User', 'Date', 'Workstream', 'Status'):
         values = re.findall(rf'^{key}:[ \t]*(.*)$', text, re.M)
         if len(values) != 1 or not values[0].strip() or values[0].strip().lower() in ('todo', 'tbd', 'placeholder'):
             raise ValueError(f'{path}: provide exactly one meaningful {key}')
@@ -42,7 +42,6 @@ def main():
     new = sub.add_parser('new')
     new.add_argument('--user', required=True)
     new.add_argument('--workstream', required=True)
-    new.add_argument('--agent', default='Codex')
     new.add_argument('--date', default=dt.date.today().isoformat())
     check = sub.add_parser('check')
     check.add_argument('--base', default='')
@@ -59,7 +58,7 @@ def main():
             path = folder / f'SESSION_{args.user}_{args.date}_{number:03}.md'
             try:
                 with path.open('x') as file:
-                    file.write(f'# Work session\n\nUser: {args.user}\nDate: {args.date}\nWorkstream: {args.workstream}\nAgent: {args.agent}\nStatus: active\n\n')
+                    file.write(f'# Work session\n\nUser: {args.user}\nDate: {args.date}\nWorkstream: {args.workstream}\nStatus: active\n\n')
                     file.write('\n'.join(f'## {s}\n\n' for s in SECTIONS))
                 print(path.relative_to(ROOT))
                 return
@@ -67,7 +66,7 @@ def main():
                 continue
         raise SystemExit('No unused session sequence remains for this date')
     if args.self_test:
-        valid = 'User: tester\nDate: 2026-10-28\nWorkstream: setup\nAgent: Codex\nStatus: completed\n' + ''.join(f'\n## {s}\nMeaningful handoff content.\n' for s in SECTIONS)
+        valid = 'User: tester\nDate: 2026-10-28\nWorkstream: setup\nStatus: completed\n' + ''.join(f'\n## {s}\nMeaningful handoff content.\n' for s in SECTIONS)
         path = 'docs/sessions/SESSION_tester_2026-10-28_001.md'
         validate(path, valid)
         for invalid in (valid.replace('Status: completed', 'Status: active'), valid.replace('User: tester','User: other'), valid.replace('## Validation','## Missing'), valid.replace('User: tester', 'User: tester-extra'), valid.replace('Date: 2026-10-28', 'Date: 2026-10-28-extra'), valid + '\nUser: tester\n'):

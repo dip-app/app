@@ -1,6 +1,6 @@
 # TestFlight and Universal Links checklist
 
-Everything here needs the paid Apple Developer Program team. None of it is done yet. Owner steps are marked **(owner)**; the rest are repository changes that agents can prepare. Bundle ID: `work.letsdip.app`. Public domain: `letsdip.work`.
+Everything here needs the paid Apple Developer Program team. None of it is done yet. Owner steps are marked **(owner)**; the rest are repository changes that any contributor can prepare. Bundle ID: `work.letsdip.app`. Public domain: `letsdip.work`.
 
 ## A. Apple Developer account and App ID
 

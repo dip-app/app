@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Backend: albums and bug reports to main
-Agent: Claude Code
 Status: completed
 
 ## Summary

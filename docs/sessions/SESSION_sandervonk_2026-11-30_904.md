@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: demo-seed-tests
-Agent: Claude (Sonnet)
 Status: completed
 
 ## Summary

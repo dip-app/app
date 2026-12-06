@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Integrate main into feature/v2-combined
-Agent: Claude Code
 Status: completed
 
 ## Summary

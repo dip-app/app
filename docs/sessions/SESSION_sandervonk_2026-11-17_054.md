@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-email
-Agent: Claude Opus (email lead) with Sonnet subagents
 Status: handoff
 
 ## Summary
@@ -25,7 +24,7 @@ Third email session, after the push workstream's #235 landed (router-migrated tr
 - Email emulator suite on alternate ports: 9 of 9.
 - `swift test --package-path ui/Packages/DIPCore --filter DIPNotificationSettingsModelTests`: 21 of 21.
 - One simulator build. I checked the screen in the simulator with `--mock-member --notifications-push=denied`, then deleted the DerivedData (2.6 GB).
-- `NotificationSettingsUITests` failed at launch in the subagent's run on this branch, including cases that already existed before EML-9 ("Multiple matching elements" on the Profile button). The cause was not investigated, so I cannot say whether this branch is responsible. I verified the screen manually.
+- `NotificationSettingsUITests` failed at launch in a separate run on this branch, including cases that already existed before EML-9 ("Multiple matching elements" on the Profile button). The cause was not investigated, so I cannot say whether this branch is responsible. I verified the screen manually.
 - Design crit round 6 PASS (event-updated diff, iOS Email section); round 7 PASS on the full-bleed header and footer bands (owner request; nit left: the dark mascot panel could be flush with the band). Screenshots at 1200, 600 and 390 px, light and dark.
 
 ## Decisions

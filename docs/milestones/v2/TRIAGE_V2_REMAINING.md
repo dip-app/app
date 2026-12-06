@@ -20,7 +20,7 @@ Created Nov 11, 2026. This branch collects the held and not-yet-built V2 fronten
 | Apple Team ID / Universal Links | Medium | S | Apple account approval pending | Blocked (owner todo) |
 | Older failing UI tests repair (F7) | Medium | S-M | none | Include as a hardening task at the end |
 
-## Streams (one agent each, no tiny agents)
+## Streams (one owner each, no tiny streams)
 
 - **A: Event and theme pages.** Change history, event points display, theme page polish, push client behind a flag.
 - **B: Live albums.** Storage rules and a finalize callable (backend), then upload/viewer/comments on iOS.
@@ -30,9 +30,9 @@ Created Nov 11, 2026. This branch collects the held and not-yet-built V2 fronten
 ## Quality rounds (required before each PR merges into this branch)
 
 1. **Build round:** implement, compile DIP and Preview, unit tests for new logic.
-2. **Self-review round:** the author reads its own diff against the acceptance criteria and the owner's design rules (outline = informational, solid = pressable; consistent empty states; app-assigned avatar; haptics: actions felt, navigation silent; no large-text work).
+2. **Self-review round:** the author reads their own diff against the acceptance criteria and the owner's design rules (outline = informational, solid = pressable; consistent empty states; app-assigned avatar; haptics: actions felt, navigation silent; no large-text work).
 3. **Design audit round(s):** screenshots to the shared design auditor; apply required edits; re-audit until PASS or two rounds.
-4. **Independent code review round:** a separate reviewer agent reads the diff (correctness, security/rules, concurrency/idempotency, tenant isolation, error handling) and returns findings; the author fixes confirmed ones.
+4. **Independent code review round:** a separate reviewer reads the diff (correctness, security/rules, concurrency/idempotency, tenant isolation, error handling) and returns findings; the author fixes confirmed ones.
 5. **Verification round:** relevant unit tests, rules/emulator tests for backend changes, UI tests for the new flows on the shared simulator under the lock, and a final screenshot set. Report what could not be verified without a device.
 
 Nothing here deploys backend changes to production without the owner's approval (the owner approved only the items already deployed).

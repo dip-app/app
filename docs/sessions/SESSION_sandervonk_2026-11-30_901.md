@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: ios-contrast-copy
-Agent: Codex
 Status: completed
 
 ## Summary
@@ -20,7 +19,7 @@ Fixed the "Full" capacity label contrast on the event page, replaced the generic
 
 ## Validation
 
-- Debug build of DIP on Claude-Base under /tmp/dip-sim-lock; ComponentPreview `Preview` scheme build (generic simulator): succeeded.
+- Debug build of DIP on Sim-Base under /tmp/dip-sim-lock; ComponentPreview `Preview` scheme build (generic simulator): succeeded.
 - `python3 scripts/ios-i18n-sync.py --derived-data <scratch>` then `python3 scripts/ios-i18n-check.py`: OK (1138 keys).
 - Measured from screenshots: Full label 3.44:1 before, 6.00:1 after; bell chip 1.50:1 (unchanged).
 - No unit tests ran (copy and color only). DerivedData deleted, simulator shut down, lock released.
@@ -28,7 +27,7 @@ Fixed the "Full" capacity label contrast on the event page, replaced the generic
 ## Decisions
 
 - No secondary-text token exists in tokens.json; used the ink token at 70 % (the existing Home and Rewards recipe) instead of adding a token.
-- Design review: one Sonnet round, PASS. Not taken: bell chip (owner note), "join here" copy.
+- Design review: one round, PASS. Not taken: bell chip (owner note), "join here" copy.
 
 ## Handoff
 

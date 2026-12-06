@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: ai-default-on
-Agent: Claude (area owner for AI rollout policy, issue #196, AI-10)
 Status: completed
 
 ## Summary

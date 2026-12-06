@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-16
 Workstream: theme-art-v2
-Agent: claude
 Status: completed
 
 ## Summary
@@ -19,7 +18,7 @@ Redid the weekly theme art for the broader theme set (outdoors, food, arts, game
 
 ## Validation
 
-SVGs rendered with rsvg-convert (all under 7KB); contact sheet reviewed by a design auditor subagent over three rounds (FAIL, FAIL, PASS). No code changed, no test suites run.
+SVGs rendered with rsvg-convert (all under 7KB); contact sheet reviewed by a design auditor over three rounds (FAIL, FAIL, PASS). No code changed, no test suites run.
 
 ## Decisions
 

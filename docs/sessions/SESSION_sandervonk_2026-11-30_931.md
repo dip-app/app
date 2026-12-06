@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: 06-admin-portal
-Agent: Claude (Opus)
 Status: completed
 
 ## Summary

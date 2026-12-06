@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-ai-events
-Agent: Claude Opus 5.5 (lead) with Sonnet 5.5 subagents
 Status: handoff
 
 ## Summary
@@ -20,7 +19,7 @@ AI event ideas and prompt-to-event drafts (stretch S2, #186), second PR after th
 
 ## Validation
 
-- Unit: `ai-domain`, `ai-infra`, `ai-application`, `admin-permissions`, `tags`: 211 pass. Firestore emulator `ai-usage.test.ts`: 12 pass (run on port 18080 because another agent held 8080). Rules `gcp/tests/rules/ai.test.ts`: 4 pass (earlier in the session; rules unchanged since).
+- Unit: `ai-domain`, `ai-infra`, `ai-application`, `admin-permissions`, `tags`: 211 pass. Firestore emulator `ai-usage.test.ts`: 12 pass (run on port 18080 because another session held 8080). Rules `gcp/tests/rules/ai.test.ts`: 4 pass (earlier in the session; rules unchanged since).
 - `npm run check:generated`, `npm run test:contracts` (49), `npm run test:docs`, `tsc --noEmit` in `gcp/functions`: clean after rebasing on main.
 - Portal: lint, typecheck, `ideas.test.ts` + `api.test.ts` (27) and `npm run build`: clean; design crit with the shared auditor: PASS in round 3 (UI unchanged by the provider switch).
 - Eval runner: `node --import tsx gcp/tests/ai-eval/run.ts` offline run completes (20 cases, 19 generated, demo triage accuracy 85% as expected because the demo only flags the literal injection phrase). Live maximum for the default models with `--jev` is about $31.87; typical about $4.

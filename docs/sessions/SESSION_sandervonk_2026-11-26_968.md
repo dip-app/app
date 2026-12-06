@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: public-polish-1
-Agent: Claude (Opus), public surfaces polish owner
 Status: completed
 
 ## Summary
 
-Audited and polished the public website and the event share pages (the email templates are a separate PR from the same session). Audit with headless Chrome screenshots at 1440, 768, 390 and 320 px in light and dark, reproduced link unfurls and measured metrics; ranked findings in docs/design/polish-2026-11/public.md; an independent Opus critique changed the plan before code; two fresh Opus review rounds (FAIL with three P2, then PASS).
+Audited and polished the public website and the event share pages (the email templates are a separate PR from the same session). Audit with headless Chrome screenshots at 1440, 768, 390 and 320 px in light and dark, reproduced link unfurls and measured metrics; ranked findings in docs/design/polish-2026-11/public.md; an independent critique changed the plan before code; two fresh review rounds (FAIL with three P2, then PASS).
 
 ## Changes
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: editor-dipbot-touches
-Agent: Claude
 Status: completed
 
 ## Summary

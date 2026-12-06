@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-27
 Workstream: members-phone-layout
-Agent: Claude (Opus)
 Status: completed
 
 ## Summary
@@ -37,7 +36,7 @@ Phone-width layout fixes for the admin portal Members page, the open P3s from se
 - Tab strip: kept the scrolling tab row with an edge fade rather than a select at narrow widths. Tabs keep every status and its count one tap away and behave like every other tabbed page (Challenges, Bug reports); a select would hide the counts. The fade is a mask over the text, so a cut-off tab dissolves into the edge instead of looking clipped.
 - Banner: shortened on phones instead of collapsible; the follow-up confirm dialog carries the reassurance, so nothing is lost before anything changes.
 - Dialog secondary actions: a "More actions" disclosure in the action row rather than a popup menu (no menu component exists; a disclosure needs no focus management inside the modal).
-- Design review (fresh Sonnet reviewer per round, protocol in docs/design/design-review.md):
+- Design review (fresh reviewer per round, protocol in docs/design/design-review.md):
   - Round 1 FAIL (no P1). Fixed P2: Spanish select defaults truncated at 320 ("Todos"). Rejected: phone buttons "about 42 px" (measured 44 px in the DOM); tab clipping (the fade is the intended affordance); revoked card's Status row, import step circles, English mock goal units (pre-existing or mock data); dialog moves up when More actions opens (it is centered; acceptable).
   - Round 2 FAIL (no P1). Fixed P2: desktop dialog mixed button heights (secondary buttons now md, 36 px) and, found while fixing, the red Revoke label lost at md size (`quiet-danger` rule now size-independent). Rejected: banner on every tab (#372 decision: tabs must not jump); email wrapping mid-address in a 320 dialog (better than overflowing; acceptable); Week/Dates label mismatch between Schedule and Review, active-tab colour guess (pre-existing / not reproduced).
   - Round 3 PASS (P3s only: desktop vs phone button order, email wrap, Revoked tab off-screen until scrolled, first card below ~620 px on phones, import step circles, mock data in English).

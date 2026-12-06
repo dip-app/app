@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: email-art-no-panel
-Agent: Claude
 Status: completed
 
 ## Summary
