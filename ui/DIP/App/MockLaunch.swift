@@ -66,6 +66,10 @@ enum MockLaunch {
         let emptyState = arguments.first { $0.hasPrefix("--empty-state=") }
             .flatMap { DIPEmptyStateFixture(rawValue: String($0.dropFirst("--empty-state=".count))) }
         var snapshot = emptyState.map { DIPMockFixtures.emptyStateReview($0, base: DIPMockFixtures.v1Events()) } ?? DIPMockFixtures.v1Events()
+        // `--screen=chat` / `--chat-photos-fixtures`: Puppy Yoga's chat with photos, reactions and someone typing.
+        if arguments.contains("--screen=chat") || arguments.contains("--chat-photos-fixtures") {
+            snapshot = DIPMockFixtures.chatPhotosReview(spanish: Locale.current.language.languageCode?.identifier == "es")
+        }
         if arguments.contains("--event-cancelled") {
             snapshot.eventDetails["puppy-yoga"]?.metadata?.status = .cancelled
         } else if arguments.contains("--event-full"), let capacity = snapshot.eventDetails["puppy-yoga"]?.metadata?.capacity {

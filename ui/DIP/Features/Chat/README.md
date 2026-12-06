@@ -14,3 +14,17 @@ November 2 review hardening: participants use the same observed joined gate as d
 
 
 Consecutive messages group when adjacent sender IDs match, timestamps are nondecreasing and at most five minutes apart, and both fall on the same local calendar day. Names are not grouping identities. The first bubble carries the author label; the last carries the avatar/time; internal bubbles keep compact spacing and alignment. Per-message accessibility values retain sender/time. Grouping is a pure presentation projection; message IDs, order, retry behavior and repository observation are unchanged.
+
+## Photos, reactions and typing (December 6, 2026)
+
+These match the promo's chat scenes.
+
+- **Photos in the conversation.** Album photos appear as their own 220×165 bubbles (radius 20, no caption), placed by `createdAt` among the messages (`DIPChatTimeline`). They group with the same author's messages under the usual five-minute rule. Tapping a photo opens it in the album viewer. Albums now open when the activity starts, so photos shared during the activity show up here live. The composer's photo button (solid, pressable) sends picks through the shell's `AlbumUploadQueue`. While a photo uploads it shows as the member's own photo with progress; if the upload fails, it offers retry and remove. A "N new photos" chip (dark pill, green check) counts photos other people added since the chat opened and opens the album.
+- **Reactions.** Double-tap any message or photo to give or take back a heart. A big heart pops (fade only with Reduce Motion) and `DIPHaptics.commit()` plays. Long-press opens the menu: Heart / Thumbs up (or Remove …) and Copy for text. Text selection is off while reactions are available, so long-press goes to the menu. Each member has one reaction per item.
+  - **Chips:** pressable white pills that straddle the bubble's bottom-left corner on the member's own items and bottom-right on others'. A count appears from 2. The member's own reaction is tinted.
+  - **VoiceOver:** each bubble's label includes the counts. The actions rotor offers Heart, Thumbs up and their Remove forms. The chips stay separate buttons.
+- **Typing.** A grey three-dot bubble shows "Sam is typing…", "Sam and Ana are typing…", or "Several people are typing…". The repository writes `typing/{uid}` at most every 4 s with an 8 s lifetime and deletes it when the draft empties or the sheet closes. The view hides entries whose `expiresAt` has passed.
+
+Identifiers: `event.chat.photo.<photoID>`, `event.chat.<message|photo>.<id>.reaction.<heart|thumbs_up>`, `event.chat.typing`, `event.chat.addPhoto`, `event.chat.newPhotos`, `event.chat.upload.<uploadID>`.
+
+Fixture: `--screen=chat` (or `--chat-photos-fixtures`) opens Puppy Yoga's chat with messages, three photos, reactions and someone typing. Under a Spanish locale the messages are in Spanish. UI tests: `DIPUITests/ChatReactionsUITests`.

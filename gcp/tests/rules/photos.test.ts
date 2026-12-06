@@ -50,6 +50,7 @@ before(async () => {
     for (const [eventId, data] of Object.entries({
       past: event(company, "scheduled", -5 * HOUR, -2 * HOUR),
       live: event(company, "scheduled", -1 * HOUR, 1 * HOUR),
+      upcoming: event(company, "scheduled", 1 * HOUR, 3 * HOUR),
       cancelled: event(company, "cancelled", -5 * HOUR, -2 * HOUR),
       completed: event(company, "completed", -5 * HOUR, -2 * HOUR),
     })) {
@@ -114,8 +115,13 @@ test("non-attendees, cancelled RSVPs, unverified and signed-out callers cannot u
   await assertFails(upload(env.unauthenticatedContext().storage(), objectPath("past", "album-going", 9)));
 });
 
-test("uploads are refused before the event ends and for cancelled events", async () => {
-  await assertFails(upload(st("album-going"), objectPath("live", "album-going", 0)));
+test("uploads open once the event starts: accepted while it runs, refused before the start", async () => {
+  await assertSucceeds(upload(st("album-going"), objectPath("live", "album-going", 0)));
+  await assertFails(upload(st("album-coworker"), objectPath("live", "album-coworker", 0)));
+  await assertFails(upload(st("album-going"), objectPath("upcoming", "album-going", 0)));
+});
+
+test("uploads are refused for cancelled and missing events", async () => {
   await assertFails(upload(st("album-going"), objectPath("cancelled", "album-going", 0)));
   await assertFails(upload(st("album-going"), objectPath("missing", "album-going", 0)));
 });

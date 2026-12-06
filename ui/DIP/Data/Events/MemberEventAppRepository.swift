@@ -47,6 +47,15 @@ import DIPCore
     private var chatTask: Task<Void, Never>?
     private var chatCandidateID: String?
     private var chatEventID: String?
+    /// Wakes the open event page at its start time so the album (and chat photos) open without another update.
+    private var startTimer: Task<Void, Never>?
+    /// Reactions and typing members of the chat event; their listeners follow the message listener.
+    private var reactions: [String: [DIPReaction]] = [:]
+    private var typingMembers: [String: [DIPTypingMember]] = [:]
+    private var reactionsTask: Task<Void, Never>?
+    private var typingTask: Task<Void, Never>?
+    /// When this member last wrote "typing" per event (throttle), and whether a typing document may still exist.
+    private var lastTypingWrite: [String: Date] = [:]
     // Live album (nil = albums unavailable). One photo listener, for the last opened event; one comment
     // listener, for the photo open in the viewer. Disposed by `stop()` (sign-out / account switch).
     private let albums: (any PhotoAlbumSource)?
@@ -131,9 +140,9 @@ import DIPCore
         // Keep the chat listener while a chat sheet may still be open (nil = left the event page).
         if let id {
             chatCandidateID = id; syncChat()
-            // Only an ended event has an album; upcoming events must not hold a photo listener.
-            if isPastEvent(id) { syncAlbum(id) }
-        } else { stopAlbum() }
+            // An album opens when the event starts (photos then also show in the chat); upcoming events hold no photo listener.
+            if hasStarted(id) { syncAlbum(id) } else { scheduleStart(id) }
+        } else { stopAlbum(); startTimer?.cancel(); startTimer = nil }
         guard let id, !stopped else { return }
         Task { [weak self] in await self?.loadAttendees(id) }
         detailTask = Task { [weak self, reads] in
@@ -163,6 +172,8 @@ import DIPCore
         guard !stopped else { return }; stopped = true; generation = UUID()
         detailTask?.cancel(); detailTask = nil; detailID = nil
         chatTask?.cancel(); chatTask = nil; chatEventID = nil; chatCandidateID = nil; messages.removeAll(); rsvpStates.removeAll()
+        reactionsTask?.cancel(); reactionsTask = nil; typingTask?.cancel(); typingTask = nil; startTimer?.cancel(); startTimer = nil
+        reactions.removeAll(); typingMembers.removeAll(); lastTypingWrite.removeAll()
         albumTask?.cancel(); albumTask = nil; albumEventID = nil; albumRecords.removeAll(); albumImages.removeAll()
         commentTask?.cancel(); commentTask = nil; commentKey = nil; photoComments.removeAll()
         ownSlots.removeAll(); occupiedSlots.removeAll(); uploadSlots.removeAll(); landedUploads.removeAll(); albums?.stop()
@@ -179,8 +190,10 @@ import DIPCore
     }
     private func publish() {
         guard !stopped else { return }
-        // The open event's album starts as soon as the event is known to have ended (it may load or end after opening).
-        if let id = detailID, albumEventID != id, isPastEvent(id) { syncAlbum(id) }
+        // The open event's album starts as soon as the event is known to have started (it may load or start after opening).
+        if let id = detailID, albumEventID != id {
+            if hasStarted(id) { syncAlbum(id) } else if startTimer == nil { scheduleStart(id) }
+        }
         var details: [String: DIPEventDetail] = [:]
         // Relative to now for upcoming events ("Tomorrow, 7:30 PM"); past ones keep the absolute date.
         let now = clock()
@@ -201,6 +214,8 @@ import DIPCore
             messages: messages, photoComments: photoComments)
         // isJoined is only meaningful once the participation listener has answered (and only with a participation source).
         snapshot.rsvpKnown = participation != nil && participationLoaded
+        snapshot.chatReactions = reactions
+        snapshot.typing = typingMembers
         let lists = DIPEventLists(snapshot: snapshot, now: clock())
         snapshot.home.events = lists.discovery
         for observer in observers.values { observer.yield(snapshot) }
@@ -392,9 +407,17 @@ import DIPCore
         let wanted = chatCandidateID.flatMap { joinedIDs.contains($0) ? $0 : nil }
         if wanted == chatEventID, wanted == nil || chatTask != nil { return }
         chatTask?.cancel(); chatTask = nil
-        if let old = chatEventID { messages[old] = nil }
+        reactionsTask?.cancel(); reactionsTask = nil; typingTask?.cancel(); typingTask = nil
+        if let old = chatEventID {
+            messages[old] = nil; reactions[old] = nil; typingMembers[old] = nil
+            if lastTypingWrite.removeValue(forKey: old) != nil {
+                let scope = reads.scope, name = chatAuthor?.name ?? ""
+                Task { try? await chat.setTyping(scope: scope, eventID: old, name: name, expiresAt: nil) }
+            }
+        }
         chatEventID = wanted
         guard let wanted else { publish(); return }
+        startReactionsAndTyping(chat, eventID: wanted)
         let stream = chat.observeMessages(scope: reads.scope, eventID: wanted)
         chatTask = Task { [weak self] in
             do {
@@ -413,22 +436,90 @@ import DIPCore
             }
         }
     }
+    /// Reactions and "typing" for the chat event. Failures keep what is shown (the chat itself still works).
+    private func startReactionsAndTyping(_ chat: any ChatSource, eventID: String) {
+        let reactionStream = chat.observeReactions(scope: reads.scope, eventID: eventID)
+        reactionsTask = Task { [weak self] in
+            do {
+                for try await list in reactionStream {
+                    guard let self, !Task.isCancelled, !self.stopped, self.chatEventID == eventID else { return }
+                    self.reactions[eventID] = list; self.publish()
+                }
+            } catch {}
+        }
+        let typingStream = chat.observeTyping(scope: reads.scope, eventID: eventID)
+        typingTask = Task { [weak self] in
+            do {
+                for try await list in typingStream {
+                    guard let self, !Task.isCancelled, !self.stopped, self.chatEventID == eventID else { return }
+                    self.typingMembers[eventID] = list.filter { $0.userID != self.reads.scope.uid }; self.publish()
+                }
+            } catch {}
+        }
+    }
+
+    func setReaction(eventID: String, target: DIPReactionTarget, kind: DIPReactionKind?) async throws {
+        guard let chat, !stopped else { throw DIPRepositoryError.rejected(DIPMemberMessage(localized: String(localized: "chat.error.reactionsNotAvailable", defaultValue: "Reactions aren’t available yet", comment: "Error shown when reacting in the chat before chat is configured"))) }
+        do { try await chat.setReaction(scope: reads.scope, eventID: eventID, target: target, kind: kind) }
+        catch {
+            let failure = error as? ChatFailure ?? .unknown
+            throw DIPRepositoryError.rejected(DIPMemberMessage(localized: failure == .closed || failure == .notGoing || failure == .unavailable
+                ? failure.message
+                : String(localized: "chat.error.reactionFailed", defaultValue: "Your reaction couldn’t be saved. Try again.", comment: "Error shown when a chat reaction could not be saved")))
+        }
+    }
+
+    /// Throttled: one write per `DIPTypingText.refreshInterval` while typing, one delete when the member stops.
+    func setTyping(eventID: String, isTyping: Bool) async {
+        guard let chat, let chatAuthor, !stopped, chatEventID == eventID else { return }
+        let now = clock()
+        if isTyping {
+            if let last = lastTypingWrite[eventID], now.timeIntervalSince(last) < DIPTypingText.refreshInterval { return }
+            lastTypingWrite[eventID] = now
+            try? await chat.setTyping(scope: reads.scope, eventID: eventID, name: chatAuthor.name,
+                                      expiresAt: now.addingTimeInterval(DIPTypingText.lifetime))
+        } else {
+            guard lastTypingWrite.removeValue(forKey: eventID) != nil else { return }
+            try? await chat.setTyping(scope: reads.scope, eventID: eventID, name: chatAuthor.name, expiresAt: nil)
+        }
+    }
+
     // MARK: Album
 
-    /// The album of the open event once it has ended. Upload rights mirror gcp/storage.rules: a going RSVP to an
-    /// ended, scheduled event; the remaining count subtracts published and abandoned slots.
+    /// The album of the open event once it has started. Upload rights mirror gcp/storage.rules: a going RSVP to a
+    /// started, scheduled event; the remaining count subtracts published and abandoned slots.
     private func albumProjection(_ details: [String: DIPEventDetail]) -> [String: DIPAlbum] {
-        guard albums != nil, let id = albumEventID, let detail = details[id], detail.isPast,
+        guard albums != nil, let id = albumEventID, details[id] != nil, hasStarted(id),
               let event = joinedRecords[id] ?? records[id] else { return [:] }
         let mine = ownSlots[id, default: []].union(albumRecords.compactMap { AlbumPolicy.slot(photoID: $0.id, uid: reads.scope.uid) })
         let remaining = max(0, AlbumPolicy.slotsPerMember - mine.union(occupiedSlots[id, default: []]).count)
         let photos = albumRecords.map { record in
             DIPPhoto(id: record.id, image: albumImages[record.id].map(MediaReference.data) ?? .data(Data()),
-                     attribution: DIPPhotoAttribution(name: record.uploaderName, avatar: Self.avatar(userID: record.uploaderID)))
+                     attribution: DIPPhotoAttribution(name: record.uploaderName, avatar: Self.avatar(userID: record.uploaderID)),
+                     uploaderID: record.uploaderID, createdAt: record.createdAt)
         }
         return [id: DIPAlbum(id: id, eventID: id, title: event.title, photos: photos,
                              canAddPhotos: canUpload(id),
                              remainingUploads: remaining, isLoaded: albumLoaded, loadError: albumError)]
+    }
+
+    /// Publishes once at the event's start (within the next 12 h) if the page is still open then; `publish` starts the album.
+    private func scheduleStart(_ id: String) {
+        startTimer?.cancel(); startTimer = nil
+        guard let event = joinedRecords[id] ?? records[id] else { return }
+        let wait = event.startTime.timeIntervalSince(clock())
+        guard wait > 0, wait < 12 * 3600 else { return }
+        startTimer = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait + 1))
+            guard let self, !Task.isCancelled, !self.stopped, self.detailID == id else { return }
+            self.publish()
+        }
+    }
+
+    /// The album (and chat photos) open at the start time, like the Storage upload rule; false while not loaded.
+    private func hasStarted(_ id: String) -> Bool {
+        guard let event = joinedRecords[id] ?? records[id] else { return false }
+        return event.startTime <= clock() || isPastEvent(id)
     }
 
     /// Same rule `publish` uses for `DIPEventDetail.isPast`; false while the event is not loaded.
@@ -589,13 +680,13 @@ import DIPCore
         return slot
     }
 
-    /// Mirrors the Storage upload rule: going RSVP, event not cancelled and ended.
+    /// Mirrors the Storage upload rule: going RSVP, event not cancelled and started.
     private func canUpload(_ eventID: String) -> Bool { uploadDenial(eventID) == nil }
 
     private func uploadDenial(_ eventID: String) -> AlbumFailure? {
         guard albums != nil, joinedIDs.contains(eventID), let event = joinedRecords[eventID] ?? records[eventID] else { return .notAttendee }
         if event.status == "cancelled" { return .cancelled }
-        return event.endTime <= clock() ? nil : .notEnded
+        return event.startTime <= clock() ? nil : .notStarted
     }
 
     /// The stored object (original resolution) for one album photo, read with the signed-in Storage session.

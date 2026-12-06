@@ -206,6 +206,11 @@ export function classify(event: AdminEvent, now: Date = new Date()): "upcoming" 
   return Date.parse(event.endTime) <= now.getTime() ? "past" : "upcoming";
 }
 
+/** The album opens once a non-cancelled event starts (members share photos in the activity chat during the event). */
+export function albumOpen(event: AdminEvent, now: Date = new Date()): boolean {
+  return event.status !== "cancelled" && Date.parse(event.startTime) <= now.getTime();
+}
+
 /** "2 hr 30 min", "45 min"; empty when the times are not both valid. */
 export function formatDuration(startIso: string, endIso: string): string {
   const minutes = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000);

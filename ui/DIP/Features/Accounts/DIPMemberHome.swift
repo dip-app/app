@@ -390,6 +390,19 @@ enum MemberProfileBridge {
         var snapshot = base
         snapshot.profile = profile(context: context, tags: [], oauthPhotoURL: oauthPhotoURL)
         snapshot.home.profileAvatar = snapshot.profile.avatar
+        // Fixture content written "by the member" (chat review) follows the signed-in identity.
+        let old = base.profile.id, new = snapshot.profile.id
+        if old != new {
+            for (id, list) in snapshot.messages {
+                snapshot.messages[id] = list.map { var m = $0; if m.authorID == old { m.authorID = new; m.authorAvatar = snapshot.profile.avatar; m.authorName = snapshot.profile.displayName }; return m }
+            }
+            for (id, album) in snapshot.albums {
+                snapshot.albums[id]?.photos = album.photos.map { var p = $0; if p.uploaderID == old { p.uploaderID = new }; return p }
+            }
+            for (id, list) in snapshot.chatReactions {
+                snapshot.chatReactions[id] = list.map { var r = $0; if r.userID == old { r.userID = new }; return r }
+            }
+        }
         return snapshot
     }
 

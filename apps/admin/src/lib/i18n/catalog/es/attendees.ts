@@ -81,7 +81,7 @@ export const attendees: Record<keyof typeof source, string> = {
 
   // Album page: shell and loading
   "album.title": "Álbum del evento",
-  "album.subtitle": "Fotos que los miembros compartieron después del evento. Quita lo que no corresponda.",
+  "album.subtitle": "Fotos que los miembros compartieron durante y después del evento. Quita lo que no corresponda.",
   "album.loading": "Cargando álbum",
   "album.loadingComments": "Cargando comentarios",
 
@@ -91,7 +91,7 @@ export const attendees: Record<keyof typeof source, string> = {
   "album.count.photos": "{count, plural, one {# foto} other {# fotos}}",
   "album.count.comments": "{count, plural, one {# comentario} other {# comentarios}}",
   "album.empty.title": "Aún no hay fotos",
-  "album.empty.body": "Los miembros que asistieron pueden agregar fotos cuando termine el evento. Aparecerán aquí.",
+  "album.empty.body": "Los miembros que van pueden agregar fotos en cuanto empiece el evento. Aparecerán aquí.",
   "album.grid.label": "Fotos del álbum",
   "album.tile.label": "{name}, {date}, {count, plural, one {# comentario} other {# comentarios}}: abrir foto",
 

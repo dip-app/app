@@ -2,7 +2,7 @@ import DIPCore
 import Foundation
 
 public enum DIPMockOperation: Hashable, Sendable {
-    case observation, rsvp, profile, message, photos, comment
+    case observation, rsvp, profile, message, photos, comment, reaction
 }
 
 /// Refusals of the in-memory repository: localized like the live adapter's messages (mock builds only).
@@ -145,6 +145,24 @@ public actor DIPMockRepository: DIPRepository {
         publish()
     }
 
+    public func setReaction(eventID: String, target: DIPReactionTarget, kind: DIPReactionKind?) async throws {
+        try consumeFailure(.reaction)
+        guard let event = snapshot.eventDetails[eventID], event.isJoined else {
+            throw MockMessage.reject(String(localized: "mock.error.joinToReact", defaultValue: "Join this activity before reacting", bundle: .module, comment: "Preview data error: reacting in a chat without having joined"))
+        }
+        let exists = switch target.kind {
+        case .message: snapshot.messages[eventID]?.contains { $0.id == target.id } == true
+        case .photo: snapshot.albums[eventID]?.photos.contains { $0.id == target.id } == true
+        }
+        guard exists else { throw DIPRepositoryError.notFound(target.id) }
+        snapshot.chatReactions[eventID] = DIPReactionSummary.applying(
+            kind, target: target, userID: snapshot.profile.id, to: snapshot.chatReactions[eventID] ?? [])
+        publish()
+    }
+
+    /// Fixtures show other members typing from the snapshot; the member's own state is not echoed back.
+    public func setTyping(eventID: String, isTyping: Bool) async {}
+
     private var notificationLevels: [String: DIPNotificationLevel] = [:]
     public func notificationLevel(eventID: String) async throws -> DIPNotificationLevel? {
         notificationLevels[eventID] ?? .changes
@@ -183,7 +201,8 @@ public actor DIPMockRepository: DIPRepository {
             }
             if !album.photos.contains(where: { $0.id == photo.id }) {
                 album.photos.append(.init(id: photo.id, image: .data(photo.data),
-                    attribution: .init(name: snapshot.profile.displayName, avatar: snapshot.profile.avatar), isImported: true))
+                    attribution: .init(name: snapshot.profile.displayName, avatar: snapshot.profile.avatar), isImported: true,
+                    uploaderID: snapshot.profile.id, createdAt: Date()))
             }
         }
         guard snapshot.albums[eventID] != album else { return }

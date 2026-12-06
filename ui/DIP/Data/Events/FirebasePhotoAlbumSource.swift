@@ -211,7 +211,7 @@ import Foundation
             let details = error.userInfo[FunctionsErrorDetailsKey] as? [String: Any]
             switch details?["reason"] as? String {
             case "NOT_ATTENDEE", "MEMBERSHIP_CONFLICT": return .notAttendee
-            case "EVENT_NOT_ENDED": return .notEnded
+            case "EVENT_NOT_STARTED", "EVENT_NOT_ENDED": return .notStarted
             case "EVENT_CANCELLED", "EVENT_NOT_FOUND": return .cancelled
             case "UPLOAD_INVALID": return .invalidImage
             case "UNAUTHENTICATED", "EMAIL_NOT_VERIFIED", "PROVIDER_NOT_ALLOWED": return .unauthenticated

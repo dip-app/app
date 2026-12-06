@@ -47,7 +47,7 @@ Where a push should have arrived but did not, check in this order: the log line 
 | --- | --- | --- | --- |
 | 22 | Admin removes A from an activity with "notify" on; repeat the same request once | One "Your spot was released" push; the in-app notice exists; the repeat sends nothing (`duplicate: true` or no second line) | |
 | 23 | Admin removes A with "notify" off | No push and no notice | |
-| 24 | Photos: after an activity has ended, B (went) adds a photo. A (went) has Comments and photos **off** | No push to A; in-app notice `photo_added` appears in A's center | `kind: photo_added`, `blocked.category_off: 1` |
+| 24 | Photos: once an activity has started, B (going) adds a photo. A (went) has Comments and photos **off** | No push to A; in-app notice `photo_added` appears in A's center | `kind: photo_added`, `blocked.category_off: 1` |
 | 25 | A turns Comments and photos **on**. B adds another photo once the next UTC hour has started (photos in the same hour as row 24 are absorbed by the dedupe) | A: banner with the activity title and "B added a photo to the album." One banner only even if B adds five photos in a row | `kind: photo_added`, `sent: 1`; later photos in the same hour log `duplicate: true` |
 | 26 | B comments on A's photo, A has Comments and photos on | A: "New comment on your photo", body "B: snippet" (at most 80 characters). B gets nothing | `kind: photo_comment`, `sent: 1` |
 | 27 | A comments on A's own photo | No push | no `notification delivered` line for it |

@@ -59,12 +59,12 @@ enum AlbumUploadOutcome: Equatable, Sendable {
 
 /// User-facing album failures, mapped from finalizeEventPhotoV1 reasons and SDK errors.
 enum AlbumFailure: Error, Equatable {
-    case notAttendee, notEnded, cancelled, limitReached, invalidImage, tooLarge, unauthenticated, unavailable, unknown
+    case notAttendee, notStarted, cancelled, limitReached, invalidImage, tooLarge, unauthenticated, unavailable, unknown
 
     var message: String {
         switch self {
         case .notAttendee: String(localized: "album.error.notAttendee", defaultValue: "Only people who went to this event can add photos.", comment: "Photo upload error: only attendees can add photos")
-        case .notEnded: String(localized: "album.error.notEnded", defaultValue: "You can add photos after the event ends.", comment: "Photo upload error: event not over yet")
+        case .notStarted: String(localized: "album.error.notStarted", defaultValue: "You can add photos once the activity starts.", comment: "Photo upload error: the activity has not started yet")
         case .cancelled: String(localized: "album.error.cancelled", defaultValue: "This event was cancelled.", comment: "Photo upload error: event cancelled")
         case .limitReached: String(localized: "album.error.limitReached", defaultValue: "You’ve added the most photos allowed for this event (\(AlbumPolicy.slotsPerMember)).", comment: "Photo upload error: per-member photo limit reached; %lld = maximum number of photos")
         case .invalidImage: String(localized: "album.error.invalidImage", defaultValue: "This photo couldn’t be read. Choose another one.", comment: "Photo upload error: image could not be decoded")

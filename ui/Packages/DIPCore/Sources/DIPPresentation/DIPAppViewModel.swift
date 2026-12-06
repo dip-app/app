@@ -57,6 +57,13 @@ public final class DIPAppViewModel {
             try await repository.sendMessage(eventID: eventID, messageID: messageID, text: text)
         }
     }
+    /// Not routed through `perform`: a quick second tap must reach the repository (heart, then un-heart).
+    public func setReaction(eventID: String, target: DIPReactionTarget, kind: DIPReactionKind?) async throws {
+        try await repository.setReaction(eventID: eventID, target: target, kind: kind)
+    }
+    public func setTyping(eventID: String, isTyping: Bool) async {
+        await repository.setTyping(eventID: eventID, isTyping: isTyping)
+    }
     public func notificationLevel(eventID: String) async -> DIPNotificationLevel? {
         try? await repository.notificationLevel(eventID: eventID)
     }

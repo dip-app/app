@@ -1,6 +1,6 @@
 // @i18n-migrated
 import Link from "next/link";
-import { type AdminEvent, classify, formatDuration, formatPrice, formatWhen } from "@/lib/contract";
+import { type AdminEvent, albumOpen, classify, formatDuration, formatPrice, formatWhen } from "@/lib/contract";
 import { formatDate, formatNumber, formatTime, t } from "@/lib/i18n";
 import { Cover } from "./Cover";
 import { DipbotMark } from "./DipbotMark";
@@ -85,7 +85,7 @@ export function EventCard({ event }: { event: AdminEvent }) {
       <td className="right">
         <span className="row-actions">
           <Button size="sm" href={`/events/attendees/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.attendeesLabel", { title: event.title })}>{t("events.row.attendees")}</Button>
-          {kind === "past" && <Button size="sm" href={`/events/album/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.albumLabel", { title: event.title })}>{t("events.row.album")}</Button>}
+          {albumOpen(event) && <Button size="sm" href={`/events/album/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.albumLabel", { title: event.title })}>{t("events.row.album")}</Button>}
           <Button size="sm" href={`/events/edit/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.editLabel", { title: event.title })}>{t("events.row.edit")}</Button>
         </span>
       </td>

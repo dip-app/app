@@ -4974,6 +4974,24 @@
         }
       }
     },
+    "repository.error.reactionsUnavailable" : {
+      "comment" : "Error when the data source has no chat reaction support",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reactions aren’t available yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reacciones aún no están disponibles"
+          }
+        }
+      }
+    },
     "rsvp.denial.alreadyGoing" : {
       "comment" : "RSVP refused: already going",
       "extractionState" : "extracted_with_value",

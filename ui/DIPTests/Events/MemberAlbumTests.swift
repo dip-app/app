@@ -110,8 +110,8 @@ import UniformTypeIdentifiers
         try await waitFor { albums.photosTerminated }
     }
 
-    func testNonAttendeeAndCancelledOrLiveEventsCannotUpload() async throws {
-        for (joined, ev, reason) in [(false, event("boat", endsIn: -600), AlbumFailure.notAttendee), (true, event("boat", endsIn: 600), .notEnded),
+    func testNonAttendeeAndCancelledOrNotStartedEventsCannotUpload() async throws {
+        for (joined, ev, reason) in [(false, event("boat", endsIn: -600), AlbumFailure.notAttendee), (true, event("boat", endsIn: 4200), .notStarted),
                                      (true, event("boat", endsIn: -600, status: "cancelled"), .cancelled)] {
             let reads = AlbumReadsStub(); reads.extra = [ev]
             let participation = AlbumParticipationStub(), albums = AlbumSourceStub()
@@ -243,7 +243,8 @@ import UniformTypeIdentifiers
                     userInfo: reason.map { [FunctionsErrorDetailsKey: ["reason": $0]] } ?? [:])
         }
         XCTAssertEqual(FirebasePhotoAlbumSource.failure(functionsError(.permissionDenied, "NOT_ATTENDEE")), .notAttendee)
-        XCTAssertEqual(FirebasePhotoAlbumSource.failure(functionsError(.failedPrecondition, "EVENT_NOT_ENDED")), .notEnded)
+        XCTAssertEqual(FirebasePhotoAlbumSource.failure(functionsError(.failedPrecondition, "EVENT_NOT_STARTED")), .notStarted)
+        XCTAssertEqual(FirebasePhotoAlbumSource.failure(functionsError(.failedPrecondition, "EVENT_NOT_ENDED")), .notStarted)
         XCTAssertEqual(FirebasePhotoAlbumSource.failure(functionsError(.failedPrecondition, "UPLOAD_INVALID")), .invalidImage)
         XCTAssertEqual(FirebasePhotoAlbumSource.failure(functionsError(.unavailable, nil)), .unavailable)
         XCTAssertEqual(FirebasePhotoAlbumSource.failure(NSError(domain: StorageErrorDomain, code: StorageErrorCode.unauthorized.rawValue)), .notAttendee)

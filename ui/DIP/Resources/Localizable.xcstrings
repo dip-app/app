@@ -4926,26 +4926,20 @@
         }
       }
     },
-    "album.error.notEnded" : {
-      "comment" : "Photo upload error: event not over yet",
+    "album.error.notStarted" : {
+      "comment" : "Photo upload error: the activity has not started yet",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "You can add photos after the event ends."
+            "value" : "You can add photos once the activity starts."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podrás agregar fotos cuando termine el evento."
-          }
-        },
-        "tlh" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "wanI' rInta'DI' mIlloghmey DachellaH."
+            "value" : "Podrás agregar fotos cuando empiece la actividad."
           }
         }
       }
@@ -8234,6 +8228,42 @@
         }
       }
     },
+    "chat.error.reactionFailed" : {
+      "comment" : "Error shown when a chat reaction could not be saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your reaction couldn’t be saved. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar tu reacción. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "chat.error.reactionsNotAvailable" : {
+      "comment" : "Error shown when reacting in the chat before chat is configured",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reactions aren’t available yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reacciones aún no están disponibles"
+          }
+        }
+      }
+    },
     "chat.error.sendFailed" : {
       "comment" : "Error under the chat message field when sending failed",
       "extractionState" : "extracted_with_value",
@@ -8302,6 +8332,371 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "QInlIj wInoblaHbe'. yInIDqa'."
+          }
+        }
+      }
+    },
+    "chat.menu.copy" : {
+      "comment" : "Chat message menu: copy the text",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        }
+      }
+    },
+    "chat.newPhotos" : {
+      "comment" : "Chip in the activity chat that opens the album; %lld = number of photos added by others since the chat opened",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld new photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld new photos"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto nueva"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos nuevas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chat.newPhotos.hint" : {
+      "comment" : "VoiceOver hint of the new photos chip in the chat",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Opens the album"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el álbum"
+          }
+        }
+      }
+    },
+    "chat.photo.add" : {
+      "comment" : "Chat composer button: share photos from the library (they also go to the album)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar fotos"
+          }
+        }
+      }
+    },
+    "chat.photo.failed" : {
+      "comment" : "VoiceOver label of a chat photo that failed to upload; %@ = the reason",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Photo not sent. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La foto no se envió. %@"
+          }
+        }
+      }
+    },
+    "chat.photo.label" : {
+      "comment" : "VoiceOver label of a photo shown in the activity chat",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        }
+      }
+    },
+    "chat.photo.open" : {
+      "comment" : "VoiceOver action on a photo in the activity chat: opens it in the album viewer",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir foto"
+          }
+        }
+      }
+    },
+    "chat.photo.remove" : {
+      "comment" : "Remove a failed chat photo upload",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar foto"
+          }
+        }
+      }
+    },
+    "chat.photo.retry" : {
+      "comment" : "Retry a failed chat photo upload",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        }
+      }
+    },
+    "chat.photo.sending" : {
+      "comment" : "VoiceOver label of a chat photo being prepared",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sending photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando foto"
+          }
+        }
+      }
+    },
+    "chat.photo.uploading" : {
+      "comment" : "VoiceOver label of a chat photo uploading; %lld = percent done",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sending photo, %lld percent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando foto, %lld por ciento"
+          }
+        }
+      }
+    },
+    "chat.react.heart" : {
+      "comment" : "Chat menu and VoiceOver action: put a heart on a message or photo",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corazón"
+          }
+        }
+      }
+    },
+    "chat.react.removeHeart" : {
+      "comment" : "Chat menu and VoiceOver action: take back the member's heart",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove heart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar corazón"
+          }
+        }
+      }
+    },
+    "chat.react.removeThumbsUp" : {
+      "comment" : "Chat menu and VoiceOver action: take back the member's thumbs up",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove thumbs up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar pulgar arriba"
+          }
+        }
+      }
+    },
+    "chat.react.thumbsUp" : {
+      "comment" : "Chat menu and VoiceOver action: put a thumbs up on a message or photo",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Thumbs up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulgar arriba"
+          }
+        }
+      }
+    },
+    "chat.reaction.errorTitle" : {
+      "comment" : "Title of the alert when a chat reaction could not be saved",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t react"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo reaccionar"
+          }
+        }
+      }
+    },
+    "chat.typing.many" : {
+      "comment" : "Typing indicator when three or more people type",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Several people are typing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varias personas están escribiendo…"
+          }
+        }
+      }
+    },
+    "chat.typing.one" : {
+      "comment" : "Typing indicator in the activity chat; %@ = first name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ is typing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está escribiendo…"
+          }
+        }
+      }
+    },
+    "chat.typing.two" : {
+      "comment" : "Typing indicator when two people type; %1$@ and %2$@ = first names",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@ are typing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$@ están escribiendo…"
           }
         }
       }

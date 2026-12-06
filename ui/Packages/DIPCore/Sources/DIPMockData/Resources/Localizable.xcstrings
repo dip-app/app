@@ -145,6 +145,24 @@
         }
       }
     },
+    "mock.error.joinToReact" : {
+      "comment" : "Preview data error: reacting in a chat without having joined",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Join this activity before reacting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Únete a esta actividad antes de reaccionar"
+          }
+        }
+      }
+    },
     "mock.error.messageEmpty" : {
       "comment" : "Preview data error: an empty chat message",
       "extractionState" : "extracted_with_value",

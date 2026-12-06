@@ -1153,6 +1153,142 @@
       },
       "shouldTranslate" : false
     },
+    "ds.reaction.hearts" : {
+      "comment" : "VoiceOver label of a heart reaction chip; %lld = number of hearts",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld heart"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld hearts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corazón"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corazones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ds.reaction.hint.add" : {
+      "comment" : "VoiceOver hint of a reaction chip the member has not given",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Adds your reaction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega tu reacción"
+          }
+        }
+      }
+    },
+    "ds.reaction.hint.remove" : {
+      "comment" : "VoiceOver hint of the member's own reaction chip",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Removes your reaction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita tu reacción"
+          }
+        }
+      }
+    },
+    "ds.reaction.mine" : {
+      "comment" : "VoiceOver value of a chat reaction chip that includes the member's own reaction",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Includes yours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluye la tuya"
+          }
+        }
+      }
+    },
+    "ds.reaction.thumbsUp" : {
+      "comment" : "VoiceOver label of a thumbs-up reaction chip; %lld = number of thumbs up",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld thumbs up"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld thumbs up"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pulgar arriba"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pulgares arriba"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "ds.state.retry" : {
       "comment" : "Default retry button title on a failed state",
       "extractionState" : "extracted_with_value",

@@ -21,8 +21,8 @@ service firebase.storage {
     // One create-only object per slot: companies/{c}/events/{e}/photos/{uid}/{slot}, slot 0..19, so a member
     // can never hold more than 20 objects per event (finalized or not). Upload: only the member into their own
     // folder, 1 byte..10 MiB, image/jpeg|png|heic, while their server-written RSVP for this event is `going`
-    // (which also proves same-company membership) and the scheduled event has ended. No overwrite, no client
-    // delete. finalizeEventPhotoV1 re-verifies the object (size, type, file signature) before publishing it.
+    // (which also proves same-company membership) and the non-cancelled event has started (members share photos
+    // in the activity chat during the event). No overwrite, no client delete. finalizeEventPhotoV1 re-verifies the object (size, type, file signature) before publishing it.
     // Read: verified members of the same company, and only once the object is published (its album document
     // exists); the uploader may read their own unpublished object to confirm an ambiguous retry. Authenticated
     // SDK access only; no download-token URLs are minted. Unpublished bytes are never visible to colleagues.
@@ -41,12 +41,12 @@ service firebase.storage {
         return verified()
           && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.companyId == companyId;
       }
-      function attendedEndedEvent() {
+      function attendedStartedEvent() {
         let rsvp = firestore.get(/databases/(default)/documents/companies/$(companyId)/events/$(eventId)/rsvps/$(request.auth.uid)).data;
         let event = firestore.get(/databases/(default)/documents/companies/$(companyId)/events/$(eventId)).data;
         return rsvp.companyId == companyId && rsvp.eventId == eventId && rsvp.userId == request.auth.uid
           && rsvp.status == 'going'
-          && event.companyId == companyId && event.status != 'cancelled' && event.endTime < request.time;
+          && event.companyId == companyId && event.status != 'cancelled' && event.startTime < request.time;
       }
       function published() {
         return firestore.exists(/databases/(default)/documents/companies/$(companyId)/events/$(eventId)/photos/$(uploaderId + '_' + slot));
@@ -57,7 +57,7 @@ service firebase.storage {
         && slot.matches('^(1?[0-9])$')
         && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('^image/(jpeg|png|heic)$')
-        && attendedEndedEvent();
+        && attendedStartedEvent();
     }
     // Challenge submission evidence (F3, docs/contracts/challenge-submissions.md).
     //

@@ -241,9 +241,48 @@ public struct DIPPhoto: Identifiable, Equatable, Sendable {
     public var image: MediaReference
     public var attribution: DIPPhotoAttribution?
     public var isImported: Bool
-    public init(id: String, image: MediaReference, attribution: DIPPhotoAttribution? = nil, isImported: Bool = false) {
+    /// Who added the photo and when it was published; the activity chat places album photos by these. Nil in fixtures
+    /// that only fill the album grid.
+    public var uploaderID: String?
+    public var createdAt: Date?
+    public init(id: String, image: MediaReference, attribution: DIPPhotoAttribution? = nil, isImported: Bool = false,
+                uploaderID: String? = nil, createdAt: Date? = nil) {
         self.id = id; self.image = image; self.attribution = attribution; self.isImported = isImported
+        self.uploaderID = uploaderID; self.createdAt = createdAt
     }
+}
+
+/// The reactions a member can put on a chat message or a photo shown in the chat (one per member per item).
+public enum DIPReactionKind: String, CaseIterable, Equatable, Hashable, Sendable {
+    case heart
+    case thumbsUp = "thumbs_up"
+}
+
+/// A chat item a reaction points at: a message, or an album photo shown in the chat.
+public struct DIPReactionTarget: Hashable, Sendable {
+    public enum Kind: String, Hashable, Sendable { case message, photo }
+    public var kind: Kind
+    public var id: String
+    public init(kind: Kind, id: String) { self.kind = kind; self.id = id }
+    public static func message(_ id: String) -> Self { .init(kind: .message, id: id) }
+    public static func photo(_ id: String) -> Self { .init(kind: .photo, id: id) }
+}
+
+public struct DIPReaction: Equatable, Hashable, Sendable {
+    public var target: DIPReactionTarget
+    public var userID: String
+    public var kind: DIPReactionKind
+    public init(target: DIPReactionTarget, userID: String, kind: DIPReactionKind) {
+        self.target = target; self.userID = userID; self.kind = kind
+    }
+}
+
+/// Someone writing in the activity chat right now; the indicator hides itself once `expiresAt` passes.
+public struct DIPTypingMember: Equatable, Hashable, Sendable {
+    public var userID: String
+    public var name: String
+    public var expiresAt: Date
+    public init(userID: String, name: String, expiresAt: Date) { self.userID = userID; self.name = name; self.expiresAt = expiresAt }
 }
 
 public struct DIPAlbum: Identifiable, Equatable, Sendable {
@@ -316,6 +355,10 @@ public struct DIPAppSnapshot: Equatable, Sendable {
     /// Whether `DIPEventDetail.isJoined` reflects the member's real RSVPs. A live source reports false until its first participation
     /// snapshot arrives (and always when participation is unavailable), so consumers must not read "not joined" from it before then.
     public var rsvpKnown: Bool = true
+    /// Reactions on chat messages and chat photos, by event (live: the open chat only).
+    public var chatReactions: [String: [DIPReaction]] = [:]
+    /// Other members typing in the chat, by event (live: the open chat only; expired entries may linger until the next update).
+    public var typing: [String: [DIPTypingMember]] = [:]
     public init(home: DIPHomeSnapshot, activeEvents: [DIPEventSummary], memories: [DIPMemory], profile: DIPProfile, eventDetails: [String: DIPEventDetail], participants: [String: [DIPParticipant]], albums: [String: DIPAlbum], messages: [String: [DIPMessage]], photoComments: [String: [String: [DIPPhotoComment]]] = [:], challengeDetails: [String: DIPChallengeDetail] = [:]) {
         self.challengeDetails = challengeDetails
         self.home = home; self.activeEvents = activeEvents; self.memories = memories; self.profile = profile
