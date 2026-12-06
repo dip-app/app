@@ -37,6 +37,21 @@ PR #3 merge integration preserves the accepted Google-only account contracts and
 - **Hosting.** Skipped. #404 and #405 change nothing Hosting serves, and the only hosting-related commit since the live December 1 release is #401's unused-code cleanup.
 - **Smoke tests.** letsdip.work 200 with `noindex, nofollow`; AASA 200 `application/json`; `/e/<unknown>` 200 with `s-maxage=600`; `team05-dip.web.app/admin/` 301 to letsdip.work. App Check callables, including AI calls on gpt-6-luna, still need a check from the app or portal.
 
+## Production deploy `deploy-20261206-5` (December 6, 2026)
+
+- **What was deployed:** Hosting site `letsdip` only, from `main` at `7dc7d2b9` (#416, promo batch 3). The admin portal now shows Dipbot's "Next up" pill on the Overview. It reads stored ideas only (`load` mode), so it spends no credits.
+- **Pre-flight:**
+  - #416's PR checks passed.
+  - The admin app passed lint, typecheck and `vitest` (820 passed).
+  - The live build config matched the live portal's bundle value for value, compared without printing: the Firebase web config plus the App Check site key of the registered "DIP Admin web" key.
+  - The landing page, `robots.txt` and `sitemap.xml` built byte-identical to live.
+- **Smoke checks:**
+  - `/admin/login/`, `/admin/events/`, `/admin/overview/` and `/img/events/fitness.jpg` return 200.
+  - `x-robots-tag: noindex, nofollow` is set.
+  - AASA returns 200 `application/json`.
+  - The live bundle has the new pill.
+- **Not deployed:** functions, rules and the `team05-dip` redirect site. CI's Hosting deploy is still skipped because the service-account secret is not set.
+
 ## Production deploy `deploy-20261206-4` (December 6, 2026)
 
 - **What:** from `main` at `34a4b232` (#414, promo batch 2):
