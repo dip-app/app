@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Onboarding CTA copy consistency
-Agent: Claude Code
 Status: completed
 
 ## Summary

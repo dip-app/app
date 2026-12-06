@@ -1,6 +1,6 @@
 # Admin portal usability study, November 2026: findings (round 1)
 
-Six simulated participants (Sonnet agents, one per persona, see [script.md](script.md)) used the mock-mode portal at
+Six simulated participants (language-model agents, one per persona, see [script.md](script.md)) used the mock-mode portal at
 `624acb8e` through the study driver. Sessions: [sessions/](sessions/). Read the honesty note in the script first:
 these are model participants, so treat every finding as a hypothesis, weigh frequency over intensity, and confirm
 the big ones with real admins.

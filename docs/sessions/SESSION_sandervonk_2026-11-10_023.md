@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Onboarding P1 sign-in stage
-Agent: Claude Code
 Status: handoff
 
 ## Summary

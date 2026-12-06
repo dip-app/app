@@ -2,7 +2,7 @@
 
 Owner: iOS polish (all of `ui/`). Bar: the November 2026 quality bar (`docs/design/quality-bar.md`). Review protocol: [design-review.md](../design-review.md).
 
-Date: November 26, 2026. Method: a Debug build of `main` at `bdaffb9f`, launched with `--mock-member` and the review flags, captured on the Claude-Base simulator (iPhone, 402 x 874 pt, iOS 27.2) in English, Spanish, XXXL and AX3 text, plus interactive flows (chat, photo viewer, invite sheet, onboarding, scrolled pages, a held press), and on Claude-Duo folded (outer display) and open (inner display). A read-only code inventory measured press styles, spinners, error views, motion curves, refresh, swipe actions, formatting, fixed frames, touch targets and haptics. Earlier work is in [docs/quality/ios-audit-2026-11.md](../../quality/ios-audit-2026-11.md); items fixed there are not repeated.
+Date: November 26, 2026. Method: a Debug build of `main` at `bdaffb9f`, launched with `--mock-member` and the review flags, captured on the Sim-Base simulator (iPhone, 402 x 874 pt, iOS 27.2) in English, Spanish, XXXL and AX3 text, plus interactive flows (chat, photo viewer, invite sheet, onboarding, scrolled pages, a held press), and on Sim-Duo folded (outer display) and open (inner display). A read-only code inventory measured press styles, spinners, error views, motion curves, refresh, swipe actions, formatting, fixed frames, touch targets and haptics. Earlier work is in [docs/quality/ios-audit-2026-11.md](../../quality/ios-audit-2026-11.md); items fixed there are not repeated.
 
 Effort: S (under 2 h), M (half a day), L (a day or more). Wave: the PR that addresses it (W1 = design-system interaction and state primitives, W2 = screen-level work, Later = not in this program, reason given).
 
@@ -12,7 +12,7 @@ The app's visuals are close to the Figma reference and most states exist, but it
 
 ## Ranked findings
 
-Ranking after the independent Opus critique (see "Audit review"): impact on a member's perceived quality first, effort second. Screenshot names refer to the review set (`base/`, `flows/`, `duo-open/`, `duo-closed/`) attached to the PRs.
+Ranking after the independent critique (see "Audit review"): impact on a member's perceived quality first, effort second. Screenshot names refer to the review set (`base/`, `flows/`, `duo-open/`, `duo-closed/`) attached to the PRs.
 
 | # | ID | Screen | Problem | Why it matters | Proposed fix | Effort | Wave |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Ranking after the independent Opus critique (see "Audit review"): impact on a me
 
 ## Audit review
 
-An independent Opus reviewer read the first draft against the quality bar and the screenshots (verdict: needs changes). Accepted: TOOL-1 to the top (event states were never seen), VIS-1 up, press styles split into card, row and icon variants instead of one scale for everything, the bottom scrim reduced to a short fade instead of a 140 pt white wash over photos, route-aware skeletons instead of one generic page skeleton, and new items EVT-1, DYN-1, NOT-1, TYPE-1, CON-1, VIS-7 and the failure variant of the empty state. Checked and rejected: the 24-hour times (the simulator sets `AppleICUForce24HourTime`; the app formats by locale). Deferred: the brand launch image (needs a logo asset in the app catalog and a Release measurement).
+An independent reviewer read the first draft against the quality bar and the screenshots (verdict: needs changes). Accepted: TOOL-1 to the top (event states were never seen), VIS-1 up, press styles split into card, row and icon variants instead of one scale for everything, the bottom scrim reduced to a short fade instead of a 140 pt white wash over photos, route-aware skeletons instead of one generic page skeleton, and new items EVT-1, DYN-1, NOT-1, TYPE-1, CON-1, VIS-7 and the failure variant of the empty state. Checked and rejected: the 24-hour times (the simulator sets `AppleICUForce24HourTime`; the app formats by locale). Deferred: the brand launch image (needs a logo asset in the app catalog and a Release measurement).
 
 ## Not changed (by design)
 
@@ -83,12 +83,12 @@ Closed without change: VIS-4 (the name tag straddling the photo is the human-def
 
 ## Wave 4
 
-Date: November 27, 2026. Method: a Debug build of `main` at `4ae4f308` with `--mock-member`, captured on Claude-Base (402 x 874 pt) in English and Spanish (14 screens each), XXXL and AX3 (7 screens each), the loading, empty, failure, full and cancelled states, chat, the photo viewer, onboarding welcome, and Claude-Duo folded and open; plus a code inventory of text actions, animation curves, spinners and haptics in the member flows. Organizer sign-in (#374) was checked with a new `--mock-organizer` flag.
+Date: November 27, 2026. Method: a Debug build of `main` at `4ae4f308` with `--mock-member`, captured on Sim-Base (402 x 874 pt) in English and Spanish (14 screens each), XXXL and AX3 (7 screens each), the loading, empty, failure, full and cancelled states, chat, the photo viewer, onboarding welcome, and Sim-Duo folded and open; plus a code inventory of text actions, animation curves, spinners and haptics in the member flows. Organizer sign-in (#374) was checked with a new `--mock-organizer` flag.
 
 
 ### Ranked findings
 
-Ranking after the independent Opus critique (see "Wave 4 audit review"): what a member sees first, effort second. Effort: S (under 2 h), M (half a day).
+Ranking after the independent critique (see "Wave 4 audit review"): what a member sees first, effort second. Effort: S (under 2 h), M (half a day).
 
 | # | ID | Screen | Problem | Why it matters | Proposed fix | Effort |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ PERF-2 (measurement, not a ranked fix): Release launch timing, recorded in the w
 
 ### Wave 4 audit review
 
-An independent Opus reviewer critiqued the first ranking (verdict: needs changes). Accepted: ORG-1 first as a prerequisite; MOT-2 widened with a skeleton grace delay so fast loads do not flicker; the visible copy and layout items (PTS-1, EVT-2, A11Y-2, ST-5) above the motion token cleanup (MOT-3); PERF-2 out of the ranking; new items SET-1, JOIN-1, EVT-3, A11Y-3 and ST-8. Not taken: a minimum skeleton display time (the grace delay already removes the flash; a minimum would delay content that is ready), the challenge submission stepper tick and the settings switch tick (a value change on a stepper and a switch is what the selection haptic is for; wave 1 kept the stepper tick), pulling TYPE-2 in (the challenge header cannot grow without the mascot overlapping it).
+An independent reviewer critiqued the first ranking (verdict: needs changes). Accepted: ORG-1 first as a prerequisite; MOT-2 widened with a skeleton grace delay so fast loads do not flicker; the visible copy and layout items (PTS-1, EVT-2, A11Y-2, ST-5) above the motion token cleanup (MOT-3); PERF-2 out of the ranking; new items SET-1, JOIN-1, EVT-3, A11Y-3 and ST-8. Not taken: a minimum skeleton display time (the grace delay already removes the flash; a minimum would delay content that is ready), the challenge submission stepper tick and the settings switch tick (a value change on a stepper and a switch is what the selection haptic is for; wave 1 kept the stepper tick), pulling TYPE-2 in (the challenge header cannot grow without the mascot overlapping it).
 
 ### Wave 4 log
 
@@ -126,12 +126,12 @@ Done: ORG-1, MOT-2, TXT-1, PTS-1, EVT-2, A11Y-2, ST-5, SET-1, JOIN-1, MOT-3, EVT
 - Copy: the sign rule for points (bare amounts "+50 pts"; never after a verb: "Earn 50 points", "You earned 50 points.", which also fixes "You earned +1 points."), en and es.
 - States: past pages show the time range; a cancelled activity says so under the title and offers no Share; the album empty state is centered above Add Photos; the interest catalog loads as chip skeletons; notification settings are one grouped card per section; the Rewards balance moves under its title when it does not fit beside it.
 - Organizer (ORG-1): `--mock-organizer` signs in Alex Morgan, role organizer, in the fixture company. Walked: tour, Home, My Events (active and memories), event (Join: 16 to 17 of 30), chat (sent a message), past event, attendees, album, weekly challenge, Rewards, Profile, notifications, invitations, notification settings (no admin digest switch, as intended for organizers). Nothing reads as broken or role-specific.
-- PERF-2 (simulator, Claude-Base, poll every 0.55 s from `simctl launch` to the first content frame): Debug warm 3.2 to 3.5 s to Home or welcome; Release warm 3.4 to 4.1 s to welcome; Release first launch after install 8.0 s. A Time Profiler trace of the Release launch spends most samples in dyld (simulator load-command parsing) and Swift protocol conformance lookups; `DIPApp.main` and everything under it is about 12 %. No app-side fix is clearly indicated; a device measurement (App Launch template) remains the next step.
-- Design review (fresh Opus reviewer per round, before and after pairs, en, es, XXXL, AX3): round 1 FAIL on one P2 (the cancelled page's info card, headed "Activity cancelled", peeked half-hidden under the bar; moved the notice under the title and dropped the card heading; Read more gained a chevron after a P3); round 2 FAIL on one P2 (a stale Spanish capture without the chevron; recaptured); round 3 PASS. Not taken: dropping the "Cancelled" note beside Who's Attending (it explains why the list no longer counts toward capacity), the lowercase Spanish weekday in the date pill (locale formatting), the AX3 past-event header layout (unchanged by this wave).
+- PERF-2 (simulator, Sim-Base, poll every 0.55 s from `simctl launch` to the first content frame): Debug warm 3.2 to 3.5 s to Home or welcome; Release warm 3.4 to 4.1 s to welcome; Release first launch after install 8.0 s. A Time Profiler trace of the Release launch spends most samples in dyld (simulator load-command parsing) and Swift protocol conformance lookups; `DIPApp.main` and everything under it is about 12 %. No app-side fix is clearly indicated; a device measurement (App Launch template) remains the next step.
+- Design review (fresh reviewer per round, before and after pairs, en, es, XXXL, AX3): round 1 FAIL on one P2 (the cancelled page's info card, headed "Activity cancelled", peeked half-hidden under the bar; moved the notice under the title and dropped the card heading; Read more gained a chevron after a P3); round 2 FAIL on one P2 (a stale Spanish capture without the chevron; recaptured); round 3 PASS. Not taken: dropping the "Cancelled" note beside Who's Attending (it explains why the list no longer counts toward capacity), the lowercase Spanish weekday in the date pill (locale formatting), the AX3 past-event header layout (unchanged by this wave).
 
 ## Wave 5
 
-Date: November 28, 2026. Scope: the wave 4 "Later" items ST-8, CHAT-1 and ST-7. A11Y-3 (challenge card at accessibility sizes) and TYPE-2 (Home section headers at XXXL) were dropped by the owner: large Dynamic Type sizes are not a concern for this project and are not tested, so neither has a fix and the sweep below covers default text only. Method: a Debug build with `--mock-member` on Claude-Base (402 x 874 pt) in English and Spanish, and on Claude-Duo folded and open.
+Date: November 28, 2026. Scope: the wave 4 "Later" items ST-8, CHAT-1 and ST-7. A11Y-3 (challenge card at accessibility sizes) and TYPE-2 (Home section headers at XXXL) were dropped by the owner: large Dynamic Type sizes are not a concern for this project and are not tested, so neither has a fix and the sweep below covers default text only. Method: a Debug build with `--mock-member` on Sim-Base (402 x 874 pt) in English and Spanish, and on Sim-Duo folded and open.
 
 ### Wave 5 log
 
@@ -158,13 +158,13 @@ Decision:
 
 ### Wave 5 design review
 
-Fresh Opus reviewer per round, before and after pairs, English and Spanish, Duo folded and open. Round 1 FAIL on four P2s: the Home empty button duplicated the challenge card and competed with See All (replaced by the copy above); the Duo detail pane said "Pick an activity" beside an empty list (new placeholder copy); the "See other activities" link started at the page margin instead of under the note (the note is now an icon column with the text and link stacked beside it); the yellow bell chip's contrast (not taken: the Figma-derived header is unchanged by this wave and stays an owner item). The chat sheet gained the grabber the other sheets show (P3). Round 2 PASS; its P3 on the Home copy ("open" read as "available") was taken ("try this week's challenge above"). Not taken: moving the full note lower or dropping the "Full" capacity label (the label is the attendee row's standard capacity note and the bar is the disabled control, while the note is the only place that explains it), the generic "Couldn't load updates" failure text (`DIPAppViewModel`'s generic load-error text, unchanged here), and the chat subtitle's inset (the shared header's existing subtitle alignment, also used by the Invite sheet).
+Fresh reviewer per round, before and after pairs, English and Spanish, Duo folded and open. Round 1 FAIL on four P2s: the Home empty button duplicated the challenge card and competed with See All (replaced by the copy above); the Duo detail pane said "Pick an activity" beside an empty list (new placeholder copy); the "See other activities" link started at the page margin instead of under the note (the note is now an icon column with the text and link stacked beside it); the yellow bell chip's contrast (not taken: the Figma-derived header is unchanged by this wave and stays an owner item). The chat sheet gained the grabber the other sheets show (P3). Round 2 PASS; its P3 on the Home copy ("open" read as "available") was taken ("try this week's challenge above"). Not taken: moving the full note lower or dropping the "Full" capacity label (the label is the attendee row's standard capacity note and the bar is the disabled control, while the note is the only place that explains it), the generic "Couldn't load updates" failure text (`DIPAppViewModel`'s generic load-error text, unchanged here), and the chat subtitle's inset (the shared header's existing subtitle alignment, also used by the Invite sheet).
 
 ### Wave 5 follow-up: contrast and load-failure copy
 
-Date: November 30, 2026. Measured on Claude-Base (402 x 874 pt, light) by sampling the rendered pixels.
+Date: November 30, 2026. Measured on Sim-Base (402 x 874 pt, light) by sampling the rendered pixels.
 
 - "Full" next to Who's Attending (and the "Cancelled" note beside it) used the system `.secondary` gray: rgb(138,138,142) on white, 3.44:1, below AA (4.5:1). Both now use the ink token (`textPrimary`) at 70 % opacity, the same secondary-text recipe Home and Rewards already use: about 5.9:1 on white. There is no separate secondary-text token in `tokens.json`; adding one is a design-system change for the integrator.
 - "Couldn't load updates. Please try again." (`DIPAppViewModel`, shown under "Something went wrong") now names what failed: the first-load failure says "We couldn't load your activities. Check your connection and try again."; a stream that ended says "We lost your connection. Check it and try again."; an opened page that could not load says what it was (activity, who's going, photos, challenge). Notifications, invitations and settings already had their own specific copy; chat needs loaded data and has no separate load failure.
 - Owner note, not changed: the yellow bell chip (Figma) draws the bell and count in #FFCC3E on the white pill: 1.50:1, below the 3:1 icon and large-text minimum. The unread count is also a number, so meaning is not by color alone, but the glyph is faint. Decision for the owner: a darker amber for the bell and count, or ink with a yellow dot.
-- Design review (fresh Sonnet reviewer, one round, English and Spanish, phone): PASS, no P1. Measured: Full label 6.00:1, error body 6.13:1. Its P2s were not taken: the bell chip (the owner note above) and "join here" in the full-activity note pointing at a disabled bar (existing Wave 5 copy, out of scope here). Its P3 on the Try again button height (about 44 pt) is the shared empty-state button, unchanged.
+- Design review (fresh reviewer, one round, English and Spanish, phone): PASS, no P1. Measured: Full label 6.00:1, error body 6.13:1. Its P2s were not taken: the bell chip (the owner note above) and "join here" in the full-activity note pointing at a disabled bar (existing Wave 5 copy, out of scope here). Its P3 on the Try again button height (about 44 pt) is the shared empty-state button, unchanged.

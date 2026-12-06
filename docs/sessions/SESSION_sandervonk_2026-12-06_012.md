@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-06
 Workstream: duo-uitest
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -21,7 +20,7 @@ Fixed the failing Duo layout UI test. It still expected the phone's floating bot
 
 ## Validation
 
-- `DuoLayoutUITests` on the Claude-Duo simulator (iPhone19,4): passed folded and open. The capture test skips as designed.
+- `DuoLayoutUITests` on the Sim-Duo simulator (iPhone19,4): passed folded and open. The capture test skips as designed.
 
 ## Decisions
 

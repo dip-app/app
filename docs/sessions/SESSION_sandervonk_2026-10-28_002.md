@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-10-28
 Workstream: repository-readiness-audit
-Agent: Codex with read-only documentation review
 Status: handoff
 
 ## Summary
@@ -12,7 +11,7 @@ Audited the current main checkout and hosted CI against the full repository setu
 
 ## Changes
 
-Added CURRENT_STATE.md, a task-specific context-loading guide and agent brief, the V1 ownership/status board, a requirement-to-evidence readiness checklist, and verified external setup constraints. Updated startup/contribution navigation to use main and current task context. Added local Markdown file-link validation to npm run check/CI. Session metadata now requires a single exact username/date/status instead of accepting prefixes or duplicate fields. Added public-CLI tests using isolated Git repositories for log creation, missing/mismatched logs and distinct PR/push policies. No dependencies, contracts, tokens, Firebase access or product behavior changed.
+Added CURRENT_STATE.md, a task-specific context-loading guide and task brief, the V1 ownership/status board, a requirement-to-evidence readiness checklist, and verified external setup constraints. Updated startup/contribution navigation to use main and current task context. Added local Markdown file-link validation to npm run check/CI. Session metadata now requires a single exact username/date/status instead of accepting prefixes or duplicate fields. Added public-CLI tests using isolated Git repositories for log creation, missing/mismatched logs and distinct PR/push policies. No dependencies, contracts, tokens, Firebase access or product behavior changed.
 
 ## Validation
 

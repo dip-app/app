@@ -1,6 +1,6 @@
 # Operations
 
-Runbooks for people who deploy and operate DIP. Agents prepare these changes; a human runs the deploys.
+Runbooks for people who deploy and operate DIP. Contributors prepare these changes; an owner runs the deploys.
 
 | Page | What it covers |
 | --- | --- |
@@ -11,5 +11,5 @@ Runbooks for people who deploy and operate DIP. Agents prepare these changes; a 
 | [Seed and backfill conventions](seed-data.md) | Dry-run default, `seed-` IDs, manifests and undo for data scripts |
 | [Email setup](email-setup.md) | Mailboxes, Postmark, SPF, DKIM, DMARC, secrets, params, webhook, pilot enablement and verification for notification emails |
 | [Email compatibility](email-compatibility.md) | `npm run check:email` (Gmail, Outlook, Apple Mail checks run in CI), known client limits, manual pre-launch checklist |
-| [AI event ideas](ai-events.md) | Anthropic key secret, budget values, TTL policies, pilot, kill switches |
+| [AI event ideas](ai-events.md) | OpenAI and Jev key secrets, budget values, TTL policies, pilot, kill switches |
 | [Push enablement](../design/push-client.md) | APNs key, entitlement, flag, device test plan |

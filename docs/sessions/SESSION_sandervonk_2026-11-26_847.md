@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: dipbot-quality-1
-Agent: Claude (Opus), Claude Code
 Status: completed
 
 ## Summary
 
-Owner of Dipbot prompting and model interactions for the November 2026 polish. Built an offline-first evaluation harness for every model-backed Dipbot step (`gcp/tests/ai-eval/dipbot`, `npm run eval:dipbot`) with synthetic scenarios, hard checks, a blinded Opus judge and a cumulative US$5 spend cap. Ran baselines on the existing prompts, then iterated prompts and pipelines for daily ideas, Suggest theme and event drafts, and compared replacement models for gpt-4o-mini. Results, before/after scores, latency, cost and the model recommendation are in `docs/design/polish-2026-11/dipbot.md`. Production model choice is unchanged (gpt-4o-mini).
+Owner of Dipbot prompting and model interactions for the November 2026 polish. Built an offline-first evaluation harness for every model-backed Dipbot step (`gcp/tests/ai-eval/dipbot`, `npm run eval:dipbot`) with synthetic scenarios, hard checks, a blinded judge and a cumulative US$5 spend cap. Ran baselines on the existing prompts, then iterated prompts and pipelines for daily ideas, Suggest theme and event drafts, and compared replacement models for gpt-4o-mini. Results, before/after scores, latency, cost and the model recommendation are in `docs/design/polish-2026-11/dipbot.md`. Production model choice is unchanged (gpt-4o-mini).
 
 ## Changes
 
@@ -28,7 +27,7 @@ Owner of Dipbot prompting and model interactions for the November 2026 polish. B
 - `npm run check:admin-i18n`, `npm run check:backend-i18n`: OK. `python3 scripts/check-docs.py`: OK.
 - `npm run eval:dipbot` offline: runs all six features with demo models.
 - Live evaluation: 17 runs, US$0.7409 total on the cumulative ledger (cap US$5); per-run spend is in the design doc. Keys only from the git-ignored env file via `--env-file`; synthetic data only; `.secrets-cache` removed afterward.
-- Judging: three blinded rounds, seven Opus judge agents, scores in the git-ignored results folder; summaries in the design doc.
+- Judging: three blinded rounds, seven model judges, scores in the git-ignored results folder; summaries in the design doc.
 - Not run: full unit suite, emulator rules tests, Swift tests (targeted tests only, per owner rule). No UI layout changed, so no screenshot review round.
 
 ## Decisions

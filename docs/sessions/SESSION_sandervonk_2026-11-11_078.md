@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Onboarding Debug replay after sign-out; "Finding your company" minimum time
-Agent: Claude Code
 Status: completed
 
 ## Summary

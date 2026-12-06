@@ -14,7 +14,7 @@ Bar: the polish program quality bar (`docs/design/quality-bar.md`, added by the 
   login, overview, events (upcoming, past), event new, event edit, attendees, album, members, member detail, roster,
   import, weekly themes, new theme, challenges, review, bug reports, audit log, Dipbot (step 1 and results), your
   settings.
-- Three Sonnet sweeps read every capture (1440 en; 1024 and 768 en; 390 en and both Spanish sets) and returned
+- Three bulk sweeps read every capture (1440 en; 1024 and 768 en; 390 en and both Spanish sets) and returned
   measured findings; the author checked the P1s on the captures. No page scrolled the window horizontally at any
   width (only table regions scroll inside themselves).
 - Captures stay in the session scratch directory (not committed); a few before and after images for the shipped fixes
@@ -98,7 +98,7 @@ L (a day or more). "Wave" is where the fix ships (see the plan below); "later" m
 
 ## Review of this audit
 
-An independent Opus reviewer read the draft, the captures and the code before anything was built. Accepted:
+An independent reviewer read the draft, the captures and the code before anything was built. Accepted:
 
 - Members (and Roster) phone cards are P1, not P2 (S19): about 7,000 px for 25 people. The fix is a shared phone row
   pattern (name with role and status on one line, the rest on a second), which also makes S21 moot.
@@ -124,7 +124,7 @@ without pages using it), detail pages and forms move to wave 3, and Overview sta
 
 ## Plan
 
-Kit first, then pages. Each wave: before/after captures, fresh Opus reviewers until PASS (max 3 rounds), targeted
+Kit first, then pages. Each wave: before/after captures, fresh reviewers until PASS (max 3 rounds), targeted
 vitest/tsc/eslint and `npm run check:admin-i18n`, one PR.
 
 1. **Wave 1, kit and lists.** `PageHeader` `back`/`meta`; `SortHeader` + `useTableSort`; `RelativeTime`; table
@@ -165,7 +165,7 @@ One PR (kit, lists, detail headers, Overview, mock). Before and after:
 
 Done: S1 (mid-width columns move into the row's sub line; actions pinned), S3, S4, S5, S6, S7, S8 (DOM order puts
 Last 7 days and Needs attention first), S9 (nav label), S12, S13, S14, S15, S18, S19, S20, S21, S22. Design review: three
-fresh Opus rounds; round 3's remaining P2s on mid-width tables were fixed and re-checked by the author; the rest is
+fresh rounds; round 3's remaining P2s on mid-width tables were fixed and re-checked by the author; the rest is
 listed under Open.
 
 Open after this PR: S2, S10, S11, S17, S23 (wave 3); S16 and server-side sort (backend); S9 merges (decision);
@@ -176,14 +176,14 @@ have no counts; the People card's "Total members" excludes invited people while 
 
 Second PR, stacked on the first: S2 and S17 (bug reports rows, triage after the text, a chosen report replaces the list
 below 1001 px), S10 (sticky Save bar on the event and theme forms), S23 (settings two-column layout from 1200 px), S11
-in part (member card heading). Two fresh Opus review rounds; the last P2 was fixed and checked by the author.
+in part (member card heading). Two fresh review rounds; the last P2 was fixed and checked by the author.
 
 ## Sweep audit, November 27 (after the Members and Challenges merges)
 
 Leftovers from #376 plus a fresh pass over the pages the earlier waves touched least: Overview, Events and the event
 editor, Your settings, the Dipbot surfaces (Event ideas, the email deep link), Import and the Audit log. Mock mode,
 viewport captures (not full page) at 1440, 768, 390 and 320 px in English and Spanish, plus loading (`?loading=1`),
-offline (`?fail=offline`), empty and no-match states at 1440 and 390. A fresh Sonnet auditor read every capture; the
+offline (`?fail=offline`), empty and no-match states at 1440 and 390. A fresh auditor read every capture; the
 author measured the phone list positions in the DOM ("first row" = top of the first list row at 390 px, viewport 844).
 
 ### Findings, ranked
@@ -225,7 +225,7 @@ author measured the phone list positions in the DOM ("first row" = top of the fi
 The owner asked for two decisions "if the evidence is there": the Dipbot page order on phones (A12) and which list-page
 subtitles phones keep (hidden by #377). Evidence first: mock-mode viewport captures at 1440, 768, 390 and 320 px in
 English and Spanish (Dipbot step 1, step 3 and results; Import; Bug reports; Audit log; Members; Events; Challenges),
-DOM positions measured at scroll 0, and an independent Opus reviewer who read the before captures, the measurements and
+DOM positions measured at scroll 0, and an independent reviewer who read the before captures, the measurements and
 the code and made both calls before anything was built.
 
 ### Decision 1: Dipbot on phones keeps Ideas for you first, compact (A12)
@@ -272,7 +272,7 @@ limit on the list, the count line) says it without adding a row of prose.
 
 | Page | Subtitle | Phones | Why |
 | --- | --- | --- | --- |
-| Bug reports | "... Only admins can see these, including who sent them." | Brief: "Only admins see these, including who sent them." | Organizers use the portal too; nothing else on the page says reports and their senders are admin-only. Costs one 18 px line (first report 286 px before, 288 after at 390 px: the line sits in the 44 px title row; two lines at 320 px Spanish). The Opus reviewer would have kept it hidden; kept because the owner named this note and it is the only privacy statement on the page. |
+| Bug reports | "... Only admins can see these, including who sent them." | Brief: "Only admins see these, including who sent them." | Organizers use the portal too; nothing else on the page says reports and their senders are admin-only. Costs one 18 px line (first report 286 px before, 288 after at 390 px: the line sits in the 44 px title row; two lines at 320 px Spanish). The reviewer would have kept it hidden; kept because the owner named this note and it is the only privacy statement on the page. |
 | Audit log | "... Read-only; the latest 100 entries." | The count line says "Showing 25 of 100 entries from the latest 100" once the log holds 100 entries (all widths); the subtitle drops the window. | "Showing 29 of 29 entries" read as the whole history. Under 100 entries the list is the whole history and the line stays plain. No added height. |
 | Dipbot (not a list) | "Work with Dipbot to plan your next event: answer four quick questions, ..." (41 to 61 px) | Brief: "Plan your next event with Dipbot." | The stepper already says the steps. |
 | Events | "Everything your company can see in the DIP app." | Hidden | Says nothing the list does not. |
@@ -293,7 +293,7 @@ who go looking would find the text.
 | Dipbot interest names cut at 768 px ("Food & …", "Outdoo…") | Cards under 240 px give the name the whole first row; the meter moves to the end of the blurb row (the blurb gives way; full text in its title). 1440 px is unchanged. |
 | Import's boxed steps and the Dipbot stepper looked unrelated (A13) | Kit `Stepper`: one hairline row of numbered steps, the current one underlined, done steps checked; pressable in Dipbot, informational in Import. Phones show equal numbered cells and one "Step 2 of 4: Match columns" line (Dipbot's tab row used to scroll sideways). |
 
-Design review: three rounds (fresh Opus on the decisions and fresh Sonnet on the rest, then Opus, then Sonnet: PASS).
+Design review: three rounds (one fresh reviewer on the decisions and one fresh reviewer on the rest, then a third fresh round: PASS).
 They caught the card's actions and Spanish text clipped at 320 px, the idea title cut at 320 px, "Regenerate" breaking
 inside the word and "Elige hasta 3" splitting at 320 px Spanish; all fixed. Accepted trade-off: at 768 px the interest
 blurbs truncate sooner so the names show in full.
@@ -326,7 +326,7 @@ sorting in the browser. Bug reports and the challenge review queue have no sort 
 | Three primary buttons on wide screens (two "Use this idea" and Next) | "Use this idea" is outline at every width; the wizard's Next (or Generate) is the page's one primary. |
 | Dangling separator dots (A18: "hace 25 min ·", "Pittsburgh ·", "Meeple & Co ·") | Kit fact lines: `.facts` rows of `.fact` items draw each dot in the gap before a fact and clip sideways, so a wrapped fact starts its line clean. Used by the Audit, Events, Members, invited and Attendees phone lines and by every `PageHeader` `meta` line. |
 
-Design review: two fresh Sonnet rounds. Round 1 (FAIL, no P1): the Spanish sort select was cut at 320 px (now a full-width
+Design review: two fresh rounds. Round 1 (FAIL, no P1): the Spanish sort select was cut at 320 px (now a full-width
 row), the Audit log had no phone sort (added), and the Attendees header still had a dangling dot (`page-meta` now uses the
 same pattern); all fixed. Rejected: "nothing shows the sort while the Filters panel is closed" (the same pattern as Events;
 the select is one tap away and the order is visible in the list), and "columns shift when the sort changes" (auto table

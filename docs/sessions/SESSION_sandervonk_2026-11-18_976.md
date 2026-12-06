@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-i18n
-Agent: Claude (Opus) with Sonnet helpers
 Status: handoff
 
 ## Summary
@@ -12,8 +11,7 @@ Admin portal phase of #259. Added a dependency-free i18n runtime (typed catalogs
 plurals and select, Intl formatting, a pseudo-locale), English, a complete draft Spanish catalog (1,214 keys, 337 of
 them Dipbot copy moved from aiStrings.ts into the catalog), a Language section in Your settings (stored in this
 browser, no server field) and a guardrail `npm run check:admin-i18n` wired into `npm run check`. Migrated the shared
-chrome and the highest-traffic pages (89 files carry `// @i18n-migrated`). English output is unchanged. Seven Sonnet
-helpers migrated disjoint areas in parallel (events, editor, overview, members/audit/challenges, Dipbot components,
+chrome and the highest-traffic pages (89 files carry `// @i18n-migrated`). English output is unchanged. Seven helpers migrated disjoint areas in parallel (events, editor, overview, members/audit/challenges, Dipbot components,
 Dipbot Spanish, shared UI); the lead did the runtime, guardrail, chrome, login, settings and integration.
 
 ## Changes
@@ -50,8 +48,7 @@ Dipbot Spanish, shared UI); the lead did the runtime, guardrail, chrome, login, 
   Overview 1440 and 2 on Overview 390 ("Day 3 of 7" is now one text node), and 51 on Weekly themes 390, same cause. A
   base-vs-base control run was pixel-identical. One run showed differing audit times because the mock clock rolled
   over a minute between captures; a rerun was identical.
-- Spanish and pseudo screenshots (5 pages incl. Your settings, 1440 and 390) reviewed by a fresh design-auditor
-  subagent: round 1 FAIL (phone-card labels overlapped values; terminology nits), fixed; round 2 PASS. Two of the
+- Spanish and pseudo screenshots (5 pages incl. Your settings, 1440 and 390) reviewed by a fresh design auditor: round 1 FAIL (phone-card labels overlapped values; terminology nits), fixed; round 2 PASS. Two of the
   three remaining nits were applied (shorter "Errores" nav label, "elemento" in the audit search placeholder).
 
 ## Decisions

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Optimistic join and leave
-Agent: Claude Code
 Status: active
 
 ## Summary

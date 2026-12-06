@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-28
 Workstream: admin-dipbot-phone
-Agent: Claude (Opus), Opus decision reviewer, Sonnet design reviewers
 Status: completed
 
 ## Summary
@@ -54,16 +53,15 @@ Run in `apps/admin` unless noted:
 ## Decisions
 
 - Dipbot on phones: Ideas for you stays first, compact; the wizard is not moved above it (see admin-structure.md for the
-  evidence). An Opus reviewer made the call independently from the before captures and measurements.
+  evidence). A separate reviewer made the call independently from the before captures and measurements.
 - Subtitles on phones: Bug reports gets a one-line brief (who can see reports and their senders); Audit log's 100-entry
-  window goes in its count line; Dipbot gets a one-line brief; Events, Members and Challenges stay hidden. The Opus
-  reviewer would have kept Bug reports hidden; kept here because organizers use the portal too and the note is the only
+  window goes in its count line; Dipbot gets a one-line brief; Events, Members and Challenges stay hidden. The reviewer would have kept Bug reports hidden; kept here because organizers use the portal too and the note is the only
   place that says reporter identities are admin-only.
-- Design review: round 1 (fresh Opus on the two decisions, fresh Sonnet on the rest) FAIL: "Customize" and the Spanish
+- Design review: round 1 (one fresh reviewer on the two decisions, one fresh reviewer on the rest) FAIL: "Customize" and the Spanish
   idea card clipped at 320 px (fixed: actions run under thumbnail and text), "Regenerate" broken inside the word (fixed),
   a blank capture (re-captured). Rejected: the collapsed chevron's gray box (hover state left by the capture script); an
-  upcoming review card saying "No one joined" and "None yet" (different facts). Round 2 (fresh Opus) FAIL, no P1: idea
-  title cut at 320 px (now two lines), "Elige hasta 3" split at 320 px Spanish (hint kept whole). Round 3 (fresh Sonnet)
+  upcoming review card saying "No one joined" and "None yet" (different facts). Round 2 (fresh reviewer) FAIL, no P1: idea
+  title cut at 320 px (now two lines), "Elige hasta 3" split at 320 px Spanish (hint kept whole). Round 3 (fresh reviewer)
   PASS. Accepted trade-off: at 768 px the interest blurbs truncate sooner so the names show in full (blurbs keep their
   full text in the title). P3s left: the "Dipbot suggests" bar on phones, three primaries at 1440 (two idea cards and
   Next), Audit's dangling separator dot (A18).

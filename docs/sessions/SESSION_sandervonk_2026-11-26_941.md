@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: ios-polish-1
-Agent: Claude (Opus), with Sonnet capture and measurement subagents and fresh Opus reviewers
 Status: handoff
 
 ## Summary
 
-iOS polish program, wave 1 (November 2026 quality bar). Audited every iPhone and iPhone Duo screen and state on the simulators (English, Spanish, XXXL, AX3, interactive flows, Duo folded and open), wrote the ranked findings in `docs/design/polish-2026-11/ios.md` (28 items, independently critiqued by an Opus reviewer before any code changed), then fixed the design-system level items: press feedback, scroll edge fades, bar fade, page skeletons, the shared failure state, the stale-data pill, photo scrim consistency and review fixtures that the `--mock-member` app ignored.
+iOS polish program, wave 1 (November 2026 quality bar). Audited every iPhone and iPhone Duo screen and state on the simulators (English, Spanish, XXXL, AX3, interactive flows, Duo folded and open), wrote the ranked findings in `docs/design/polish-2026-11/ios.md` (28 items, independently critiqued by an reviewer before any code changed), then fixed the design-system level items: press feedback, scroll edge fades, bar fade, page skeletons, the shared failure state, the stale-data pill, photo scrim consistency and review fixtures that the `--mock-member` app ignored.
 
 ## Changes
 
@@ -21,12 +20,12 @@ iOS polish program, wave 1 (November 2026 quality bar). Audited every iPhone and
 
 ## Validation
 
-- Simulator audit: `xcodebuild build` (DIP scheme, Debug, Claude-Base, own DerivedData in the session scratchpad), 57 Base states plus 22 interactive flow captures, 21 states on Claude-Duo folded and 24 open.
+- Simulator audit: `xcodebuild build` (DIP scheme, Debug, Sim-Base, own DerivedData in the session scratchpad), 57 Base states plus 22 interactive flow captures, 21 states on Sim-Duo folded and 24 open.
 - After: `xcodebuild build` (DIP scheme) succeeded after every change; about 35 after captures (Base), including the new review flags and scrolled states.
 - Preview target: `xcodebuild build` of the `Preview` scheme (`ui/ComponentPreview`, generic iOS Simulator) to confirm the listed-subset target still compiles.
 - `swift test --package-path ui/Packages/DIPCore --filter "EmptyStateFixtureTests|RepositoryTests"`: 17 tests, 0 failures (two new tests). `swift test --package-path ui/Packages/DIPDesignSystem --filter DIPEmptyStateTests`: 4 tests, 0 failures.
 - `npm run ios:i18n-sync -- --derived-data <scratchpad DerivedData>` then `npm run check:ios-i18n`: OK (1124 keys). `python3 scripts/check-docs.py`: OK.
-- Design review (fresh Opus reviewer each round, before and after screenshots): round 1 FAIL (3 P2: no Back on the loading skeleton, white on gray unavailable bar, cancelled date pill in another format), round 2 FAIL (2 P2: cancelled page still offered Directions, shell failure copy and placement), round 3 FAIL on one P2 that was a stale capture (two failure screens captured before the glyph change); recaptured, all failure states now share one glyph. P3s are carried to wave 2 in the audit.
+- Design review (fresh reviewer each round, before and after screenshots): round 1 FAIL (3 P2: no Back on the loading skeleton, white on gray unavailable bar, cancelled date pill in another format), round 2 FAIL (2 P2: cancelled page still offered Directions, shell failure copy and placement), round 3 FAIL on one P2 that was a stale capture (two failure screens captured before the glyph change); recaptured, all failure states now share one glyph. P3s are carried to wave 2 in the audit.
 - Not run: full suites, `npm run check`, `npm run test:rules`, UI tests (no UI test touched; owner rule: targeted tests only).
 
 ## Decisions

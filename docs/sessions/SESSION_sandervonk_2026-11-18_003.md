@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: whenpicker-ci-tests
-Agent: Claude
 Status: completed
 
 ## Summary

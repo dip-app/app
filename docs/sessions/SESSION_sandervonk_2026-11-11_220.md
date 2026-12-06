@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Challenge submissions backend (F3, V2-02)
-Agent: claude
 Status: handoff
 
 ## Summary
@@ -32,4 +31,4 @@ Backend half of F3: members submit proof (progress, note, optional photo) to the
 
 ## Handoff
 
-Owner deploys rules and the four functions (see docs/contracts/challenge-submissions.md). Admin portal agent builds the review UI on the list/approve/reject callables. iOS adapter is in the companion PR.
+Owner deploys rules and the four functions (see docs/contracts/challenge-submissions.md). The admin portal workstream builds the review UI on the list/approve/reject callables. iOS adapter is in the companion PR.

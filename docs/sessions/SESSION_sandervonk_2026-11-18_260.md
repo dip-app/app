@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: ios-i18n
-Agent: Claude (Opus lead, Sonnet extraction and translation subagents)
 Status: handoff
 
 ## Summary
@@ -35,21 +34,21 @@ English is pixel-identical to origin/main apart from clock text.
 ## Validation
 
 - Builds: `xcodebuild` Debug simulator (arm64), full app, passes.
-- Targeted tests on Claude-Base (iPhone 17 Pro), 34 in all, all pass:
+- Targeted tests on Sim-Base (iPhone 17 Pro), 34 in all, all pass:
   - `DIPTests/AlbumPhotoSaverTests`, `MemberProfileBridgeTests` and `MemberAlbumTests`: 28 tests.
   - `DIPUITests/MockMemberLaunchUITests` and `NotificationSettingsUITests`: 6 tests.
-- English pixel comparison against an origin/main build on Claude-Base, 12 screens with `--mock-member --screen=`:
+- English pixel comparison against an origin/main build on Sim-Base, 12 screens with `--mock-member --screen=`:
   - Identical: album, attendees, challenge, event, invitations, notification-settings, past-event, profile and rewards.
   - Home and events: only the fixture event time differs, because fixtures are relative to launch time.
   - Notifications: only time text differs. The simulator forces 24-hour time, and the notification time now follows it
     instead of a hardcoded en_US.
-- Duo (Claude-Duo), Profile in English: 88 px differ, inside the empty-state avatar art. No text differs.
-- Spanish on Claude-Base: home, event, profile, rewards, notifications, challenge and invitations are clean. Fixes:
+- Duo (Sim-Duo), Profile in English: 88 px differ, inside the empty-state avatar art. No text differs.
+- Spanish on Sim-Base: home, event, profile, rewards, notifications, challenge and invitations are clean. Fixes:
   "Vas a ir" for the Invitations "Going" header, and "Marcar como leídas".
-- Double-length pseudolanguage on Claude-Base: layouts wrap or truncate cleanly. Fixed the Home challenge heading
+- Double-length pseudolanguage on Sim-Base: layouts wrap or truncate cleanly. Fixed the Home challenge heading
   running under the mascot.
 - Klingon via the demo override and a relaunch: home and event are clean.
-- Design auditor subagent: PASS. English is unchanged, and the Spanish and pseudolanguage layouts are clean.
+- Design auditor: PASS. English is unchanged, and the Spanish and pseudolanguage layouts are clean.
 - Screenshots: scratchpad `i18n/shots/{base,en,en2,es,pseudo,tlh,duo-base,duo-en}`. They are review evidence and not
   committed.
 

@@ -44,7 +44,7 @@ switch (WCAG 2.1.4), interaction latency on the pages measured (tab switch 48 ms
 
 ## Plan
 
-Revised after an independent Opus critique of the first draft: the cache is scoped to the signed-in user, role, company
+Revised after an independent critique of the first draft: the cache is scoped to the signed-in user, role, company
 and language with namespaced keys; background refresh errors never replace a page that has data; writes mark every
 cached entry stale instead of guessing which keys they touch; optimistic updates only where the server cannot change
 the outcome (results the server computes, such as points awarded, wait for the answer); dialogs use a CSS
@@ -142,7 +142,7 @@ would delay cached content); the command palette is deferred in favor of `?` sho
 | Pending confirm / Load more | label swap ("Saving…"), button disabled, focus dropped to the page | spinner, width unchanged, focus kept, presses ignored |
 | Reduced motion | transitions off, animations handled one by one | every transition and animation 1 ms, dialog and toast exits immediate |
 
-Review: one fresh Opus reviewer round, PASS with no P1. Fixed from it: the focusable-but-unavailable Cancel rendered
+Review: one fresh reviewer round, PASS with no P1. Fixed from it: the focusable-but-unavailable Cancel rendered
 at about 2.3:1 (an older `opacity: .55` rule); now 4.6:1. Accepted as designed: 140 ms exits (quicker than the
 150 ms floor on purpose), small buttons not scaling on press (documented above). Not changed: the tab focus ring
 (unchanged from before, owned with the tab layout).
@@ -177,7 +177,7 @@ search box). Skeleton minimum hold: 300 to 200 ms (the 140 ms reveal makes a sho
 | Check-in: row shows the new state (1 s backend) | after the round trip and a full reload (over 1.3 s) | first frame captured, about 40 ms |
 | Focus after check-in / after removing an attendee | dropped to the page (button disabled) / the page | stays on the row's button / next row's Remove |
 
-Review: three fresh Opus rounds. Round 1 FAIL (queued Load more paged from the old cursor; an older refresh could
+Review: three fresh rounds. Round 1 FAIL (queued Load more paged from the old cursor; an older refresh could
 flip an overlapping check-in back; a just-saved edit showed its old version on the list; silent refresh failures,
 including refused ones). Round 2 FAIL (paged lists kept rows after a refused refresh; a failed final refresh dropped
 pending values; reads in flight during a write could store old data). Round 3 FAIL with one P1 (a paged answer landing
@@ -215,7 +215,7 @@ loads, so first paint was 10 to 50 ms later on 8 of 10 routes (and LCP 60 to 80 
 the throttled runs, and noisier in one unthrottled run; live mode never downloads that chunk and was not measured
 (no deploys). Two runs per side.
 
-Review: three fresh Opus rounds. Round 1 FAIL (the off switch was shared only through storage, so switches disagreed
+Review: three fresh rounds. Round 1 FAIL (the off switch was shared only through storage, so switches disagreed
 until a reload; "g a" could also open the review queue's Approve; cramped 320 px list; first paint later than claimed).
 Round 2 FAIL (a letter after "g" that goes nowhere still reached the review queue; "/" ignored the off switch; "?"
 opened over the phone menu). Round 3 PASS. Fixed from round 3: Shift and Caps Lock no longer cancel a pending "g";

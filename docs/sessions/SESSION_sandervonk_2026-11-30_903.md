@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: admin-sorting-leftovers
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -47,7 +46,7 @@ Server-side sorting for the paged admin lists (Members, invited people, Audit lo
   that row (refused if it is gone or belongs to another company).
 - Points order is refused for organizers (`INSUFFICIENT_ROLE`): the order would reveal balances they cannot read.
 - Audit "oldest first" reads the oldest 100 entries rather than reversing the newest 100.
-- Design review: two Sonnet rounds (FAIL then PASS); accepted and rejected items are in admin-structure.md.
+- Design review: two rounds (FAIL then PASS); accepted and rejected items are in admin-structure.md.
 
 ## Handoff
 

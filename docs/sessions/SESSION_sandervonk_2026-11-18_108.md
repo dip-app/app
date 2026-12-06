@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: smart-location
-Agent: Claude (Opus lead, Sonnet implementers)
 Status: completed
 
 ## Summary

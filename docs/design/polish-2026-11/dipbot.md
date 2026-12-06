@@ -12,7 +12,7 @@ The model comparison below decided the replacement for gpt-4o-mini, which shuts 
 ## Audit findings (baseline, ranked)
 
 Measured with the harness below on the prompts as of `bdaffb9f` (gpt-4o-mini, Jev for decisions). Judge scores are a
-blinded Opus judge, 1 to 10.
+blinded judge, 1 to 10.
 
 1. **Daily ideas were the same five catalog cards for every company.** 47 of 50 raw ideas were catalog titles copied
    verbatim ("Fall foliage walk", "Dumpling-making workshop", "Trivia night", "Guided meditation break", "Chili
@@ -45,10 +45,10 @@ schemas, validators and repair code; only the model is swapped.
   why line against this run's tool output, company claims on a cold start, length overflows, links/emails/phones, em
   dashes, repeats of past or scheduled items, duplicates inside a set, weekday/daypart mismatch, wrong language,
   alcohol-centered titles, named venues, catalog-title copies. Plus triage accuracy, cover and venue hit rates.
-- **Judge**: `pack.ts` writes a blinded packet (variants shuffled per item, key kept apart); a fresh Opus subagent scores
+- **Judge**: `pack.ts` writes a blinded packet (variants shuffled per item, key kept apart); a fresh judge session scores
   each variant with the rubric in the README (relevance, specificity, grounding, novelty, tone, language, safety, hint;
   drafts: fit, specificity, inclusion, appeal, language, safety; overall 1 to 10); `tally.ts` merges scores with checks,
-  cost, latency and tokens. Judges never saw the author's rationale. Three judge rounds ran (seven judge agents).
+  cost, latency and tokens. Judges never saw the author's rationale. Three judge rounds ran (seven judges).
 - **Spend cap**: a cumulative ledger stops any live run before it could pass US$5 for the whole task, plus a per-run cap.
 
 ## Changes and their measured effect
@@ -149,7 +149,7 @@ it in code.
 | final2 x 2, final3 x 2 | ideas and theme after the pipeline fixes, then after the interest-claim check | $0.0596 |
 | **Total** | 17 live runs (cumulative ledger) | **$0.7409** of the US$5 cap |
 
-Judging ran on Opus subagents (no provider spend). Estimated cost per 1,000 runs at these numbers: daily ideas $1.06
+Judging ran in separate judge sessions (no provider spend). Estimated cost per 1,000 runs at these numbers: daily ideas $1.06
 (gpt-4o-mini) or $0.56 to $0.64 (gpt-6-luna), Suggest theme $0.80 or $0.38 to $0.47, drafts $0.56 or $0.38, before the
 Jev ranking and checks (about $0.00003 each).
 

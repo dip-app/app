@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: admin-suggestions-email
-Agent: Claude (Opus lead with Sonnet subagents)
 Status: completed
 
 ## Summary

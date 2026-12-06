@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: duo-rail-sensor-side
-Agent: Claude Code
 Status: completed
 
 ## Summary
@@ -19,8 +18,8 @@ iPhone Duo inner screen: the navigation rail moved from the left into the 84 pt 
 
 ## Validation
 - xcodebuild test -only-testing:DIPTests/DuoLayoutTests: 19 tests, 0 failures.
-- Simulator (Claude-Duo, --mock-member): Home, My Events, Rewards, Profile before/after; rail taps switch tabs, bell opens the sheet, rail taps are ignored while the sheet is up. Design auditor: PASS on all four.
-- Claude-Base (iPhone 17 Pro) Home, Rewards, My Events, Profile before/after: pixel diff shows only the clock and mock event time text (Rewards/Profile: clock box only).
+- Simulator (Sim-Duo, --mock-member): Home, My Events, Rewards, Profile before/after; rail taps switch tabs, bell opens the sheet, rail taps are ignored while the sheet is up. Design auditor: PASS on all four.
+- Sim-Base (iPhone 17 Pro) Home, Rewards, My Events, Profile before/after: pixel diff shows only the clock and mock event time text (Rewards/Profile: clock box only).
 - Not run: full suites, 180 degree pill on the leading edge (the simulator kept the pill on the right after rotating).
 
 

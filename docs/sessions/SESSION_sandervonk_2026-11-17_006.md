@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-i18n
-Agent: Claude
 Status: completed
 
 ## Summary

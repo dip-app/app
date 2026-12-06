@@ -2,7 +2,7 @@
 
 **Area:** Accounts. **Owner:** assign one human in the issue. Covers V1-01 and V1-02 from [V1](../../V1.md).
 
-## Pasteable agent brief
+## Pasteable task brief
 
 > Implement the V1 accounts/profile packet in `docs/milestones/v1/02-accounts-profile/README.md`. Read root/folder `AGENTS.md`, root `SESSION.md`, `docs/contracts/callables.md`, and `docs/contracts/data-ownership.md`. Work only in owned paths in a separate branch/worktree. Implement Google sign-in, email-domain company membership using resolveMembershipV1 ([ADR 0007](../../../adr/0007-oauth-domain-based-sign-in.md)), and allowlisted own-profile editing. Keep UI, domain protocols, Firebase adapters, and function modules separated. Do not open shared rules or edit exports/configuration yourself; hand those requests to the integrator. Log each work session under `docs/sessions/` using `SESSION.md`; a session may have multiple commits. Report tests, contract decisions, and membership handoffs.
 

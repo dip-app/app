@@ -61,7 +61,7 @@ Small samples (two or three model participants per task): read the direction, no
 | Cover library on a phone (390) | [before](img/before-covers-390.jpg): inner scroller that swallowed the page scroll | [after](img/after-covers-390.jpg): six tiles in the page flow, "Show 12 more covers" |
 | Add a person (1440) | (no way to add one person) | [after](img/after-addPerson-1440.jpg): dialog with the domain rule and field errors |
 
-Design audit: two rounds by a fresh auditor agent; round 1 FAIL on four items (repeated labels in the summary,
+Design audit: two rounds by a fresh auditor; round 1 FAIL on four items (repeated labels in the summary,
 "below" vs "above", three leftover "resend" strings, Overview review counts), round 2 PASS.
 
 ## Still open (not resolved in this round)

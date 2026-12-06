@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Stream C shake to report
-Agent: Claude Code
 Status: handoff
 
 ## Summary

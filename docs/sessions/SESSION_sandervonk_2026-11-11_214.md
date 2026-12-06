@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Admin portal tools UI (#121-#126)
-Agent: Claude (admin portal UI)
 Status: active
 
 ## Summary

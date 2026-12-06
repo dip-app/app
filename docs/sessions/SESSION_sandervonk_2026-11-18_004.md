@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: audit-action-labels
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -18,7 +17,7 @@ Audit log rows show a readable label and a category chip instead of raw keys suc
 ## Validation
 - apps/admin: npx vitest run (390 passed), tsc --noEmit, eslint on touched files
 - gcp/functions: npx tsc --noEmit
-- Screenshots at 1440 and 390 in mock mode; self-reviewed, no auditor subagent run
+- Screenshots at 1440 and 390 in mock mode; self-reviewed, no auditor run
 
 ## Decisions
 - Only actions the backend writes are labeled (events, challenges, covers, email sends, tags write no audit entries today); the test fails on stale labels too.

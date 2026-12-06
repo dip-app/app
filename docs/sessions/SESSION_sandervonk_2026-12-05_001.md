@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-05
 Workstream: ci
-Agent: Claude
 Status: completed
 
 ## Summary

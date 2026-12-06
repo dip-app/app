@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-03
 Workstream: 01-ui-foundations
-Agent: Claude Sonnet 5.5
 Status: handoff
 
 ## Summary

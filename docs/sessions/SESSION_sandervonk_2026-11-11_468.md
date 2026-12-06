@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: admin-bug-reports
-Agent: claude
 Status: active
 
 ## Summary

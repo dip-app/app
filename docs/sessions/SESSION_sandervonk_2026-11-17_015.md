@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: admin-tag-names
-Agent: Claude
 Status: completed
 
 ## Summary

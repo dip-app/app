@@ -157,7 +157,7 @@ struct DIPDuoSensor: Equatable {
     /// not the pill, so this is a measured constant: the rail starts below it and nothing is drawn under the pill.
     static let pillClearance: CGFloat = 120
     /// The same on the folded 466x678 outer display, where camera, clock and the wifi / Control Center pill stack down
-    /// to about y 151 pt (measured on the Claude-Duo simulator), plus the same gap the inner rail keeps below its pill
+    /// to about y 151 pt (measured on the Sim-Duo simulator), plus the same gap the inner rail keeps below its pill
     /// (about 22 pt, measured).
     static let outerPillClearance: CGFloat = 173
 

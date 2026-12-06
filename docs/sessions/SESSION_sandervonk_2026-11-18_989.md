@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: friendly-errors
-Agent: Claude (Opus 5.5)
 Status: completed
 
 ## Summary
@@ -78,7 +77,7 @@ and code to string-free failure cases with localized copy; the server `message` 
 
 ## Decisions
 
-Design auditor (fresh subagent), round 1 FAIL with 4 fixes, round 2 PASS. Changes from the owner's initial idea:
+Design auditor (fresh reviewer), round 1 FAIL with 4 fixes, round 2 PASS. Changes from the owner's initial idea:
 
 - Not a chip: a full-width alert box keeps the red tint and red text, because a pill does not hold 2-3 line or
   Spanish messages at 390 px. Text is a darker red `--error-ink` #9c0f52 (7.5:1 on #fff4f9) instead of `--error`.

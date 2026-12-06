@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-08
 Workstream: One clear Join action on the event page; iOS sign-in fix
-Agent: Claude Code
 Status: handoff
 
 ## Summary

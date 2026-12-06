@@ -6,7 +6,7 @@ This target combines Google onboarding with the native prototype. DIPAccounts an
 
 `DIPContracts` contains generated Foundation DTOs. `DIPDesignSystem` contains token foundations. These packages and DIPAccounts test independently of an iPhone simulator. JSON dates use ISO 8601 UTC; Firestore persistence uses Timestamp via explicit adapters in Data; the account adapter supplies the first mapping. Document IDs belong to snapshot metadata; optional `id` is injected by the adapter and is not a Firestore field.
 
-Use feature ViewModels and injectable repository protocols. Views render state and delegate actions; Firebase access lives in Data. Define the protocol and mock fixture together before separate agents build UI and adapters. Do not invent endpoints or duplicate shared tokens.
+Use feature ViewModels and injectable repository protocols. Views render state and delegate actions; Firebase access lives in Data. Define the protocol and mock fixture together before separate contributors build UI and adapters. Do not invent endpoints or duplicate shared tokens.
 
 Full simulator build after generation: `xcodebuild -project ui/DIP.xcodeproj -scheme DIP -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`. Full app tests: choose an available iPhone simulator using `xcodebuild -showdestinations`, then pass its destination to `xcodebuild test`.
 

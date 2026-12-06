@@ -5,7 +5,7 @@ Read [AGENTS.md](AGENTS.md), [SESSION.md](SESSION.md), the [README](README.md), 
 ## Start a change
 
 1. Claim or create one bounded issue with a human owner, milestone, acceptance criteria, affected folders, and dependencies. Start from the [V1 work packets](docs/milestones/v1/README.md) or [V2 planning handoff](docs/milestones/v2/README.md). Names in the responsibility matrix are areas, not assigned people.
-2. Use a contributor/feature branch and a separate checkout or Git worktree. Coordinate shared-file edits before beginning. See [agent workflow](docs/agent-workflow.md).
+2. Use a contributor/feature branch and a separate checkout or Git worktree. Coordinate shared-file edits before beginning. See [contributor workflow](docs/agent-workflow.md).
 3. Resolve interface questions in the contracts before each side invents its own payloads. Develop consumers against the shared fixtures while providers are implemented.
 4. Keep changes small enough to review and integrate together. Preserve unrelated edits in any shared workspace.
 

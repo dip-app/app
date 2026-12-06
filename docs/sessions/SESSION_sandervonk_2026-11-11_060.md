@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Owner requirements ledger
-Agent: Claude Code
 Status: completed
 
 ## Summary
@@ -24,4 +23,4 @@ Added the owner requirements ledger to FRONTEND_PLAN.md so no request is dropped
 
 ## Handoff
 
-Agents update their row when they land work; the coordinator re-verifies against main.
+Contributors update their row when they land work; the coordinator re-verifies against main.

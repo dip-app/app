@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: backend-quality-audit
-Agent: Claude Opus (audit lead)
 Status: handoff
 
 ## Summary
 
-Lead of the backend quality audit and hardening pass over the recently merged push router, notification preferences, email, tag counts, AI drafts and V2 admin modules, plus rules, indexes and TTL. Four read-only Sonnet reviews produced the findings; the lead re-verified each High finding in code, found one more (deactivated members keep callable access in RSVP, photo, organizer and challenge commands), dispatched six fix branches with disjoint file ownership, reviewed every diff, and requested one change (an event-age cutoff on newly retried triggers). The report is docs/quality/backend-audit-2026-11.md.
+Lead of the backend quality audit and hardening pass over the recently merged push router, notification preferences, email, tag counts, AI drafts and V2 admin modules, plus rules, indexes and TTL. Four read-only reviews produced the findings; the lead re-verified each High finding in code, found one more (deactivated members keep callable access in RSVP, photo, organizer and challenge commands), dispatched six fix branches with disjoint file ownership, reviewed every diff, and requested one change (an event-age cutoff on newly retried triggers). The report is docs/quality/backend-audit-2026-11.md.
 
 ## Changes
 

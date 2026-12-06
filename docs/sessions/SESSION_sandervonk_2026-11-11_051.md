@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Share links and universal links
-Agent: Claude Code
 Status: complete
 
 ## Summary

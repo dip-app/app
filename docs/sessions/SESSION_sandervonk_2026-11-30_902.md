@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-30
 Workstream: dipbot-event-points
-Agent: Claude
 Status: completed
 
 ## Summary
@@ -30,7 +29,7 @@ Event points owned by Dipbot, with an organizer override. New events no longer s
 - `npm run eval:dipbot -- --features points,drafts` offline: harness runs. Live (keys pulled to the git-ignored cache, deleted after): points on gpt-6-luna, 14 cases x 2 repeats, 28/28 in range, $0.0031; drafts with points, 6 cases on gpt-4o-mini and gpt-6-luna, all valid, $0.0066.
 - Backfill script against the Firestore emulator (demo-dip): dry run, apply `--no-ai`, rerun (no change), undo: as expected.
 - `npm run test:contracts`: could not run here; the shared node_modules lacks `ajv-formats` (environment, unrelated to this change).
-- Design review: three fresh Sonnet rounds (FAIL, PASS with one P2, PASS). Screenshots and captions in the session scratchpad `showcase/points/`.
+- Design review: three fresh rounds (FAIL, PASS with one P2, PASS). Screenshots and captions in the session scratchpad `showcase/points/`.
 - Not run: test:rules (no rule changes), emulator integration suites, iOS build (no iOS change).
 
 ## Decisions

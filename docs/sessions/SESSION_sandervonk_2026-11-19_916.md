@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: roster-minimization
-Agent: Claude (Opus)
 Status: completed
 
 ## Summary
@@ -35,11 +34,11 @@ Roster data minimization and team import. Audited every roster/import/profile fi
 - Rules keep both keys in `validProfile` until the cleanup is applied in every project, so a legacy profile stays updatable; clients still cannot write them.
 - Request schemas keep the keys as deprecated/ignored for cached portals; stored-document schemas drop them. Swift decoding is unaffected.
 - Team id `team_<32 hex of sha256(normalized name)>`; teams are created at apply time in the row transaction (only rows that apply create teams); company cap rechecked with a count at apply; archived teams are left out rather than failing the row; `updateMemberV1` keeps `TEAM_NOT_FOUND` because it picks ids from the catalog.
-- Design review (3 rounds, fresh Sonnet reviewers): accepted ellipsis for clipped names, counts and quoted names in notices, team count in the new-teams notice, six names then "and N more", skip-option label instead of an extra hint line, clearer teams hint, "teams replace current teams" rule. Round 3 still FAIL on shared-kit items (phone button height 36 to 38 px, stepper labels on phones, select width); left for the shared kit.
+- Design review (3 rounds, fresh reviewers): accepted ellipsis for clipped names, counts and quoted names in notices, team count in the new-teams notice, six names then "and N more", skip-option label instead of an extra hint line, clearer teams hint, "teams replace current teams" rule. Round 3 still FAIL on shared-kit items (phone button height 36 to 38 px, stepper labels on phones, select width); left for the shared kit.
 
 ## Handoff
 
 - Not applied: run the cleanup with `--apply --yes-owner-approved` only after owner approval (the dry run found nothing in team05-dip), then drop the two keys from `validProfile` with a rules emulator run.
-- DEFERRED EMAILS agent: import result shape is additive (`newTeams`, `skippedTeams`, `progress.teamsCreated`, `ImportJob.newTeams`).
-- iOS agent: generated Swift `AppUser` lost optional `managerEmail`/`startDate`; nothing in ui/ used them and DIPContracts tests pass.
+- DEFERRED EMAILS workstream: import result shape is additive (`newTeams`, `skippedTeams`, `progress.teamsCreated`, `ImportJob.newTeams`).
+- iOS workstream: generated Swift `AppUser` lost optional `managerEmail`/`startDate`; nothing in ui/ used them and DIPContracts tests pass.
 - apps/admin/.next (about 150 MB) was produced by the screenshot dev server and can be deleted.

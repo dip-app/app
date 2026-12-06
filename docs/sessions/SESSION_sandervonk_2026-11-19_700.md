@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: testflight-distribute
-Agent: Codex
 Status: completed
 
 ## Summary
@@ -14,7 +13,7 @@ Scripted tester distribution for TestFlight builds, the shared design review pro
 
 - scripts/testflight-distribute.sh and .mjs: list builds and add a processed build to beta groups through the App Store Connect API with the encrypted key.
 - docs/ops/testflight-universal-links.md: scripted release steps.
-- docs/design/design-review.md: shared design reviewer protocol and rubric used by all UI agents.
+- docs/design/design-review.md: shared design reviewer protocol and rubric used for all UI work.
 
 ## Validation
 

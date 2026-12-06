@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: cover-picker-admin
-Agent: Claude (Opus lead, Sonnet subagents)
 Status: completed
 
 ## Summary

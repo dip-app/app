@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: ai-cheap-models
-Agent: Claude Code
 Status: completed
 
 ## Summary

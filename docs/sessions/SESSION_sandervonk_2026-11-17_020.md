@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: swift-ci-sending
-Agent: Claude
 Status: completed
 
 ## Summary

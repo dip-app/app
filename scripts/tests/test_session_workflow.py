@@ -36,7 +36,7 @@ class SessionWorkflowTests(unittest.TestCase):
         folder = self.root / 'docs/sessions'
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / 'SESSION_tester_2026-10-28_001.md'
-        text = f'User: {user}\nDate: 2026-10-28\nWorkstream: test\nAgent: Codex\nStatus: handoff\n'
+        text = f'User: {user}\nDate: 2026-10-28\nWorkstream: test\nStatus: handoff\n'
         text += ''.join(f'\n## {section}\nVerified session handoff evidence.\n' for section in ('Summary', 'Changes', 'Validation', 'Decisions', 'Handoff'))
         path.write_text(text)
         return path

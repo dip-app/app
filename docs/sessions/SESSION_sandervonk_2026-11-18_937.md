@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: static-nav
-Agent: Claude (Sonnet 5.5)
 Status: completed
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Challenge submissions iOS (F3, V2-02)
-Agent: claude
 Status: handoff
 
 ## Summary
@@ -21,7 +20,7 @@ iOS half of F3 on top of the backend PR #128: members add an entry (progress, no
 ## Validation
 
 - `swift test --filter ChallengeSubmissionTests` in DIPCore passed (14 tests) together with ChallengeWindowTests.
-- Preview scheme built; `ChallengeSubmissionTests` (10) and `ChallengePhaseTests` (3) UI tests passed on the shared Claude-DIP simulator.
+- Preview scheme built; `ChallengeSubmissionTests` (10) and `ChallengePhaseTests` (3) UI tests passed on the shared Sim-DIP simulator.
 - DIP scheme `build-for-testing` succeeded; `ChallengeSubmissionModelTests` (15), `MemberChallengeReadTests` and `ChallengeDocumentMapperTests` passed.
 - Not run: remaining DIPTests/UI suites, design audit and code review (deferred by the owner until integration).
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: ios-quality-audit
-Agent: Claude (Opus lead, Sonnet fixers, verifier and design auditor)
 Status: handoff
 
 ## Summary

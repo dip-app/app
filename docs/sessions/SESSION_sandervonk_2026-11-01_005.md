@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-01
 Workstream: 02-accounts-profile
-Agent: Codex with backend, Swift, rules and independent review agents
 Status: completed
 
 ## Summary

@@ -17,7 +17,7 @@ body:
     id: owner
     attributes:
       label: Human owner and cooperating contributors
-      description: Assign the issue in GitHub too; an agent is not the accountable owner.
+      description: Assign the issue in GitHub too so the accountable owner is explicit.
     validations:
       required: true
   - type: textarea

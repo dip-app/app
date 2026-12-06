@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: ios-0-1-2
-Agent: Claude (Opus), iOS area owner for TestFlight 0.1.2
 Status: completed
 
 ## Summary
@@ -48,7 +47,7 @@ actions are device-unverified.
 - `swift test --filter MemberLocale` in DIPAccounts: 6 tests passed.
 - `swift test --filter "NotificationRules|SocialCommand|RepositoryTests|DIPNotificationsModelTests"` in DIPCore: 15
   XCTest and 17 Swift Testing tests passed.
-- `xcodebuild build-for-testing` (scheme DIP, Claude-Base iOS 27.2 simulator, own DerivedData): succeeded, no new
+- `xcodebuild build-for-testing` (scheme DIP, Sim-Base iOS 27.2 simulator, own DerivedData): succeeded, no new
   warnings in touched files.
 - `xcodebuild test-without-building` with `-only-testing` DIPTests/PushNotificationActionTests, PushRegistrarTests,
   ProfileDataTests, AlbumPolishTests, MemberAlbumTests, MemberEventAppRepositoryTests: 57 tests, 0 failures (under
@@ -56,8 +55,8 @@ actions are device-unverified.
 - `npm run ios:i18n-sync` after the build, then `npm run check:ios-i18n`: OK (1101 keys in 7 catalogs).
   `python3 -m unittest scripts/tests/test_ios_i18n_check.py`: OK.
 - Simulator screenshots (mock member, English and Spanish): notification center top and scrolled, Profile >
-  Notifications. Design review round 1 (fresh Sonnet): FAIL with two P2s, both outside this change (see Decisions).
-  Round 2 (fresh Sonnet, scoped to the changed rows and copy): PASS, three P3s.
+  Notifications. Design review round 1 (fresh reviewer): FAIL with two P2s, both outside this change (see Decisions).
+  Round 2 (scoped to the changed rows and copy): PASS, three P3s.
 - Not run: full UI test suites (owner rule), push actions on a device (needs APNs and phones).
 
 ## Decisions

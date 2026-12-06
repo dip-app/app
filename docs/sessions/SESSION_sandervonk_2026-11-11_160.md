@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Apple links on letsdip.work (feature branch)
-Agent: Claude Code
 Status: completed
 
 ## Summary

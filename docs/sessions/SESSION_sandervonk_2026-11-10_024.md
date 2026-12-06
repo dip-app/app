@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Onboarding B5 embedded interests
-Agent: Claude Code
 Status: blocked
 
 ## Summary

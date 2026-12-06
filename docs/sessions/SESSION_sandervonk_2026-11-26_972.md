@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: ios-polish-2
-Agent: Claude (Opus), with fresh Opus design reviewers
 Status: handoff
 
 ## Summary
@@ -20,10 +19,10 @@ iOS polish program, wave 2 (screen level), stacked on wave 1 (#363). Relative ev
 
 ## Validation
 
-- `xcodebuild build` (DIP scheme, Debug, Claude-Base, shared scratch DerivedData) succeeded after each change.
+- `xcodebuild build` (DIP scheme, Debug, Sim-Base, shared scratch DerivedData) succeeded after each change.
 - `swift test --package-path ui/Packages/DIPCore --filter "EventDateTextTests|EventListsTests"`: 14 tests, 0 failures.
 - `npm run ios:i18n-sync` then `npm run check:ios-i18n`: OK (1130 keys).
-- Design review (fresh Opus reviewer each round): round 1 FAIL on one P2 (the facts line repeated the header pill's date in another format; now the time range only, formatted per time so a midnight crossing does not add dates); round 2 FAIL on one P2 (the longer header pushed Invite and Share under the bottom button; the description now clamps to three lines and the facts line is tighter, so the people row and its actions stay above the bar at the default size); round 3 FAIL on one P2 that was a stale capture of the cancelled page taken before the three-line change, recaptured and verified at three lines.
+- Design review (fresh reviewer each round): round 1 FAIL on one P2 (the facts line repeated the header pill's date in another format; now the time range only, formatted per time so a midnight crossing does not add dates); round 2 FAIL on one P2 (the longer header pushed Invite and Share under the bottom button; the description now clamps to three lines and the facts line is tighter, so the people row and its actions stay above the bar at the default size); round 3 FAIL on one P2 that was a stale capture of the cancelled page taken before the three-line change, recaptured and verified at three lines.
 - Preview target: `xcodebuild build` of the `Preview` scheme (`ui/ComponentPreview`) after the last change.
 - Not run: full suites, `npm run check`, UI tests (owner rule: targeted tests only).
 

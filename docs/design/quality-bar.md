@@ -13,7 +13,7 @@ The owner's goal: Fortune 500 levels of polish, quality, interaction and design 
 
 ## How every owner works
 - Audit first with screenshots (simulator for iOS, mock-mode headless browser for the web) and write the findings, ranked, in your area doc under `docs/design/polish-2026-11/<area>.md` before changing code.
-- Use the shared review protocol in `docs/design/design-review.md`: fresh reviewer subagents, before and after screenshots, iterate until PASS (max 3 rounds per screen), record what the review changed.
-- Use subagents deliberately: Opus for design judgment, reviews, prompt and model work and anything subtle; Sonnet for screenshot sweeps, measurements, mechanical migrations and test writing. Never two writers on the same files.
+- Use the shared review protocol in `docs/design/design-review.md`: fresh reviewers, before and after screenshots, iterate until PASS (max 3 rounds per screen), record what the review changed.
+- Split work deliberately: keep design judgment, reviews, prompt and model work and anything subtle with the area owner; screenshot sweeps, measurements, mechanical migrations and test writing can run in parallel. Never two writers on the same files.
 - Ship in full-size PRs to main (several per owner is fine), never merge, never deploy, never upload TestFlight.
 - Owner rules that still apply: targeted tests only (no full suites), one iOS build at a time with the shared simulator lock `/tmp/dip-sim-lock` and bounded waits, delete build output you create, no unbounded wait loops, kill every helper process before finishing, no attribution lines in commits or PRs, English and Spanish strings through the catalogs, regular iPhone behavior only changes where the polish intends it.

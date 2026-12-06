@@ -37,7 +37,7 @@ environment only and never printed; provider errors are reduced to a name.
 
 1. `node --import tsx gcp/tests/ai-eval/dipbot/pack.ts --features ideas,theme,drafts results/A.json results/B.json` writes a
    blinded packet (`results/packet-*.md`) and its key.
-2. A fresh Opus subagent reads only the packet and this rubric and writes `results/packet-*.scores.json`. It is not told
+2. A fresh judge session reads only the packet and this rubric and writes `results/packet-*.scores.json`. It is not told
    which variant is which or what the author expects.
 3. `node --import tsx gcp/tests/ai-eval/dipbot/tally.ts <key> <scores> results/A.json results/B.json` prints, per
    variant and feature: judge averages, hard-check problems, answered rate, cost, latency (p50 and mean) and tokens.

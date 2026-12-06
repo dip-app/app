@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: cover-live-fallback
-Agent: Claude Code (Opus lead, Sonnet subagents)
 Status: completed
 
 ## Summary

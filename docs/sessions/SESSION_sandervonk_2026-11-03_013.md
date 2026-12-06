@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-03
 Workstream: 04-organizer-events
-Agent: Claude Sonnet 5.5
 Status: handoff
 
 ## Summary

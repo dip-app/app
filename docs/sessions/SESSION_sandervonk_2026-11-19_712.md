@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: testflight-0-1-2
-Agent: Codex
 Status: completed
 
 ## Summary

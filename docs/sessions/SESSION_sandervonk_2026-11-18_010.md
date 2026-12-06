@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: session-log-fix
-Agent: Codex
 Status: completed
 
 ## Summary

@@ -1,7 +1,7 @@
 # Admin portal usability study, November 2026: design decisions
 
 Candidate fixes for the High and Medium issues in [findings.md](findings.md) plus quick wins, critiqued by a fresh
-design-auditor agent before anything was built (it read the findings, the session logs and the code). Its job was to
+design auditor before anything was built (it read the findings, the session logs and the code). Its job was to
 check that each idea answers the observed confusion, propose alternatives and decide. Constraints given: no contract
 or backend changes, V1 scope, English copy changes only where the study justifies them, kit components and en/es
 catalogs.

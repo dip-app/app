@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-16
 Workstream: iphone-duo
-Agent: Claude
 Status: ready for review
 
 ## Summary
@@ -18,15 +17,15 @@ Made the app usable on the iPhone Duo (simulator model iPhone19,4, iOS 27.2 SDK)
 
 ## Validation
 
-Geometry (Claude-Duo, folded portrait): screen 466x678 pt at 3x. Window safe area: top 0, left 0, bottom 34, right 84. The island is a pill at about x 399-441, y 29-151 pt. Hinge status closed, angle 0. Rotating the outer display gives 678x466 with the 84 pt inset moving to the left or right edge. The app has no orientation restriction in project.yml, so it rotates, and the prototype layouts are broken in landscape on every phone, not only the Duo.
+Geometry (Sim-Duo, folded portrait): screen 466x678 pt at 3x. Window safe area: top 0, left 0, bottom 34, right 84. The island is a pill at about x 399-441, y 29-151 pt. Hinge status closed, angle 0. Rotating the outer display gives 678x466 with the 84 pt inset moving to the left or right edge. The app has no orientation restriction in project.yml, so it rotates, and the prototype layouts are broken in landscape on every phone, not only the Duo.
 
 Unfolded posture: the device type lists a second display LCD-1 (2007x2853 px = 669x951 pt, one continuous rounded screen, no hinge gap in its mask). `simctl io screenConfig --display=3 power on` and `--display=1 power off` only blank the device (a reboot was needed). No iOS scene appears on it, so the open posture could not be exercised. The SDK exposes no hinge geometry: `UIHinge` has only `status` (closed, partially open, fully open) and `angle`. The open layout is therefore a rule only (centred column up to 430 pt) and is unverified.
 
-Phones unchanged: Claude-Base (iPhone 17 Pro) was captured with a UI test on origin/main code twice (noise baseline) and again with this change. onboarding, rewards, profile and album are byte-identical. home, event, notifications, my events and memories differ only in mock event time text derived from the launch clock (19:46 vs 20:23 in the same pixels). Nothing else differs.
+Phones unchanged: Sim-Base (iPhone 17 Pro) was captured with a UI test on origin/main code twice (noise baseline) and again with this change. onboarding, rewards, profile and album are byte-identical. home, event, notifications, my events and memories differ only in mock event time text derived from the launch clock (19:46 vs 20:23 in the same pixels). Nothing else differs.
 
-Checks run: `xcodebuild test -only-testing:DIPTests/DuoLayoutTests` (5 passed). `DIPUITests/DuoLayoutUITests` on Claude-Duo: the assertion passes after the change and failed before it. On Claude-Base the assertion is skipped. Not run by design: full suites.
+Checks run: `xcodebuild test -only-testing:DIPTests/DuoLayoutTests` (5 passed). `DIPUITests/DuoLayoutUITests` on Sim-Duo: the assertion passes after the change and failed before it. On Sim-Base the assertion is skipped. Not run by design: full suites.
 
-Design crit: fresh auditor subagent (the earlier auditor could not be resumed), PASS. Optional polish: the Home carousel third card is a flat sliver at the column edge.
+Design crit: fresh auditor (the earlier auditor could not be resumed), PASS. Optional polish: the Home carousel third card is a flat sliver at the column edge.
 
 ## Decisions
 

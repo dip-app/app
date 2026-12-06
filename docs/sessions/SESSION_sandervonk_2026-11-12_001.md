@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-12
 Workstream: 05-admin-portal
-Agent: Claude (Sonnet 5.5)
 Status: completed
 
 ## Summary

@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-27
 Workstream: ios-polish-wave4
-Agent: Claude (Opus), with fresh Opus reviewers
 Status: completed
 
 ## Summary
 
-iOS polish program, wave 4, on main after #376. Leftover wave 2 and 3 P3s (points sign, time on past activity pages, one text-action style, Release launch timing), an organizer walk-through with a new `--mock-organizer` flag (organizer sign-in landed in #374), and a fresh audit against the quality bar ranked in the new "Wave 4" section of `docs/design/polish-2026-11/ios.md`, critiqued by an independent Opus reviewer before the fixes. No new product features; iOS only.
+iOS polish program, wave 4, on main after #376. Leftover wave 2 and 3 P3s (points sign, time on past activity pages, one text-action style, Release launch timing), an organizer walk-through with a new `--mock-organizer` flag (organizer sign-in landed in #374), and a fresh audit against the quality bar ranked in the new "Wave 4" section of `docs/design/polish-2026-11/ios.md`, critiqued by an independent reviewer before the fixes. No new product features; iOS only.
 
 ## Changes
 
@@ -22,18 +21,18 @@ iOS polish program, wave 4, on main after #376. Leftover wave 2 and 3 P3s (point
 
 ## Validation
 
-- `xcodebuild build` DIP scheme, Debug, Claude-Base (shared scratch DerivedData), after each change: succeeded. `xcodebuild build` Release (for launch timing): succeeded; its output was deleted after measuring.
+- `xcodebuild build` DIP scheme, Debug, Sim-Base (shared scratch DerivedData), after each change: succeeded. `xcodebuild build` Release (for launch timing): succeeded; its output was deleted after measuring.
 - `xcodebuild build` ComponentPreview `Preview` scheme (generic iOS Simulator): succeeded.
 - `swift test` DIPCore `--filter "EventRewardPointsTests|ChallengeSubmissionTests"`: 20 tests, 0 failures.
-- `xcodebuild test -only-testing:DIPUITests/NotificationSettingsUITests` on Claude-Base: 5 passed.
+- `xcodebuild test -only-testing:DIPUITests/NotificationSettingsUITests` on Sim-Base: 5 passed.
 - `npm run ios:i18n-sync -- --derived-data <scratch>` then `npm run check:ios-i18n`: OK (1131 keys).
 - Captures: audit of `main` (en and es 14 screens each, XXXL and AX3, states, chat, photo viewer, onboarding, Duo folded and open); after set (21 captures) plus organizer set (14 screens, join and chat). Launch timing with simulator screenshots and an xctrace Time Profiler run (numbers in the ios.md wave 4 log).
 - Not run (targeted-tests rule): full suites, `npm run check`, rules tests, ComponentPreview UI tests.
 
 ## Decisions
 
-- Audit review (Opus): accepted ORG-1 first, skeleton grace delay, visible copy and layout items above motion cleanup, PERF-2 as a measurement, new SET-1, JOIN-1, EVT-3, A11Y-3, ST-8. Not taken: a minimum skeleton time, removing stepper and switch selection ticks, TYPE-2 now (challenge header shares its row with the mascot).
-- Design review: three fresh Opus rounds (FAIL, FAIL, PASS). Round 1 P2 (cancelled info card heading peeking under the bar) fixed by moving the notice under the title; round 2 P2 was a stale capture. Rejected P3s are listed in the ios.md wave 4 log.
+- Audit review (separate reviewer): accepted ORG-1 first, skeleton grace delay, visible copy and layout items above motion cleanup, PERF-2 as a measurement, new SET-1, JOIN-1, EVT-3, A11Y-3, ST-8. Not taken: a minimum skeleton time, removing stepper and switch selection ticks, TYPE-2 now (challenge header shares its row with the mascot).
+- Design review: three fresh rounds (FAIL, FAIL, PASS). Round 1 P2 (cancelled info card heading peeking under the bar) fixed by moving the notice under the title; round 2 P2 was a stale capture. Rejected P3s are listed in the ios.md wave 4 log.
 - Skeleton grace uses a delayed animation, not `Task.sleep`, after a capture showed a busy launch holding the task back.
 - Launch time: no app-side fix; the Release trace is dominated by dyld and Swift conformance lookups on the simulator.
 - White text on the light purple and pink pills stays (owner decision).

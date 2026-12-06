@@ -1,6 +1,6 @@
 # Production deploy runbook
 
-Everything we learned deploying DIP to the Firebase project `team05-dip`. Deploying is a deliberate, human-triggered action (root `AGENTS.md`): agents and routine coding never run these commands. Nothing in this repository deploys by itself except the optional CI hosting job described below.
+Everything we learned deploying DIP to the Firebase project `team05-dip`. Deploying is a deliberate, human-triggered action (root `AGENTS.md`): routine coding work never runs these commands. Nothing in this repository deploys by itself except the optional CI hosting job described below.
 
 Related: [launch switches](launch-switches.md) (noindex, App Store ID), [TestFlight and Universal Links](testflight-universal-links.md), [seed data conventions](seed-data.md), [push enablement](../design/push-client.md), [share links](../design/share-links.md), [admin deploy notes](../../apps/admin/README.md#deploy-firebase-hosting).
 

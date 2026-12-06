@@ -2,7 +2,7 @@
 
 **Area:** Frontend. **Owner:** assign one human in the issue. This packet implements reusable UI foundations for future V1 screens. Milestone scope is [V1](../../V1.md). The October 29 human direction extends presentation work to connected original Home, Event Details/Joined, My Events/Memories, Profile, Participants and Album fixtures. Challenge/reward presentation does not implement those V2 workflows. The latest correction prioritizes motion and one persistent navigation component before adding further pages.
 
-## Pasteable agent brief
+## Pasteable task brief
 
 > Implement the V1 UI-foundations packet in `docs/milestones/v1/01-ui-foundations/README.md`. Read root/folder `AGENTS.md`, root `SESSION.md`, and `docs/design/components.md`. Work only in the packet's owned paths in a separate branch/worktree. Use semantic tokens and fixture-driven presentation components; do not implement account, event, or organizer data workflows. Consult the linked Figma nodes and reported usability findings. Coordinate token/API changes and app composition with the integrator. Create one session log per work session, allowing multiple commits in a session, following `SESSION.md`. Report checks and concrete handoffs.
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Ops runbook, launch switches, push prep
-Agent: Claude Code
 Status: completed
 
 ## Summary

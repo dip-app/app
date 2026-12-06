@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-27
 Workstream: members-followups
-Agent: Claude (Opus), with fresh Sonnet design reviewers
 Status: completed
 
 ## Summary
@@ -35,7 +34,7 @@ Follow-ups from PR #370 (Members and Challenges merges): exact server counts for
 - Counts: `statusCounts` lives on `listMembersV1` (member.read), so organizers get exact Active/Deactivated counts too; Invited/Revoked stay on the roster counts (roster.manage). Counts are company-wide, never narrowed by filters.
 - Review total: exact per-challenge `total` on `listChallengeSubmissionsV1`'s first page, summed in the portal, rather than the cached insights total, so the tab and rows can never disagree.
 - Revoke date: from `updatedAt` of a revoked entry (no new stored field).
-- Design review (fresh Sonnet reviewer each round, 48 mock captures: Members all tabs, filtered All, invited and revoked dialogs, Challenges Schedule/Upcoming/Past/Review; 1440 and 390; en and es):
+- Design review (fresh reviewer each round, 48 mock captures: Members all tabs, filtered All, invited and revoked dialogs, Challenges Schedule/Upcoming/Past/Review; 1440 and 390; en and es):
   - Round 1 FAIL (no P1). Fixed: "Current" chip -> "This week"; "Showing 25 of 30" next to "All (33)" -> "... who joined"; 44 px dialog buttons on phones. Rejected: three pending states in Review are three meanings (warn chip when entries wait, muted 0, "Not open yet" before the week); 0-pending rows keep Review (approved/rejected entries are there); row affordance, phone tab strip clipping, admin-entered English data (pre-existing or by design).
   - Round 2 FAIL (no P1). The card-edge gradient on phone cards was a capture artifact (full-page capture re-lays out the page; a viewport capture of the same state shows none); later rounds capture the viewport only. Fixed: company-list banner on every tab (tabs no longer jump), shorter Spanish subtitle. Rejected: "Active" contrast (`--muted` is 7.6:1), different joined/invited column sets (different data).
   - Round 3 FAIL (no P1; review limit reached). Rejected: "Active" contrast again (the token is `--muted` #4b4f66, 7.6:1 on white, measured from the token, not the image) and plain Active text next to chips (documented kit rule: the norm is plain text, exceptions get the chip). Open P3s, not fixed: the company-list banner takes about 160 px on phones on every tab; "Clear filters" on its own row; bold selected chips change width by a few px; the revoked phone card shows a "Status" label row; the dialog splits secondary and primary actions into two rows; tab strip clipping on phones.

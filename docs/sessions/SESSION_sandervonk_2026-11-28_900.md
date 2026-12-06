@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-28
 Workstream: ios-polish-wave5
-Agent: Claude (Opus)
 Status: completed
 
 ## Summary
@@ -24,12 +23,12 @@ iOS polish program, wave 5, on main after #379: the wave 4 "Later" items that st
 
 ## Validation
 
-- `xcodebuild build` DIP scheme, Debug, Claude-Base (scratch DerivedData), after each change: succeeded.
+- `xcodebuild build` DIP scheme, Debug, Sim-Base (scratch DerivedData), after each change: succeeded.
 - `npm run ios:i18n-sync` equivalent (`python3 scripts/ios-i18n-sync.py --derived-data <scratch>`) then `npm run check:ios-i18n`: OK (1134 keys).
-- ComponentPreview `Preview` scheme (`xcodebuild test`, Claude-Base): `ChatBellTests`, `EmptyStateFlowTests/testHomeShowsNoEventsInsteadOfAnEmptyCarousel` and `ConversationFlowTests` ran 12 tests with 1 failure (`testChatRetryAndReopeningKeepObservedMessages` tapped the old system "Done" button). That test and `ScreenFlowTests/testJoinAttendeesAndChatKeepLocalState` now tap `event.chat.done`; the rerun of both passed (2 tests, 0 failures).
+- ComponentPreview `Preview` scheme (`xcodebuild test`, Sim-Base): `ChatBellTests`, `EmptyStateFlowTests/testHomeShowsNoEventsInsteadOfAnEmptyCarousel` and `ConversationFlowTests` ran 12 tests with 1 failure (`testChatRetryAndReopeningKeepObservedMessages` tapped the old system "Done" button). That test and `ScreenFlowTests/testJoinAttendeesAndChatKeepLocalState` now tap `event.chat.done`; the rerun of both passed (2 tests, 0 failures).
 - `python3 scripts/session-log.py check --base origin/main`: OK.
 - Not run (targeted-tests rule): full suites, `npm run check`, rules tests, Release build.
-- Manual: before (main at 77d1527f) and after captures in English and Spanish on Claude-Base; Claude-Duo folded and open (activity full, Home empty, chat). Design review with a fresh Opus reviewer per round: round 1 FAIL (four P2s, three fixed, one out of scope), round 2 PASS.
+- Manual: before (main at 77d1527f) and after captures in English and Spanish on Sim-Base; Sim-Duo folded and open (activity full, Home empty, chat). Design review with a fresh reviewer per round: round 1 FAIL (four P2s, three fixed, one out of scope), round 2 PASS.
 
 ## Decisions
 

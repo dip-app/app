@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: emailed-calendar-invites
-Agent: Codex
 Status: completed
 
 ## Summary

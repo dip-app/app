@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: admin-interaction-2
-Agent: Claude (Opus), with Opus review subagents
 Status: completed
 
 ## Summary
@@ -33,7 +32,7 @@ skeleton every time to 67 to 82 ms with none (300 ms backend, 4x CPU).
 - `npx tsc --noEmit`, `npx eslint src`, `npm run check:admin-i18n`: clean. `next build` static export.
 - Playwright on the static export with `?latency=300` and 4x CPU: before/after navigation timings, revisit filmstrip,
   check-in filmstrip with a 1 s backend (numbers in the area doc).
-- Review: three fresh Opus rounds (FAIL, FAIL, FAIL with one P1); every P1 and P2 from rounds 1 and 2 and the round 3
+- Review: three fresh rounds (FAIL, FAIL, FAIL with one P1); every P1 and P2 from rounds 1 and 2 and the round 3
   P1 fixed with tests; remaining round 3 notes recorded as accepted or open in the area doc.
 
 ## Decisions

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Admin roster shows everyone
-Agent: Claude (admin portal UI)
 Status: active
 
 ## Summary

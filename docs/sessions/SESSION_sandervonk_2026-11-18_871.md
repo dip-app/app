@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-ideas-venues-fixes
-Agent: Claude Code
 Status: completed
 
 ## Summary
@@ -22,7 +21,7 @@ Two owner-reported admin portal bugs. (1) The "Ideas for you" cards had a fixed 
 
 - Server check (read only, no change): gcp/functions findVenues.ts runs authorize, the rate limiter, then the `!deps.enabled || !deps.places` check (AI_VENUES_DISABLED) before the ledger transaction that charges credits, so a disabled search never charges.
 - `npx vitest run` on Where, AddressCombobox and IdeasForYou tests: 57 passed. `npx tsc --noEmit` and `npx eslint src/components src/lib`: clean.
-- Mock-mode screenshots at 1440, 1024, 768, 390, and 200%/300% zoom, plus collapsed state: a fresh auditor subagent returned PASS for every card crop. It flagged the Credits line above the section overflowing at about 341 CSS px (300% zoom of 1024); not changed here.
+- Mock-mode screenshots at 1440, 1024, 768, 390, and 200%/300% zoom, plus collapsed state: a fresh auditor returned PASS for every card crop. It flagged the Credits line above the section overflowing at about 341 CSS px (300% zoom of 1024); not changed here.
 - Full suites not run (targeted tests only).
 
 ## Decisions

@@ -1,6 +1,6 @@
 # Shared design review protocol
 
-Every UI change without a Figma frame (admin portal, emails, iOS screens built from the design system) is reviewed by a fresh design-reviewer subagent before it ships. Authors do not grade their own work. The owner's rule: screenshots plus reviewer rounds until PASS.
+Every UI change without a Figma frame (admin portal, emails, iOS screens built from the design system) is reviewed by a fresh design reviewer before it ships. Authors do not grade their own work. The owner's rule: screenshots plus reviewer rounds until PASS.
 
 ## When
 - Any new or changed screen, component, state, email template or empty/loading/error state.
@@ -8,8 +8,8 @@ Every UI change without a Figma frame (admin portal, emails, iOS screens built f
 
 ## How an author runs a round
 1. Capture screenshots (mock mode for the admin portal; the real renderer for emails; simulator for iOS) at 1440, 768, 390 and 320 CSS px, in English and Spanish, plus the pseudo-locale where the portal has one, covering default, hover/focus, loading, empty, error, long-text and disabled states. Add a before image when changing an existing screen.
-2. Spawn a fresh subagent (a new one each round; Sonnet by default, Opus for a hard judgment call). Give it the screenshots, the task the screen supports, and the rubric below. Do not give it your rationale or tell it what you expect.
-3. It returns a verdict: PASS or FAIL, then a list of findings ranked P1 (broken or unusable), P2 (clearly wrong or inconsistent), P3 (polish), each naming the screenshot and what it saw.
+2. Hand the round to a fresh reviewer (a new one each round, who has not seen earlier rounds). Give them the screenshots, the task the screen supports, and the rubric below. Do not give them your rationale or tell them what you expect.
+3. The reviewer returns a verdict: PASS or FAIL, then a list of findings ranked P1 (broken or unusable), P2 (clearly wrong or inconsistent), P3 (polish), each naming the screenshot and what it saw.
 4. Fix every P1 and P2, re-capture, and run a new round. Maximum three rounds per screen; report anything still failing.
 5. Record the decisions that changed because of the review (accepted, rejected and why) in the session log or the PR description.
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-27
 Workstream: themes-edit-redirect
-Agent: Claude
 Status: completed
 
 ## Summary

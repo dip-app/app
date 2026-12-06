@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-skeletons
-Agent: Claude (claude-sonnet-5-5)
 Status: completed
 
 ## Summary

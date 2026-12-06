@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-02
 Workstream: 03-events-participation
-Agent: Claude (Claude Code)
 Status: completed
 
 ## Summary

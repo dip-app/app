@@ -1,6 +1,6 @@
 # Repository setup readiness
 
-Scope: enable multiple contributors and agents to start V1 work. This checklist does not claim product implementation or release readiness. The setup/audit session logs and CI runs carry exact execution evidence.
+Scope: enable multiple contributors to start V1 work. This checklist does not claim product implementation or release readiness. The setup/audit session logs and CI runs carry exact execution evidence.
 
 | Requirement | Authoritative artifacts / check | Setup result |
 | --- | --- | --- |

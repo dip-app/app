@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: suggest-theme
-Agent: Claude (Opus), area owner for Dipbot Suggest theme
 Status: completed
 
 ## Summary

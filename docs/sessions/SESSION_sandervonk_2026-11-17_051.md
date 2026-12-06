@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: stretch-email
-Agent: Claude Opus (email lead) with Sonnet subagents
 Status: handoff
 
 ## Summary
@@ -27,7 +26,7 @@ Built the V2 stretch email channel (issue #214, EML-2 to EML-7 backend, EML-1 an
 - `npm run test:email:integration` (emulators: real trigger, unsubscribe and webhook functions): 8 of 8 passed before the shared-registry refactor; rerun after it recorded in the PR.
 - `firebase emulators:exec --only firestore,storage "node --import tsx --test gcp/tests/rules/email.test.ts"`: 3 of 3 (needed `NODE_PATH` to a checkout with `@firebase/rules-unit-testing`; CI uses `npm ci`).
 - `npm run test:docs`, `npm run check:generated`: pass. Full suites not run (targeted tests only).
-- Design crit of rendered emails with an auditor subagent: FAIL then PASS after fixes (no hero image, wordmark header, compact footer, VML button).
+- Design crit of rendered emails with an auditor: FAIL then PASS after fixes (no hero image, wordmark header, compact footer, VML button).
 
 ## Decisions
 

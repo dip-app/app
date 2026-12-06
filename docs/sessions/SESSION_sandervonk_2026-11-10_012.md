@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Weekly theme iOS Home card
-Agent: Claude Code
 Status: handoff
 
 ## Summary

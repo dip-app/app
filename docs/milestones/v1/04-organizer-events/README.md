@@ -2,7 +2,7 @@
 
 **Area:** Organizer features. **Owner:** assign one human in the issue. Covers V1-05 from [V1](../../V1.md).
 
-## Pasteable agent brief
+## Pasteable task brief
 
 > Implement the V1 organizer-events packet in `docs/milestones/v1/04-organizer-events/README.md`. Read root/folder `AGENTS.md`, root `SESSION.md`, and the callable/data-ownership contracts. Work only in owned paths in a separate branch/worktree. Implement createEventV1/updateEventV1 and their SwiftUI/domain/data consumers, keeping validation and authorization on the server. Preserve requestId across create retries and use expectedRevision for edits. Coordinate denormalized RSVP date consistency with participation and the integrator. Do not edit shared rules/exports/project files or other feature folders. Log each work session under `docs/sessions/`; multiple commits may share a session. Report reviewable tests and handoffs.
 

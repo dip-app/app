@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: draft-autosave
-Agent: Claude (Sonnet)
 Status: completed
 
 ## Summary
@@ -27,7 +26,7 @@ discard. A server-side draft was evaluated and is proposed in docs/design/admin-
 - vitest: formDraft.test.ts, useFormDraft.test.tsx, formDrafts.test.tsx, kit.guard, themeForm.i18n, editor.i18n pass.
 - npm run check:admin-i18n passes (2052 keys, en and es); tsc --noEmit and eslint on touched files are clean.
 - Mock-mode screenshots (1440, 768, 390, 320; en and es; offer, saved line, restored, dates reset, dialog, theme)
-  reviewed by two fresh reviewer subagents (rounds 1 and 2): PASS both rounds, no P1 or P2 on the draft UI.
+  reviewed by two fresh reviewers (rounds 1 and 2): PASS both rounds, no P1 or P2 on the draft UI.
 - Not run: the full test suites (targeted tests only, per the owner), Xcode and Firebase emulators (not touched).
 
 ## Decisions

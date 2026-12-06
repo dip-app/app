@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: email-setup-short
-Agent: Claude
 Status: completed
 
 ## Summary

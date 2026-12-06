@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-16
 Workstream: theme-art
-Agent: claude
 Status: completed
 
 ## Summary
@@ -20,12 +19,12 @@ Illustration art for eight new weekly challenge themes in the Fitness mascot sty
 
 ## Validation
 
-Each SVG rendered with rsvg-convert to the PNG; sizes under 5KB; contact sheet reviewed by a design auditor subagent (first round FAIL, second PASS). No code changed, so no test suites run.
+Each SVG rendered with rsvg-convert to the PNG; sizes under 5KB; contact sheet reviewed by a design auditor (first round FAIL, second PASS). No code changed, so no test suites run.
 
 ## Decisions
 
-Art is transparent like fitness.png with the accent drawn by the card. The original auditor agent id was not resumable, so a fresh auditor subagent was used. Catalog wiring is left to the parallel catalog work.
+Art is transparent like fitness.png with the accent drawn by the card. The original auditor id was not resumable, so a fresh auditor was used. Catalog wiring is left to the parallel catalog work.
 
 ## Handoff
 
-Catalog agent: use ACCENTS.md hex values and image set names Mascot<Key>; check title contrast on the coral kindness accent.
+Catalog workstream: use ACCENTS.md hex values and image set names Mascot<Key>; check title contrast on the coral kindness accent.

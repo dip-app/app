@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: ios-i18n
-Agent: Claude (Opus lead, Sonnet extraction and translation subagents)
 Status: completed
 
 ## Summary
@@ -48,7 +47,7 @@ the demo override and testing.
 Remaining for #259:
 - a native-speaker review of Spanish (state `translated`);
 - a Klingon canon review if it matters (state `needs_review`);
-- admin portal i18n (other agents);
+- admin portal i18n (other sessions);
 - email and push copy with a member locale;
 - other languages;
 - translating server-provided content.

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-03
 Workstream: 03-events-participation
-Agent: Claude Sonnet 5.5 (resumed from a Codex session)
 Status: handoff
 
 ## Summary

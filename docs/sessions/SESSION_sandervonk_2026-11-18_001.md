@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: cover-pick-400
-Agent: claude
 Status: completed
 
 ## Summary
@@ -30,4 +29,4 @@ Status: completed
 
 ## Handoff
 
-Another agent edits pickEventCoverV1 for the Pixabay fallback; this change only touches the parse step and adds a helper. Deploy functions for the server half to take effect.
+Another session edits pickEventCoverV1 for the Pixabay fallback; this change only touches the parse step and adds a helper. Deploy functions for the server half to take effect.

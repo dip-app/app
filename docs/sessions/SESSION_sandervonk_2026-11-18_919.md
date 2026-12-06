@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-usability-study
-Agent: Claude (Opus 5.5), participants Sonnet 5.5
 Status: completed
 
 ## Summary

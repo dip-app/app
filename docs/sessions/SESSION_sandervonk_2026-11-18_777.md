@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-nits-2
-Agent: Claude (Sonnet 5.5)
 Status: completed
 
 ## Summary
@@ -22,7 +21,7 @@ Five small admin portal nits on the Dipbot page ("Ideas for you" and the wizard 
 
 - vitest on the touched files (SectionHeader, dipbotLayout.styles, Ideas.cache, Ideas.credits, IdeasForYou, DipbotAction, considerations, credits, aiStrings): 72 passed.
 - `npx tsc --noEmit` and `npx eslint` (components, touched lib files) clean in apps/admin; `npm run check:admin-i18n` OK (1842 keys in en and es).
-- Mock mode checked at 1440, 768, 390 and 320 (also 341 and 480): no horizontal scroll, one out-of-credits message, stale hint only when stale. A fresh design-auditor subagent reviewed the screenshots and measurements: PASS.
+- Mock mode checked at 1440, 768, 390 and 320 (also 341 and 480): no horizontal scroll, one out-of-credits message, stale hint only when stale. A fresh design auditor reviewed the screenshots and measurements: PASS.
 - Not run: full test suites, `npm run check` (targeted tests only, per the task).
 
 ## Decisions

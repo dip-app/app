@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Onboarding P2 tour + scenes
-Agent: Claude Code
 Status: handoff
 
 ## Summary
@@ -64,7 +63,7 @@ Onboarding phase P2 (tour shell) and scenes B2–B5 on top of the merged P0/P1/P
   - Nothing in replay; the content starts flush left with no reserved gap.
 - Bar progress: the shimmer band (`DIPProgressBand`) is replaced by `DIPProgressPulse`, three ink dots breathing in the trailing white circle, with a gentle label breath (`DIPProgressBreath`). Under Reduce Motion the dots rest with no loop. Identifiers and values are unchanged. Spec §3 A2 is updated.
 - Process:
-  - Simulators: this session first created "Claude-DIP" (UDID B1885C1A-2AC8-42B7-A821-21A3406E8887), which is now the shared agents' simulator, and then its own **"Claude-DIP (Onboarding)"** (UDID 44A8367D-1717-4E92-9A3E-8A969CD59F96), which later onboarding runs use. Both are kept and shut down, not deleted.
+  - Simulators: this session first created "Sim-DIP" (UDID B1885C1A-2AC8-42B7-A821-21A3406E8887), which is now the shared simulator, and then its own **"Sim-DIP (Onboarding)"** (UDID 44A8367D-1717-4E92-9A3E-8A969CD59F96), which later onboarding runs use. Both are kept and shut down, not deleted.
   - The owner's "iPhone 17 Pro" is no longer used.
   - Large-text, Dynamic Type and accessibility tests and captures are excluded from all runs, by owner instruction.
 - Device-frame bug found in captures and fixed: the bezel shape is taller than the Stage (it runs off the top), so the Stage's ZStack centred itself around it and left a ~205 pt dead band under the phone. The frame's layout is now pinned to the Stage. `DemoStageLayoutTests` asserts equal side gaps (within 2 pt) and that the screen ends on the Stage's bottom edge (no band) at three Stage sizes.

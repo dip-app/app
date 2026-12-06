@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Designed empty states
-Agent: Claude Code
 Status: handoff
 
 ## Summary

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: email-catalog
-Agent: Claude (Opus), email area owner, with Sonnet design reviewers
 Status: completed
 
 ## Summary

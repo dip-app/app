@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Mock-member launch mode
-Agent: Claude Code
 Status: complete
 
 ## Summary
@@ -22,7 +21,7 @@ Debug-only mock launch mode for the real DIP app: `--mock-member` / `DIP_MOCK_ME
 ## Validation
 
 - xcodegen generate; xcodebuild build generic iOS Simulator: succeeded.
-- xcodebuild test -only-testing:DIPUITests on Claude-DIP simulator: 2 tests passed (4 tabs; event opens with venue address).
+- xcodebuild test -only-testing:DIPUITests on Sim-DIP simulator: 2 tests passed (4 tabs; event opens with venue address).
 - Manual launch screenshot confirmed real Home shell with dated events. Default text size only.
 
 ## Decisions

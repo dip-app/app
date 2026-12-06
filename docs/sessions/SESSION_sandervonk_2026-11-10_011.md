@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Weekly theme backend
-Agent: Claude Code
 Status: handoff
 
 ## Summary
@@ -21,7 +20,7 @@ Workstream T1 of the weekly-theme feature: additive contract change, the `challe
 
 ## Validation
 
-Host Node is v26.7.0 (repo engines want >=24.12 <25): `npm ci` succeeded with an EBADENGINE warning; npm 11 skipped install scripts (allowScripts) but tsx/esbuild work. The machine was heavily loaded (load average up to ~1000 from parallel agents); the first `npm run test:rules` attempts failed on emulator timeouts ("client is offline", port 8080 not active in 60 s) and passed on retry.
+Host Node is v26.7.0 (repo engines want >=24.12 <25): `npm ci` succeeded with an EBADENGINE warning; npm 11 skipped install scripts (allowScripts) but tsx/esbuild work. The machine was heavily loaded (load average up to ~1000 from parallel sessions); the first `npm run test:rules` attempts failed on emulator timeouts ("client is offline", port 8080 not active in 60 s) and passed on retry.
 
 - `npm run check`: pass (unit 113 pass, 0 fail, 6 pre-existing TODO placeholders; includes 23 challenge + 3 seed tests).
 - `npm run test:rules`: 108/108 pass (6 new challenge rule tests).

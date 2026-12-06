@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: calendar-pill-grey
-Agent: Claude (Sonnet 5.5)
 Status: completed
 
 ## Summary
@@ -23,10 +22,10 @@ Event page date pill: an overlap with the member's own non-DIP device calendar e
 ## Validation
 
 - `swift test --filter Calendar` in ui/Packages/DIPCore: 86 tests, 0 failures (includes new CalendarBusyStateTests).
-- `xcodebuild build-for-testing` (DIP scheme, Claude-Base) then `test-without-building` for DIPTests/CalendarModelTests and DuoLayoutTests: 33 tests, 0 failures.
+- `xcodebuild build-for-testing` (DIP scheme, Sim-Base) then `test-without-building` for DIPTests/CalendarModelTests and DuoLayoutTests: 33 tests, 0 failures.
 - `swift build` in ui/Packages/DIPDesignSystem after the badge ring tweak.
-- Simulator captures (Claude-Base iPhone 17 Pro, Claude-Duo, via the simulator control tool): free, busy (grey), DIP conflict (amber), both, added; Home badges. Saved under /tmp/dip-calendar-pill-shots (not committed).
-- Design audit (fresh auditor subagent): PASS. Applied: white ring on the grey Home badge. Not applied: outline on the grey pill (would blur solid=pressable / outline=informational), alert copy kept per owner decision (title is the busy entry).
+- Simulator captures (Sim-Base iPhone 17 Pro, Sim-Duo, via the simulator control tool): free, busy (grey), DIP conflict (amber), both, added; Home badges. Saved under /tmp/dip-calendar-pill-shots (not committed).
+- Design audit (fresh auditor): PASS. Applied: white ring on the grey Home badge. Not applied: outline on the grey pill (would blur solid=pressable / outline=informational), alert copy kept per owner decision (title is the busy entry).
 - Full app test suite and UI tests not run (targeted tests only).
 
 ## Decisions

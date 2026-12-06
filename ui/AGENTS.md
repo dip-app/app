@@ -1,4 +1,4 @@
-# iOS agent instructions
+# iOS contributor instructions
 
 Read root AGENTS.md, docs/milestones/V1.md, contracts/README.md, and docs/design/README.md first. Do not interpret stubs or mock-only paths as finished features.
 

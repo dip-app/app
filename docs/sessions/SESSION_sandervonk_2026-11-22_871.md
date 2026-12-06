@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-22
 Workstream: admin-responsive-polish
-Agent: Claude (Sonnet)
 Status: completed
 
 ## Summary
 
-Closed the responsive leftovers from earlier admin design reviews: 44 px touch targets on phones, the Import step indicator and mapping dropdown width, 320 px overflow in the Dipbot venues card and Suggest theme card, and a contrast check. Measured with Playwright scripts against the mock-mode portal and reviewed by fresh design-reviewer subagents (three rounds).
+Closed the responsive leftovers from earlier admin design reviews: 44 px touch targets on phones, the Import step indicator and mapping dropdown width, 320 px overflow in the Dipbot venues card and Suggest theme card, and a contrast check. Measured with Playwright scripts against the mock-mode portal and reviewed by fresh design-reviewers (three rounds).
 
 ## Changes
 

@@ -25,7 +25,7 @@ Updated November 10, 2026 (evening). "Merged" means merged to `main`. Deployed m
 | Weekly theme T3 | Admin portal "Weekly themes" list/create/edit | Open. Mock mode verified; live emulator test was skipped until #53, which is now merged | PR #52 | Admin portal |
 | Profile redesign | Periwinkle header holding avatar, name, About details and interests; flat brand shapes; memory grid opening the album; `DIPEmptyState` for no memories | In review on `feature/profile-redesign` (see PR) | feature/profile-redesign | iOS |
 | App-assigned avatar | `DIPAvatarStyle.assigned(forUserID:)` and `DIPAssignedAvatar`, via `MediaReference.generatedAvatar`: Profile badge, the signed-in member's own photo fallback and header avatar, and live attendee stacks (Home cards, event page, participants). Bundled mock fixtures and the chat (not live yet) still use bundled faces | Done, merged | PR #69, #79, haptics PR | iOS / Design system |
-| Haptics call sites | `DIPHaptics` wired: Profile save (commit, then success or failure), Sign out (commit), Album upload (success/failure), RSVP stored/failed (success/failure); interest picker, onboarding and My Events toggle already had it. Not wired: Rewards redeem (no real action yet, still a notice), chat send and optimistic join (Events agent) | Done, merged | haptics PR | iOS |
+| Haptics call sites | `DIPHaptics` wired: Profile save (commit, then success or failure), Sign out (commit), Album upload (success/failure), RSVP stored/failed (success/failure); interest picker, onboarding and My Events toggle already had it. Not wired: Rewards redeem (no real action yet, still a notice), chat send and optimistic join (Events workstream) | Done, merged | haptics PR | iOS |
 | F1 interest filter (Stream D) | Home "Matching your interests / All events" toggle over loaded events (any-match on tag ids, order kept), outlined count pill, read-only interest chips, shared empty state; default All events, scope saved per member on the device; control only for account-backed members with catalog-known interests | Built on `feature/v2-remaining`, quality rounds in the PR; filters loaded pages only | feature/v2-stream-d | iOS |
 | F2 points balance (Stream D) | Rewards "Your points" row with the real `pointsBalance` (520 mock for fixture profiles); formatting in DIPCore; display only, no client write path | Built on `feature/v2-remaining`, quality rounds in the PR; Rewards entries stay mock | feature/v2-stream-d | iOS |
 | Home filter polish + My Events pages (Stream D follow-up) | Home interest toggle is the My Events `DIPSegmentedToggle` (the `.soft` style is gone); filter switch animates (sliding thumb, 0.25 s cards drift/fade, container height animates, plain cross-fade with Reduce Motion); skeleton / failure / offline variants for the filtered list and the Rewards points pill; two matching cards in equal columns; zero-points nudge; VoiceOver announces the active filter. My Events: Active Events and Memories are two real horizontal pages (each with its own 20pt padding) under the pinned toggle, kept in sync both ways. Loading/failed/offline for Home are mapped from the existing load state; the points pill loading/unavailable variants are reachable by preview flags only | Built on `feat/home-filter-polish`, quality rounds in the PR | PR to `feature/v2-remaining` | iOS |
@@ -67,7 +67,7 @@ Updated November 10, 2026 (evening). "Merged" means merged to `main`. Deployed m
 
 **Design status.** Onboarding spec v4 passed audit (9.18). The Figma draft file "DIP - Onboarding motion reference" (key `nAcWMM3OBnEtrGQj5vCEtk`) has the complete v4 frame set (24 primary frames plus variants) and a "Shake to report" page of 10 frames. The owner will copy these into the main design file by hand.
 
-**Infra lessons.** Simulator work must be serialized with the `/tmp/dip-sim-lock` mkdir lock so agents do not drive the same simulator at once. A full disk and Mac sleep interrupted agents (P4 was never built because the disk filled); check free disk before starting build-heavy work and keep the Mac awake during long runs.
+**Infra lessons.** Simulator work must be serialized with the `/tmp/dip-sim-lock` mkdir lock so parallel sessions do not drive the same simulator at once. A full disk and Mac sleep interrupted sessions (P4 was never built because the disk filled); check free disk before starting build-heavy work and keep the Mac awake during long runs.
 
 ## How to work through this list
 
@@ -156,7 +156,7 @@ A weekly theme is a Challenge document whose `coverImageURL` is `catalog://theme
 
 ### Weekly theme data model
 
-The shared spec lives in the agents' scratchpad; this is its summary. If the shipped contract differs, the contract files win.
+The shared spec lives in the team scratchpad; this is its summary. If the shipped contract differs, the contract files win.
 
 - **Document:** the existing Challenge document; no new collection. Existing Challenge fields are reused.
 - **Catalog URL:** `coverImageURL = catalog://theme/<key>`. The key selects a bundled, designed illustration in the app (never a photo). First theme: `fitness`.
@@ -315,7 +315,7 @@ V2-S01 activity chat (now selected, item A above), V2-S02 raffle, V2-S03 rewards
 | Window | Frontend work | In parallel (others) |
 | --- | --- | --- |
 | Nov 10–16 | Backend slice C1 starts (chat rules, push functions, preferences, change log, reminders); in parallel streams: onboarding builds P0/P1/P3/P4, weekly theme T1/T2/T3 and empty states T4 (all already running); F0 cleanup; F1 filtering (+ O2 if approved); F2 points display; settle the decisions above; start F8 account/bundle decisions | Backend/organizer: finalize schemas and fixtures for the V2 commands; review and production step for weekly themes |
-| Nov 17–23 | C2 chat live + bell menu once current iOS agents finish; Onboarding P2 and scenes B2-B5; F3 submissions UI against mock; F4 invitations UI against mock; A1/A2 against mock | Backend: `submitChallengeV1`, `sendInviteV1`/`respondToInviteV1` with tests; rules |
+| Nov 17–23 | C2 chat live + bell menu once current iOS work finishes; Onboarding P2 and scenes B2-B5; F3 submissions UI against mock; F4 invitations UI against mock; A1/A2 against mock | Backend: `submitChallengeV1`, `sendInviteV1`/`respondToInviteV1` with tests; rules |
 | Nov 24–30 (Thanksgiving week, expect reduced capacity) | C3 history UI, add to calendar, settings UI, push registration (UI and tests; no device push yet); wire F3/F4 adapters as backends land; F5 upload pipeline (also used by F3) | Storage rules, `finalizeEventPhotoV1`, `recordAttendanceV1`/`approveChallengeV1` |
 | Dec 1–4 | F5 live; A1/A2 live; F6 sweep; F7 coverage numbers and device flows; F8 TestFlight build; push device check only if the paid team is ready | Integration owner: full-flow verification, fixes |
 
@@ -323,7 +323,7 @@ If the backend lags, the mock-first approach means the UI and tests for F1–F5 
 
 ## Owner requirements ledger (Nov 10-11, 2026)
 
-Every request the owner made while the V2 frontend was being built, with its state on `main` (checked against the code on Nov 11). Status values: **Done** (merged), **In progress** (an agent is on it), **Queued** (assigned, not started), **Held** (owner said not yet), **Not started**. Nothing leaves this list until it is Done and the owner has seen it. Update the row, do not delete it.
+Every request the owner made while the V2 frontend was being built, with its state on `main` (checked against the code on Nov 11). Status values: **Done** (merged), **In progress** (someone is on it), **Queued** (assigned, not started), **Held** (owner said not yet), **Not started**. Nothing leaves this list until it is Done and the owner has seen it. Update the row, do not delete it.
 
 | # | Request | State | Where / PR |
 | --- | --- | --- | --- |
@@ -334,7 +334,7 @@ Every request the owner made while the V2 frontend was being built, with its sta
 | 5 | Sign-in "Finding your company" without dots + faces animation in the circle (alternatives behind `--progress-style`) | Done | #63 |
 | 6 | "Who's going" demo zoomed/cropped; My Events pointer at the tab's real position; no opacity snap at the end | Done (unverified on screen) | #73 |
 | 7 | Consistent onboarding button copy | Done | #77 |
-| 8 | Haptics: shared helper, actions vs navigation | Done for bottom bar, interest picker, onboarding, toggle, Profile save/sign out, album upload, RSVP stored/failed (#81). **Remaining: chat send and optimistic join/leave (Events agent), Rewards redeem (page is still a mock notice). None felt on a device yet.** | helper in #63; call sites #81 |
+| 8 | Haptics: shared helper, actions vs navigation | Done for bottom bar, interest picker, onboarding, toggle, Profile save/sign out, album upload, RSVP stored/failed (#81). **Remaining: chat send and optimistic join/leave (Events workstream), Rewards redeem (page is still a mock notice). None felt on a device yet.** | helper in #63; call sites #81 |
 | 9 | Profile: About inside the coloured header, designed header, solid unioned shapes, no overline labels, empty state for memories | Done | #69 |
 | 10 | Tapping a memory opens the gallery on that exact photo | Done | #69 |
 | 11 | App-assigned avatar badge on the profile photo; shape + colour from a stable uid hash, used app-wide | Done: Profile badge, Home header, Home cards, event page and participants (#69, #79, #81). Not converted: mock fixtures, weekly-challenge avatar row (no uids), chat authors (no uid plumbing; chat not live yet) | #69, #79, #81 |
@@ -347,16 +347,16 @@ Every request the owner made while the V2 frontend was being built, with its sta
 | 18 | Share text as flowing paragraphs; tags wrap; share link (universal link) | Done; rich preview card (title, description, image) built server-side, see docs/design/share-links.md. Team ID and App Store ID still placeholders | #68, #75, share-link-previews PR |
 | 19 | Outline = not pressable, solid = pressable (Goal/Reward outline pills, header title outlined) | Done (white informational chips and disabled bar left as is) | #72 |
 | 20 | Mock-data launch mode for the real app | Done | #67 |
-| 21 | Optimistic join/leave with reasonableness checks; full event shows a disabled "Activity full" bar (wording kept per owner; disabled state verified in EventBarActionTests) | Built on `feature/optimistic-rsvp`; unit-tested rules and reducer, not device-tested | Events agent |
-| 22 | Activity Chat live (Firestore adapter), fix "not working" on the phone build, bell menu in chat (All/Changes/Reminders/None) | In progress | Events agent |
-| 23 | Event change-history button and sheet | Merged into `feature/v2-remaining` (PR #100); not merged to main | Events agent |
-| 24 | Push registration, permission priming, deep links | Stream A PR 4 merged into `feature/v2-remaining` behind a flag (off by default); unit-tested with fakes, device-unverified: needs the paid team APNs key and aps-environment | Events agent |
-| 25 | Weekly-theme page polish to match the event page | Stream A PR 3 merged into `feature/v2-remaining` (calendar window pill, info card, not-started/active/ended states) | Events agent |
-| 26 | Reward points an event gives (show if it has them) | Stream A PR 2 on `feature/v2-remaining`: outline points pill on the event page and Home cards (hidden at 0); in quality rounds | Events agent |
+| 21 | Optimistic join/leave with reasonableness checks; full event shows a disabled "Activity full" bar (wording kept per owner; disabled state verified in EventBarActionTests) | Built on `feature/optimistic-rsvp`; unit-tested rules and reducer, not device-tested | Events workstream |
+| 22 | Activity Chat live (Firestore adapter), fix "not working" on the phone build, bell menu in chat (All/Changes/Reminders/None) | In progress | Events workstream |
+| 23 | Event change-history button and sheet | Merged into `feature/v2-remaining` (PR #100); not merged to main | Events workstream |
+| 24 | Push registration, permission priming, deep links | Stream A PR 4 merged into `feature/v2-remaining` behind a flag (off by default); unit-tested with fakes, device-unverified: needs the paid team APNs key and aps-environment | Events workstream |
+| 25 | Weekly-theme page polish to match the event page | Stream A PR 3 merged into `feature/v2-remaining` (calendar window pill, info card, not-started/active/ended states) | Events workstream |
+| 26 | Reward points an event gives (show if it has them) | Stream A PR 2 on `feature/v2-remaining`: outline points pill on the event page and Home cards (hidden at 0); in quality rounds | Events workstream |
 | 27 | Shake-to-report bug screen (design exists) implementation | In review (`feature/v2-stream-c`); markup and shake prompt deferred | Backlog B |
 | 28 | TestFlight release | Not started, needs the paid team; checklist in docs/ops/testflight-universal-links.md | F8 |
 | 29 | Known failing UI tests to repair after the owner's fix list (two demo-stage, interests search, chat/photo-comment retry, ScreenFlowTests join expectation) | Not started | F7 |
-| 30 | Owner process rules: no large-text/accessibility work, no full test runs while landing, merge early, shared Claude-DIP simulator under the lock | Standing | all agents |
-| 31 | Rich link previews (og/twitter metadata: title, short description, image; no address/PII) for event share links | In progress (agent building a public function behind the hosting rewrite; not deployed) | share-link previews agent |
+| 30 | Owner process rules: no large-text/accessibility work, no full test runs while landing, merge early, shared Sim-DIP simulator under the lock | Standing | all contributors |
+| 31 | Rich link previews (og/twitter metadata: title, short description, image; no address/PII) for event share links | In progress (public function being built behind the hosting rewrite; not deployed) | share-link previews agent |
 | 32 | Apple Team ID for Universal Links (replace `TEAMID` in apps/admin/public/aasa/apple-app-site-association.json, build with the paid-team entitlements, set App Store ID, redeploy hosting) | **Blocked: waiting for Apple to approve the owner's developer account.** The association file is served by `letsdip.work` (appAssociation NONE, PR #86; `team05-dip.web.app` now only redirects); only the Team ID and App Store ID are missing. Steps: [TestFlight and Universal Links](../../ops/testflight-universal-links.md), `APP_STORE_ID` in [launch switches](../../ops/launch-switches.md) | owner |
 

@@ -3,12 +3,11 @@
 User: sandervonk
 Date: 2026-11-10
 Workstream: Chat, push and change-history backend
-Agent: Claude Code
 Status: handoff
 
 ## Summary
 
-Workstream C1 on `feature/chat-push-backend` (from origin/main 3f622b7): Firebase backend for live Activity Chat, FCM push infrastructure, per-event notification preferences, event change history and reminders. New Functions module `gcp/functions/src/modules/notifications` (domain/application/infrastructure/transport), additive rules/indexes/schema, unit, rules and emulator integration tests, and contract docs. Nothing deployed; no production writes. The log filename uses sequence 031 to avoid colliding with parallel agents' same-day logs.
+Workstream C1 on `feature/chat-push-backend` (from origin/main 3f622b7): Firebase backend for live Activity Chat, FCM push infrastructure, per-event notification preferences, event change history and reminders. New Functions module `gcp/functions/src/modules/notifications` (domain/application/infrastructure/transport), additive rules/indexes/schema, unit, rules and emulator integration tests, and contract docs. Nothing deployed; no production writes. The log filename uses sequence 031 to avoid colliding with parallel sessions' same-day logs.
 
 ## Changes
 
@@ -23,7 +22,7 @@ Workstream C1 on `feature/chat-push-backend` (from origin/main 3f622b7): Firebas
 
 ## Validation
 
-Host: Node v26.7.0 (AGENTS.md asks for 24.12+, package engines say `>=24.12 <25`; npm warned only about blocked install scripts, nothing failed). The machine was heavily loaded (load average ~780) by parallel agents.
+Host: Node v26.7.0 (AGENTS.md asks for 24.12+, package engines say `>=24.12 <25`; npm warned only about blocked install scripts, nothing failed). The machine was heavily loaded (load average ~780) by parallel sessions.
 
 - `npm ci`: exit 0.
 - `npm run check`: exit 0 (generated drift check, session self-tests, docs links in 141 files, contracts 17/17 including 4 new, functions build, unit 119 tests: 113 pass, 0 fail, 6 pre-existing TODO; 26 new notifications tests pass).

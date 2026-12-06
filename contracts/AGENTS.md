@@ -1,8 +1,8 @@
-# Contract agent rules
+# Contract contributor rules
 
 Coordinate changes with one backend and one iOS reviewer. Read README.md, callables.md and data-ownership.md. Edit v1/models.schema.json and fixtures, then run npm run generate and npm run check. Never hand-edit generated Swift/TypeScript. Extend supported generator shapes deliberately and test both languages when changing schema structure.
 
-Wire compatibility and persisted Firestore compatibility are separate reviews. Never use client companyId or userId as authorization. Required-field additions and enum meaning changes can break clients. Keep server ownership, idempotency, errors and migration plans explicit. All current endpoint specs are unimplemented. Add schemas to V2 commands before handing implementations to separate agents.
+Wire compatibility and persisted Firestore compatibility are separate reviews. Never use client companyId or userId as authorization. Required-field additions and enum meaning changes can break clients. Keep server ownership, idempotency, errors and migration plans explicit. All current endpoint specs are unimplemented. Add schemas to V2 commands before handing implementations to separate contributors.
 
 ## Session handoff
 

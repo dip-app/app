@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Onboarding fixup (user avatar, phone-frame bands, B4 bar overlap)
-Agent: Claude Code
 Status: completed
 
 ## Summary

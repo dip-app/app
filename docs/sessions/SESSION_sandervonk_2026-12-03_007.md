@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-03
 Workstream: ts-cleanup
-Agent: Claude
 Status: completed
 
 ## Summary

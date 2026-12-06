@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-17
 Workstream: admin-chart-tooltip
-Agent: Claude
 Status: completed
 
 ## Summary

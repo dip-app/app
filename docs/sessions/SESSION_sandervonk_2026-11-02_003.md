@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-02
 Workstream: 02-accounts-profile
-Agent: Codex with independent rubric reviewer
 Status: handoff
 
 ## Summary

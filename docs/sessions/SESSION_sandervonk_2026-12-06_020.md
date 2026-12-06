@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-12-06
 Workstream: chat-polish
-Agent: Claude
 Status: completed
 
 ## Summary

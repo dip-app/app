@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: admin-interaction-3
-Agent: Claude (Opus), with Opus review subagents
 Status: completed
 
 ## Summary
@@ -30,7 +29,7 @@ from 506 to 253 KB on Your settings; cold-load JS transfer fell by about a third
 - Bundle sizes from the build manifest before and after; cold loads at 10 Mbps / 40 ms RTT with gzip, 4x CPU, two
   runs per side; shortcut list captured at 1440 (en, es), 390 and 320 with no horizontal scroll, focus kept inside,
   Escape closing.
-- Review: three fresh Opus rounds (FAIL, FAIL, PASS). Fixed: one shared live setting, the letter after g always
+- Review: three fresh rounds (FAIL, FAIL, PASS). Fixed: one shared live setting, the letter after g always
   consumed, / follows the setting, no shortcuts behind the phone menu, stacked rows on phones, IME and Caps Lock.
 
 ## Decisions

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-19
 Workstream: share-pill-invite-others
-Agent: Codex
 Status: completed
 
 ## Summary

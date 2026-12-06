@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: ios-i18n
-Agent: Claude (Opus lead)
 Status: completed
 
 ## Summary

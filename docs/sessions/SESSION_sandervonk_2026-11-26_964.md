@@ -3,14 +3,13 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: admin-structure-2
-Agent: Claude (Opus), admin structure and content owner
 Status: completed
 
 ## Summary
 
 Wave 3 of docs/design/polish-2026-11/admin-structure.md, stacked on the waves 1 and 2 PR: bug reports layout, a sticky
 Save bar on the long forms, the settings layout, and a member detail touch-up. Captured before and after in mock mode
-and ran two fresh Opus review rounds.
+and ran two fresh review rounds.
 
 ## Changes
 

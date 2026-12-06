@@ -128,7 +128,7 @@ Profile radius stays in miles; unit conversion is out of scope.
    `xcodebuild -exportLocalizations -project ui/DIP.xcodeproj -localizationPath <dir> -exportLanguage <code>` and
    import with `-importLocalizations`. Fill each plural form the language's CLDR rules need.
 3. If it ships, add it to `SHIPPED` in `scripts/ios-i18n-check.py`. A demo language goes in `DEMO`.
-4. Check layouts in that language on Claude-Base (see Testing). Add it to `DemoLanguage` if it should appear in the
+4. Check layouts in that language on Sim-Base (see Testing). Add it to `DemoLanguage` if it should appear in the
    demo menu.
 
 ## Language selection

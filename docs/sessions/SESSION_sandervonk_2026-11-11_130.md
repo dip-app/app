@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: Landing page and /admin on shared Hosting site
-Agent: Claude Code
 Status: completed
 
 ## Summary

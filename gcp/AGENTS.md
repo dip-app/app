@@ -1,4 +1,4 @@
-# Firebase agent guidance
+# Firebase contributor guidance
 
 Read the repository's root `AGENTS.md`, feature scope, and `contracts/` before changing this service.
 

@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: RSVP profile snapshot
-Agent: Claude Code
 Status: active
 
 ## Summary

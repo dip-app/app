@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-22
 Workstream: push-actions
-Agent: Claude (Opus), push quick actions area owner
 Status: handoff
 
 ## Summary

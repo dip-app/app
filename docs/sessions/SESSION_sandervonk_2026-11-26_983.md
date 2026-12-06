@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-26
 Workstream: ios-polish-3
-Agent: Claude (Opus), with fresh Opus design reviewers
 Status: handoff
 
 ## Summary
@@ -23,10 +22,10 @@ iOS polish program, wave 3, on main after #363 and #366. The coordinator's two r
 
 ## Validation
 
-- `xcodebuild build` (DIP scheme, Debug, Claude-Base) of `main` for before captures and of this branch after each change; `xcodebuild build` of the `Preview` scheme (`ui/ComponentPreview`): succeeded.
+- `xcodebuild build` (DIP scheme, Debug, Sim-Base) of `main` for before captures and of this branch after each change; `xcodebuild build` of the `Preview` scheme (`ui/ComponentPreview`): succeeded.
 - `npm run ios:i18n-sync` then `npm run check:ios-i18n`: OK (no new strings).
-- Captures: launch screen, onboarding interests, Home and My Events at AX3 and XXXL, album uploads, event (rest and joined), memories, rewards on Claude-Base; Profile, Home and event on Claude-Duo open; before (main) and after.
-- Design review (fresh Opus reviewer each round): round 1 FAIL on one P2 (on the open Duo the action bar sliced the Who's Attending row once the fade no longer reached above the bar); fixed with a pane fade; round 2 FAIL on one P2 (the short fade still left a half-visible row behind the bar); round 3 FAIL on one P2 (the taller 56 pt fade greyed the Who's Attending heading and the Read more link). Final: opaque from the bar's top edge with a 20 pt fade above it, so only the row actually behind the bar dissolves; verified on recaptured Duo screens by the author (three-round limit reached, no fourth reviewer).
+- Captures: launch screen, onboarding interests, Home and My Events at AX3 and XXXL, album uploads, event (rest and joined), memories, rewards on Sim-Base; Profile, Home and event on Sim-Duo open; before (main) and after.
+- Design review (fresh reviewer each round): round 1 FAIL on one P2 (on the open Duo the action bar sliced the Who's Attending row once the fade no longer reached above the bar); fixed with a pane fade; round 2 FAIL on one P2 (the short fade still left a half-visible row behind the bar); round 3 FAIL on one P2 (the taller 56 pt fade greyed the Who's Attending heading and the Read more link). Final: opaque from the bar's top edge with a 20 pt fade above it, so only the row actually behind the bar dissolves; verified on recaptured Duo screens by the author (three-round limit reached, no fourth reviewer).
 - Not run: full suites, `npm run check`, UI tests (owner rule: targeted tests only; no logic with unit tests changed).
 
 ## Decisions

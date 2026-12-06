@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-18
 Workstream: admin-usability-study
-Agent: Claude (Opus 5.5), participants Sonnet 5.5
 Status: completed
 
 ## Summary
@@ -37,7 +36,7 @@ people; the script and findings say what that limits.
 ## Decisions
 
 - Participants get a start page per task (moderator setup) and never the success criteria or the repository.
-- Times are not reported (parallel agents on one dev server); steps are participants' own counts.
+- Times are not reported (parallel sessions on one dev server); steps are participants' own counts.
 - Round 2 changed one scenario detail (T6 work email on the company domain) because round 1's address was an artifact.
 
 ## Handoff

@@ -2,7 +2,7 @@
 
 Owner steps (Squarespace and Postmark) are in [email-setup.md](email-setup.md). This file is the longer engineering reference.
 
-Status: nothing below has been done. The code ([email design](../design/stretch/email.md), [email contract](../contracts/email.md)) ships switched off: `EMAIL_ENABLED=false`, `EMAIL_PROVIDER=log`, no company enabled. Agents prepared this page; a human runs every step. Nothing here is free of judgment: provider choice, money and DNS are owner decisions.
+Status: nothing below has been done. The code ([email design](../design/stretch/email.md), [email contract](../contracts/email.md)) ships switched off: `EMAIL_ENABLED=false`, `EMAIL_PROVIDER=log`, no company enabled. An owner runs every step. Nothing here is free of judgment: provider choice, money and DNS are owner decisions.
 
 Facts on November 17, 2026: `letsdip.work` has **no MX, SPF, DKIM or DMARC records**, and **`support@letsdip.work` does not exist**, although the landing support and privacy pages tell people to write to it. DNS is managed at the registrar ([deploy runbook](deploy-runbook.md), custom domain section).
 

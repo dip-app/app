@@ -3,7 +3,6 @@
 User: sandervonk
 Date: 2026-11-11
 Workstream: iOS: album finished upload tile and album follow-ups
-Agent: claude
 Status: completed
 
 ## Summary
@@ -30,4 +29,4 @@ Owner bug: after an Add Photos batch completes, the last finished upload tile st
 
 ## Handoff
 
-Device upload still unverified. Design review and code review requested through the shared agents.
+Device upload still unverified. Design review and code review requested through the shared review process.
