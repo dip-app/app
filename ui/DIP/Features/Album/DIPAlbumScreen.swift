@@ -277,7 +277,7 @@ struct DIPAlbumScreen: View {
 
     // MARK: Save to Photos
 
-    /// Solid ink pill (pressable): "Save all", or live progress with a cancel control while a run is going.
+    /// Solid ink pill (pressable): "Save" (every photo), or live progress with a cancel control while a run is going.
     @ViewBuilder private var saveAllControl: some View {
         if let progress = saver.progress {
             HStack(spacing: 4) {
@@ -299,9 +299,10 @@ struct DIPAlbumScreen: View {
             .padding(.trailing, 8)
         } else {
             Button(action: startSaveAll) {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.down.to.line").font(.system(size: 14, weight: .semibold))
-                    Text("Save all").font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body)).lineLimit(1)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "square.and.arrow.down").font(.system(size: 15, weight: .medium))
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
+                    Text("Save").font(DIPReferenceAssets.font("Inter-Regular", size: 14, relativeTo: .body)).lineLimit(1)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16).frame(minWidth: 44, minHeight: 50)

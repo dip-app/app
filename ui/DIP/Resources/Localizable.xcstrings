@@ -2680,18 +2680,18 @@
         }
       }
     },
-    "Save all" : {
+    "Save" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar todo"
+            "value" : "Guardar"
           }
         },
         "tlh" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hoch yIpol"
+            "value" : "pol"
           }
         }
       }

@@ -37,6 +37,14 @@ PR #3 merge integration preserves the accepted Google-only account contracts and
 - **Hosting.** Skipped. #404 and #405 change nothing Hosting serves, and the only hosting-related commit since the live December 1 release is #401's unused-code cleanup.
 - **Smoke tests.** letsdip.work 200 with `noindex, nofollow`; AASA 200 `application/json`; `/e/<unknown>` 200 with `s-maxage=600`; `team05-dip.web.app/admin/` 301 to letsdip.work. App Check callables, including AI calls on gpt-6-luna, still need a check from the app or portal.
 
+## Production deploy `deploy-20261206-7` (December 6, 2026)
+
+- **What was deployed:** functions only, from `main` at `8a136543` (#423, promo features). It adds the `getRewardCodesV1` callable, which returns each member's reward code.
+- **Pre-flight:** #423's CI passed, and `npm run check` passed with 1829 tests. The env file was copied into a clean worktree for the deploy and deleted afterwards.
+- **Node version:** Node 22, as for `deploy-20261206-6`.
+- **Result:** `getRewardCodesV1` was created and the other 84 functions updated. No errors. All 85 are ACTIVE. Tag `deploy-20261206-7` is the rollback target.
+- **Not deployed:** rules, indexes and Hosting.
+
 ## Production deploy `deploy-20261206-6` (December 6, 2026)
 
 - **What was deployed:** functions only, from `main` at `5fbf0345` (#420, polish sweep). Three backend fixes:
