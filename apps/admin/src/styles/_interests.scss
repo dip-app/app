@@ -24,6 +24,16 @@ $subtle: #f6f7fa;
     &:is(a):hover { background: $subtle; } }
   .shortcut-list li:first-child .shortcut { border-top: 0; }
 
+  // ---------- Dipbot "Next up" (above Shortcuts): a floating pill linking to Ideas; outline fit chip is informational
+  .next-up { margin-top: auto; align-self: start; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; padding: 6px 8px 6px 14px;
+    border: 1px solid $line; border-radius: 12px; background: #fff; color: inherit; font-weight: 600; box-shadow: 0 6px 18px rgba(24, 27, 48, 0.08);
+    .dipbot-mark { flex: none; color: var(--primary); }
+    .next-up-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .next-up-fit { flex: none; min-height: 28px; padding: 0 10px; font-size: 13px; border-color: var(--primary); color: var(--primary); }
+    &:hover { background: $subtle; }
+    &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    + .shortcuts { margin-top: 8px; } }
+
   // ---------- This week's theme
   .theme-hero { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .theme-hero-art { flex: none; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; display: block;

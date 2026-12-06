@@ -82,6 +82,8 @@ export const overview = {
   "overview.pending.groupFrom.upcoming": "{count} from Upcoming challenge: {title}, {range}",
   "overview.pending.groupFrom.pastThemes": "{count} from Past challenges",
   "overview.pending.range": "{start} to {end}",
+  "overview.nextUp.label": "Next up: {title}",
+  "overview.nextUp.aria": "{ai} suggests {title} next. Open Ideas",
   "overview.shortcuts.title": "Shortcuts",
   "overview.shortcuts.newEvent": "Create an event",
   "overview.shortcuts.newTheme": "Plan a weekly challenge",

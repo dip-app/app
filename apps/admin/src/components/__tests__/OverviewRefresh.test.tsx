@@ -39,6 +39,8 @@ beforeEach(() => {
     tagStats: vi.fn(async () => [stat("a", 3), stat("b", 1)]),
     listEvents: vi.fn(async () => []),
     listAudit: vi.fn(async () => []),
+    // The Dipbot "Next up" pill reads stored ideas; off here.
+    dipbotIdeas: vi.fn(async () => ({ enabled: false, ideas: [] })),
   };
 });
 afterEach(() => { cleanup(); window.localStorage.clear(); });

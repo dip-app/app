@@ -77,6 +77,8 @@ export const overview: Record<keyof typeof source, string> = {
   "overview.pending.groupFrom.upcoming": "{count} del reto próximo: {title}, {range}",
   "overview.pending.groupFrom.pastThemes": "{count} de retos pasados",
   "overview.pending.range": "{start} al {end}",
+  "overview.nextUp.label": "Lo próximo: {title}",
+  "overview.nextUp.aria": "{ai} sugiere {title} como lo próximo. Abrir Ideas",
   "overview.shortcuts.title": "Atajos",
   "overview.shortcuts.newEvent": "Crear un evento",
   "overview.shortcuts.newTheme": "Planear un reto semanal",

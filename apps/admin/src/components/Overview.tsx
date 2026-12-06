@@ -3,8 +3,10 @@
 // @i18n-migrated
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { type CompanyInsights, type InsightsSection, type Role, can } from "@/lib/adminTypes";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { type CompanyInsights, type DipbotIdeas, type InsightsSection, type Role, can } from "@/lib/adminTypes";
+import { AI_NAME, type AiStringKey, t as aiT } from "@/lib/aiStrings";
+import { DipbotMark } from "./DipbotMark";
 import {
   chartModel, completionRate, formatCount, formatPercent, isQuiet, pendingActions, placeTooltip, shortcutsFor, shortDay, stepDay, tooltipDay, weekProgress,
 } from "@/lib/insights";
@@ -207,7 +209,24 @@ export function ActivityChart({ insights }: { insights: CompanyInsights }) {
 
 const Chevron = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>;
 
-export function PendingActions({ insights, role, now, newBugReports }: { insights: CompanyInsights; role: Role; now?: Date; /** Admins: new bug reports (the nav badge's count); null while unknown. */ newBugReports?: number | null }) {
+/**
+ * Dipbot's next idea, from the stored ideas only (`load` never runs the model or spends credits). Links to Ideas, where
+ * the admin can use or customize it. Hidden while loading, when Dipbot is off, and when there are no ideas.
+ */
+export function DipbotNextUp({ ideas }: { ideas: DipbotIdeas | null | undefined }) {
+  const idea = ideas?.enabled ? ideas.ideas[0] : undefined;
+  if (!idea) return null;
+  const fit = idea.fitLabel ? aiT(`level.${idea.fitLabel}` as AiStringKey) : null;
+  return (
+    <Link href="/ideas/" className="next-up" aria-label={t("overview.nextUp.aria", { title: idea.title, ai: AI_NAME })} data-testid="overview-next-up">
+      <DipbotMark size={20} />
+      <span className="next-up-text">{t("overview.nextUp.label", { title: idea.title })}</span>
+      {fit && <Chip className="next-up-fit">{fit}</Chip>}
+    </Link>
+  );
+}
+
+export function PendingActions({ insights, role, now, newBugReports, nextUp }: { insights: CompanyInsights; role: Role; now?: Date; /** Admins: new bug reports (the nav badge's count); null while unknown. */ newBugReports?: number | null; /** Dipbot's next idea, above the shortcuts. */ nextUp?: ReactNode }) {
   const items = pendingActions(insights, role, now, { newBugReports });
   const shortcuts = shortcutsFor(role);
   // Both sources down: nothing to show. One down: show what is known, never "all caught up".
@@ -229,6 +248,7 @@ export function PendingActions({ insights, role, now, newBugReports }: { insight
         </ul>
       )}
       {partial && items.length > 0 && <p className="muted">{t("overview.pending.partial")}</p>}
+      {nextUp}
       {shortcuts.length > 0 && (
         <div className="shortcuts">
           <h3 id="shortcuts-h">{t("overview.shortcuts.title")}</h3>
