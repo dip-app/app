@@ -56,7 +56,7 @@
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(identifier)
-                                    if let action {
+                if let action {
                     Button(action: action.handler) {
                         Text(action.title)
                             .font(DIPReferenceAssets.font("Inter-Medium", size: 14, relativeTo: .subheadline).weight(.bold))
