@@ -37,6 +37,24 @@ PR #3 merge integration preserves the accepted Google-only account contracts and
 - **Hosting.** Skipped. #404 and #405 change nothing Hosting serves, and the only hosting-related commit since the live December 1 release is #401's unused-code cleanup.
 - **Smoke tests.** letsdip.work 200 with `noindex, nofollow`; AASA 200 `application/json`; `/e/<unknown>` 200 with `s-maxage=600`; `team05-dip.web.app/admin/` 301 to letsdip.work. App Check callables, including AI calls on gpt-6-luna, still need a check from the app or portal.
 
+## Production deploy `deploy-20261206-6` (December 6, 2026)
+
+- **What was deployed:** functions only, from `main` at `5fbf0345` (#420, polish sweep). Three backend fixes:
+  - no duplicate pushes when token cleanup fails
+  - push previews no longer split emoji
+  - AI credit refunds are no longer lost across a month boundary
+- **Pre-flight:**
+  - #420's CI passed.
+  - Functions unit tests: 1820 passed. `npm run check` passed.
+  - Production env values matched `.env.team05-dip` before the deploy (compared without printing). The file was copied into a clean worktree and deleted afterwards.
+- **Node version:** installed and deployed with Node 22, not the runbook's Node 20. `@google-cloud/firestore` 9.4 is an optional dependency that requires Node >=22, so `npm ci` under Node 20 skips it and the predeploy build fails. The functions runtime is `nodejs22`.
+- **Result:**
+  - All 84 functions updated. None were created or deleted, and all are ACTIVE.
+  - Five functions hit the Cloud Run write quota mid-deploy; the CLI retried them and they updated.
+  - Env values still match production.
+  - Tag `deploy-20261206-6` is the rollback target.
+- **Not deployed:** rules, indexes and Hosting.
+
 ## Production deploy `deploy-20261206-5` (December 6, 2026)
 
 - **What was deployed:** Hosting site `letsdip` only, from `main` at `7dc7d2b9` (#416, promo batch 3). The admin portal now shows Dipbot's "Next up" pill on the Overview. It reads stored ideas only (`load` mode), so it spends no credits.

@@ -46,7 +46,7 @@ Prerequisite (one time, see section 3): the Storage service agent must hold `rol
 ### Functions
 
 ```sh
-nvm use 20
+nvm use 22   # functions runtime is nodejs22; Node 20 skips an optional dependency the build needs
 firebase deploy --only functions --force --project team05-dip
 ```
 
