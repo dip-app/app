@@ -7,16 +7,15 @@ import DIPContracts
 /// Inject the session's already-configured SDKs; never initializes or selects a Firebase project.
 @MainActor final class FirebaseEventReadSource: EventReadSource {
     private let firestore: Firestore
-    private let auth: Auth
     private var authListener: EventReadCleanup?
     private var membershipListener: EventReadCleanup?
     private var detailListeners: [UUID: EventReadCleanup] = [:]
     private var onInvalidation: (() -> Void)?
-    private init(auth: Auth, firestore: Firestore) { self.auth = auth; self.firestore = firestore }
+    private init(firestore: Firestore) { self.firestore = firestore }
 
     static func repository(context: MembershipContext, auth: Auth, firestore: Firestore) -> MemberEventsRepository {
         let scope = EventReadScope(uid: context.uid, companyID: context.companyID)
-        let source = FirebaseEventReadSource(auth: auth, firestore: firestore)
+        let source = FirebaseEventReadSource(firestore: firestore)
         let repository = MemberEventsRepository(scope: scope, source: source, currentUID: { auth.currentUser?.uid })
         source.onInvalidation = { [weak repository] in repository?.invalidate() }
         let authHandle = auth.addStateDidChangeListener { [weak source] _, user in
