@@ -18618,7 +18618,7 @@
       }
     },
     "rewards.preview.seeAll" : {
-      "comment" : "Weekly rewards preview sheet: button that opens the Rewards tab",
+      "comment" : "Weekly rewards preview sheet: button pinned to the bottom that opens the Rewards tab",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
