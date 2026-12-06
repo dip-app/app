@@ -22,6 +22,9 @@ public enum DIPMockFixtures {
     /// the original frame-comparison fixtures remain unchanged.
     public static func v1Events(now: Date = Date()) -> DIPAppSnapshot {
         var snapshot = reference
+        // The weekly challenge runs this week, so mock launches never show an ended challenge.
+        snapshot.home.challenge = DIPChallengeFixtures.referenceSummary(relativeTo: now)
+        snapshot.challengeDetails[DIPChallengeFixtures.referenceID] = DIPChallengeFixtures.referenceDetail(relativeTo: now)
         let joinedIDs = Set(snapshot.activeEvents.map(\.id) + snapshot.memories.map(\.eventID))
         let orderedIDs = snapshot.eventDetails.keys.sorted()
         let dateText = DIPEventDateText(now: now)

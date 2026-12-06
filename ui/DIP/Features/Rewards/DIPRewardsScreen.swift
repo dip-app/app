@@ -388,7 +388,7 @@ private struct DIPRewardCodeSheet: View {
             }
             .buttonStyle(DIPPressFeedbackStyle())
             .accessibilityIdentifier("rewards.code.copy")
-            Text(String(localized: "rewards.code.preview", defaultValue: "Preview: reward codes aren’t connected yet.", comment: "Rewards code sheet: footnote saying the code is a mock"))
+            Text(String(localized: "rewards.code.preview", defaultValue: "Placeholder code for this preview.", comment: "Rewards code sheet: footnote saying the code is a mock"))
                 .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)

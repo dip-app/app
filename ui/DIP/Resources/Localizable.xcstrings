@@ -18246,13 +18246,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Strava Premium, 3 months free for finishing the challenge"
+            "value" : "Unlocked for finishing this week’s challenge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strava Premium, 3 meses gratis por completar el reto"
+            "value" : "Desbloqueada por completar el reto de esta semana"
           }
         }
       }
@@ -18300,13 +18300,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "3 months free"
+            "value" : "Challenge reward"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3 meses gratis"
+            "value" : "Recompensa del reto"
           }
         }
       }
@@ -18426,13 +18426,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Preview: reward codes aren’t connected yet."
+            "value" : "Placeholder code for this preview."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista previa: los códigos de recompensa aún no están conectados."
+            "value" : "Código de ejemplo para esta vista previa."
           }
         }
       }
