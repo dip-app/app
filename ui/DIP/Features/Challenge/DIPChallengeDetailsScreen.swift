@@ -62,8 +62,10 @@ struct DIPChallengeDetailsScreen: View {
                                     .accessibilityIdentifier("challenge.description")
                             }
                             .padding(.top, 10)
-                            facts
-                            if let onPreviewRewards { previewRewardsPill(onPreviewRewards) }
+                            VStack(alignment: .leading, spacing: 10) {
+                                facts
+                                if let onPreviewRewards { previewRewardsPill(onPreviewRewards) }
+                            }
                             infoCard
                             if let submission { DIPChallengeSubmissionSection(model: submission) }
                         }
