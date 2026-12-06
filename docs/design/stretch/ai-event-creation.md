@@ -209,7 +209,7 @@ Other build decisions:
 6. Web search for venue or activity ideas: no for V2?
 7. Where does the company time zone live (needed to turn dayparts into times)? None was found in the contracts.
 8. Resolved: "jeb" is TypeSafe AI's Jev; the key is in `dip-app/secrets` and Jev is the default decision provider.
-9. Which model replaces `gpt-4o-mini` before its January 14, 2027 shutdown? OpenAI names `gpt-6-luna` ($0.10 / $0.50, cheaper than `gpt-4o-mini` but a current-generation reasoning model); the owner asked for older models, and every older cheap model is deprecated.
+9. Which model replaces `gpt-4o-mini` before its January 14, 2027 shutdown? OpenAI names `gpt-6-luna` ($0.10 / $0.50, cheaper than `gpt-4o-mini` but a current-generation reasoning model); the owner asked for older models, and every older cheap model is deprecated. **Answered (issue #260):** `gpt-6-luna` for every OpenAI step; it won the Dipbot comparison on quality, speed and cost ([dipbot.md](../polish-2026-11/dipbot.md#model-replacement-owner-decision-before-2027-01-14)).
 
 ## Evaluation (AI-7, November 17, 2026)
 

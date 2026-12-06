@@ -8,7 +8,7 @@
  * Flags:
  *   --features ideas,theme,drafts,triage,cover,venue,points   (default: all)
  *   --points-model <id>     OpenAI model of the event points step (default gpt-6-luna, the production default)
- *   --model <id>            OpenAI model for ideas, theme and drafts; repeatable (default gpt-4o-mini)
+ *   --model <id>            OpenAI model for ideas, theme and drafts; repeatable (default gpt-6-luna)
  *   --decider jev|openai    who answers triage, cover and venue questions and the ideas/theme ranking (default jev)
  *   --scenarios <id,...>    subset of scenarios (ideas, theme) ; --cases <id,...> subset of drafts/triage cases
  *   --repeat <n>            run ideas and theme n times per scenario (determinism; default 1)
@@ -16,7 +16,7 @@
  *                           ALL live runs together at $5 (the task budget); a run stops before passing either cap.
  *   --live --yes            real APIs (keys from the environment only; never printed)
  *   --label <text>          result file label
- *   --decider-model <id>    OpenAI model of --decider openai (default gpt-4o-mini)
+ *   --decider-model <id>    OpenAI model of --decider openai (default gpt-6-luna)
  *   --no-prefetch           ideas and theme: let the model fetch its data with tool calls (the pre-2026-11-26 behavior)
  *
  * Output: results/<stamp>-<label>.json (git-ignored): per item the raw model answer, the final answer the admin sees,
@@ -72,7 +72,7 @@ interface Args {
 }
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { live: false, yes: false, features: [...FEATURES], models: [], decider: "jev", scenarios: null, cases: null, repeat: 1, maxUsd: 1, label: "", prefetch: true, deciderModel: "gpt-4o-mini", pointsModel: "gpt-6-luna" };
+  const a: Args = { live: false, yes: false, features: [...FEATURES], models: [], decider: "jev", scenarios: null, cases: null, repeat: 1, maxUsd: 1, label: "", prefetch: true, deciderModel: "gpt-6-luna", pointsModel: "gpt-6-luna" };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i]!;
     const value = () => { const v = argv[++i]; if (v === undefined || v.startsWith("--")) throw new Error(`${flag} needs a value`); return v; };
@@ -93,7 +93,7 @@ function parseArgs(argv: string[]): Args {
     else throw new Error(`Unknown flag ${flag}`);
   }
   if (!Number.isFinite(a.maxUsd) || a.maxUsd <= 0 || a.maxUsd > 5) throw new Error("--max-usd must be above 0 and at most 5");
-  if (a.models.length === 0) a.models = [a.live ? "gpt-4o-mini" : "demo"];
+  if (a.models.length === 0) a.models = [a.live ? "gpt-6-luna" : "demo"];
   return a;
 }
 
@@ -137,7 +137,7 @@ function providers(args: Args): Providers {
   const openaiKey = process.env.OPENAI_API_KEY;
   if (!openaiKey) throw new Error("--live needs OPENAI_API_KEY in the environment. Nothing was sent.");
   const jevKey = process.env.JEV_API_KEY;
-  const config = (model: string) => aiConfig({ AI_MODEL_GENERATE: model, AI_MODEL_TRIAGE: "gpt-4o-mini", AI_MODEL_DRAFT_CHECK: "gpt-4o-mini", AI_MODEL_COVER_PICK: "gpt-4o-mini", AI_MODEL_VENUE_PICK: "gpt-4o-mini" });
+  const config = (model: string) => aiConfig({ AI_MODEL_GENERATE: model, AI_MODEL_TRIAGE: "gpt-6-luna", AI_MODEL_DRAFT_CHECK: "gpt-6-luna", AI_MODEL_COVER_PICK: "gpt-6-luna", AI_MODEL_VENUE_PICK: "gpt-6-luna" });
   const llms = new Map<string, LlmPort>();
   const llm = (model: string) => { if (!llms.has(model)) llms.set(model, createOpenAiLlm(openaiKey, config(model))); return llms.get(model)!; };
   let decider: DecisionPort;

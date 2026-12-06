@@ -17,7 +17,8 @@ import { OpenAiLlm, type OpenAiLike, type ParsedResponseLike } from "../../funct
 import { providerFromEnv, settingsFromEnv } from "../../functions/src/modules/ai/infrastructure/settings";
 import { StepDecisions } from "../../functions/src/modules/ai/infrastructure/stepDecisions";
 
-const config = aiConfig({});
+/** Pinned to a chat (non-reasoning) model so these tests keep covering that request shape; the defaults are reasoning models. */
+const config = aiConfig({ AI_MODEL_GENERATE: "gpt-4o-mini", AI_MODEL_TRIAGE: "gpt-4o-mini", AI_MODEL_DRAFT_CHECK: "gpt-4o-mini" });
 const schema = z.object({ verdict: z.string() }).strict();
 
 function response(overrides: Partial<ParsedResponseLike> = {}): ParsedResponseLike {
@@ -378,13 +379,13 @@ describe("HeuristicDecisions", () => {
 describe("aiConfig", () => {
   test("defaults", () => {
     const c = aiConfig({});
-    assert.deepEqual(c.generate, { provider: "openai", model: "gpt-4o-mini", effort: "low", temperature: 0.3, maxOutputTokens: 2500 });
+    assert.deepEqual(c.generate, { provider: "openai", model: "gpt-6-luna", effort: "low", temperature: 0.3, maxOutputTokens: 12000 });
     for (const step of [c.triage, c.draftCheck]) {
       assert.equal(step.provider, "jev");
-      assert.equal(step.openaiModel, "gpt-4o-mini");
+      assert.equal(step.openaiModel, "gpt-6-luna");
       assert.equal(step.effort, "low");
       assert.equal(step.temperature, 0);
-      assert.equal(step.maxOutputTokens, 400);
+      assert.equal(step.maxOutputTokens, 2000);
       assert.equal(step.jevModel, "jev-latest");
     }
     assert.equal(c.moderation.model, "omni-moderation-latest");
@@ -401,7 +402,7 @@ describe("aiConfig", () => {
     assert.equal(c.triage.openaiModel, "gpt-5.4-mini");
     assert.equal(c.triage.jevModel, "jev-1.13.0");
     assert.equal(c.draftCheck.provider, "jev", "an unknown provider value means the default");
-    assert.equal(c.draftCheck.openaiModel, "gpt-4o-mini");
+    assert.equal(c.draftCheck.openaiModel, "gpt-6-luna");
     assert.equal(c.moderation.model, "m2");
     assert.equal(c.generate.maxOutputTokens, 12000, "reasoning models get the large ceiling");
     assert.equal(c.triage.maxOutputTokens, 2000);
@@ -439,16 +440,16 @@ describe("settings", () => {
   test("models and budgets", () => {
     const s = settingsFromEnv({}, { openai: undefined });
     assert.deepEqual(s.models, {
-      generate: "gpt-4o-mini", triage: "gpt-4o-mini", draftCheck: "gpt-4o-mini", moderation: "omni-moderation-latest", triageFallback: null, draftCheckFallback: null,
+      generate: "gpt-6-luna", triage: "gpt-6-luna", draftCheck: "gpt-6-luna", moderation: "omni-moderation-latest", triageFallback: null, draftCheckFallback: null,
     });
     assert.equal(s.monthlyBudgetMicros, 2_000_000);
     assert.equal(s.dailyBudgetMicros, 500_000);
     const withJev = settingsFromEnv({}, { openai: "sk-1", jev: "jv-1" });
     assert.deepEqual(withJev.models, {
-      generate: "gpt-4o-mini", triage: "jev-latest", draftCheck: "jev-latest", moderation: "omni-moderation-latest",
-      triageFallback: "gpt-4o-mini", draftCheckFallback: "gpt-4o-mini",
+      generate: "gpt-6-luna", triage: "jev-latest", draftCheck: "jev-latest", moderation: "omni-moderation-latest",
+      triageFallback: "gpt-6-luna", draftCheckFallback: "gpt-6-luna",
     });
-    assert.equal(settingsFromEnv({}, { openai: "sk-1", jev: "none" }).models.triage, "gpt-4o-mini", "a placeholder Jev key means OpenAI");
+    assert.equal(settingsFromEnv({}, { openai: "sk-1", jev: "none" }).models.triage, "gpt-6-luna", "a placeholder Jev key means OpenAI");
     assert.equal(s.monthlyGenerationLimit, 30);
     assert.equal(s.dailyGenerationLimit, 10);
     assert.equal(s.dailyFlagLimit, 3);
@@ -462,7 +463,7 @@ describe("settings", () => {
     assert.equal(custom.dailyGenerationLimit, 10);
     assert.equal(custom.dailyFlagLimit, 3);
     assert.equal(custom.models.triage, "jev-1.13.0");
-    assert.equal(custom.models.draftCheck, "gpt-4o-mini");
+    assert.equal(custom.models.draftCheck, "gpt-6-luna");
     assert.equal(custom.models.draftCheckFallback, null);
   });
 

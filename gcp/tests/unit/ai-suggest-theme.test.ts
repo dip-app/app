@@ -301,7 +301,7 @@ describe("suggest theme: tools and privacy", () => {
 
   test("settings: on with AI, the switch and the model", () => {
     const on = settingsFromEnv({ AI_EVENTS_ENABLED: "true", AI_PROVIDER: "openai" }, { openai: "sk-real" });
-    assert.deepEqual(on.themeSuggest, { enabled: true, model: "gpt-4o-mini", companyDailyLimit: 40 });
+    assert.deepEqual(on.themeSuggest, { enabled: true, model: "gpt-6-luna", companyDailyLimit: 40 });
     const off = settingsFromEnv({ AI_EVENTS_ENABLED: "true", AI_PROVIDER: "openai", AI_THEME_SUGGEST_ENABLED: "false", AI_MODEL_THEME_SUGGEST: "gpt-6-luna", AI_THEME_SUGGEST_DAILY_LIMIT: "5" }, { openai: "sk-real" });
     assert.deepEqual(off.themeSuggest, { enabled: false, model: "gpt-6-luna", companyDailyLimit: 5 });
   });
