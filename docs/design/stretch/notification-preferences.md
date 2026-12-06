@@ -10,7 +10,7 @@ Status: implemented in code (contract, rules, server helper, iOS mirror); nothin
 | `event_updates` | `event_changed`, `event_cancelled` (gated), `attendee_added`, `attendee_removed` (not gated) | `changes` (`all`, `changes`) | on | yes | on |
 | `reminders` | `reminder` (push: both windows; email: the about-1-hour email only) | `reminders` (`all`, `changes`, `reminders`) | on | yes | off |
 | `chat` | `chat` | `all` | on | no | n/a |
-| `challenges` | `challenge_approved`, `challenge_changes_requested`, `weekly_theme` | none | on | yes | on |
+| `challenges` | `challenge_approved`, `challenge_changes_requested`, `weekly_theme`, `challenge_ending` | none | on | yes | on |
 | `social` | `photo_comment` (comment on your album photo), `photo_added` (new photo in an album you attended) | none | off | no | n/a |
 | `discovery` | `event_interest` | none | off | yes | off |
 | `calendar_invites` | `calendar_invite` (METHOD:REQUEST and METHOD:CANCEL .ics emails, [design](calendar.md)) | none | n/a (not offered) | yes | on |

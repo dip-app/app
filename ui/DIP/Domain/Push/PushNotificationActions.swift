@@ -34,7 +34,8 @@ struct PushPayload: Equatable, Sendable {
     /// Where a tap goes, whatever the `type` (unknown and future types included): the payload's `deepLink` when the app
     /// can open it, otherwise the event page from `eventId`. Nil when neither is usable; the app then just opens.
     var link: URL? {
-        if let deepLink, let url = URL(string: deepLink), DIPShareLink.destination(from: url) != nil { return url }
+        if let deepLink, let url = URL(string: deepLink),
+           DIPShareLink.destination(from: url) != nil || DIPShareLink.challengeID(from: url) != nil { return url }
         // Valid ids are plain `[A-Za-z0-9_-]`, so they need no escaping; the parser re-checks the result.
         guard let eventID, MemberEventsRepository.validID(eventID),
               let url = URL(string: "\(DIPShareLink.appScheme)://events/\(eventID)"), DIPShareLink.destination(from: url) != nil else { return nil }

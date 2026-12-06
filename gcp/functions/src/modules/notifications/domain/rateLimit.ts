@@ -31,6 +31,7 @@ const KIND_CLASS: Readonly<Record<NotificationKind, RateClass>> = {
   challenge_approved: "shared",
   challenge_changes_requested: "shared",
   weekly_theme: "shared",
+  challenge_ending: "shared",
   event_interest: "shared",
   photo_comment: "social",
   photo_added: "social",

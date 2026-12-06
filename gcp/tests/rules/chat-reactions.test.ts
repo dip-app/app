@@ -36,6 +36,7 @@ before(async () => {
       cancelled: event("cancelled", 2 * HOUR, 3 * HOUR),
       recent: event("scheduled", -5 * HOUR, -2 * HOUR), // ended 2 h ago: chat still open
       closed: event("scheduled", -30 * HOUR, -26 * HOUR), // ended 26 h ago: chat closed
+      past: event("scheduled", -75 * HOUR, -72 * HOUR), // ended 3 days ago: chat closed, album still open
     })) {
       await store.doc(`companies/${company}/events/${eventId}`).set(data);
       await store.doc(`companies/${company}/events/${eventId}/rsvps/going`).set(rsvp("going", "going", eventId));
@@ -49,6 +50,11 @@ before(async () => {
     await store.doc(`companies/${company}/events/recent/photos/coworker_0`).set({
       companyId: company, eventId: "recent", uploaderId: "coworker", createdAt: Timestamp.now(),
     });
+    for (const eventId of ["past", "open", "cancelled"]) {
+      await store.doc(`companies/${company}/events/${eventId}/photos/coworker_0`).set({
+        companyId: company, eventId, uploaderId: "coworker", createdAt: Timestamp.now(),
+      });
+    }
     await store.doc(`companies/${other}/events/x`).set(event("scheduled", 2 * HOUR, 3 * HOUR, other));
     await store.doc(`companies/${other}/events/x/rsvps/outsider`).set(rsvp("outsider", "going", "x", other));
     await store.doc(`companies/${other}/events/x/messages/msg-seeded`).set({ companyId: other, eventId: "x", authorId: "outsider", text: "Hi" });
@@ -137,4 +143,29 @@ test("reactions close with the chat: cancelled events and 24 h after the end", a
   await assertSucceeds(setDoc(doc(client, `${reactions("recent")}/${rid("going")}`), reaction("going", "msg-seeded", {}, "recent")));
   // History stays readable after the chat closed.
   await assertSucceeds(getDocs(query(collection(client, reactions("closed")), limit(100))));
+});
+
+test("album photo hearts outlive the chat: allowed on an event that ended 3 days ago, denied before the start", async () => {
+  const client = db("going");
+  const photo = doc(client, `${reactions("past")}/${rid("going", "coworker_0", "photo")}`);
+  await assertSucceeds(setDoc(photo, reaction("going", "coworker_0", {}, "past", "photo")));
+  await assertSucceeds(updateDoc(photo, { kind: "thumbs_up" }));
+  await assertSucceeds(deleteDoc(photo));
+  // A message reaction on the same event is denied: the chat closed 24 h after the end.
+  await assertFails(setDoc(doc(client, `${reactions("past")}/${rid("going")}`), reaction("going", "msg-seeded", {}, "past")));
+  // Before the event starts the album is not open.
+  await assertFails(setDoc(doc(client, `${reactions("open")}/${rid("going", "coworker_0", "photo")}`),
+    reaction("going", "coworker_0", {}, "open", "photo")));
+  // Cancelled events stay closed for photos too.
+  await assertFails(setDoc(doc(client, `${reactions("cancelled")}/${rid("going", "coworker_0", "photo")}`),
+    reaction("going", "coworker_0", {}, "cancelled", "photo")));
+});
+
+test("an existing message reaction can no longer be changed or removed once the chat closed", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await context.firestore().doc(`${reactions("past")}/${rid("going")}`).set({ ...reaction("going", "msg-seeded", {}, "past"), createdAt: Timestamp.now() });
+  });
+  const ref = doc(db("going"), `${reactions("past")}/${rid("going")}`);
+  await assertFails(updateDoc(ref, { kind: "thumbs_up" }));
+  await assertFails(deleteDoc(ref));
 });

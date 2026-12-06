@@ -27,6 +27,15 @@ enum DIPRewardsMock {
         body: String(localized: "rewards.raffle.body", defaultValue: "Mini projector, Squishmallow, and Owala water bottles are up for the taking", comment: "Rewards raffle card: prizes (mock content)"),
         badge: nil, style: .raffle)
 
+    /// The weekly challenge reward from the promo: unlocked for finishing a challenge. Mock like the rest of the page;
+    /// the code is a placeholder until a rewards backend exists.
+    static let challengeReward = DIPRewardEntry(
+        id: "challenge-strava", title: String(localized: "rewards.challenge.title", defaultValue: "Strava Premium", comment: "Rewards: unlocked challenge reward brand name (mock content)"),
+        subtitle: String(localized: "rewards.challenge.subtitle", defaultValue: "3 months free", comment: "Rewards: unlocked challenge reward headline (mock content)"),
+        body: String(localized: "rewards.challenge.body", defaultValue: "Strava Premium, 3 months free for finishing the challenge", comment: "Rewards: unlocked challenge reward description (mock content)"),
+        badge: nil, style: .challengeReward)
+    static let challengeRewardCode = "DIP-STRAVA-3M"
+
     static let discounts: [DIPRewardEntry] = [
         DIPRewardEntry(
             id: "strava", title: "Strava Premium", subtitle: String(localized: "rewards.strava.subtitle", defaultValue: "Exclusive Offer!", comment: "Rewards discount card subtitle (mock content)"),

@@ -144,9 +144,31 @@ struct DIPMediaStack: View {
     init(_ references: [MediaReference]) { self.references = references }
     var body: some View {
         HStack(spacing: -4) {
-            ForEach(Array(references.enumerated()), id: \.offset) { _, reference in
+            ForEach(Array(references.enumerated()), id: \.offset) { index, reference in
                 DIPMedia(reference).frame(width: 22, height: 22)
+                    .modifier(FacePopIn(index: index))
             }
         }.accessibilityHidden(true)
+    }
+}
+
+/// Faces arrive one after another with a small spring pop (the promo's attendee row), including a face added later
+/// when someone joins. Reduce Motion shows them at once with a short fade.
+private struct FacePopIn: ViewModifier {
+    let index: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(shown || reduceMotion ? 1 : 0.4)
+            .opacity(shown ? 1 : 0)
+            .onAppear {
+                guard !shown else { return }
+                let animation: Animation = reduceMotion
+                    ? .linear(duration: DIPMotion.reducedMotionDuration)
+                    : .spring(response: 0.42, dampingFraction: 0.62).delay(0.08 + Double(min(index, 6)) * 0.07)
+                withAnimation(animation) { shown = true }
+            }
     }
 }

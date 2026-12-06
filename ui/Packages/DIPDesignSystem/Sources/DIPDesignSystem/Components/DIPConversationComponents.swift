@@ -427,7 +427,8 @@ public struct DIPTypingBubble: View {
     public init(caption: String) { self.caption = caption }
     public var body: some View {
         HStack(spacing: 8) {
-            TimelineView(.periodic(from: .now, by: 0.2)) { context in
+            // Paused (static dots) with Reduce Motion, so nothing redraws on a timer.
+            TimelineView(.animation(minimumInterval: 0.2, paused: reduceMotion)) { context in
                 let phase = Int(context.date.timeIntervalSinceReferenceDate / 0.2) % 6
                 HStack(spacing: 4) {
                     ForEach(0..<3, id: \.self) { index in

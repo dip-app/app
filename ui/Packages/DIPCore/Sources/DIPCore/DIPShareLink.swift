@@ -63,6 +63,17 @@ public enum DIPShareLink {
         return Destination(eventID: id, opensChat: chat)
     }
 
+    /// The challenge id of a push deep link `dip://challenges/<id>` (challenge pushes such as "Challenge ends
+    /// tomorrow"); nil for any other link, including the bare `dip://challenges`.
+    public static func challengeID(from url: URL) -> String? {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.user == nil, components.password == nil, components.port == nil,
+              components.scheme?.lowercased() == appScheme, components.host?.lowercased() == "challenges" else { return nil }
+        let segments = components.percentEncodedPath.split(separator: "/", omittingEmptySubsequences: false).dropFirst()
+        guard segments.count == 1, let id = String(segments.first!).removingPercentEncoding, isValidID(id) else { return nil }
+        return id
+    }
+
     /// Opaque ids are Firestore auto-ids or fixture slugs: `[A-Za-z0-9_-]{1,128}` only. This rejects ".", "..",
     /// reserved "__x__" names, unicode, whitespace, separators and anything a percent-escape could smuggle in.
     private static func isValidID(_ id: String) -> Bool {

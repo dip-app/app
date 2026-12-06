@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { describe, test } from "node:test";
 import {
   APNS_CATEGORIES, INVITE_APNS_CATEGORY, attendeeAddedPush, attendeeRemovedPush, changePush, chatPush, challengeReviewedPush,
-  invitePush, inviteAnsweredPush, photoAddedPush, photoCommentPush, reminderPush, weeklyThemePush, type PushMessage,
+  invitePush, inviteAnsweredPush, photoAddedPush, photoCommentPush, reminderPush, weeklyThemePush, challengeEndingPush, type PushMessage,
 } from "../../src/modules/notifications/domain/push";
 import { toMulticast } from "../../src/modules/notifications/infrastructure/messaging";
 
@@ -81,6 +81,11 @@ const cases: Case[] = [
     kind: "weekly_theme", message: weeklyThemePush("c1", "w1", "Best lunch spot", END), category: "DIP_OPEN",
     title: "New weekly challenge", body: "Best lunch spot",
     data: { type: "weekly_theme", companyId: "c1", challengeId: "w1", deepLink: "dip://challenges/w1", category: "challenges" },
+  },
+  {
+    kind: "challenge_ending", message: challengeEndingPush("c1", "w1", "Best lunch spot", 50, END), category: "DIP_OPEN",
+    title: "Challenge ends tomorrow", body: "Finish “Best lunch spot” to earn 50 points.",
+    data: { type: "challenge_ending", companyId: "c1", challengeId: "w1", deepLink: "dip://challenges/w1", category: "challenges" },
   },
   {
     kind: "photo_comment", message: photoCommentPush("c1", "e1", "p1", "cm1", "Ana", "Great shot"), category: "DIP_PHOTO_COMMENT",

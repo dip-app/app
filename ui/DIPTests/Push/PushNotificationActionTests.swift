@@ -51,8 +51,13 @@ final class PushNotificationActionTests: XCTestCase {
         }
         XCTAssertEqual(PushPayload(type: "photo_added", eventID: "e1").link?.absoluteString, "dip://events/e1")
         XCTAssertEqual(PushPayload(eventID: "e1", deepLink: "https://evil.example/e/x").link?.absoluteString, "dip://events/e1")
-        XCTAssertEqual(PushPayload(eventID: "e1", deepLink: "dip://challenges/w1").link?.absoluteString, "dip://events/e1")
-        XCTAssertNil(PushPayload(type: "weekly_theme", deepLink: "dip://challenges/w1").link)
+        // Challenge pushes (weekly theme, "Challenge ends tomorrow") open the challenge page.
+        XCTAssertEqual(PushPayload(eventID: "e1", deepLink: "dip://challenges/w1").link?.absoluteString, "dip://challenges/w1")
+        XCTAssertEqual(PushPayload(type: "challenge_ending", deepLink: "dip://challenges/w1").link?.absoluteString, "dip://challenges/w1")
+        XCTAssertNil(PushPayload(type: "weekly_theme", deepLink: "dip://challenges").link)
+        XCTAssertNil(PushPayload(type: "weekly_theme", deepLink: "dip://challenges/../x").link)
+        XCTAssertNil(PushPayload(type: "weekly_theme", deepLink: "dip://challenges/w1/extra").link)
+        XCTAssertNil(PushPayload(type: "weekly_theme", deepLink: "https://challenges/w1").link)
         XCTAssertNil(PushPayload(eventID: "../x").link)
         XCTAssertNil(PushPayload().link)
     }

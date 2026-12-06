@@ -172,7 +172,7 @@ struct DIPHomeScreen: View {
         }
         .animation(swap, value: scope)
         .animation(swap, value: content)
-        .animation(swap, value: eventFilter?.selectedInterestIDs)
+        .animation(reduceMotion ? swap : .spring(response: 0.42, dampingFraction: 0.82), value: eventFilter?.selectedInterestIDs)
     }
 
     /// Cards for the old scope drift out a little and fade; the new ones drift in from the side the toggle moved
@@ -184,6 +184,14 @@ struct DIPHomeScreen: View {
         return .asymmetric(
             insertion: .opacity.combined(with: .offset(x: 28 * sign)),
             removal: .opacity.combined(with: .offset(x: 28 * sign)))
+    }
+
+    /// Interest chips narrow the list in place (same scope, same area): a card that no longer matches shrinks and
+    /// fades out while the others close the gap; a card that matches again pops back. Fade only with Reduce Motion.
+    private var cardTransition: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .opacity.combined(with: .scale(scale: 0.88)),
+            removal: .opacity.combined(with: .scale(scale: 0.8)))
     }
 
     @ViewBuilder private func eventsArea(_ content: DIPHomeEventsContent, width: CGFloat) -> some View {
@@ -237,6 +245,7 @@ struct DIPHomeScreen: View {
                         avatarStack: { DIPMediaStack(event.avatars) }
                     ) { onEvent(event.id) }
                     .calendarBadge(Self.badge(for: event.id, in: calendarOverlaps))
+                    .transition(cardTransition)
                 }
             }
             .padding(.horizontal, 20)
@@ -261,6 +270,7 @@ struct DIPHomeScreen: View {
                     avatarStack: { DIPMediaStack(event.avatars) }
                 ) { onEvent(event.id) }
                 .calendarBadge(Self.badge(for: event.id, in: calendarOverlaps))
+                .transition(cardTransition)
                 .dipDuoSelectionRing(duoSelectedEvent == event.id)
                 .accessibilityAddTraits(duoSelectedEvent == event.id ? .isSelected : [])
             }

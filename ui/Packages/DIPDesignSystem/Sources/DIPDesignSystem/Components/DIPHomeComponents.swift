@@ -169,6 +169,7 @@ public enum DIPBadgeCount {
         private let artwork: AnyView?
         let onSelect: () -> Void
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         public init(category: String, participantCount: Int, avatars: [String], onSelect: @escaping () -> Void) {
             self.init(category: category, participationText: Self.participationText(participantCount),
@@ -244,10 +245,13 @@ public enum DIPBadgeCount {
                         HStack(alignment: large ? .bottom : .top) {
                             HStack(spacing: 10) {
                                 if let avatarStack { avatarStack }
+                                // "+N others" ticks to the new number when someone joins (numeric roll; plain swap under Reduce Motion).
                                 Text(participationText)
                                     .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
                                     .foregroundStyle(.black).frame(minHeight: 22)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .contentTransition(reduceMotion ? .identity : .numericText())
+                                    .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.8), value: participationText)
                             }
                             .padding(.leading, avatarStack == nil ? 12 : 4).padding(.trailing, 12).padding(.vertical, 4)
                             .background(.white, in: Capsule())

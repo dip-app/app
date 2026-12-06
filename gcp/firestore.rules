@@ -213,7 +213,8 @@ service cloud.firestore {
     // Chat reactions (double-tap heart, long-press picker): one reaction per person per chat item, on a message or
     // on an album photo shown in the chat. The document ID is `<targetType>_<targetId>_<uid>`, so a person can hold
     // at most one reaction per item and a retry never duplicates. Going participants read (lists limit <= 500) and
-    // write only their own reaction while the chat is open (same window as messages); changing the kind is an update
+    // write only their own reaction: on a message while the chat is open (same window as messages), on an album photo
+    // any time after the event started (not cancelled; hearts on a past event's photos keep working); changing the kind is an update
     // of `kind` only; removing is a delete. The target must exist in this event. No server fan-out (no push).
     match /companies/{companyId}/events/{eventId}/chatReactions/{reactionId} {
       function reactionEventPath() { return /databases/$(database)/documents/companies/$(companyId)/events/$(eventId); }
@@ -222,10 +223,13 @@ service cloud.firestore {
         return sameCompany(companyId) && exists(reactionRsvpPath())
           && get(reactionRsvpPath()).data.companyId == companyId && get(reactionRsvpPath()).data.status == 'going';
       }
-      function reactionChatOpen() {
+      // Messages: the chat window (not cancelled, until 24 h after the end). Album photos are a lasting memory: any
+      // time once the event has started (the album opens at the start), as long as it is not cancelled.
+      function reactionWindowOpen(targetType) {
         let event = get(reactionEventPath()).data;
         return exists(reactionEventPath()) && event.companyId == companyId && event.status != 'cancelled'
-          && request.time < event.endTime + duration.value(24, 'h');
+          && ((targetType == 'message' && request.time < event.endTime + duration.value(24, 'h'))
+            || (targetType == 'photo' && request.time >= event.startTime));
       }
       function reactionTargetExists(data) {
         return (data.targetType == 'message'
@@ -246,13 +250,13 @@ service cloud.firestore {
       allow list: if reactionParticipant() && request.query.limit != null && request.query.limit <= 500;
       allow create: if reactionParticipant() && validReaction(request.resource.data)
         && request.resource.data.createdAt == request.time
-        && reactionTargetExists(request.resource.data) && reactionChatOpen();
+        && reactionTargetExists(request.resource.data) && reactionWindowOpen(request.resource.data.targetType);
       allow update: if reactionParticipant() && resource.data.userId == request.auth.uid
         && validReaction(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kind'])
-        && reactionChatOpen();
+        && reactionWindowOpen(resource.data.targetType);
       allow delete: if reactionParticipant() && resource.data.userId == request.auth.uid
-        && resource.data.companyId == companyId && reactionChatOpen();
+        && resource.data.companyId == companyId && reactionWindowOpen(resource.data.targetType);
     }
     // Typing indicator: one document per member per event, ID = the member's uid, {companyId, eventId, userId,
     // name, expiresAt}. Going participants read (lists limit <= 50) and write only their own while the chat is

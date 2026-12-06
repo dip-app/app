@@ -24,6 +24,8 @@ public struct DIPGiftStyle: Equatable, Sendable {
     public static let raffle = DIPGiftStyle(box: .yellow, bow: .orange, placement: .topCenter)
     public static let orangeBox = DIPGiftStyle(box: .orange, bow: .yellow, placement: .topLeft)
     public static let blueBox = DIPGiftStyle(box: .blue, bow: .periwinkle, placement: .topRight)
+    /// A reward earned by finishing the weekly challenge (the promo's purple "Unlocked" card).
+    public static let challengeReward = DIPGiftStyle(box: .periwinkle, bow: .yellow, placement: .topRight)
 }
 
 #if canImport(SwiftUI)
@@ -47,6 +49,7 @@ public struct DIPGiftStyle: Equatable, Sendable {
             case .yellow: Color(red: 235 / 255, green: 178 / 255, blue: 48 / 255)
             case .orange: Color(red: 226 / 255, green: 68 / 255, blue: 0)
             case .blue: Color(red: 98 / 255, green: 182 / 255, blue: 245 / 255)
+            case .periwinkle: Color(red: 111 / 255, green: 122 / 255, blue: 225 / 255)
             default: color
             }
         }
@@ -57,6 +60,7 @@ public struct DIPGiftStyle: Equatable, Sendable {
             case .yellow: Color(red: 205 / 255, green: 157 / 255, blue: 42 / 255)
             case .orange: Color(red: 207 / 255, green: 63 / 255, blue: 0)
             case .blue: Color(red: 86 / 255, green: 160 / 255, blue: 215 / 255)
+            case .periwinkle: Color(red: 101 / 255, green: 112 / 255, blue: 205 / 255)
             default: color
             }
         }

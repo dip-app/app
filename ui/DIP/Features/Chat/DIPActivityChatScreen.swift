@@ -450,7 +450,11 @@ struct DIPActivityChatScreen: View {
     }
 
     @ViewBuilder private var typingRow: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        // No timer while nobody else is typing; otherwise re-check only at each entry's expiry, so the row never
+        // ticks while idle and a stale entry still disappears on time.
+        let others = typing.filter { $0.userID != currentUserID }
+        if !others.isEmpty {
+        TimelineView(.explicit([Date.now] + others.map(\.expiresAt).filter { $0 > .now }.sorted())) { context in
             let names = DIPTypingText.active(typing, currentUserID: currentUserID, now: context.date).map(\.name)
             if !names.isEmpty {
                 DIPTypingBubble(caption: Self.typingCaption(names))
@@ -458,6 +462,7 @@ struct DIPActivityChatScreen: View {
                     .transition(.opacity)
                     .accessibilityIdentifier("event.chat.typing")
             }
+        }
         }
     }
 

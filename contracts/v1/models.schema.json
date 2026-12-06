@@ -893,7 +893,7 @@
     "PushNotificationData": {
       "type": "object",
       "additionalProperties": false,
-      "description": "FCM data payload (all values strings). eventId is optional because challenge pushes (approved, changes requested, weekly theme) have no event; push delivery is flag-off and unshipped, so relaxing it is safe.",
+      "description": "FCM data payload (all values strings). eventId is optional because challenge pushes (approved, changes requested, weekly theme, ending tomorrow) have no event; push delivery is flag-off and unshipped, so relaxing it is safe.",
       "properties": {
         "type": {
           "type": "string",
@@ -909,6 +909,7 @@
             "challenge_approved",
             "challenge_changes_requested",
             "weekly_theme",
+            "challenge_ending",
             "event_interest",
             "photo_comment",
             "photo_added"

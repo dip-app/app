@@ -20,7 +20,7 @@ Status: implemented in code, not deployed, device-unverified (see the [runbook](
 - Defaults follow the recommendation: social and discovery off, the rest on.
 - Reminder emails default off.
 - An answered invite notifies the sender on accept only; declines are silent.
-- Weekly theme push runs Monday 09:00 America/New_York until a company time zone exists.
+- Weekly theme push runs Monday 09:00 America/New_York until a company time zone exists. The "Challenge ends tomorrow" push (`sendChallengeEndingPushes`) runs daily at 10:00 in the same zone.
 - Keep the 15-minute reminder poll (about 1 hour precision).
 - No quiet hours in V2.
 - Caps: 20 pushes per hour and 100 per day per member.
