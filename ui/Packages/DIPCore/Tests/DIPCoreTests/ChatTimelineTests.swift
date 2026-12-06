@@ -24,10 +24,11 @@ final class ChatTimelineTests: XCTestCase {
         XCTAssertEqual(items[0].reactionTarget, .message("m1"))
     }
 
-    func test_newPhotoCountSkipsOwnAndOlderPhotos() {
+    func test_newPhotoCountSkipsOwnAndSeenPhotos() {
         let photos = [photo("a_0", "a", 10), photo("me_0", "me", 50), photo("b_0", "b", 60), photo("b_1", "b", 70)]
-        XCTAssertEqual(DIPChatTimeline.newPhotoCount(photos, since: base.addingTimeInterval(40), currentUserID: "me"), 2)
-        XCTAssertEqual(DIPChatTimeline.newPhotoCount(photos, since: nil, currentUserID: "me"), 0)
+        XCTAssertEqual(DIPChatTimeline.newPhotoCount(photos, seen: ["a_0"], currentUserID: "me"), 2)
+        XCTAssertEqual(DIPChatTimeline.newPhotoCount(photos, seen: Set(photos.map(\.id)), currentUserID: "me"), 0)
+        XCTAssertEqual(DIPChatTimeline.newPhotoCount(photos, seen: nil, currentUserID: "me"), 0)
     }
 
     func test_reactionSummaryCountsPerKindAndMarksMine() {

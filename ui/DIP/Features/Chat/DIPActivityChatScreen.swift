@@ -54,7 +54,8 @@ struct DIPActivityChatScreen: View {
     /// The item whose big heart is popping after a double tap.
     @State private var poppedHeart: String?
     @State private var pickerItems: [PhotosPickerItem] = []
-    /// Photos present when the chat opened (or when the member last opened the album from the chip).
+    /// Photos present when the chat opened, plus those acknowledged since (album opened from the pill, or the pill
+    /// gave way to the member's own upload). Fresh on every open, so photos already in the album never count as new.
     @State private var seenPhotoIDs: Set<String>?
     /// The member's current upload run, kept after its drafts leave the queue so the status pill can count it.
     @State private var uploadRun = ChatUploadRun()
@@ -115,8 +116,7 @@ struct DIPActivityChatScreen: View {
     }
 
     private var newPhotoCount: Int {
-        guard let seenPhotoIDs else { return 0 }
-        return photos.filter { !seenPhotoIDs.contains($0.id) && $0.uploaderID != nil && $0.uploaderID != currentUserID }.count
+        DIPChatTimeline.newPhotoCount(photos, seen: seenPhotoIDs, currentUserID: currentUserID)
     }
 
     var body: some View {
@@ -215,7 +215,11 @@ struct DIPActivityChatScreen: View {
             uploads?.reconcile(eventID: eventID, publishedPhotoIDs: Set(ids))
         }
         .onChange(of: queueItems, initial: true) { _, items in
+            let showedNewPhotos = if case .newPhotos = photoStatus { true } else { false }
             uploadRun.update(queue: items.map { (id: $0.id, state: ChatPhotoStatus.ItemState($0.state)) })
+            // The member's own upload replaced the others'-photos pill: those photos were shown, so the pill must not
+            // come back with them once the upload settles.
+            if showedNewPhotos, !uploadRun.ids.isEmpty { acknowledgePhotos() }
         }
         // A run that landed completely shows its success briefly, then the pill steps aside.
         .task(id: uploadRun.isComplete) {
@@ -240,6 +244,11 @@ struct DIPActivityChatScreen: View {
                isPresented: Binding(get: { reactionError != nil }, set: { if !$0 { reactionError = nil } })) {
             Button("OK") { reactionError = nil }
         } message: { Text(reactionError ?? "") }
+    }
+
+    /// Every photo in the album now counts as seen (no "N new photos" for them for as long as the chat stays open).
+    private func acknowledgePhotos() {
+        seenPhotoIDs = (seenPhotoIDs ?? []).union(photos.map(\.id))
     }
 
     private func markPhotosSeen() {
@@ -547,7 +556,7 @@ struct DIPActivityChatScreen: View {
 
     /// Opening the album from the pill marks others' photos seen, or ends a finished run.
     private func openAlbum(from status: ChatPhotoStatus.Display) {
-        if case .newPhotos = status { seenPhotoIDs = Set(photos.map(\.id)) } else { uploadRun.reset() }
+        if case .newPhotos = status { acknowledgePhotos() } else { uploadRun.reset() }
         onOpenAlbum?()
     }
 
