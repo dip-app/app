@@ -28,7 +28,7 @@ These match the promo's chat scenes.
 
 Identifiers: `event.chat.photo.<photoID>`, `event.chat.<message|photo>.<id>.reaction.<heart|thumbs_up>`, `event.chat.typing`, `event.chat.addPhoto`, `event.chat.newPhotos`, `event.chat.uploadProgress`, `event.chat.uploadDone`, `event.chat.uploadFailed`, `event.chat.uploadRetry`, `event.chat.upload.<uploadID>`.
 
-Fixture: `--screen=chat` (or `--chat-photos-fixtures`) opens Puppy Yoga's chat with messages, three photos, reactions and someone typing. Under a Spanish locale the messages are in Spanish. UI tests: `DIPUITests/ChatReactionsUITests`.
+Fixture: `--chat-upload-fixture=progress` or `=done` adds the upload pill mid-run or finished, for captures. `--screen=chat` (or `--chat-photos-fixtures`) opens Puppy Yoga's chat with messages, three photos, reactions and someone typing. Under a Spanish locale the messages are in Spanish. UI tests: `DIPUITests/ChatReactionsUITests`.
 
 ## Album hearts, invite toast and challenge reward (December 6, 2026, batch 2)
 

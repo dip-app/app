@@ -296,3 +296,29 @@ private struct ProgressBar: View {
             .accessibilityHidden(true)
     }
 }
+
+/// Debug captures only: `--chat-upload-fixture=progress` shows a three-photo run mid-upload and
+/// `--chat-upload-fixture=done` its success state, without picking or uploading real photos. Always nil in Release.
+enum ChatUploadFixture {
+    case progress, done
+
+    static let current: ChatUploadFixture? = switch MockLaunch.Flags.value(of: "--chat-upload-fixture=") {
+    case "progress": .progress
+    case "done": .done
+    default: nil
+    }
+
+    var display: ChatPhotoStatus.Display {
+        switch self {
+        case .progress: ChatPhotoStatus.display(run: [.sent, .pending(0.6), .pending(0)], newPhotoCount: 0)
+        case .done: .finished(total: 3)
+        }
+    }
+
+    var thumbnails: [Data] {
+        let bundle = Bundle.main.url(forResource: "DIPDesignSystem_DIPDesignSystem", withExtension: "bundle").flatMap(Bundle.init(url:))
+        return ["album_Rectangle931", "album_Rectangle934", "album_Rectangle936"].compactMap {
+            UIImage(named: $0, in: bundle, compatibleWith: nil)?.jpegData(compressionQuality: 0.7)
+        }
+    }
+}

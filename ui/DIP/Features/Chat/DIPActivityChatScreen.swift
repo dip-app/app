@@ -99,7 +99,8 @@ struct DIPActivityChatScreen: View {
     private var queueItems: [AlbumUploadQueue.Item] { uploads?.items(for: eventID) ?? [] }
 
     private var photoStatus: ChatPhotoStatus.Display {
-        ChatPhotoStatus.display(run: uploadRun.items, newPhotoCount: onOpenAlbum == nil ? 0 : newPhotoCount)
+        if let fixture = ChatUploadFixture.current { return fixture.display }
+        return ChatPhotoStatus.display(run: uploadRun.items, newPhotoCount: onOpenAlbum == nil ? 0 : newPhotoCount)
     }
 
     /// Which pill is showing, for the insert/remove animation (progress changes animate inside the pill).
@@ -538,7 +539,8 @@ struct DIPActivityChatScreen: View {
         let run = Set(uploadRun.ids)
         return DIPChatPhotoStatusPill(
             display: status,
-            thumbnails: queueItems.filter { run.contains($0.id) }.compactMap(\.thumbnail),
+            thumbnails: ChatUploadFixture.current?.thumbnails
+                ?? queueItems.filter { run.contains($0.id) }.compactMap(\.thumbnail),
             onOpenAlbum: onOpenAlbum == nil ? nil : { openAlbum(from: status) },
             onRetry: { retryFailedUploads() })
     }
