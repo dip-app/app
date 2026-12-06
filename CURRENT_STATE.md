@@ -37,6 +37,20 @@ PR #3 merge integration preserves the accepted Google-only account contracts and
 - **Hosting.** Skipped. #404 and #405 change nothing Hosting serves, and the only hosting-related commit since the live December 1 release is #401's unused-code cleanup.
 - **Smoke tests.** letsdip.work 200 with `noindex, nofollow`; AASA 200 `application/json`; `/e/<unknown>` 200 with `s-maxage=600`; `team05-dip.web.app/admin/` 301 to letsdip.work. App Check callables, including AI calls on gpt-6-luna, still need a check from the app or portal.
 
+## Production deploy `deploy-20261206-4` (December 6, 2026)
+
+- **What:** from `main` at `34a4b232` (#414, promo batch 2):
+  - the new collection-group `challenges (type, endDate)` index, created with `gcloud firestore indexes composite create` because `firestore:indexes` still returns the 409 on the existing `users` index. It was READY before the functions went out.
+  - Firestore rules: reactions use `reactionWindowOpen(targetType)`, and photo reactions stay open after the event.
+  - all 84 functions, including the new scheduler `sendChallengeEndingPushes` (ACTIVE).
+- **Pre-flight:**
+  - #414's PR checks passed.
+  - `npm run check` 1816 passed, 0 failed; `npm run test:rules` passed.
+  - Env values matched production, compared without printing them.
+  - The plan deleted nothing.
+- **Quota retry:** 11 functions hit the Cloud Functions per-minute mutation quota (HTTP 429) on the first run and kept their previous code. I redeployed those 11 by name, and all are ACTIVE on this commit.
+- **Not deployed:** Hosting and Storage did not change.
+
 ## Production deploy `deploy-20261206-3` (December 6, 2026)
 
 - From `main` at `42dfcdf1` (#411, chat photos, reactions and typing): Firestore rules (new `chatReactions` and `typing` collections), Storage rules (album uploads open at the activity start) and `finalizeEventPhotoV1` (`EVENT_NOT_STARTED`). Pre-flight passed: `npm run check`, `npm run test:rules` 218/218, and #411's PR checks. The env values matched production before the deploy (compared without printing them). The function is ACTIVE with no errors. Indexes did not change; `firestore:indexes` returned a 409 for an existing `users` array-contains index that production already has (READY), so only the rules were released. Hosting and other functions were not deployed.
