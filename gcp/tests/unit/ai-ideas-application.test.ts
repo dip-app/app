@@ -495,6 +495,18 @@ describe("getDipbotIdeasV1", () => {
     assert.equal(auto.autoRefreshDue, false);
   });
 
+  test("a run that settles after the month rolled over refunds the month it was charged in", async () => {
+    const clock = { t: new Date("2030-01-31T23:59:50Z") };
+    const agent: AgentModelPort = { turn: async () => { clock.t = new Date("2030-02-01T00:00:05Z"); throw new LlmUnavailableError(503); } };
+    const r = rig({ agent });
+    r.deps.now = () => clock.t;
+    const out = await getDipbotIdeas(r.deps, admin, req("refresh", 1));
+    assert.equal(out.outcome, "failed");
+    assert.equal(used(r), 0, "the January charge is given back");
+    assert.deepEqual(r.store.get(CREDITS)!.charges, {});
+    assert.equal(out.credits.creditsUsed, 0);
+  });
+
   test("a failed refresh keeps previously stored ideas", async () => {
     const good = rig();
     const first = await getDipbotIdeas(good.deps, admin, req("auto"));

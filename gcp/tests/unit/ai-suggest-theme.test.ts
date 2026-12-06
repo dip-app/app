@@ -363,6 +363,18 @@ describe("suggestThemeV1", () => {
     assert.equal(audit.length, 1, "a failed model run is audited");
   });
 
+  test("a run that settles after the month rolled over refunds the month it was charged in", async () => {
+    const clock = { t: new Date("2030-01-31T23:59:50Z") };
+    const agent: AgentModelPort = { turn: async () => { clock.t = new Date("2030-02-01T00:00:05Z"); throw new LlmUnavailableError(503); } };
+    const r = rig({ agent });
+    r.deps.now = () => clock.t;
+    const res = await suggestTheme(r.deps, admin, req(3));
+    assert.equal(res.outcome, "fallback");
+    assert.equal(res.creditsCharged, 0);
+    assert.equal(used(r), 0, "the January charge is given back");
+    assert.deepEqual(r.store.get(CREDITS)!.charges, {});
+  });
+
   test("no model configured: deterministic catalog fallback, nothing charged", async () => {
     const r = rig({ agent: null });
     const a = await suggestTheme(r.deps, admin, req(4));

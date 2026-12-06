@@ -8,7 +8,7 @@ import { AdminError, invalid } from "../../admin/domain/errors";
 import { gatherSignals } from "../../suggestions/application/buildDigest";
 import type { SuggestionsStore } from "../../suggestions/application/ports";
 import { weekKey as weekKeyOf } from "../../suggestions/domain/signals";
-import { chargeCredits, CREDIT_COSTS, creditsExhausted, creditsRemaining, creditsSummary, ledgerDocument, refundCredits, type CreditLedger } from "../domain/credits";
+import { chargeCredits, CREDIT_COSTS, creditsExhausted, creditsRemaining, creditsSummary, ledgerDocument, refundCredits, type CreditLedger, type LedgerBase } from "../domain/credits";
 import {
   autoRefreshDue, DEFAULT_IDEAS_MANUAL_PER_DAY, DEFAULT_IDEAS_MAX_AGE_HOURS, HOUR_MS, IDEAS_LEASE_MS, ideasStatus, localDayKey, manualCountOn,
   readIdeasCache, readIdeasMeta, type IdeasMeta, type IdeasProvider, type StoredIdeas,
@@ -20,7 +20,7 @@ import { aiPaths, dayKey, monthKey } from "../domain/paths";
 import { costMicros, ideaOutputCeiling, ideasWorstCaseMicros } from "../domain/pricing";
 import { addSpend, checkPlatform, dayOfMonth, effectiveLimits, monthDocument, platformDocument, readMonth, readPlatform } from "../domain/quota";
 import { activeLease } from "../domain/suggestionCache";
-import { loadLedger } from "./credits";
+import { loadLedger, loadLedgerOf } from "./credits";
 import { runIdeaAgent, type IdeaAgentResult } from "./ideaAgent";
 import type { AgentModelPort, AiDeps, Caller, DecisionAnswer, IdeasSettings } from "./ports";
 import { suggestionWorstMicros, type SuggestionProvider } from "./suggestions";
@@ -209,7 +209,7 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
     const manual = mode === "refresh" ? { manualRefreshes: { day: atDay, count: manualCountOn(state, atDay) + 1 } } : { autoRunDay: atDay };
     put(tx, cachePath, doc, { ...manual, leaseHolder: token, leaseUntil: new Date(at.getTime() + IDEAS_LEASE_MS) });
     const after = readIdeasMeta({ ...(doc ?? {}), ...manual });
-    return { kind: "claimed" as const, cache, state: after, at, ledger: loaded.ledger };
+    return { kind: "claimed" as const, cache, state: after, at, ledger: loaded.ledger, base: loaded.base };
   });
 
   const credits = creditsSummary(claim.ledger);
@@ -240,9 +240,10 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
       const at = deps.now();
       const monthPath = aiPaths.month(companyId, monthKey(at));
       const platformPath = aiPaths.platform(monthKey(at));
-      const [monthDoc, docRaw, platformDoc, settingsDoc] = await tx.getMany([monthPath, cachePath, platformPath, aiPaths.settings(companyId)]);
+      const [monthDoc, docRaw, platformDoc] = await tx.getMany([monthPath, cachePath, platformPath]);
       const doc = docRaw ?? null;
-      const loaded = await loadLedger(tx, companyId, settingsDoc ?? null, at);
+      // The period the run was charged in, even when the settle lands in the next month.
+      const loaded = await loadLedgerOf(tx, companyId, claim.base);
       if (spent.micros > 0 || spent.tokensIn > 0) {
         const month = readMonth(monthDoc ?? null, at);
         addSpend(month, dayKey(at).slice(-2), { spentMicros: spent.micros, inputTokens: spent.tokensIn, outputTokens: spent.tokensOut });
@@ -266,7 +267,7 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
       return { ledger: loaded.ledger, at };
     });
   } catch (error) {
-    await bestEffortRecover(deps, companyId, cachePath, token, chargeKey);
+    await bestEffortRecover(deps, companyId, cachePath, token, chargeKey, claim.base);
     throw error;
   }
 
@@ -362,11 +363,11 @@ function auditRun(tx: AdminTransaction, actor: Actor, token: string, answered: b
 }
 
 /** After a failed settle: give the credits back and free the lease so the company is not locked out. Best effort. */
-async function bestEffortRecover(deps: IdeasDeps, companyId: string, cachePath: string, token: string, chargeKey: string): Promise<void> {
+async function bestEffortRecover(deps: IdeasDeps, companyId: string, cachePath: string, token: string, chargeKey: string, base: LedgerBase): Promise<void> {
   try {
     await deps.store.runTransaction(async tx => {
-      const [doc, settingsDoc] = await tx.getMany([cachePath, aiPaths.settings(companyId)]);
-      const loaded = await loadLedger(tx, companyId, settingsDoc ?? null, deps.now());
+      const doc = await tx.get(cachePath);
+      const loaded = await loadLedgerOf(tx, companyId, base);
       if (refundCredits(loaded.ledger, chargeKey)) put(tx, loaded.path, loaded.doc, ledgerDocument(loaded.ledger));
       if (doc && doc.leaseHolder === token) tx.update(cachePath, { leaseHolder: "", leaseUntil: null });
     });

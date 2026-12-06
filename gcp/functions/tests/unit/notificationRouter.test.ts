@@ -7,7 +7,7 @@ import { deliverNotification, type EmailChannelPort, type NotificationRequest, t
 import type { DeliveryLog, DeliveryReceipts, PushRateLimiter } from "../../src/modules/notifications/application/routerPorts";
 import { sendPush, sendToDevices } from "../../src/modules/notifications/application/sendPush";
 import { DEFAULT_RESOLVED_PREFERENCES, resolvePreferences, type ResolvedPreferences } from "../../src/modules/notifications/domain/preferences";
-import type { PushMessage } from "../../src/modules/notifications/domain/push";
+import { CHAT_PREVIEW_MAX, chatPush, shorten, type PushMessage } from "../../src/modules/notifications/domain/push";
 import { MAX_EVENT_AGE_MS, isStaleEvent } from "../../src/modules/notifications/domain/staleness";
 import { PUSH_RATE_LIMITS, RATE_CLASS_LIMITS, dayBucket, hourBucket, nextCounts, rateClassOf, type RateLimitState } from "../../src/modules/notifications/domain/rateLimit";
 
@@ -420,6 +420,23 @@ describe("sendToDevices", () => {
     assert.deepEqual(h.sent.map((call) => call.tokens.length), [500, 500, 1]);
   });
 
+  test("a failed stale-token cleanup never fails the delivery or causes a second push", async () => {
+    const h = new Harness();
+    h.tokens.set("u1", ["good", "stale"]);
+    h.failing.add("stale");
+    h.devices = { ...h.devices, remove: async () => { throw new Error("firestore unavailable"); } };
+    const first = await deliverNotification(h.deps(), request());
+    assert.equal(first.sent, 1);
+    assert.equal(first.removed, 0);
+    assert.equal(h.receiptState.get("c1/n1")?.state, "done");
+    assert.ok(h.logs.some((log) => log.level === "warn" && log.message === "stale token cleanup failed"));
+    // A retried trigger (after the lease) must find the receipt done and push nothing again.
+    h.now = new Date(h.now.getTime() + 10 * 60_000);
+    const retry = await deliverNotification(h.deps(), request());
+    assert.equal(retry.duplicate, true);
+    assert.equal(h.sent.length, 1);
+  });
+
   test("sendPush wrapper reports unique requested users", async () => {
     const h = new Harness();
     h.tokens.set("u1", ["a"]);
@@ -602,5 +619,16 @@ describe("isStaleEvent", () => {
     assert.equal(isStaleEvent("2026-03-01T13:00:00Z", now, 1), false);
     assert.equal(isStaleEvent(undefined, now, 1), false);
     assert.equal(isStaleEvent("garbage", now, 1), false);
+  });
+});
+
+describe("shorten", () => {
+  test("never splits an emoji at the cut (no lone surrogate in a push)", () => {
+    const text = `${"a".repeat(CHAT_PREVIEW_MAX - 2)}\u{1F600} and more`;
+    const preview = chatPush("c1", "e1", "Pizza", "m1", "Ana", text).body;
+    assert.ok(preview.isWellFormed(), "chat preview must be well-formed UTF-16");
+    assert.equal(preview, `Ana: ${"a".repeat(CHAT_PREVIEW_MAX - 2)}\u2026`);
+    assert.equal(shorten("\u{1F600}\u{1F600}\u{1F600}", 4), "\u{1F600}\u2026");
+    assert.equal(shorten("abcdef", 4), "abc\u2026");
   });
 });

@@ -8,7 +8,7 @@ import { AdminError, invalid } from "../../admin/domain/errors";
 import { gatherSignals } from "../../suggestions/application/buildDigest";
 import type { SuggestionsStore } from "../../suggestions/application/ports";
 import { weekKey as weekKeyOf } from "../../suggestions/domain/signals";
-import { chargeCredits, CREDIT_COSTS, creditsExhausted, creditsRemaining, creditsSummary, ledgerDocument, refundCredits, type CreditLedger } from "../domain/credits";
+import { chargeCredits, CREDIT_COSTS, creditsExhausted, creditsRemaining, creditsSummary, ledgerDocument, refundCredits, type CreditLedger, type LedgerBase } from "../domain/credits";
 import { cleanText, hasForbiddenContent } from "../domain/drafts";
 import { ideaSnapshot } from "../domain/ideaTools";
 import { aiPaths, dayKey, monthKey } from "../domain/paths";
@@ -16,7 +16,7 @@ import { THEME_PRICED, costMicros, isReasoningModel, themeWorstCaseMicros } from
 import { addSpend, checkPlatform, dayOfMonth, effectiveLimits, monthDocument, platformDocument, readMonth, readPlatform } from "../domain/quota";
 import { THEME_LIMITS, themeKeyOfUrl, themeSnapshot, type ThemeRecord, type ThemeSnapshot } from "../domain/themeTools";
 import { buildThemes, fallbackThemes, moderationTexts, rankThemes, themeRankingRequest, type ThemeLocale } from "../domain/themeValidate";
-import { loadLedger } from "./credits";
+import { loadLedger, loadLedgerOf } from "./credits";
 import type { AgentModelPort, AiDeps, Caller, DecisionAnswer, ThemeHistorySource, ThemeSuggestSettings } from "./ports";
 import { suggestionWorstMicros, type SuggestionProvider } from "./suggestions";
 import { runThemeAgent, type ThemeAgentResult } from "./themeAgent";
@@ -202,7 +202,7 @@ export async function suggestTheme(deps: SuggestThemeDeps, rawCaller: Caller | n
       uid: caller.uid, hash, status: "pending", leaseHolder: token, leaseUntil: new Date(at.getTime() + LEASE_MS), createdAt: at,
       expireAt: new Date(at.getTime() + REQUEST_TTL_MS),
     });
-    return { kind: "claimed" as const, runModel, detail: deps.agent === null ? "no_model" : budgetOk ? "" : "budget", ledger: loaded.ledger };
+    return { kind: "claimed" as const, runModel, detail: deps.agent === null ? "no_model" : budgetOk ? "" : "budget", ledger: loaded.ledger, base: loaded.base };
   });
   if (claim.kind === "replay") return claim.replay;
 
@@ -220,8 +220,9 @@ export async function suggestTheme(deps: SuggestThemeDeps, rawCaller: Caller | n
       const at = deps.now();
       const monthPath = aiPaths.month(companyId, monthKey(at));
       const platformPath = aiPaths.platform(monthKey(at));
-      const [monthDoc, platformDoc, settingsDoc, requestDoc] = await tx.getMany([monthPath, platformPath, aiPaths.settings(companyId), requestPath]);
-      const loaded = await loadLedger(tx, companyId, settingsDoc ?? null, at);
+      const [monthDoc, platformDoc, requestDoc] = await tx.getMany([monthPath, platformPath, requestPath]);
+      // The period the run was charged in, even when the settle lands in the next month.
+      const loaded = await loadLedgerOf(tx, companyId, claim.base);
       if (run && (run.micros > 0 || run.tokensIn > 0)) {
         const month = readMonth(monthDoc ?? null, at);
         addSpend(month, dayKey(at).slice(-2), { spentMicros: run.micros, inputTokens: run.tokensIn, outputTokens: run.tokensOut });
@@ -236,7 +237,7 @@ export async function suggestTheme(deps: SuggestThemeDeps, rawCaller: Caller | n
       return loaded.ledger;
     });
   } catch (error) {
-    await recover(deps, companyId, requestPath, token, chargeKey);
+    await recover(deps, companyId, requestPath, token, chargeKey, claim.base);
     throw error;
   }
 
@@ -328,11 +329,11 @@ function auditRun(tx: AdminTransaction, actor: Actor, token: string, answered: b
 }
 
 /** After a failed settle: refund and release the lease so a retry of the same requestId can run. Best effort. */
-async function recover(deps: SuggestThemeDeps, companyId: string, requestPath: string, token: string, chargeKey: string): Promise<void> {
+async function recover(deps: SuggestThemeDeps, companyId: string, requestPath: string, token: string, chargeKey: string, base: LedgerBase): Promise<void> {
   try {
     await deps.store.runTransaction(async tx => {
-      const [doc, settingsDoc] = await tx.getMany([requestPath, aiPaths.settings(companyId)]);
-      const loaded = await loadLedger(tx, companyId, settingsDoc ?? null, deps.now());
+      const doc = await tx.get(requestPath);
+      const loaded = await loadLedgerOf(tx, companyId, base);
       if (refundCredits(loaded.ledger, chargeKey)) put(tx, loaded.path, loaded.doc, ledgerDocument(loaded.ledger));
       if (doc && doc.leaseHolder === token) tx.update(requestPath, { leaseHolder: "", leaseUntil: null });
     });
