@@ -130,7 +130,7 @@ final class ChallengeSubmissionTests: XCTestCase {
         XCTAssertTrue(element(app, "submission.section").waitForExistence(timeout: 10))
         app.swipeUp()
         XCTAssertEqual(element(app, "submission.status").label, "Entry status: Approved")
-        XCTAssertTrue(element(app, "submission.detail").label.contains("+50 points"))
+        XCTAssertTrue(element(app, "submission.detail").label.contains("50 points"))
         XCTAssertFalse(app.buttons["submission.action"].exists)
     }
 

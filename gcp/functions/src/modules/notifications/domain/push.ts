@@ -69,7 +69,10 @@ export const INVITE_APNS_CATEGORY = APNS_CATEGORIES.invite;
 
 export function shorten(text: string, max: number): string {
   const single = text.replace(/\s+/g, " ").trim();
-  return single.length <= max ? single : `${single.slice(0, max - 1).trimEnd()}…`;
+  if (single.length <= max) return single;
+  // Never cut an emoji (a UTF-16 surrogate pair) in half: a lone surrogate renders as a replacement character.
+  const cut = /[\uD800-\uDBFF]$/.test(single.slice(0, max - 1)) ? max - 2 : max - 1;
+  return `${single.slice(0, cut).trimEnd()}…`;
 }
 
 function base(kind: PushType, companyId: string, eventId: string, suffix = ""): PushData {

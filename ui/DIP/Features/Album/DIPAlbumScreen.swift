@@ -430,10 +430,11 @@ struct DIPAlbumScreen: View {
                         .foregroundStyle(DIPTokens.Color.textInverse.swiftUIColor)
                         .padding(.horizontal, 14).frame(height: 28)
                         .background(DIPTokens.Color.navigationBackground.swiftUIColor, in: Capsule())
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+                        // 44 pt tap target without growing the label, so the pressed capsule matches the pill.
+                        .dipHitSlop(vertical: 8)
                 }
                     .buttonStyle(DIPPressFeedbackStyle())
+                    .padding(.bottom, 8)
                     .accessibilityHint(message)
                     .accessibilityIdentifier("album.upload.retry.\(index)")
             }
@@ -448,7 +449,8 @@ struct DIPAlbumScreen: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(DIPPressFeedbackStyle())
+                // Icon press (scale), not a 44 pt capsule wash around the 24 pt badge.
+                .buttonStyle(DIPIconPressStyle())
                 .offset(x: 8, y: -8)
                 .accessibilityLabel("Remove photo")
                 .accessibilityIdentifier("album.upload.remove.\(index)")

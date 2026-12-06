@@ -66,8 +66,16 @@ export async function sendToDevices(
     });
   }
   if (invalid.length) {
-    await deps.devices.remove(invalid);
-    stats.removed = invalid.length;
+    // Cleanup is best-effort: the pushes already went out, so a failed delete must not fail the delivery (the receipt
+    // would stay uncompleted and a retry would push everyone again). The stale rows are retried on the next send.
+    try {
+      await deps.devices.remove(invalid);
+      stats.removed = invalid.length;
+    } catch (error) {
+      try {
+        deps.logger?.warn("stale token cleanup failed", { ...context, tokens: invalid.length, error: error instanceof Error ? error.name : "UnknownError" });
+      } catch { /* logging must not break delivery */ }
+    }
   }
   logSendOutcome(deps.logger, stats, errorCodes, failedBatches, context);
   return stats;

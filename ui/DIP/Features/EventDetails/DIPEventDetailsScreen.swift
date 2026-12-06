@@ -682,7 +682,7 @@ struct DIPEventDetailsScreen: View {
                                 .frame(width: 100, height: 134).clipped()
                                 .clipShape(RoundedRectangle(cornerRadius: 20))
                         }
-                        .buttonStyle(DIPPressFeedbackStyle())
+                        .buttonStyle(DIPPressFeedbackStyle(cornerRadius: 20))
                         .accessibilityLabel("View photo album, photo \(index + 1)")
                         .accessibilityIdentifier("event.album.photo.\(index)")
                     }
