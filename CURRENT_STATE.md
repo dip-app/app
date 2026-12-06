@@ -37,6 +37,10 @@ PR #3 merge integration preserves the accepted Google-only account contracts and
 - **Hosting.** Skipped. #404 and #405 change nothing Hosting serves, and the only hosting-related commit since the live December 1 release is #401's unused-code cleanup.
 - **Smoke tests.** letsdip.work 200 with `noindex, nofollow`; AASA 200 `application/json`; `/e/<unknown>` 200 with `s-maxage=600`; `team05-dip.web.app/admin/` 301 to letsdip.work. App Check callables, including AI calls on gpt-6-luna, still need a check from the app or portal.
 
+## Production deploy `deploy-20261206-2` (December 6, 2026)
+
+- `getDipbotIdeasV1` only, from `main` at `6c75cee6` (#409, Dipbot ideas drop month names outside the scheduling window). Pre-flight passed: `npm ci`, `npm run check`, `npm run test:rules` 204/204. The env values match production before and after, using the same `.env.team05-dip` handling as `deploy-20261206-1`. The function is ACTIVE with no errors. No other surface changed.
+
 ## Member event-read integration (review branch, November 5)
 
 Configured member accounts now construct a UID/company-scoped MemberEventsRepository through FirebaseBootstrap and bridge it into the existing Home/detail navigation with MemberEventAppRepository. The real read path supports bounded pagination, pull-to-refresh and observed selected-detail updates; it does not mix live company events with DIPMockData. Unconfigured Debug accounts and the standalone preview host retain the original fixture experience. Account profile/sign-out behavior is preserved.
