@@ -10,8 +10,8 @@
  *   --live                  use the real APIs. Needs env OPENAI_API_KEY; without it the run aborts before any call.
  *   --jev                   (live) Jev answers triage and draft checks (the production default); the OpenAI model is
  *                           compared on the same questions. Needs env JEV_API_KEY.
- *   --model <id>            generate model, repeatable (default gpt-4o-mini)
- *   --triage-model <id>     OpenAI decision model (default gpt-4o-mini)
+ *   --model <id>            generate model, repeatable (default gpt-6-luna)
+ *   --triage-model <id>     OpenAI decision model (default gpt-6-luna)
  *   --max-usd <n>           hard spend cap, at most 1 (default 1). The run stops before any case whose worst case would
  *                           pass it, and after any case whose actual spend passed it.
  *   --yes                   confirm the printed maximum spend (required with --live)

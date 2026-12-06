@@ -6,8 +6,8 @@ ideas email reasons. Layout and motion of the portal surfaces belong to the admi
 area changes prompts, pipelines, Dipbot copy in the catalogs and the content Dipbot returns, and proposes UI changes
 below. Quality bar: `docs/design/quality-bar.md`.
 
-Nothing here changes the production model (`gpt-4o-mini` stays the default, owner decision). The model comparison is
-for the owner's decision before gpt-4o-mini shuts down on January 14, 2027.
+The model comparison below decided the replacement for gpt-4o-mini, which shuts down on January 14, 2027: since issue
+#260 (December 2026) every OpenAI step defaults to gpt-6-luna.
 
 ## Audit findings (baseline, ranked)
 
@@ -110,6 +110,9 @@ buckets and reuses the same few ideas across companies, which the server now fil
 ideas.
 
 ## Model replacement (owner decision before 2027-01-14)
+
+Applied in December 2026 (issue #260): `DEFAULT_GENERATE_MODEL` and `DEFAULT_DECISION_MODEL` in `aiConfig.ts` are
+gpt-6-luna, so drafting, ideas, Suggest challenge, the decision fallbacks and event points all use it.
 
 Same final prompts and pipeline; judge round 2 (all models side by side, blinded) and round 1 for gpt-5.4-mini and
 gpt-5.4-nano. Cost is per run at list prices in `pricing.ts`.
