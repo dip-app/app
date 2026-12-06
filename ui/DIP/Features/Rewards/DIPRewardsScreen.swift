@@ -335,6 +335,9 @@ struct DIPRewardCodeSheet: View {
     let onClose: () -> Void
     @State private var code: String
     @State private var copied = false
+    /// Counts copies; each one replays the ticket's pop and the check's bounce.
+    @State private var copies = 0
+    @State private var appeared = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -364,40 +367,34 @@ struct DIPRewardCodeSheet: View {
                     .font(DIPReferenceAssets.font("Inter-Regular", size: 15, relativeTo: .body))
                     .foregroundStyle(.secondary)
             }
-            Text(code)
-                .font(.system(size: 28, weight: .bold, design: .monospaced))
-                .tracking(2)
-                .textSelection(.enabled)
-                .padding(.vertical, 18).frame(maxWidth: .infinity)
-                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
-                .accessibilityLabel(code.map(String.init).joined(separator: " "))
-                .accessibilityIdentifier("rewards.code.value")
-            Button {
-                UIPasteboard.general.string = code
-                DIPHaptics.success()
-                withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { copied = true }
-                AccessibilityNotification.Announcement(String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")).post()
-            } label: {
-                Label(copied ? String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")
-                             : String(localized: "rewards.code.copy", defaultValue: "Copy code", comment: "Rewards code sheet: button that copies the code"),
-                      systemImage: copied ? "checkmark" : "doc.on.doc")
-                    .font(DIPReferenceAssets.font("Figtree-Bold", size: 16, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(DIPPressFeedbackStyle())
-            .accessibilityIdentifier("rewards.code.copy")
+            ticket
             Text(String(localized: "rewards.code.preview", defaultValue: "Placeholder code for this preview.", comment: "Rewards code sheet: footnote saying the code is a mock"))
                 .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
+        // The code and footnote stay clear of the bottom bar.
+        .padding(.bottom, DIPSheetBottomBar.clearance)
+        // Copying is the sheet's main action, so it is the shared bottom-bar pill in the bar's usual place.
+        .overlay(alignment: .bottom) {
+            DIPSheetBottomBar(
+                action: DIPBottomBarAction(
+                    title: copied
+                        ? String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")
+                        : String(localized: "rewards.code.copy", defaultValue: "Copy code", comment: "Rewards code sheet: button that copies the code"),
+                    style: .accent, identifier: "rewards.code.copy",
+                    icon: copied ? "system:checkmark" : "system:doc.on.doc",
+                    // Silent in the bar: the copy plays its own success haptic below.
+                    kind: .navigate),
+                selected: .rewards, onAction: copy)
+        }
         .task {
             let resolved = await DIPRewardCode.resolve(rewardID: entry.id, uid: memberID, repository: repository)
             if resolved != code { code = resolved }
+        }
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.62).delay(0.08)) { appeared = true }
         }
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
@@ -414,6 +411,60 @@ struct DIPRewardCodeSheet: View {
         .presentationBackground(.white)
         .preferredColorScheme(.light)
     }
+
+    /// The code on a ticket. It springs in with a slight tilt when the sheet opens; each copy pops it, its dashed
+    /// edge turns solid and a check bounces in. Reduce Motion keeps the colour change and drops the movement.
+    private var ticket: some View {
+        let accent = DIPTokens.Color.actionPrimary.swiftUIColor
+        return Text(code)
+            .font(.system(size: 28, weight: .bold, design: .monospaced))
+            .tracking(2)
+            .textSelection(.enabled)
+            .padding(.vertical, 18).frame(maxWidth: .infinity)
+            .background(accent.opacity(copied ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 18))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(accent, style: StrokeStyle(lineWidth: 2, dash: copied ? [] : [6, 5])))
+            .overlay(alignment: .topTrailing) {
+                if copied {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(.white, accent)
+                        .symbolEffect(.bounce, value: copies)
+                        .offset(x: 10, y: -10)
+                        .transition(.scale.combined(with: .opacity))
+                        .accessibilityHidden(true)
+                }
+            }
+            .keyframeAnimator(initialValue: TicketPose(), trigger: copies) { content, pose in
+                content.scaleEffect(pose.scale).rotationEffect(.degrees(pose.angle))
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    SpringKeyframe(reduceMotion ? 1 : 1.07, duration: 0.14)
+                    SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+                }
+                KeyframeTrack(\.angle) {
+                    CubicKeyframe(reduceMotion ? 0 : -3, duration: 0.1)
+                    CubicKeyframe(reduceMotion ? 0 : 2.5, duration: 0.12)
+                    SpringKeyframe(0, duration: 0.3, spring: .bouncy)
+                }
+            }
+            .scaleEffect(appeared ? 1 : 0.9)
+            .rotationEffect(.degrees(appeared ? 0 : -4))
+            .opacity(appeared ? 1 : 0)
+            .accessibilityLabel(code.map(String.init).joined(separator: " "))
+            .accessibilityIdentifier("rewards.code.value")
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = code
+        DIPHaptics.success()
+        withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { copied = true }
+        copies += 1
+        AccessibilityNotification.Announcement(String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")).post()
+    }
+
+    private struct TicketPose { var scale: CGFloat = 1; var angle: Double = 0 }
 }
 
 /// Press feedback for the gift cards: the card press (`DIPCardPressStyle`) scale and timing; the lid shape has no

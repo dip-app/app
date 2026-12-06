@@ -52,7 +52,7 @@ struct DIPWeeklyRewardsPreviewSheet: View {
             }
             .padding(.horizontal, 24).padding(.top, 28)
             // The last card and the footnote scroll clear of the bar.
-            .padding(.bottom, Self.barClearance)
+            .padding(.bottom, DIPSheetBottomBar.clearance)
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(.container, edges: .bottom)
@@ -74,49 +74,13 @@ struct DIPWeeklyRewardsPreviewSheet: View {
         .preferredColorScheme(.light)
     }
 
-    /// Room under the scrolled content: the bar, its 21 pt inset from the bottom edge, and a 20 pt gap above it.
-    private static let barClearance = DIPFloatingNavigation.height + DIPFloatingNavigation.standardInsets.bottom + 20
-
-    /// The sheet's one action is the shared bottom-bar pill, in the same place as the bar on every other screen:
-    /// centred `barCenterInset` above the bottom edge, 20 pt from the sides, with the same fade behind it, so it
-    /// sits nestled at the bottom of the sheet at both detents.
+    /// The sheet's one action, "See all rewards", is the shared bottom-bar pill in the bar's usual place.
     private var bottomBar: some View {
-        GeometryReader { proxy in
-            let insets = Self.screenAlignedInsets(sheetFrame: proxy.frame(in: .global))
-            ZStack(alignment: .bottom) {
-                // Shifted down by however far the sheet floats above the screen edge, so the fade matches the bar's.
-                DIPEdgeFade.floatingBar.padding(.bottom, insets.bottom - DIPFloatingNavigation.standardInsets.bottom)
-                DIPFloatingNavigation(
-                    selected: .rewards,
-                    action: DIPBottomBarAction(
-                        title: String(localized: "rewards.preview.seeAll", defaultValue: "See all rewards", comment: "Weekly rewards preview sheet: button pinned to the bottom that opens the Rewards tab"),
-                        style: .accent, identifier: "rewards.preview.seeAll", kind: .navigate),
-                    showsTabs: false, onSelect: { _ in }, onAction: onSeeAll)
-                    .frame(height: DIPFloatingNavigation.height)
-                    .padding(insets)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
-        }
-        .ignoresSafeArea(.container, edges: .bottom)
-    }
-
-    /// The bar's placement is measured from the screen, not the sheet: a sheet at the medium detent floats a little
-    /// above the bottom edge and in from the sides, so the standard insets are reduced by those gaps. At the large
-    /// detent (or a sheet flush with the screen) the gaps are zero and this is `standardInsets` unchanged.
-    static func screenAlignedInsets(sheetFrame: CGRect) -> EdgeInsets {
-        let standard = DIPFloatingNavigation.standardInsets
-        #if canImport(UIKit)
-            let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-                .flatMap(\.windows).first { $0.isKeyWindow }
-            guard let screen = window?.bounds.size, sheetFrame.width > 0 else { return standard }
-            return EdgeInsets(
-                top: 0,
-                leading: max(0, standard.leading - max(0, sheetFrame.minX)),
-                bottom: max(0, standard.bottom - max(0, screen.height - sheetFrame.maxY)),
-                trailing: max(0, standard.trailing - max(0, screen.width - sheetFrame.maxX)))
-        #else
-            return standard
-        #endif
+        DIPSheetBottomBar(
+            action: DIPBottomBarAction(
+                title: String(localized: "rewards.preview.seeAll", defaultValue: "See all rewards", comment: "Weekly rewards preview sheet: button pinned to the bottom that opens the Rewards tab"),
+                style: .accent, identifier: "rewards.preview.seeAll", kind: .navigate),
+            selected: .rewards, onAction: onSeeAll)
     }
 
     private var header: some View {

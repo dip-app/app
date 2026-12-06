@@ -23,8 +23,12 @@ final class PromoInteractionsUITests: XCTestCase {
         let code = app.descendants(matching: .any)["rewards.code.value"]
         XCTAssertTrue(code.waitForExistence(timeout: 5), "Show code opens the code sheet")
         XCTAssertTrue(app.descendants(matching: .any)["rewards.code.trademark"].exists, "the sheet carries the brand disclaimer")
-        app.buttons["rewards.code.copy"].tap()
-        XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 5), "copying confirms")
+        // Copy code is the sheet's main action: the shared bottom-bar pill, which turns into "Copied".
+        let copy = app.buttons["rewards.code.copy"]
+        XCTAssertTrue(copy.isHittable, "Copy code sits in the bottom bar, in view")
+        copy.tap()
+        let copied = expectation(for: NSPredicate(format: "label CONTAINS 'Copied'"), evaluatedWith: copy)
+        wait(for: [copied], timeout: 5)
         app.buttons["rewards.code.close"].tap()
         XCTAssertTrue(code.waitForNonExistence(timeout: 5))
     }
