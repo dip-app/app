@@ -353,11 +353,11 @@ struct DIPDetailActionRow: View {
 
     private func textLabel(_ title: String, background: Color) -> some View {
         Text(title)
-            .font(DIPReferenceAssets.font("Inter-Regular", size: DIPActionPill<EmptyView>.Size.bar.fontSize))
+            .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
             .foregroundStyle(.white)
             .lineLimit(1).minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity).frame(height: DIPActionPill<EmptyView>.Size.bar.circle)
-            .padding(5).frame(height: DIPActionPill<EmptyView>.Size.bar.height)
+            .frame(maxWidth: .infinity).frame(height: 40)
+            .padding(5).frame(height: 50)
             .background(background, in: Capsule())
             .contentShape(Capsule())
     }
@@ -373,7 +373,6 @@ struct DIPDetailActionRow: View {
     }
 
     private func label<Icon: View>(_ title: String, background: Color, @ViewBuilder icon: @escaping () -> Icon) -> some View {
-        // Same height as the page's bottom action (Activity Chat), so the row and the bar read as one set of actions.
-        DIPActionPill(title: title, color: background, style: .solid, size: .bar, whiteLabel: background == shareColor, icon: icon)
+        DIPActionPill(title: title, color: background, style: .solid, whiteLabel: background == shareColor, icon: icon)
     }
 }
