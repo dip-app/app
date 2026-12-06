@@ -14,7 +14,9 @@ struct DIPActionPill<Icon: View>: View {
         var height: CGFloat { self == .bar ? DIPFloatingNavigation.height : 50 }
         var circle: CGFloat { height - 10 }
         var glyph: CGFloat { self == .bar ? 30 : 20 }
-        var fontSize: CGFloat { self == .bar ? 17 : 14 }
+        var fontSize: CGFloat { self == .bar ? 16 : 14 }
+        /// Bar pills keep their label on one line (shrinking to fit) so two can share a row next to the 70 pt circles.
+        var lineLimit: Int { self == .bar ? 1 : 4 }
     }
 
     let title: String
@@ -33,7 +35,8 @@ struct DIPActionPill<Icon: View>: View {
             Text(title)
                 .font(DIPReferenceAssets.font("Inter-Regular", size: size.fontSize))
                 .foregroundStyle(style == .solid ? (whiteLabel ? .white : solidLabelColor) : color)
-                .lineLimit(4).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(size.lineLimit).minimumScaleFactor(0.75)
+                .padding(.horizontal, size == .bar ? 10 : 0).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: size.circle - 11)
             if !iconLeading { iconCircle }
         }
