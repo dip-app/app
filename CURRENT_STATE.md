@@ -37,6 +37,10 @@ PR #3 merge integration preserves the accepted Google-only account contracts and
 - **Hosting.** Skipped. #404 and #405 change nothing Hosting serves, and the only hosting-related commit since the live December 1 release is #401's unused-code cleanup.
 - **Smoke tests.** letsdip.work 200 with `noindex, nofollow`; AASA 200 `application/json`; `/e/<unknown>` 200 with `s-maxage=600`; `team05-dip.web.app/admin/` 301 to letsdip.work. App Check callables, including AI calls on gpt-6-luna, still need a check from the app or portal.
 
+## Production deploy `deploy-20261206-3` (December 6, 2026)
+
+- From `main` at `42dfcdf1` (#411, chat photos, reactions and typing): Firestore rules (new `chatReactions` and `typing` collections), Storage rules (album uploads open at the activity start) and `finalizeEventPhotoV1` (`EVENT_NOT_STARTED`). Pre-flight passed: `npm run check`, `npm run test:rules` 218/218, and #411's PR checks. The env values matched production before the deploy (compared without printing them). The function is ACTIVE with no errors. Indexes did not change; `firestore:indexes` returned a 409 for an existing `users` array-contains index that production already has (READY), so only the rules were released. Hosting and other functions were not deployed.
+
 ## Production deploy `deploy-20261206-2` (December 6, 2026)
 
 - `getDipbotIdeasV1` only, from `main` at `6c75cee6` (#409, Dipbot ideas drop month names outside the scheduling window). Pre-flight passed: `npm ci`, `npm run check`, `npm run test:rules` 204/204. The env values match production before and after, using the same `.env.team05-dip` handling as `deploy-20261206-1`. The function is ACTIVE with no errors. No other surface changed.
