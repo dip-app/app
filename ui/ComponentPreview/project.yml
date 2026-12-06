@@ -26,6 +26,8 @@ targets:
     sources:
       - App
       - ../DIP/Data/Accounts/PreviewAccountsRepository.swift
+      # Admin portal access rule and sign-in seam that Features/Accounts and Features/Profile read (Foundation only).
+      - ../DIP/Domain/Accounts/AdminPortal.swift
       - ../DIP/Domain/Events
       - ../DIP/Domain/Challenges
       # Permission banner seam for the notifications center (UIKit/Foundation only).
