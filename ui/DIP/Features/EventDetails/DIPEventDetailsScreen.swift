@@ -701,14 +701,14 @@ struct DIPEventDetailsScreen: View {
             whenRow(metadata)
             if let fields = calendarFields, calendar.needsUpdate(eventID: event.id, fields: fields) { calendarUpdateRow }
             whereRow(metadata)
-            metadataRow("ticket", title: "Price") {
+            metadataRow("ticket") {
                 Text(metadata.costCents == 0 ? String(localized: "event.cost.free", defaultValue: "Free", comment: "Event price when the activity costs nothing") : (Double(metadata.costCents) / 100).formatted(.currency(code: "USD")))
                 if !metadata.costNote.isEmpty { Text(metadata.costNote).foregroundStyle(.secondary) }
             }
             .accessibilityIdentifier("event.price")
             if metadata.status != .cancelled,
                let text = DIPPointsFormat.eventRow(metadata.pointsValue, isPast: event.isPast, attended: joined) {
-                metadataRow("star.fill", title: "Points", tint: DIPTokens.Color.notificationAccent.swiftUIColor) {
+                metadataRow("star.fill", tint: DIPTokens.Color.notificationAccent.swiftUIColor) {
                     Text(text)
                 }
                 .accessibilityElement(children: .ignore)
@@ -726,7 +726,7 @@ struct DIPEventDetailsScreen: View {
     /// Tappable (adds to calendar, like the header pill) while the event can be added; otherwise informational.
     @ViewBuilder private func whenRow(_ metadata: DIPEventMetadata) -> some View {
         let row = { (trailing: AnyView) in
-            metadataRow("calendar", title: "When", trailing: trailing) {
+            metadataRow("calendar", trailing: trailing) {
                 Text(metadata.startTime, format: .dateTime.weekday(.wide).month(.wide).day().year())
                 // The same end the calendar entry gets (an absent end defaults to one hour), so row and entry agree.
                 let calendarEnd = metadata.calendarEnd
@@ -763,7 +763,7 @@ struct DIPEventDetailsScreen: View {
     /// Tappable (opens directions, like the Directions pill) when there is a venue or address and the event is not past.
     @ViewBuilder private func whereRow(_ metadata: DIPEventMetadata) -> some View {
         let row = { (trailing: AnyView) in
-            metadataRow("mappin.and.ellipse", title: "Where", trailing: trailing) {
+            metadataRow("mappin.and.ellipse", trailing: trailing) {
                 // Live data can lack a venue name or address: say so instead of drawing an empty row.
                 if metadata.venueName.isEmpty && metadata.address.isEmpty && metadata.locality.isEmpty {
                     Text("Location to be announced").foregroundStyle(.secondary)
@@ -802,7 +802,7 @@ struct DIPEventDetailsScreen: View {
     }
 
     private func metadataRow<Content: View, Trailing: View>(
-        _ symbol: String, title: String, tint: Color = DIPTokens.Color.actionPrimary.swiftUIColor,
+        _ symbol: String, tint: Color = DIPTokens.Color.actionPrimary.swiftUIColor,
         trailing: Trailing = EmptyView(), @ViewBuilder content: () -> Content
     ) -> some View {
         HStack(alignment: .center, spacing: 12) {
