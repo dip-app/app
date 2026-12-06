@@ -8215,6 +8215,42 @@
         }
       }
     },
+    "chat.day.today" : {
+      "comment" : "Activity chat day separator for messages sent today",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
+          }
+        }
+      }
+    },
+    "chat.day.yesterday" : {
+      "comment" : "Activity chat day separator for messages sent yesterday",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer"
+          }
+        }
+      }
+    },
     "chat.error.closed" : {
       "comment" : "Chat error: chat window has closed",
       "extractionState" : "extracted_with_value",

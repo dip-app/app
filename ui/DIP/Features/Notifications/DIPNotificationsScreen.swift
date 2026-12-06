@@ -2,6 +2,7 @@ import DIPCore
 import DIPDesignSystem
 import DIPPresentation
 import SwiftUI
+import UIKit
 
 /// What the permission banner offers: ask for permission (never asked) or send the member to iOS Settings (denied).
 enum NotificationPermissionPrompt: Equatable {
@@ -29,6 +30,9 @@ struct DIPNotificationsScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The permission banner can be put away for this visit.
     @State private var bannerDismissed = false
+    /// When the list last scrolled; a row does not open from a touch that ended a scroll (a resting finger that then
+    /// dragged still delivered the tap). A class so updating it does not redraw the list.
+    @State private var scrollGuard = NotificationScrollGuard()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,6 +49,7 @@ struct DIPNotificationsScreen: View {
                 .animation(DIPMotion.reveal(reduceMotion: reduceMotion), value: model.phase)
             }
             .scrollIndicators(.hidden)
+            .modifier(NotificationScrollTracking(guard: scrollGuard))
             .refreshable {
                 // The restart is fire-and-forget at the call site; keep the spinner until the listener reports (or gives up).
                 onRetry()
@@ -250,7 +255,7 @@ struct DIPNotificationsScreen: View {
     private func row(_ item: DIPNotification, now: Date) -> some View {
         let time = DIPNotificationRules.relativeTime(item.createdAt, now: now)
         let accent = Self.accent(item.kind)
-        return Button { onOpen(item) } label: {
+        return Button { if !scrollGuard.recentlyScrolled { onOpen(item) } } label: {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: Self.symbol(item.kind))
                     .font(.system(size: 18, weight: .regular)).foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
@@ -280,7 +285,8 @@ struct DIPNotificationsScreen: View {
             .contentShape(RoundedRectangle(cornerRadius: DIPTokens.Radius.card))
             .animation(.easeInOut(duration: DIPMotion.reducedMotionDuration), value: item.isRead)
         }
-        .buttonStyle(DIPPressFeedbackStyle())
+        // The pressed overlay follows the row's card corners (the default capsule did not match them).
+        .buttonStyle(DIPPressFeedbackStyle(cornerRadius: DIPTokens.Radius.card))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(item.isRead ? "\(item.title). \(item.body) \(time)" : String(localized: "notifications.row.a11y.unread", defaultValue: "Unread: \(item.title). \(item.body) \(time)", comment: "VoiceOver label of an unread notification row; %1$@ = title, %2$@ = body, %3$@ = relative time"))
         .accessibilityHint(Self.hint(item))
@@ -346,7 +352,6 @@ private struct NotificationSwipeToRead<Content: View>: View {
     let onRead: () -> Void
     @ViewBuilder let content: () -> Content
     @State private var offset: CGFloat = 0
-    @State private var isHorizontal: Bool?
     @State private var suppressTap = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static var threshold: CGFloat { 88 }
@@ -374,7 +379,46 @@ private struct NotificationSwipeToRead<Content: View>: View {
                         .accessibilityHidden(true)
                 }
             }
-            .simultaneousGesture(
+            .modifier(SwipeGesture(enabled: enabled, onChanged: changed, onEnded: ended))
+    }
+
+    private func changed(_ dx: CGFloat) {
+        guard enabled else { return }
+        if !suppressTap { suppressTap = true }
+        let dx = min(0, dx)
+        // Past the threshold the row resists, so the commit point is felt.
+        offset = dx < -Self.threshold ? -Self.threshold + (dx + Self.threshold) * 0.35 : dx
+    }
+
+    private func ended(_ dx: CGFloat) {
+        guard enabled else { return }
+        if dx < -Self.threshold {
+            DIPHaptics.commit()
+            onRead()
+        }
+        withAnimation(DIPMotion.press(reduceMotion: reduceMotion)) { offset = 0 }
+        Task { try? await Task.sleep(for: .milliseconds(350)); suppressTap = false }
+    }
+}
+
+/// The row's swipe recognizer. On iOS 18 and later a SwiftUI `DragGesture` on scroll content keeps the scroll view from
+/// panning (a full list froze, and the drag held the row's pressed look), so there a UIKit pan that only begins for a
+/// leftward, mostly horizontal drag is used: vertical drags never reach it and stay with the scroll view.
+private struct SwipeGesture: ViewModifier {
+    let enabled: Bool
+    let onChanged: (CGFloat) -> Void
+    let onEnded: (CGFloat) -> Void
+    @State private var isHorizontal: Bool?
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            if enabled {
+                content.gesture(HorizontalSwipePan(onChanged: onChanged, onEnded: onEnded))
+            } else {
+                content
+            }
+        } else {
+            content.simultaneousGesture(
                 DragGesture(minimumDistance: 16)
                     .onChanged { value in
                         guard enabled else { return }
@@ -382,21 +426,71 @@ private struct NotificationSwipeToRead<Content: View>: View {
                             isHorizontal = abs(value.translation.width) > abs(value.translation.height) * 1.5
                         }
                         guard isHorizontal == true else { return }
-                        if !suppressTap { suppressTap = true }
-                        let dx = min(0, value.translation.width)
-                        // Past the threshold the row resists, so the commit point is felt.
-                        offset = dx < -Self.threshold ? -Self.threshold + (dx + Self.threshold) * 0.35 : dx
+                        onChanged(value.translation.width)
                     }
                     .onEnded { value in
                         defer { isHorizontal = nil }
                         guard enabled, isHorizontal == true else { return }
-                        if value.translation.width < -Self.threshold {
-                            DIPHaptics.commit()
-                            onRead()
-                        }
-                        withAnimation(DIPMotion.press(reduceMotion: reduceMotion)) { offset = 0 }
-                        Task { try? await Task.sleep(for: .milliseconds(350)); suppressTap = false }
+                        onEnded(value.translation.width)
                     },
                 including: enabled ? .all : .subviews)
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct HorizontalSwipePan: UIGestureRecognizerRepresentable {
+    let onChanged: (CGFloat) -> Void
+    let onEnded: (CGFloat) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        let dx = recognizer.translation(in: recognizer.view).x
+        switch recognizer.state {
+        case .began, .changed: onChanged(dx)
+        case .ended: onEnded(dx)
+        case .cancelled, .failed: onEnded(0)
+        default: break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// Only a leftward, mostly horizontal drag starts the swipe; anything else fails at once and scrolls.
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            // Judge by the distance moved so far (a slow drag has almost no velocity); fall back to velocity for a flick.
+            let moved = pan.translation(in: pan.view)
+            let direction = hypot(moved.x, moved.y) >= 4 ? moved : pan.velocity(in: pan.view)
+            return direction.x < 0 && abs(direction.x) > abs(direction.y) * 1.5
+        }
+    }
+}
+
+/// Remembers whether the notifications list is (or just was) scrolling, so a touch that ended a scroll is not a tap.
+final class NotificationScrollGuard {
+    var isScrolling = false
+    var lastChange = Date.distantPast
+    var recentlyScrolled: Bool { isScrolling || Date().timeIntervalSince(lastChange) < 0.15 }
+}
+
+private struct NotificationScrollTracking: ViewModifier {
+    let `guard`: NotificationScrollGuard
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollPhaseChange { _, phase in
+                `guard`.isScrolling = phase != .idle
+                `guard`.lastChange = Date()
+            }
+        } else {
+            content
+        }
     }
 }

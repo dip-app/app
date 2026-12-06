@@ -189,7 +189,13 @@ struct DIPActivityChatScreen: View {
         .onChange(of: photos.map(\.id)) { _, ids in
             uploads?.reconcile(eventID: eventID, publishedPhotoIDs: Set(ids))
         }
-        .onChange(of: reactions) { _, _ in pendingReactions = [:] }
+        // Drop only the choices the server now shows: clearing all of them on any update made a fast second tap
+        // flicker back to the first tap's state until its own write arrived.
+        .onChange(of: reactions) { _, server in
+            pendingReactions = pendingReactions.filter { target, kind in
+                DIPReactionSummary(target: target, reactions: server, currentUserID: currentUserID).mine != kind
+            }
+        }
         .onChange(of: draft) { _, text in
             onTyping?(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
@@ -243,8 +249,23 @@ struct DIPActivityChatScreen: View {
         .accessibilityIdentifier("event.chat.empty")
     }
 
+    /// "Today", "Yesterday", "Thu, Dec 4", or "Dec 4, 2025" for another year.
+    static func separatorTitle(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) {
+            return String(localized: "chat.day.today", defaultValue: "Today", comment: "Activity chat day separator for messages sent today")
+        }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return String(localized: "chat.day.yesterday", defaultValue: "Yesterday", comment: "Activity chat day separator for messages sent yesterday")
+        }
+        if calendar.isDate(date, equalTo: now, toGranularity: .year) {
+            return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        }
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
     private func dateSeparator(_ date: Date) -> some View {
-        Text(date.formatted(date: .abbreviated, time: .omitted))
+        Text(Self.separatorTitle(date))
+            .accessibilityAddTraits(.isHeader)
             .font(DIPReferenceAssets.font("Inter-Regular", size: 12, relativeTo: .caption))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -383,7 +404,8 @@ struct DIPActivityChatScreen: View {
         Task { @MainActor in
             do { try await onReact(target, kind) }
             catch {
-                pendingReactions[target] = nil
+                // A later tap on the same item owns the pending state; an older failed write must not erase it.
+                if pendingReactions[target] == .some(kind) { pendingReactions[target] = nil }
                 DIPHaptics.failure()
                 reactionError = (error as? DIPRepositoryError)?.memberMessage
                     ?? String(localized: "chat.error.reactionFailed", defaultValue: "Your reaction couldn’t be saved. Try again.", comment: "Error shown when a chat reaction could not be saved")
