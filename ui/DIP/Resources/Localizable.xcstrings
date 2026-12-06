@@ -130,7 +130,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Participants"
+                  "value" : "%lld Participant"
                 }
               },
               "other" : {
@@ -1698,7 +1698,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recientes"
+            "value" : "Más reciente"
           }
         },
         "tlh" : {
