@@ -357,6 +357,7 @@ private struct DIPRewardCodeSheet: View {
     let onClose: () -> Void
     @State private var copied = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 18) {
@@ -406,7 +407,8 @@ private struct DIPRewardCodeSheet: View {
             .accessibilityIdentifier("rewards.code.close")
             .padding(8)
         }
-        .presentationDetents([.medium])
+        // Accessibility text sizes do not fit half a screen (the code and Copy button were pushed out): open full height.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
         .presentationDragIndicator(.visible)
         // Solid sheet: the code must read clearly over the bright cards behind it.
         .presentationBackground(.white)

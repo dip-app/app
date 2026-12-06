@@ -115,7 +115,8 @@ struct DIPChallengeSubmissionSection: View {
                                         .background(.white.opacity(0.9), in: Circle()).padding(10).accessibilityHidden(true)
                                 }
                         }
-                        .buttonStyle(DIPPressFeedbackStyle())
+                        // Rounded like the photo: the default capsule wash would not match the 16 pt corners.
+                        .buttonStyle(DIPPressFeedbackStyle(cornerRadius: 16))
                         .accessibilityLabel("Your photo")
                         .accessibilityHint("Opens it full screen")
                         .accessibilityAddTraits(.isImage)
