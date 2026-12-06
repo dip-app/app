@@ -1,6 +1,14 @@
-// Copy to ui/Config/Local.xcconfig (gitignored) and fill in from your local
-// GoogleService-Info.plist (key REVERSED_CLIENT_ID). Never commit the real file.
-GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.REPLACE-WITH-REVERSED-CLIENT-ID
+// Copy to ui/Config/Local.xcconfig (gitignored), then run `xcodegen generate` in ui/. Never commit the real file.
+
+// Graders and anyone on a free Personal Team: uncomment these two lines and put your own Team ID
+// (Xcode > Settings > Accounts, or the Team menu in Signing & Capabilities). The plain entitlements
+// file has no push, Associated Domains or App Attest, so a free team can sign it. A Debug build then
+// runs on demo data with no Firebase config (see the root README).
+// DEVELOPMENT_TEAM = YOUR_TEAM_ID
+// DIP_ENTITLEMENTS = Config/DIP.entitlements
+
+// Only to connect a real Firebase project: fill this in from your GoogleService-Info.plist (key REVERSED_CLIENT_ID).
+// GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.REPLACE-WITH-REVERSED-CLIENT-ID
 
 // Paid Apple Developer team only: enables Universal Links (Associated Domains) for share links.
 // Free Personal Teams cannot sign this entitlement, so leave it commented out for local phone builds.
