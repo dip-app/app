@@ -52,9 +52,9 @@ struct PeopleInviteCanvas: View {
 
     private enum Metrics {
         static let side: CGFloat = 20
-        static let heroTop: CGFloat = -120
+        static let heroTop: CGFloat = -150
         static let width: CGFloat = 350
-        static let peopleTop: CGFloat = 224
+        static let peopleTop: CGFloat = 194
         static let chip = CGRect(x: 95, y: 376, width: 200, height: 50)
         static let sheet = CGRect(x: 0, y: 213, width: 390, height: 327)
     }
@@ -124,7 +124,7 @@ struct PeopleInviteCanvas: View {
                     .frame(width: 150, height: 40)
                     .scaleEffect(1 + 0.3 * pulse)
                     .opacity(1 - pulse)
-                    .position(x: 295, y: 276)
+                    .position(x: 295, y: 246)
             }
         }
         .frame(width: DemoCanvas.size.width, height: DemoCanvas.size.height, alignment: .topLeading)

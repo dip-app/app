@@ -233,15 +233,16 @@ struct DiscoverJoinCanvas: View {
         static let side: CGFloat = 20
         static let feedTitleY: CGFloat = 70
         static let cardsY: CGFloat = 102
-        static let heroTop: CGFloat = -80
+        static let heroTop: CGFloat = -110
         static let heroWidth: CGFloat = 350
         static let heroHeight: CGFloat = 264
         static let titleHeight: CGFloat = 50
-        static let peopleTop: CGFloat = 264
+        static let peopleTop: CGFloat = 234
         static let rowRise: CGFloat = 16
         /// The fourth avatar slot's centre: x 20 + 3 × 50 + 20, y people top + header 22 + 10 + 20.
-        static let fourthSlot = CGPoint(x: 170, y: 316)
-        /// The callout hangs under Leave Activity, its tail on the action row's bottom edge (y 406).
+        static let fourthSlot = CGPoint(x: 170, y: 286)
+        /// The callout hangs under Leave Activity, its tail on the action row's bottom edge (y 406). The page sits 30 pt higher than
+        /// before so the bar-height row leaves room for it above the mini bar.
         static let calloutAnchor = CGPoint(x: 105, y: 406)
     }
 

@@ -181,7 +181,7 @@ struct DIPChallengeDetailsScreen: View {
         Button(action: action) {
             DIPActionPill(
                 title: String(localized: "challenge.previewRewards", defaultValue: "Preview weekly rewards", comment: "Challenge page: solid button under the goal and reward pills that opens a preview of this week’s rewards"),
-                color: DIPTokens.Color.actionPrimary.swiftUIColor, style: .solid, iconLeading: true) {
+                color: DIPTokens.Color.actionPrimary.swiftUIColor, style: .solid, size: .bar, iconLeading: true) {
                 DIPReferenceAssets.image("HeroiconsOutlineGift").renderingMode(.template).resizable().scaledToFit()
                     .accessibilityHidden(true)
             }
