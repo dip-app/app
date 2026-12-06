@@ -108,9 +108,11 @@ final class PushCoordinator {
         }
     }
 
-    /// A tapped notification's `deepLink` payload (`dip://events/{id}[/chat]`); anything else is ignored.
+    /// A tapped notification's `deepLink` payload (`dip://events/{id}[/chat]` or `dip://challenges/{id}`); anything
+    /// else is ignored.
     func handleDeepLink(_ text: String) {
-        guard let url = URL(string: text), DIPShareLink.destination(from: url) != nil else { return }
+        guard let url = URL(string: text),
+              DIPShareLink.destination(from: url) != nil || DIPShareLink.challengeID(from: url) != nil else { return }
         if let onLink { onLink(url) } else { pendingLinks.append(url) }
     }
 }

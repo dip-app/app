@@ -57,3 +57,14 @@ export interface MemberPager {
   /** Active member uids (roles member, organizer and admin; not invited or deactivated: `isCompanyAudienceMember`) among the next `limit` users after `afterUid`, ascending. `last` is the cursor for the next page, or null when no more users remain. */
   page(companyId: string, afterUid: string | null, limit: number): Promise<{ uids: string[]; last: string | null }>;
 }
+
+export interface EndingChallengeReader {
+  /** Weekly challenges (all companies) whose endDate is in (from, to]. */
+  endingBetween(from: Date, to: Date): Promise<WeeklyTheme[]>;
+}
+
+/** Who already has a submission (any status) for a challenge. */
+export interface SubmissionDirectory {
+  /** The subset of `uids` with a `companies/{c}/challenges/{id}/submissions/{id}_{uid}` document. */
+  submittedAmong(companyId: string, challengeId: string, uids: readonly string[]): Promise<Set<string>>;
+}

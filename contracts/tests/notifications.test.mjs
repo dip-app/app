@@ -59,6 +59,8 @@ test('push data payload keys and deep links', () => {
   assert.equal(check({type: 'weekly_theme', companyId: 'c', deepLink: 'dip://challenges'}), true);
   assert.equal(check({type: 'weekly_theme', companyId: 'c', deepLink: 'dip://challenges/../x'}), false);
   assert.equal(check({type: 'weekly_theme', companyId: 'c', deepLink: 'dip://challenges.evil.example'}), false);
+  assert.equal(check({type: 'challenge_ending', companyId: 'c', deepLink: 'dip://challenges/ch1', challengeId: 'ch1', category: 'challenges'}), true);
+  assert.equal(check({type: 'challenge_ending', companyId: 'c', deepLink: 'https://evil.example'}), false);
   assert.equal(check({type: 'invite', companyId: 'c', eventId: 'e1', deepLink: 'dip://events/e1', inviteId: 'i1'}), true);
 });
 

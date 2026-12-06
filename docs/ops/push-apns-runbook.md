@@ -56,6 +56,7 @@ Read the plan first; no deletion is expected. Subset while iterating: `--only fu
 | --- | --- | --- |
 | `pruneStaleDeviceTokens` | Scheduler, daily 03:30 UTC | New. Deletes device rows not refreshed for 60 days; logs counts only |
 | `sendWeeklyThemePushes` | Scheduler, Monday 09:00 America/New_York | New. Always uses the router; receipts make a rerun idempotent |
+| `sendChallengeEndingPushes` | Scheduler, daily 10:00 America/New_York | New. "Challenge ends tomorrow" to members without a submission; always uses the router; per-member receipts make a rerun idempotent. Needs the collection-group `challenges` (type, endDate) index |
 | `sendEventReminders` | Scheduler, every 15 minutes UTC | Changed. Router path behind `PUSH_ROUTER_ENABLED`; now also writes an in-app notice in router mode |
 | `onEventMessageCreated`, `onEventChanged` | Firestore triggers | Changed. Route through the router (chat and event_updates categories) |
 | `onRsvpChanged` | Firestore trigger | Unchanged behavior (creates the default per-activity level); redeployed with the codebase |
@@ -67,7 +68,7 @@ Read the plan first; no deletion is expected. Subset while iterating: `--only fu
 | `removeEventAttendeeV1` | Callable | Changed. "Your spot was released" push when the admin chose to notify |
 | `onPhotoCommentPush`, `onPhotoAddedPush` | Firestore triggers | New. Comment on your photo and new photo in an album you attended (category `social`, default off). Always through the router |
 
-Cloud Scheduler job count for this codebase: three (`sendEventReminders`, `pruneStaleDeviceTokens`, `sendWeeklyThemePushes`); two are new. Confirm in the Cloud Scheduler console after the deploy that all three exist and show a next run time. The first deploy of a scheduler may need the Cloud Scheduler API enabled (the CLI offers to).
+Cloud Scheduler job count for the push functions: four (`sendEventReminders`, `pruneStaleDeviceTokens`, `sendWeeklyThemePushes`, `sendChallengeEndingPushes`). Confirm in the Cloud Scheduler console after the deploy that all four exist and show a next run time. The first deploy of a scheduler may need the Cloud Scheduler API enabled (the CLI offers to).
 
 **2.4 The `PUSH_ROUTER_ENABLED` param**
 
@@ -77,7 +78,7 @@ A boolean function parameter, default `true` (router on). Set `false` to fall ba
 
 **2.5 Smoke after deploy**
 
-Check Cloud Logging (severity `ERROR`, Cloud Function) for ten minutes; confirm the three scheduler jobs exist; run section 3. Record the deploy (what, commit, time, results) in the session log and [CURRENT_STATE.md](../../CURRENT_STATE.md), and tag the commit as in the deploy runbook.
+Check Cloud Logging (severity `ERROR`, Cloud Function) for ten minutes; confirm the four push scheduler jobs exist; run section 3. Record the deploy (what, commit, time, results) in the session log and [CURRENT_STATE.md](../../CURRENT_STATE.md), and tag the commit as in the deploy runbook.
 
 ## 3. Device test script
 

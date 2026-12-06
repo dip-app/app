@@ -4941,6 +4941,12 @@
             "state" : "translated",
             "value" : "Podrás agregar fotos cuando empiece la actividad."
           }
+        },
+        "tlh" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wanI' taghDI' mIlloghmey DachellaH."
+          }
         }
       }
     },
@@ -5084,6 +5090,83 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "mIllogh nobghach tu'lu'be' DaH"
+          }
+        }
+      }
+    },
+    "album.heart.add" : {
+      "comment" : "VoiceOver label of the heart button on an album photo",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corazón"
+          }
+        }
+      }
+    },
+    "album.heart.count" : {
+      "comment" : "VoiceOver value of the album photo heart button; %lld = number of hearts",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld heart"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hearts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corazón"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corazones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "album.heart.remove" : {
+      "comment" : "VoiceOver label of the heart button on an album photo the member already hearted",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove heart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar corazón"
           }
         }
       }
@@ -12758,6 +12841,24 @@
         }
       }
     },
+    "invite.toast.sent" : {
+      "comment" : "Toast at the top of the invite sheet after an invitation was sent; %@ = person name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Invitation sent to %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación enviada a %@."
+          }
+        }
+      }
+    },
     "invites.retry" : {
       "comment" : "Invitations: retry button on an error state",
       "extractionState" : "extracted_with_value",
@@ -17944,6 +18045,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo enviar tu respuesta"
+          }
+        }
+      }
+    },
+    "rewards.challenge.body" : {
+      "comment" : "Rewards: unlocked challenge reward description (mock content)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strava Premium, 3 months free for finishing the challenge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strava Premium, 3 meses gratis por completar el reto"
+          }
+        }
+      }
+    },
+    "rewards.challenge.eyebrow" : {
+      "comment" : "Rewards: small heading above the reward earned by finishing the weekly challenge",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Challenge reward"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recompensa del reto"
+          }
+        }
+      }
+    },
+    "rewards.challenge.showCode" : {
+      "comment" : "Rewards: solid button on the unlocked challenge reward that opens its code",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar código"
+          }
+        }
+      }
+    },
+    "rewards.challenge.subtitle" : {
+      "comment" : "Rewards: unlocked challenge reward headline (mock content)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "3 months free"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 meses gratis"
+          }
+        }
+      }
+    },
+    "rewards.challenge.title" : {
+      "comment" : "Rewards: unlocked challenge reward brand name (mock content)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strava Premium"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strava Premium"
+          }
+        }
+      }
+    },
+    "rewards.challenge.unlocked" : {
+      "comment" : "Rewards: outlined tag on a challenge reward the member has earned",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unlocked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueado"
+          }
+        }
+      }
+    },
+    "rewards.code.close" : {
+      "comment" : "Rewards code sheet: close button",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "rewards.code.copied" : {
+      "comment" : "Rewards code sheet: confirmation after copying the code",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
+          }
+        }
+      }
+    },
+    "rewards.code.copy" : {
+      "comment" : "Rewards code sheet: button that copies the code",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copy code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar código"
+          }
+        }
+      }
+    },
+    "rewards.code.preview" : {
+      "comment" : "Rewards code sheet: footnote saying the code is a mock",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Preview: reward codes aren’t connected yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa: los códigos de recompensa aún no están conectados."
           }
         }
       }

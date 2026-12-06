@@ -307,4 +307,21 @@ final class PushRegistrarTests: XCTestCase {
         XCTAssertNil(inbox.pendingEventID)
         XCTAssertFalse(inbox.pendingOpensChat)
     }
+
+    func testLinkInboxQueuesChallengeLinksSeparately() {
+        let inbox = EventLinkInbox()
+        XCTAssertTrue(inbox.receive(URL(string: "dip://challenges/w1")!))
+        XCTAssertEqual(inbox.pendingChallengeID, "w1")
+        XCTAssertNil(inbox.pendingEventID)
+        for bad in ["dip://challenges", "dip://challenges/..", "dip://challenges/w1/x", "dip://challenges/__x__"] {
+            XCTAssertFalse(inbox.receive(URL(string: bad)!), bad)
+        }
+        inbox.consumeChallenge("other")
+        XCTAssertEqual(inbox.pendingChallengeID, "w1")
+        inbox.consumeChallenge("w1")
+        XCTAssertNil(inbox.pendingChallengeID)
+        XCTAssertTrue(inbox.receive(URL(string: "dip://challenges/w2")!))
+        inbox.clear()
+        XCTAssertNil(inbox.pendingChallengeID)
+    }
 }

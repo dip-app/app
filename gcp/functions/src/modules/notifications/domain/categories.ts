@@ -79,6 +79,8 @@ export const NOTIFICATION_KINDS = {
   challenge_approved: { category: "challenges", eventLevel: null, inAppType: "challenge_approved" },
   challenge_changes_requested: { category: "challenges", eventLevel: null, inAppType: "challenge_changes_requested" },
   weekly_theme: { category: "challenges", eventLevel: null, inAppType: null },
+  /** The weekly challenge ends tomorrow and the recipient has not submitted yet (daily scheduler, push only). */
+  challenge_ending: { category: "challenges", eventLevel: null, inAppType: null },
   event_interest: { category: "discovery", eventLevel: null, inAppType: null },
   /** Someone commented on the recipient's album photo (push default off: `social`). */
   photo_comment: { category: "social", eventLevel: null, inAppType: "comment" },

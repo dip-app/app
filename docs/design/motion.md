@@ -63,6 +63,13 @@ DIPMotion defines navigationDuration = 0.3, sectionDuration = 0.625061452 and re
 
 With Reduce Motion enabled, selection/page/section changes use short opacity transitions rather than translating large regions across the display. Controls retain their identifiers, selected traits and shared state. This path requires its own verification; a standard-motion video does not establish Reduced Motion behavior.
 
+Promo motion (December 6, 2026). Each of these falls back to a plain fade, or to no animation, under Reduce Motion:
+
+- **Participation count.** On the Home challenge card, the "+N others" text ticks to its new value (`.numericText()` content transition with a spring).
+- **Face stacks.** Faces in `DIPMediaStack` pop in one after another: scale 0.4→1 with a spring, staggered 70 ms per face, up to six faces.
+- **Interest chips.** Choosing an interest chip on Home scales the events that drop out of the filter down and fades them out (0.8 scale on the way out, 0.88 on the way in), in both the carousel and the grid.
+- **Chat typing dots.** The dots only animate while someone is typing. The idle chat schedules no timeline.
+
 ## Reuse through composition
 
 The requested React-style atomic reuse idea maps here to small, composable SwiftUI views. This is an architectural approach, not a formal atomic-design framework or a new runtime dependency:

@@ -1,6 +1,7 @@
 import DIPCore
 import DIPDesignSystem
 import SwiftUI
+import UIKit
 
 /// Rewards tab, following the Figma Rewards frame (76:7200): the raffle entry (progress built into it), then
 /// "Discounted Experiences". The ticket-shaped cards are replaced by solid gift-box cards with a small
@@ -14,17 +15,24 @@ struct DIPRewardsScreen: View {
     let onProfile: () -> Void
     /// The points pill: the member's real balance, or the design's mock 520 for fixture profiles.
     private let pointsDisplay: DIPPointsDisplay
+    /// The unlocked challenge reward is mock content; only fixture (non-live) members see it, so a real member is never
+    /// told they unlocked something they did not earn.
+    private let showsChallengeReward: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var notice: DIPRewardEntry?
+    /// The challenge reward's unlock beat: the lock opens and the "Unlocked" tag settles in shortly after the page appears.
+    @State private var rewardUnlocked = false
+    @State private var showsCode = false
     private let isEmpty: Bool
 
     init(
         unreadCount: Int, profileAvatar: MediaReference, showsBottomBar: Bool = true,
         onSelectTab: @escaping (DIPHomeTab) -> Void, onNotifications: @escaping () -> Void, onProfile: @escaping () -> Void,
-        pointsDisplay: DIPPointsDisplay = .balance(520)
+        pointsDisplay: DIPPointsDisplay = .balance(520), showsChallengeReward: Bool = true
     ) {
         self.pointsDisplay = pointsDisplay
+        self.showsChallengeReward = showsChallengeReward
         self.unreadCount = unreadCount
         self.profileAvatar = profileAvatar
         self.showsBottomBar = showsBottomBar
@@ -160,12 +168,14 @@ struct DIPRewardsScreen: View {
                                 HStack(alignment: .top, spacing: 24) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         balancePill.padding(.bottom, 16)
+                                        if showsChallengeReward { challengeRewardSection }
                                         raffleSection
                                     }
                                     .frame(maxWidth: .infinity, alignment: .top)
                                     discountSection.padding(.top, -26).frame(maxWidth: .infinity, alignment: .top)
                                 }
                             } else {
+                                if showsChallengeReward { challengeRewardSection }
                                 raffleSection
                                 discountSection
                             }
@@ -190,6 +200,86 @@ struct DIPRewardsScreen: View {
         } message: {
             Text("This is a mock preview. Entering and redeeming are not connected yet.")
         }
+    }
+
+    // MARK: Challenge reward
+
+    /// "Challenge reward": the promo's purple card with an outlined (informational) "Unlocked" tag and one solid
+    /// "Show code" button. Showing the code is navigation (a sheet), so it is silent; copying it is the action.
+    private var challengeRewardSection: some View {
+        let entry = DIPRewardsMock.challengeReward
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(String(localized: "rewards.challenge.eyebrow", defaultValue: "Challenge reward", comment: "Rewards: small heading above the reward earned by finishing the weekly challenge"))
+                .font(DIPReferenceAssets.font("Figtree-Bold", size: Metrics.body, relativeTo: .subheadline))
+                .foregroundStyle(ink.opacity(0.7))
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 26)
+            DIPGiftBoxCard(style: entry.style) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(entry.title.uppercased())
+                            .font(DIPReferenceAssets.font("FjallaOne-Regular", size: Metrics.title, relativeTo: .title))
+                            .tracking(0.3)
+                        Spacer(minLength: 8)
+                        unlockedTag
+                    }
+                    Text(entry.subtitle)
+                        .font(DIPReferenceAssets.font("Figtree-Bold", size: Metrics.subtitle, relativeTo: .headline))
+                        .padding(.top, 6)
+                    Text(entry.body)
+                        .font(DIPReferenceAssets.font("Inter-Regular", size: Metrics.body, relativeTo: .subheadline))
+                        .lineSpacing(6)
+                        .opacity(0.9)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                    Button { showsCode = true } label: {
+                        Text(String(localized: "rewards.challenge.showCode", defaultValue: "Show code", comment: "Rewards: solid button on the unlocked challenge reward that opens its code"))
+                            .font(DIPReferenceAssets.font("Figtree-Bold", size: 16, relativeTo: .body))
+                            .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(.white, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(DIPPressFeedbackStyle())
+                    .padding(.top, 16)
+                    .accessibilityIdentifier("rewards.challenge.showCode")
+                }
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, Metrics.inset).padding(.top, DIPGiftBoxCard<EmptyView>.lidHeight + 12).padding(.bottom, 20)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .scaleEffect(rewardUnlocked || reduceMotion ? 1 : 0.96)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("rewards.entry.\(entry.id)")
+        }
+        .task {
+            guard !rewardUnlocked else { return }
+            if !reduceMotion { try? await Task.sleep(for: .milliseconds(350)) }
+            withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { rewardUnlocked = true }
+        }
+        .sheet(isPresented: $showsCode) {
+            DIPRewardCodeSheet(entry: entry, code: DIPRewardsMock.challengeRewardCode) { showsCode = false }
+        }
+    }
+
+    /// Outlined = informational. The lock opens as the tag settles in.
+    private var unlockedTag: some View {
+        HStack(spacing: 5) {
+            Image(systemName: rewardUnlocked ? "lock.open.fill" : "lock.fill")
+                .font(.system(size: 11, weight: .bold))
+                .contentTransition(.symbolEffect(.replace))
+                .accessibilityHidden(true)
+            Text(String(localized: "rewards.challenge.unlocked", defaultValue: "Unlocked", comment: "Rewards: outlined tag on a challenge reward the member has earned"))
+                .font(DIPReferenceAssets.font("Figtree-Bold", size: 13, relativeTo: .caption))
+        }
+        .padding(.horizontal, 10).frame(minHeight: 26)
+        .overlay(Capsule().strokeBorder(.white, lineWidth: 1.5))
+        .opacity(rewardUnlocked ? 1 : 0)
+        .scaleEffect(rewardUnlocked || reduceMotion ? 1 : 0.6)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("rewards.challenge.unlocked")
     }
 
     // MARK: Raffle
@@ -257,6 +347,70 @@ struct DIPRewardsScreen: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(DIPRewardsMock.raffleAttended) of \(DIPRewardsMock.raffleNeeded) events attended. \(DIPRewardsMock.raffleRemainingText)")
+    }
+}
+
+/// The reward's code, large and copyable. Mock until a rewards backend exists, and it says so.
+private struct DIPRewardCodeSheet: View {
+    let entry: DIPRewardEntry
+    let code: String
+    let onClose: () -> Void
+    @State private var copied = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Text(entry.title)
+                .font(DIPReferenceAssets.font("Figtree-Bold", size: 22, relativeTo: .title2))
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 28)
+            Text(entry.subtitle)
+                .font(DIPReferenceAssets.font("Inter-Regular", size: 15, relativeTo: .body))
+                .foregroundStyle(.secondary)
+            Text(code)
+                .font(.system(size: 28, weight: .bold, design: .monospaced))
+                .tracking(2)
+                .textSelection(.enabled)
+                .padding(.vertical, 18).frame(maxWidth: .infinity)
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
+                .accessibilityLabel(code.map(String.init).joined(separator: " "))
+                .accessibilityIdentifier("rewards.code.value")
+            Button {
+                UIPasteboard.general.string = code
+                DIPHaptics.success()
+                withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { copied = true }
+                AccessibilityNotification.Announcement(String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")).post()
+            } label: {
+                Label(copied ? String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")
+                             : String(localized: "rewards.code.copy", defaultValue: "Copy code", comment: "Rewards code sheet: button that copies the code"),
+                      systemImage: copied ? "checkmark" : "doc.on.doc")
+                    .font(DIPReferenceAssets.font("Figtree-Bold", size: 16, relativeTo: .body))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(DIPPressFeedbackStyle())
+            .accessibilityIdentifier("rewards.code.copy")
+            Text(String(localized: "rewards.code.preview", defaultValue: "Preview: reward codes aren’t connected yet.", comment: "Rewards code sheet: footnote saying the code is a mock"))
+                .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .overlay(alignment: .topTrailing) {
+            Button(action: onClose) {
+                Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(String(localized: "rewards.code.close", defaultValue: "Close", comment: "Rewards code sheet: close button"))
+            .accessibilityIdentifier("rewards.code.close")
+            .padding(8)
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+        // Solid sheet: the code must read clearly over the bright cards behind it.
+        .presentationBackground(.white)
+        .preferredColorScheme(.light)
     }
 }
 

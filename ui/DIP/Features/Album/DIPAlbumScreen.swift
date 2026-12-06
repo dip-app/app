@@ -29,6 +29,10 @@ struct DIPAlbumScreen: View {
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
     @State private var showsPermissionAlert = false
+    /// Hearts on photos share the chat's reactions (`chatReactions`, target photo); nil hides the heart (not a participant).
+    private let reactions: [DIPReaction]
+    private let onReact: ((DIPReactionTarget, DIPReactionKind?) async throws -> Void)?
+    @State private var pendingHearts: [String: Bool] = [:]
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -44,9 +48,13 @@ struct DIPAlbumScreen: View {
         onAddPhotos: @escaping ([PhotoUpload]) async throws -> Void,
         onAddComment: @escaping (String, String, String) async throws -> Void,
         onViewPhoto: ((String?) -> Void)? = nil,
-        loadOriginal: (@MainActor (String) async throws -> Data)? = nil
+        loadOriginal: (@MainActor (String) async throws -> Data)? = nil,
+        reactions: [DIPReaction] = [],
+        onReact: ((DIPReactionTarget, DIPReactionKind?) async throws -> Void)? = nil
     ) {
         self.album = album
+        self.reactions = reactions
+        self.onReact = onReact
         self.loadOriginal = loadOriginal
         _viewedPhotoID = State(initialValue: initialPhotoID)
         self.commentsByPhoto = commentsByPhoto
@@ -590,7 +598,68 @@ struct DIPAlbumScreen: View {
                 ?? String(localized: "album.photo.accessibility.index", defaultValue: "Open album photo \(index + 1)", comment: "VoiceOver label of an album photo; %lld = position in the album")
         )
         .accessibilityIdentifier("album.photo.\(index)")
+        // The heart is its own button beside the tile's, so the tile keeps its label and the heart its own.
+        .overlay(alignment: .topTrailing) { tileHeart(photo, compact: width < 90) }
         .id(photo.id)
+    }
+
+    // MARK: Hearts
+
+    private func heartState(_ photo: DIPPhoto) -> (count: Int, mine: Bool) {
+        let summary = DIPReactionSummary(target: .photo(photo.id), reactions: reactions, currentUserID: currentUser.id)
+        let serverMine = summary.mine == .heart
+        let count = summary.entries.first { $0.kind == .heart }?.count ?? 0
+        guard let pending = pendingHearts[photo.id], pending != serverMine else { return (count, serverMine) }
+        return (max(0, count + (pending ? 1 : -1)), pending)
+    }
+
+    /// A solid (pressable) heart on each tile: tap to give or take back your heart; the count shows from 1.
+    /// Shares the chat's reactions, so a heart here is the same heart under the photo in the chat.
+    @ViewBuilder private func tileHeart(_ photo: DIPPhoto, compact: Bool) -> some View {
+        if let onReact {
+            let state = heartState(photo)
+            Button {
+                let next = !state.mine
+                DIPHaptics.commit()
+                withAnimation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.3, dampingFraction: 0.6)) { pendingHearts[photo.id] = next }
+                Task {
+                    let current = DIPReactionSummary(target: .photo(photo.id), reactions: reactions, currentUserID: currentUser.id).mine
+                    do { try await onReact(.photo(photo.id), next ? .heart : (current == .heart ? nil : current)) }
+                    catch {
+                        pendingHearts[photo.id] = nil
+                        DIPHaptics.failure()
+                        show(toast: (error as? DIPRepositoryError)?.memberMessage ?? String(localized: "chat.error.reactionFailed", defaultValue: "Your reaction couldn’t be saved. Try again.", comment: "Error shown when a chat reaction could not be saved"))
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: state.mine ? "heart.fill" : "heart")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(state.mine ? Color(red: 1, green: 0.27, blue: 0.47) : DIPTokens.Color.textPrimary.swiftUIColor)
+                        .contentTransition(.symbolEffect(.replace))
+                        .scaleEffect(state.mine && !reduceMotion ? 1.08 : 1)
+                    if state.count > 0 && !compact {
+                        Text(verbatim: "\(state.count)")
+                            .font(DIPReferenceAssets.font("Figtree-Bold", size: 12))
+                            .foregroundStyle(DIPTokens.Color.textPrimary.swiftUIColor)
+                            .contentTransition(.numericText(value: Double(state.count)))
+                    }
+                }
+                .padding(.horizontal, 9).frame(minWidth: 30, minHeight: 30)
+                .background(.white, in: Capsule())
+                .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(2)
+            .accessibilityLabel(state.mine
+                ? String(localized: "album.heart.remove", defaultValue: "Remove heart", comment: "VoiceOver label of the heart button on an album photo the member already hearted")
+                : String(localized: "album.heart.add", defaultValue: "Heart", comment: "VoiceOver label of the heart button on an album photo"))
+            .accessibilityValue(String(localized: "album.heart.count", defaultValue: "\(state.count) hearts", comment: "VoiceOver value of the album photo heart button; %lld = number of hearts"))
+            .accessibilityIdentifier("album.photo.\(photo.id).heart")
+            .onChange(of: reactions) { _, _ in pendingHearts[photo.id] = nil }
+        }
     }
 
     private func photoViewer(_ photo: DIPPhoto) -> some View {

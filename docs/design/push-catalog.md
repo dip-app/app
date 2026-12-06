@@ -35,7 +35,7 @@ Priority: P1 must have, P2 should have, P3 nice. "Built" means implemented and u
 | 14 | New photo in the album of an activity you attended | The other members who went | `social` | **off** | none | **Built (new)** | P3 | hash of event, uploader and UTC hour | social | Low to medium. One push per uploader, activity and hour, so a burst of 20 uploads is one push. Off by default. |
 | 15 | Event matches your interests | Members whose interests match a new activity | `discovery` | off | none | Deferred | P3 | n/a | n/a | Medium, high spam risk. Needs a weekly digest job and interest matching; the weekly admin and Dipbot idea emails cover discovery for now. The registry kind `event_interest` and the setting already exist, so building it later needs no contract change. |
 | 16 | Points awarded (check-in, adjustment) | The member | none | n/a | none | Deferred (decision) | P3 | n/a | n/a | Low. The admin checks the member in face to face, so the member already knows. Challenge points are covered by 9. Needs a new category and an iOS settings row for little value; revisit with rewards. |
-| 17 | Weekly challenge ends soon | Members who have not submitted | `challenges` | on | none | Deferred | P3 | n/a | n/a | Medium, but it needs a "has not submitted" read per member and a second weekly schedule. Candidate once the weekly push is verified on devices. |
+| 17 | Weekly challenge ends tomorrow | Every active member of the challenge's company (any role, `isCompanyAudienceMember`) with no submission for it, in any status. The model has no "joined" state (`participantCount` counts first submissions), so "eligible and not submitted" is the audience | `challenges` | on | none | **Built (new)** | P3 | `challenge_ending_{sha256(challengeId/uid)[0..40]}`, one per challenge and member | shared | Medium. `sendChallengeEndingPushes`, daily 10:00 America/New_York: due on the run the day before the challenge's last New York day (the day of `endDate - 1 s`, as the app's date range), so each challenge is pushed once and the copy "Challenge ends tomorrow" is true. "Finish “{title}” to earn {points} points." (no points: "before it closes"); English and Spanish. Expires at the window end. One router request per member; a failing member or challenge never stops the rest. |
 | 18 | Calendar conflict | The member | none | n/a | none | Not a server push | n/a | n/a | n/a | The server never sees the calendar ([calendar](stretch/calendar.md)); in-app only. |
 | 19 | Invite declined | The sender | `invites` | n/a | none | Rejected by design | n/a | n/a | n/a | A decline notification is discouraging; the invitations sheet still shows the status. |
 | 20 | Invite Accept and Decline buttons | The invitee | `invites` | on | none | Built (iOS 0.1.2) | P3 | n/a | n/a | See "PUSH-8" below. |
@@ -53,7 +53,7 @@ The registry has nine categories; seven are offered for push and all seven exist
 | `event_updates` | Activity updates | on | `event_changed`, `event_cancelled`, `attendee_added`, `attendee_removed` |
 | `reminders` | Reminders | on | `reminder` |
 | `chat` | Chat | on | `chat` |
-| `challenges` | Challenges | on | `challenge_approved`, `challenge_changes_requested`, `weekly_theme` |
+| `challenges` | Challenges | on | `challenge_approved`, `challenge_changes_requested`, `weekly_theme`, `challenge_ending` |
 | `social` | Comments and photos | off | `photo_comment`, `photo_added` |
 | `discovery` | Suggestions | off | `event_interest` (not built) |
 
@@ -81,7 +81,7 @@ Rules applied (Apple HIG): at most two actions per category so the lock screen s
 | `photo_added` | `DIP_OPEN` | Open | `deepLink` | n/a | n/a |
 | `attendee_removed` | `DIP_OPEN` | Open | `deepLink` (no Rejoin: an organizer decided) | n/a | n/a |
 | `invite_answered` | `DIP_OPEN` | Open | `deepLink` | n/a | n/a |
-| `challenge_approved`, `challenge_changes_requested`, `weekly_theme` | `DIP_OPEN` | Open | opens the app (Home shows the weekly challenge; `dip://challenges/{id}` is not routed yet, same as the tap) | n/a | n/a |
+| `challenge_approved`, `challenge_changes_requested`, `weekly_theme`, `challenge_ending` | `DIP_OPEN` | Open | opens the app (Home shows the weekly challenge; `dip://challenges/{id}` is not routed yet, same as the tap) | n/a | n/a |
 
 Considered and left out:
 
@@ -119,6 +119,7 @@ Done after 0.1.2 (device-unverified): the quick action categories above.
 Open:
 
 1. Optional: open the album instead of the event page for social pushes once an album deep link exists.
+2. Route `dip://challenges/{challengeId}` to the weekly challenge page. Today `DIPShareLink.destination` parses only `dip://events/...`, so a tap on any challenge push (`challenge_approved`, `challenge_changes_requested`, `weekly_theme`, `challenge_ending`) just opens the app. The `challenge_ending` data keys are `type` `challenge_ending`, `companyId`, `challengeId`, `deepLink` `dip://challenges/{challengeId}`, `category` `challenges` (no `eventId`); `aps.category` `DIP_OPEN`, thread `challenge-{challengeId}`, collapse id `challenge-ending-{challengeId}`.
 
 ## Notification text language (November 22, 2026)
 

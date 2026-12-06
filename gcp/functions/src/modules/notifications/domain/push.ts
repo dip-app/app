@@ -6,6 +6,7 @@ import type { PushKind } from "./subscription";
 /** Push kinds: the subscription-driven kinds plus `invite`, which targets one recipient and ignores subscriptions. */
 type PushType =
   | PushKind | "invite" | "attendee_added" | "attendee_removed" | "invite_answered" | "challenge_approved" | "challenge_changes_requested" | "weekly_theme"
+  | "challenge_ending"
   | "photo_comment" | "photo_added";
 
 /** Chat pushes carry at most this many characters of the message; other kinds carry no user text. */
@@ -204,6 +205,25 @@ export function weeklyThemePush(companyId: string, challengeId: string, themeTit
     data: challengeBase("weekly_theme", companyId, challengeId),
     threadId: `challenge-${challengeId}`,
     collapseId: `weekly-theme-${challengeId}`,
+    category: "challenges",
+    apnsCategory: APNS_CATEGORIES.open,
+    ...(windowEnd ? { expiresAt: windowEnd } : {}),
+  };
+}
+
+/**
+ * The weekly challenge ends tomorrow and the recipient has not submitted (daily scheduler). Names the challenge and its
+ * reward; `windowEnd` makes APNs drop the push once the challenge is closed. Opens `dip://challenges/{challengeId}`.
+ */
+export function challengeEndingPush(companyId: string, challengeId: string, challengeTitle: string, pointsReward: number, windowEnd?: Date, locale: Locale = "en"): PushMessage {
+  const title = shorten(challengeTitle, TITLE_MAX) || tPush(locale, "push.challenge.fallbackTitle");
+  const points = Number.isInteger(pointsReward) && pointsReward > 0 ? pointsReward : 0;
+  return {
+    title: tPush(locale, "push.challengeEnding.title"),
+    body: points > 0 ? tPush(locale, "push.challengeEnding.body", { title, points }) : tPush(locale, "push.challengeEnding.bodyNoPoints", { title }),
+    data: challengeBase("challenge_ending", companyId, challengeId),
+    threadId: `challenge-${challengeId}`,
+    collapseId: `challenge-ending-${challengeId}`,
     category: "challenges",
     apnsCategory: APNS_CATEGORIES.open,
     ...(windowEnd ? { expiresAt: windowEnd } : {}),

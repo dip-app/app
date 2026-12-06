@@ -28,3 +28,12 @@ These match the promo's chat scenes.
 Identifiers: `event.chat.photo.<photoID>`, `event.chat.<message|photo>.<id>.reaction.<heart|thumbs_up>`, `event.chat.typing`, `event.chat.addPhoto`, `event.chat.newPhotos`, `event.chat.upload.<uploadID>`.
 
 Fixture: `--screen=chat` (or `--chat-photos-fixtures`) opens Puppy Yoga's chat with messages, three photos, reactions and someone typing. Under a Spanish locale the messages are in Spanish. UI tests: `DIPUITests/ChatReactionsUITests`.
+
+## Album hearts, invite toast and challenge reward (December 6, 2026, batch 2)
+
+- **Album tile hearts.** Each album tile has a white heart pill (heart / heart.fill with a count). It writes the same `reactions` documents as the chat (`targetType` photo), so a heart given in either place shows in both. It is optimistic; if the write fails, the heart goes back and a toast explains. It only shows to members who joined the event. The Firestore rules now allow photo reactions from the event's start with no end date, so old albums can still be hearted. Message reactions still close 24 h after the event ends. Identifier: `album.photo.<photoID>.heart`.
+- **Invite toast.** After an invite is sent, "Invitation sent to <first name>." drops in at the top of the invite sheet for 2.5 s (`invite.toast`).
+- **Challenge reward (preview).** Rewards shows an unlocked challenge-reward card ("Unlocked" tag, "Show code" sheet with a copy button). It is mock content, shown only to members without live event data, and its code is a placeholder until a rewards backend exists.
+- **Challenge pushes open the challenge.** `dip://challenges/<id>` links (the weekly challenge push and the new "Challenge ends tomorrow" push) open that challenge's page once the member's shell is ready.
+
+UI tests: `DIPUITests/PromoInteractionsUITests`.

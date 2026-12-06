@@ -13,6 +13,15 @@ struct DIPInviteSheet: View {
     @FocusState private var searchFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// "Invitation sent to Alex": a short confirmation that drops in at the top of the sheet after an invite lands.
+    @State private var sentToast: SentToast?
+    @State private var toastTask: Task<Void, Never>?
+
+    private struct SentToast: Equatable {
+        let id = UUID()
+        let name: String
+        let avatar: MediaReference
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,7 +38,29 @@ struct DIPInviteSheet: View {
         .preferredColorScheme(.light)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        .overlay(alignment: .top) {
+            if let sentToast {
+                InviteSentToast(name: sentToast.name, avatar: sentToast.avatar)
+                    .id(sentToast.id)
+                    .padding(.horizontal, 20).padding(.top, 12)
+                    .transition(DIPMotion.toastTransition(reduceMotion: reduceMotion))
+            }
+        }
         .task(id: model.query) { await model.queryChanged() }
+        .onDisappear { toastTask?.cancel() }
+    }
+
+    private func showSent(_ coworker: DIPCoworker) {
+        toastTask?.cancel()
+        withAnimation(DIPMotion.toastIn(reduceMotion: reduceMotion)) {
+            // First name only, like the promo's "Invitation sent to Alex."
+            sentToast = SentToast(name: coworker.name.split(separator: " ").first.map(String.init) ?? coworker.name, avatar: coworker.avatar)
+        }
+        toastTask = Task {
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(DIPMotion.toastOut(reduceMotion: reduceMotion)) { sentToast = nil }
+        }
     }
 
     private var header: some View {
@@ -187,6 +218,7 @@ struct DIPInviteSheet: View {
                     let sent = await model.send(coworker)
                     if sent {
                         DIPHaptics.success()
+                        showSent(coworker)
                         AccessibilityNotification.Announcement(String(localized: "invite.announce.sent", defaultValue: "Invitation sent to \(coworker.name)", comment: "VoiceOver announcement after sending an invitation; %@ = person name")).post()
                     } else if model.rowErrors[coworker.id] != nil { DIPHaptics.failure() }
                 }
@@ -223,5 +255,33 @@ struct DIPInviteSheet: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityIdentifier(id)
+    }
+}
+
+
+/// The promo's "Invitation sent to Alex." banner: the invitee's face and one line on a dark pill. Informational only
+/// (not a button); VoiceOver also hears the same sentence as an announcement when it appears.
+private struct InviteSentToast: View {
+    let name: String
+    let avatar: MediaReference
+
+    var body: some View {
+        HStack(spacing: 10) {
+            DIPMedia(avatar).resizable().frame(width: 28, height: 28).clipShape(Circle())
+            Text(String(localized: "invite.toast.sent", defaultValue: "Invitation sent to \(name).", comment: "Toast at the top of the invite sheet after an invitation was sent; %@ = person name"))
+                .font(DIPReferenceAssets.font("Inter-Medium", size: 14, relativeTo: .subheadline))
+                .foregroundStyle(.white)
+                .dipLineLimit(2)
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(DIPTokens.Color.eventsAccent.swiftUIColor)
+        }
+        .padding(.leading, 8).padding(.trailing, 14).padding(.vertical, 8)
+        .frame(minHeight: 44)
+        .background(DIPTokens.Color.navigationBackground.swiftUIColor, in: Capsule())
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "invite.toast.sent", defaultValue: "Invitation sent to \(name).", comment: "Toast at the top of the invite sheet after an invitation was sent; %@ = person name"))
+        .accessibilityIdentifier("invite.toast")
     }
 }

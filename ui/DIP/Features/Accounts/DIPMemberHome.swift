@@ -18,6 +18,8 @@ struct DIPMemberHome: View {
     private let deepLinkEventID: String?
     private let onDeepLinkHandled: ((String) -> Void)?
     private let deepLinkOpensChat: Bool
+    private let deepLinkChallengeID: String?
+    private let onChallengeLinkHandled: ((String) -> Void)?
     private let onJoined: (() -> Void)?
     @State private var editor: ProfileEditor
     @State private var catalog: InterestCatalog
@@ -72,6 +74,8 @@ struct DIPMemberHome: View {
         deepLinkEventID: String? = nil,
         onDeepLinkHandled: ((String) -> Void)? = nil,
         deepLinkOpensChat: Bool = false,
+        deepLinkChallengeID: String? = nil,
+        onChallengeLinkHandled: ((String) -> Void)? = nil,
         onJoined: (() -> Void)? = nil,
         onSignOut: @escaping () async -> Void
     ) {
@@ -81,6 +85,8 @@ struct DIPMemberHome: View {
         self.deepLinkEventID = deepLinkEventID
         self.onDeepLinkHandled = onDeepLinkHandled
         self.deepLinkOpensChat = deepLinkOpensChat
+        self.deepLinkChallengeID = deepLinkChallengeID
+        self.onChallengeLinkHandled = onChallengeLinkHandled
         self.onJoined = onJoined
         self.eventReadFactory = eventReadFactory
         self.participationFactory = participationFactory
@@ -282,7 +288,9 @@ struct DIPMemberHome: View {
             onReplayTour: onboarding == nil ? nil : { startReplay() },
             // Held while the onboarding tour (or its replay) covers the shell.
             deepLinkEventID: tour == nil && replay == nil ? deepLinkEventID : nil,
-            onDeepLinkHandled: onDeepLinkHandled, deepLinkOpensChat: deepLinkOpensChat, onJoined: onJoined,
+            onDeepLinkHandled: onDeepLinkHandled, deepLinkOpensChat: deepLinkOpensChat,
+            deepLinkChallengeID: tour == nil && replay == nil ? deepLinkChallengeID : nil, onChallengeLinkHandled: onChallengeLinkHandled,
+            onJoined: onJoined,
             // Live members use the Firebase adapter; fixture members (unconfigured Debug) get fixture invitations.
             invitesRepository: live ? liveInvites : DIPPrototypeApp.fixtureInvites(),
             notificationsRepository: live ? liveNotifications : DIPPrototypeApp.fixtureNotifications(),

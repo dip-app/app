@@ -60,7 +60,7 @@ describe("notification registry", () => {
       chat: null, event_changed: "event_updated", event_cancelled: "event_cancelled", reminder: "reminder",
       invite: "invite", invite_answered: "invite_answered", attendee_added: "attendee_added",
       challenge_approved: "challenge_approved", challenge_changes_requested: "challenge_changes_requested",
-      weekly_theme: null, event_interest: null, calendar_invite: null, admin_suggestions: null,
+      weekly_theme: null, challenge_ending: null, event_interest: null, calendar_invite: null, admin_suggestions: null,
       photo_comment: "comment", photo_added: "photo_added", attendee_removed: "attendee_removed",
       weekly_theme_email: null, admin_digest: null, reminder_day_before: null,
     });
@@ -72,7 +72,7 @@ describe("notification registry", () => {
     assert.deepEqual(eventLevelsFor("event_cancelled"), LEVELS_FOR.event_changed);
     assert.deepEqual(eventLevelsFor("reminder"), LEVELS_FOR.reminder);
     assert.deepEqual(eventLevelsFor("reminder_day_before"), LEVELS_FOR.reminder);
-    for (const kind of ["invite", "invite_answered", "attendee_added", "challenge_approved", "challenge_changes_requested", "weekly_theme", "event_interest", "calendar_invite", "admin_suggestions", "photo_comment", "photo_added", "attendee_removed", "weekly_theme_email", "admin_digest"] as const) {
+    for (const kind of ["invite", "invite_answered", "attendee_added", "challenge_approved", "challenge_changes_requested", "weekly_theme", "challenge_ending", "event_interest", "calendar_invite", "admin_suggestions", "photo_comment", "photo_added", "attendee_removed", "weekly_theme_email", "admin_digest"] as const) {
       assert.equal(eventLevelsFor(kind), null, kind);
     }
   });
@@ -146,7 +146,7 @@ describe("evaluateDelivery precedence matrix", () => {
     invite: "invites", invite_answered: "invites",
     event_changed: "event_updates", event_cancelled: "event_updates", attendee_added: "event_updates",
     reminder: "reminders", chat: "chat",
-    challenge_approved: "challenges", challenge_changes_requested: "challenges", weekly_theme: "challenges",
+    challenge_approved: "challenges", challenge_changes_requested: "challenges", weekly_theme: "challenges", challenge_ending: "challenges",
     event_interest: "discovery", calendar_invite: "calendar_invites", admin_suggestions: "admin_suggestions",
     photo_comment: "social", photo_added: "social", attendee_removed: "event_updates",
     weekly_theme_email: "weekly_themes", admin_digest: "admin_digest", reminder_day_before: "day_before_reminders",
@@ -190,7 +190,7 @@ describe("evaluateDelivery precedence matrix", () => {
         }
       }
     }
-    assert.equal(cases, 19 * 2 * 2 * 6 * 2);
+    assert.equal(cases, 20 * 2 * 2 * 6 * 2);
   });
 
   test("reason order: category_off before event_level before no_destination", () => {

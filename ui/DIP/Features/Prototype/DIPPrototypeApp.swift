@@ -70,6 +70,9 @@ struct DIPPrototypeApp: View {
     private let onDeepLinkHandled: ((String) -> Void)?
     /// The deep link asked for the chat (`.../chat`); honoured when the member is going to the event.
     private let deepLinkOpensChat: Bool
+    /// Challenge id from `dip://challenges/<id>` (challenge pushes); opened once, then reported through `onChallengeLinkHandled`.
+    private let deepLinkChallengeID: String?
+    private let onChallengeLinkHandled: ((String) -> Void)?
     /// Called after the member's join was accepted (push permission priming hangs off the first one).
     private let onJoined: (() -> Void)?
 
@@ -83,7 +86,8 @@ struct DIPPrototypeApp: View {
          onPhotoViewed: ((String, String?) -> Void)? = nil,
          onSurfaceChange: ((OnboardingHomeSurface) -> Void)? = nil, onReplayTour: (() -> Void)? = nil,
          deepLinkEventID: String? = nil, onDeepLinkHandled: ((String) -> Void)? = nil,
-         deepLinkOpensChat: Bool = false, onJoined: (() -> Void)? = nil,
+         deepLinkOpensChat: Bool = false, deepLinkChallengeID: String? = nil, onChallengeLinkHandled: ((String) -> Void)? = nil,
+         onJoined: (() -> Void)? = nil,
          invitesRepository: (any DIPInvitesRepository)? = nil,
          notificationsRepository: (any DIPNotificationsRepository)? = nil,
          notificationPreferencesRepository: (any DIPNotificationPreferencesRepository)? = nil,
@@ -107,6 +111,7 @@ struct DIPPrototypeApp: View {
             _notificationSettings = State(initialValue: DIPNotificationSettingsModel(repository: source, permission: permission, isAdmin: showsAdminSettings))
         }
         self.deepLinkOpensChat = deepLinkOpensChat
+        self.deepLinkChallengeID = deepLinkChallengeID; self.onChallengeLinkHandled = onChallengeLinkHandled
         self.onJoined = onJoined
         self.deepLinkEventID = deepLinkEventID
         self.onDeepLinkHandled = onDeepLinkHandled
@@ -475,6 +480,13 @@ struct DIPPrototypeApp: View {
             } else { showChat = false }
             onDeepLinkHandled?(id)
         }
+        .onChange(of: deepLinkChallengeID, initial: true) { _, id in
+            guard let id else { return }
+            // A challenge push ("Challenge ends tomorrow", new weekly theme) opens that challenge on top of the current tab.
+            showChat = false
+            routes = [.challenge(id)]
+            onChallengeLinkHandled?(id)
+        }
         .task(id: observationID) { await model.observe() }
         .task(id: calendarConflictKey) { await refreshCalendarConflicts() }
         .onChange(of: surface, initial: true) { _, surface in onSurfaceChange?(surface) }
@@ -614,7 +626,9 @@ struct DIPPrototypeApp: View {
                     unreadCount: bellCount(snapshot), profileAvatar: snapshot.home.profileAvatar,
                     showsBottomBar: false, onSelectTab: selectTab,
                     onNotifications: openNotifications, onProfile: { selectTab(.profile) },
-                    pointsDisplay: pointsDisplay(accountProfile == nil ? nil : (accountProfile ?? snapshot.profile).pointsBalance)))
+                    pointsDisplay: pointsDisplay(accountProfile == nil ? nil : (accountProfile ?? snapshot.profile).pointsBalance),
+                    // Mock content: only fixture (non-live) members see the unlocked challenge reward.
+                    showsChallengeReward: !eventReadsOnly))
             }
         }
         return pages
@@ -1176,7 +1190,11 @@ struct DIPPrototypeApp: View {
                         onAddComment: { try await model.addPhotoComment(
                             eventID: id, photoID: $0, commentID: $1, text: $2) },
                         onViewPhoto: { onPhotoViewed?(id, $0) },
-                        loadOriginal: readsOriginalPhotos ? { try await model.originalPhotoData(eventID: id, photoID: $0) } : nil)
+                        loadOriginal: readsOriginalPhotos ? { try await model.originalPhotoData(eventID: id, photoID: $0) } : nil,
+                        // Hearts on tiles share the chat's reactions; participants only (the same rule as the chat).
+                        reactions: snapshot.chatReactions[id] ?? [],
+                        onReact: snapshot.eventDetails[id]?.isJoined == true
+                            ? { target, kind in try await model.setReaction(eventID: id, target: target, kind: kind) } : nil)
                 } else { missingResource }
             }
         } else {
