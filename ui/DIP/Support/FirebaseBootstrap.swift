@@ -121,6 +121,12 @@ enum FirebaseBootstrap {
                                          scope: EventReadScope(uid: context.uid, companyID: context.companyID))
     }
 
+    /// Placeholder reward codes (`getRewardCodesV1`) share the configured Functions instance and emulator routing.
+    @MainActor static func makeRewardCodesRepository() -> (any DIPRewardCodesRepository)? {
+        guard case .configured = status else { return nil }
+        return FirebaseRewardCodesRepository(functions: Functions.functions(region: FirebaseAccountsRepository.region))
+    }
+
     /// Invitations answered from a push's Accept or Decline button (possibly a background launch with no member session
     /// on screen): the signed-in Firebase user and the push's company. respondToInviteV1 checks on the server that the
     /// caller is a member of that company and the invitation's recipient; a mismatch fails and the app opens the activity.

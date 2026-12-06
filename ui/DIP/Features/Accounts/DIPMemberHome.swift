@@ -29,6 +29,8 @@ struct DIPMemberHome: View {
     private let invitesFactory: ((MembershipContext) -> (any DIPInvitesRepository)?)?
     private let notificationsFactory: ((MembershipContext) -> (any DIPNotificationsRepository)?)?
     private let notificationPreferencesFactory: ((MembershipContext) -> (any DIPNotificationPreferencesRepository)?)?
+    /// getRewardCodesV1 for live members; fixture members compute their reward codes on the device.
+    private let rewardCodesFactory: (() -> (any DIPRewardCodesRepository)?)?
     /// Present only when the push client is enabled by flag (drives the notifications center's permission banner).
     private let pushPermission: PushPermissionControl?
     @State private var liveNotifications: (any DIPNotificationsRepository)?
@@ -66,6 +68,7 @@ struct DIPMemberHome: View {
         invitesFactory: ((MembershipContext) -> (any DIPInvitesRepository)?)? = nil,
         notificationsFactory: ((MembershipContext) -> (any DIPNotificationsRepository)?)? = nil,
         notificationPreferencesFactory: ((MembershipContext) -> (any DIPNotificationPreferencesRepository)?)? = nil,
+        rewardCodesFactory: (() -> (any DIPRewardCodesRepository)?)? = nil,
         pushPermission: PushPermissionControl? = nil,
         mockSnapshot: DIPAppSnapshot? = nil,
         onboarding: OnboardingTourSettings? = nil,
@@ -94,6 +97,7 @@ struct DIPMemberHome: View {
         self.invitesFactory = invitesFactory
         self.notificationsFactory = notificationsFactory
         self.notificationPreferencesFactory = notificationPreferencesFactory
+        self.rewardCodesFactory = rewardCodesFactory
         self.pushPermission = pushPermission
         self.context = context
         self.oauthPhotoURL = oauthPhotoURL
@@ -295,6 +299,7 @@ struct DIPMemberHome: View {
             invitesRepository: live ? liveInvites : DIPPrototypeApp.fixtureInvites(),
             notificationsRepository: live ? liveNotifications : DIPPrototypeApp.fixtureNotifications(),
             notificationPreferencesRepository: live ? liveNotificationPreferences : DIPPrototypeApp.fixtureNotificationPreferences(),
+            rewardCodesRepository: live ? rewardCodesFactory?() : nil,
             pushPermission: pushPermission,
             // Display only (the admin digest switch); the server re-checks the role before any admin email.
             isAdmin: context.membershipRole == .admin,

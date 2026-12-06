@@ -38,6 +38,8 @@ struct DIPPrototypeApp: View {
     /// Profile > Notifications: nil unless the push client is enabled and there is a preferences adapter (the row is then hidden).
     @State private var notificationSettings: DIPNotificationSettingsModel?
     @State private var showNotificationSettings = false
+    /// Home's "Preview weekly rewards" sheet.
+    @State private var showRewardsPreview = false
     /// Profile > Admin portal (admins and organizers): nil hides the row.
     private let adminPortal: AdminPortalLauncher?
     @State private var adminPortalModel: AdminPortalModel?
@@ -50,6 +52,8 @@ struct DIPPrototypeApp: View {
     private let interestCatalogError: String?
     private let onRetryInterestCatalog: (() -> Void)?
     private let eventReadsOnly: Bool
+    /// getRewardCodesV1 for live members; nil computes the member's reward codes on the device (fixtures, previews).
+    private let rewardCodesRepository: (any DIPRewardCodesRepository)?
     /// Live events with working RSVP, attendees and My Events (setRsvpV1 + RSVP reads).
     private let liveParticipation: Bool
     private var participationUnavailable: Bool { eventReadsOnly && !liveParticipation }
@@ -91,9 +95,11 @@ struct DIPPrototypeApp: View {
          invitesRepository: (any DIPInvitesRepository)? = nil,
          notificationsRepository: (any DIPNotificationsRepository)? = nil,
          notificationPreferencesRepository: (any DIPNotificationPreferencesRepository)? = nil,
+         rewardCodesRepository: (any DIPRewardCodesRepository)? = nil,
          pushPermission: PushPermissionControl? = nil,
          isAdmin: Bool = false, adminPortal: AdminPortalLauncher? = nil) {
         self.adminPortal = adminPortal
+        self.rewardCodesRepository = rewardCodesRepository
         #if DEBUG
         // The fixture needs `--notifications-push=` (also in `--mock-member` mode, where a repository is passed).
         let resolvedPermission = pushPermission ?? PushPermissionControl.fixture()
@@ -443,6 +449,15 @@ struct DIPPrototypeApp: View {
         .sheet(isPresented: $showNotifications) { notificationsSheet.dipDuoSheetSizing(duoOpen) }
         .sheet(isPresented: $showInvitations) { invitationsSheet.dipDuoSheetSizing(duoOpen) }
         .sheet(isPresented: $showNotificationSettings) { notificationSettingsSheet.dipDuoSheetSizing(duoOpen) }
+        .sheet(isPresented: $showRewardsPreview) {
+            // Same inputs as the Rewards tab: a fixture profile (no account) shows the design's mock points.
+            DIPWeeklyRewardsPreviewSheet(
+                pointsDisplay: pointsDisplay(accountProfile?.pointsBalance),
+                showsChallengeReward: !eventReadsOnly,
+                onSeeAll: { showRewardsPreview = false; selectTab(.rewards) },
+                onClose: { showRewardsPreview = false })
+            .dipDuoSheetSizing(duoOpen)
+        }
         .fullScreenCover(item: $adminPortalModel) { model in
             AdminPortalScreen(model: model, onClose: { adminPortalModel = nil })
         }
@@ -600,7 +615,8 @@ struct DIPPrototypeApp: View {
                     },
                     eventsPhase: eventsPhase(hasEvents: !lists.discovery.isEmpty),
                     onRetryEvents: { observationID = UUID() },
-                    calendarOverlaps: calendarOverlaps))
+                    calendarOverlaps: calendarOverlaps,
+                    onPreviewRewards: { showRewardsPreview = true }))
             case .events:
                 if participationUnavailable {
                     AnyView(DIPEmptyState(
@@ -627,6 +643,7 @@ struct DIPPrototypeApp: View {
                     showsBottomBar: false, onSelectTab: selectTab,
                     onNotifications: openNotifications, onProfile: { selectTab(.profile) },
                     pointsDisplay: pointsDisplay(accountProfile == nil ? nil : (accountProfile ?? snapshot.profile).pointsBalance),
+                    memberID: (accountProfile ?? snapshot.profile).id, rewardCodes: rewardCodesRepository,
                     // Mock content: only fixture (non-live) members see the unlocked challenge reward.
                     showsChallengeReward: !eventReadsOnly))
             }

@@ -18,6 +18,10 @@ struct DIPRewardsScreen: View {
     /// The unlocked challenge reward is mock content; only fixture (non-live) members see it, so a real member is never
     /// told they unlocked something they did not earn.
     private let showsChallengeReward: Bool
+    /// The member whose reward codes are shown (the fallback code is derived from it).
+    private let memberID: String
+    /// getRewardCodesV1 for live members; nil computes the code on the device (fixtures, previews).
+    private let rewardCodes: (any DIPRewardCodesRepository)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var notice: DIPRewardEntry?
@@ -29,9 +33,12 @@ struct DIPRewardsScreen: View {
     init(
         unreadCount: Int, profileAvatar: MediaReference, showsBottomBar: Bool = true,
         onSelectTab: @escaping (DIPHomeTab) -> Void, onNotifications: @escaping () -> Void, onProfile: @escaping () -> Void,
-        pointsDisplay: DIPPointsDisplay = .balance(520), showsChallengeReward: Bool = true
+        pointsDisplay: DIPPointsDisplay = .balance(520), memberID: String = "preview-member",
+        rewardCodes: (any DIPRewardCodesRepository)? = nil, showsChallengeReward: Bool = true
     ) {
         self.pointsDisplay = pointsDisplay
+        self.memberID = memberID
+        self.rewardCodes = rewardCodes
         self.showsChallengeReward = showsChallengeReward
         self.unreadCount = unreadCount
         self.profileAvatar = profileAvatar
@@ -77,41 +84,9 @@ struct DIPRewardsScreen: View {
     }
 
     private var balanceValue: some View {
-        pillContent
+        DIPRewardsPointsPill(pointsDisplay: pointsDisplay)
             .fixedSize()
             .animation(DIPMotion.navigation(reduceMotion: reduceMotion), value: pointsDisplay)
-    }
-
-    @ViewBuilder private var pillContent: some View {
-        switch pointsDisplay {
-        case .loading:
-            DIPSkeleton(cornerRadius: -1).frame(width: 92, height: 36)
-        case .unavailable:
-            pill { Text("—").font(DIPReferenceAssets.font("Figtree-Regular", size: 16)) }
-        case .balance(let balance):
-            pill { balanceLabel(balance) }
-        case .stale(let balance):
-            pill {
-                Image(systemName: "wifi.slash").font(.system(size: 12)).accessibilityHidden(true)
-                balanceLabel(balance)
-            }
-        }
-    }
-
-    private func balanceLabel(_ balance: Int) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "star.fill").font(.system(size: 13)).accessibilityHidden(true)
-            Text(DIPPointsFormat.balance(balance))
-                .font(DIPReferenceAssets.font("Figtree-Regular", size: 16))
-                .contentTransition(.numericText(value: Double(balance)))
-        }
-    }
-
-    private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: 6) { content() }
-            .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
-            .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 36)
-            .overlay(Capsule().strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, lineWidth: 2))
     }
 
     /// A confirmed zero balance: one line on how to earn the first points and the one pressable way there.
@@ -259,7 +234,7 @@ struct DIPRewardsScreen: View {
             withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { rewardUnlocked = true }
         }
         .sheet(isPresented: $showsCode) {
-            DIPRewardCodeSheet(entry: entry, code: DIPRewardsMock.challengeRewardCode) { showsCode = false }
+            DIPRewardCodeSheet(entry: entry, memberID: memberID, repository: rewardCodes) { showsCode = false }
         }
     }
 
@@ -350,14 +325,64 @@ struct DIPRewardsScreen: View {
     }
 }
 
-/// The reward's code, large and copyable. Mock until a rewards backend exists, and it says so.
+/// The points balance as an outlined (informational, not pressable) pill, shared by the Rewards page and the weekly
+/// rewards preview. While loading it is a skeleton of the same size; unavailable shows a dash; a cached value offline
+/// carries a wifi.slash.
+struct DIPRewardsPointsPill: View {
+    let pointsDisplay: DIPPointsDisplay
+
+    var body: some View {
+        switch pointsDisplay {
+        case .loading:
+            DIPSkeleton(cornerRadius: -1).frame(width: 92, height: 36)
+        case .unavailable:
+            pill { Text("—").font(DIPReferenceAssets.font("Figtree-Regular", size: 16)) }
+        case .balance(let balance):
+            pill { balanceLabel(balance) }
+        case .stale(let balance):
+            pill {
+                Image(systemName: "wifi.slash").font(.system(size: 12)).accessibilityHidden(true)
+                balanceLabel(balance)
+            }
+        }
+    }
+
+    private func balanceLabel(_ balance: Int) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "star.fill").font(.system(size: 13)).accessibilityHidden(true)
+            Text(DIPPointsFormat.balance(balance))
+                .font(DIPReferenceAssets.font("Figtree-Regular", size: 16))
+                .contentTransition(.numericText(value: Double(balance)))
+        }
+    }
+
+    private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 6) { content() }
+            .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
+            .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 36)
+            .overlay(Capsule().strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, lineWidth: 2))
+    }
+}
+
+/// The member's code for the reward, large and copyable. It shows the code computed on the device at once and then the
+/// server's (getRewardCodesV1), which is the same value; a failed call keeps the local one.
 private struct DIPRewardCodeSheet: View {
     let entry: DIPRewardEntry
-    let code: String
+    let memberID: String
+    let repository: (any DIPRewardCodesRepository)?
     let onClose: () -> Void
+    @State private var code: String
     @State private var copied = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(entry: DIPRewardEntry, memberID: String, repository: (any DIPRewardCodesRepository)?, onClose: @escaping () -> Void) {
+        self.entry = entry
+        self.memberID = memberID
+        self.repository = repository
+        self.onClose = onClose
+        _code = State(initialValue: DIPRewardCode.code(rewardID: entry.id, uid: memberID))
+    }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -365,9 +390,18 @@ private struct DIPRewardCodeSheet: View {
                 .font(DIPReferenceAssets.font("Figtree-Bold", size: 22, relativeTo: .title2))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 28)
-            Text(entry.subtitle)
-                .font(DIPReferenceAssets.font("Inter-Regular", size: 15, relativeTo: .body))
-                .foregroundStyle(.secondary)
+            if let trademark = entry.trademark {
+                Text(trademark)
+                    .font(DIPReferenceAssets.font("Inter-Regular", size: 12, relativeTo: .caption))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("rewards.code.trademark")
+            } else {
+                Text(entry.subtitle)
+                    .font(DIPReferenceAssets.font("Inter-Regular", size: 15, relativeTo: .body))
+                    .foregroundStyle(.secondary)
+            }
             Text(code)
                 .font(.system(size: 28, weight: .bold, design: .monospaced))
                 .tracking(2)
@@ -399,6 +433,10 @@ private struct DIPRewardCodeSheet: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
+        .task {
+            let resolved = await DIPRewardCode.resolve(rewardID: entry.id, uid: memberID, repository: repository)
+            if resolved != code { code = resolved }
+        }
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary).frame(width: 44, height: 44)

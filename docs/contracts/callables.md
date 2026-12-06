@@ -58,6 +58,10 @@ Chat/comments: direct client writes may be enabled with membership, event partic
 
 The [V1 account integration](accounts-integration.md) records limiter semantics, editable-profile rules, Swift session ownership and emulator commands. Generated schemas are unchanged.
 
+## Reward codes (mock rewards)
+
+`getRewardCodesV1` (GetRewardCodesRequest `{contractVersion: 1, rewardIds?}` -> GetRewardCodesResponse `{contractVersion: 1, rewards: [{id, code}]}`), module `gcp/functions/src/modules/rewards`. **Implemented, not deployed.** Any signed-in caller (`UNAUTHENTICATED` otherwise); App Check outside the emulator. `rewardIds` is optional (default: the mock rewards `challenge-strava` and `strava`), at most 20 ids of `^[a-z0-9-]{1,40}$`, duplicates collapse; any other field (a supplied uid) fails `VALIDATION_FAILED`. Nothing is read or written: each `code` is a placeholder derived from SHA-256 of `dip.reward-code.v1:{rewardId}:{uid}`, the first 50 bits in Crockford base32 (no I, L, O, U) as `XXXXX-XXXXX`, so a member always sees the same code for the same reward. The iOS app computes the same value offline (`DIPRewardCode`) and falls back to it when the call fails. These are not redeemable codes; real redemption remains the future `redeemRewardV1` below.
+
 ## Organizer commands (implementation)
 
 `createEventV1` and `updateEventV1` live in `gcp/functions/src/modules/organizer` (domain validation, application services, Firestore transaction adapter, thin `onCall` transport) with the same App Check policy as `resolveMembershipV1`. Deployed to `team05-dip` (us-central1) on November 3, 2026 together with the event read rules; no organizer has been assigned yet, so every caller is still refused `NOT_ORGANIZER`.

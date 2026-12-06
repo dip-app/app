@@ -8820,6 +8820,124 @@
         }
       }
     },
+    "chat.upload.adding" : {
+      "comment" : "Activity chat upload status title while the member's photos upload; %lld = photos in this batch",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Adding %lld photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Adding %lld photos"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Añadiendo %lld foto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Añadiendo %lld fotos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chat.upload.done" : {
+      "comment" : "Activity chat upload status after every photo of the batch was sent; %lld = photos sent",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld photo added to the album"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld photos added to the album"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto añadida al álbum"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos añadidas al álbum"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chat.upload.partial" : {
+      "comment" : "Activity chat upload status when some photos failed; %1$lld = sent, %2$lld = photos in this batch, %3$lld = failed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld sent · %3$lld failed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld enviadas · %3$lld con error"
+          }
+        }
+      }
+    },
+    "chat.upload.progress" : {
+      "comment" : "Activity chat upload status: photos sent so far; %1$lld = sent, %2$lld = photos in this batch",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld sent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld enviadas"
+          }
+        }
+      }
+    },
     "demoLanguage.relaunch.message" : {
       "comment" : "Alert body after choosing a demo language",
       "extractionState" : "extracted_with_value",
@@ -11817,6 +11935,42 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "wIvmeylIj"
+          }
+        }
+      }
+    },
+    "home.previewRewards" : {
+      "comment" : "Home: solid button under This Week’s Challenge that opens a preview of this week’s rewards",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Preview weekly rewards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver recompensas de la semana"
+          }
+        }
+      }
+    },
+    "home.previewRewards.hint" : {
+      "comment" : "Home: VoiceOver hint for the Preview weekly rewards button",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shows what you can earn this week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra lo que puedes ganar esta semana"
           }
         }
       }
@@ -18175,6 +18329,24 @@
         }
       }
     },
+    "rewards.challenge.trademark" : {
+      "comment" : "Rewards code sheet: small brand disclaimer under the reward name (Strava is a brand name; keep it)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strava is a registered trademark of Strava, Inc."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strava es una marca registrada de Strava, Inc."
+          }
+        }
+      }
+    },
     "rewards.challenge.unlocked" : {
       "comment" : "Rewards: outlined tag on a challenge reward the member has earned",
       "extractionState" : "extracted_with_value",
@@ -18405,6 +18577,96 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "puS ngaj neH!"
+          }
+        }
+      }
+    },
+    "rewards.preview.close" : {
+      "comment" : "Weekly rewards preview sheet: close button",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "rewards.preview.footnote" : {
+      "comment" : "Weekly rewards preview sheet: footnote saying the rewards are mock content",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Preview: rewards aren’t redeemable yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa: aún no se pueden canjear las recompensas."
+          }
+        }
+      }
+    },
+    "rewards.preview.seeAll" : {
+      "comment" : "Weekly rewards preview sheet: button that opens the Rewards tab",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "See all rewards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todas las recompensas"
+          }
+        }
+      }
+    },
+    "rewards.preview.subtitle" : {
+      "comment" : "Weekly rewards preview sheet subtitle under the title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you can earn this week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que puedes ganar esta semana"
+          }
+        }
+      }
+    },
+    "rewards.preview.title" : {
+      "comment" : "Weekly rewards preview sheet title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This Week’s Rewards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recompensas de esta semana"
           }
         }
       }
