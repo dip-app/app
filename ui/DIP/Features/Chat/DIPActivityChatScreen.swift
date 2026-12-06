@@ -56,6 +56,8 @@ struct DIPActivityChatScreen: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     /// Photos present when the chat opened (or when the member last opened the album from the chip).
     @State private var seenPhotoIDs: Set<String>?
+    /// The member's current upload run, kept after its drafts leave the queue so the status pill can count it.
+    @State private var uploadRun = ChatUploadRun()
 
     // The deployed chat rules accept 1 to 1000 characters.
     private static let maximumLength = 1_000
@@ -90,6 +92,24 @@ struct DIPActivityChatScreen: View {
         return uploads.items(for: eventID).filter { item in
             if case .done(let photoID) = item.state { return !published.contains(photoID) }
             return true
+        }
+    }
+
+    /// Every draft of this event in the queue, including finished ones still settling.
+    private var queueItems: [AlbumUploadQueue.Item] { uploads?.items(for: eventID) ?? [] }
+
+    private var photoStatus: ChatPhotoStatus.Display {
+        ChatPhotoStatus.display(run: uploadRun.items, newPhotoCount: onOpenAlbum == nil ? 0 : newPhotoCount)
+    }
+
+    /// Which pill is showing, for the insert/remove animation (progress changes animate inside the pill).
+    private var photoStatusPhase: Int {
+        switch photoStatus {
+        case .hidden: 0
+        case .uploading: 1
+        case .finished: 2
+        case .partial: 3
+        case .newPhotos: 4
         }
     }
 
@@ -155,10 +175,14 @@ struct DIPActivityChatScreen: View {
                 .background(DIPTokens.Color.surfaceDefault.swiftUIColor)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     VStack(spacing: 10) {
-                        if newPhotoCount > 0, onOpenAlbum != nil { newPhotosChip.transition(.scale(scale: 0.8).combined(with: .opacity)) }
+                        if photoStatus != .hidden {
+                            photoStatusPill
+                                .padding(.horizontal, 20)
+                                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                        }
                         composer
                     }
-                    .animation(DIPMotion.quick(reduceMotion: reduceMotion), value: newPhotoCount > 0)
+                    .animation(DIPMotion.quick(reduceMotion: reduceMotion), value: photoStatusPhase)
                 }
                 .task {
                     await Task.yield()
@@ -188,6 +212,16 @@ struct DIPActivityChatScreen: View {
         .onChange(of: photosLoaded) { _, loaded in if loaded, seenPhotoIDs == nil { markPhotosSeen() } }
         .onChange(of: photos.map(\.id)) { _, ids in
             uploads?.reconcile(eventID: eventID, publishedPhotoIDs: Set(ids))
+        }
+        .onChange(of: queueItems, initial: true) { _, items in
+            uploadRun.update(queue: items.map { (id: $0.id, state: ChatPhotoStatus.ItemState($0.state)) })
+        }
+        // A run that landed completely shows its success briefly, then the pill steps aside.
+        .task(id: uploadRun.isComplete) {
+            guard uploadRun.isComplete else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled, uploadRun.isComplete else { return }
+            uploadRun.reset()
         }
         // Drop only the choices the server now shows: clearing all of them on any update made a fast second tap
         // flicker back to the first tap's state until its own write arrived.
@@ -420,7 +454,7 @@ struct DIPActivityChatScreen: View {
             accessibilityContent: draftLabel(item), identifier: "event.chat.upload.\(item.id)", avatar: { EmptyView() },
             content: {
                 photoBubble(item.thumbnail.map(MediaReference.data) ?? .data(Data()))
-                    .overlay {
+                    .overlay(alignment: .bottomTrailing) {
                         switch item.state {
                         case .failed:
                             ZStack {
@@ -434,10 +468,9 @@ struct DIPActivityChatScreen: View {
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 20))
                         case .uploading(let value):
-                            ProgressView(value: value).progressViewStyle(.circular).tint(.white)
-                                .padding(10).background(.black.opacity(0.35), in: Circle())
+                            DraftProgressRing(value: value, reduceMotion: reduceMotion)
                         case .preparing, .waiting:
-                            ProgressView().tint(.white).padding(10).background(.black.opacity(0.35), in: Circle())
+                            DraftProgressRing(value: nil, reduceMotion: reduceMotion)
                         case .done:
                             EmptyView()
                         }
@@ -499,25 +532,29 @@ struct DIPActivityChatScreen: View {
         }
     }
 
-    /// Promo: a dark ink pill with a green check, floating over the bottom of the thread; opens the album.
-    private var newPhotosChip: some View {
-        Button {
-            seenPhotoIDs = Set(photos.map(\.id))
-            onOpenAlbum?()
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 20, height: 20).background(Color(red: 0.2, green: 0.72, blue: 0.42), in: Circle())
-                Text(String(localized: "chat.newPhotos", defaultValue: "\(newPhotoCount) new photos", comment: "Chip in the activity chat that opens the album; %lld = number of photos added by others since the chat opened"))
-                    .font(DIPReferenceAssets.font("Inter-Medium", size: 14)).foregroundStyle(.white)
-            }
-            .padding(.leading, 8).padding(.trailing, 14).frame(minHeight: 36)
-            .background(DIPTokens.Color.textPrimary.swiftUIColor, in: Capsule())
-            .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
+    /// Own upload progress and outcome, or others' new photos, floating above the composer.
+    private var photoStatusPill: some View {
+        let status = photoStatus
+        let run = Set(uploadRun.ids)
+        return DIPChatPhotoStatusPill(
+            display: status,
+            thumbnails: queueItems.filter { run.contains($0.id) }.compactMap(\.thumbnail),
+            onOpenAlbum: onOpenAlbum == nil ? nil : { openAlbum(from: status) },
+            onRetry: { retryFailedUploads() })
+    }
+
+    /// Opening the album from the pill marks others' photos seen, or ends a finished run.
+    private func openAlbum(from status: ChatPhotoStatus.Display) {
+        if case .newPhotos = status { seenPhotoIDs = Set(photos.map(\.id)) } else { uploadRun.reset() }
+        onOpenAlbum?()
+    }
+
+    private func retryFailedUploads() {
+        guard let uploads else { return }
+        DIPHaptics.commit()
+        for item in queueItems {
+            if case .failed = item.state { uploads.retry(item.id) }
         }
-        .buttonStyle(DIPPressFeedbackStyle())
-        .accessibilityHint(String(localized: "chat.newPhotos.hint", defaultValue: "Opens the album", comment: "VoiceOver hint of the new photos chip in the chat"))
-        .accessibilityIdentifier("event.chat.newPhotos")
     }
 
     // MARK: Composer
@@ -589,6 +626,31 @@ struct DIPActivityChatScreen: View {
                 else { sendError = String(localized: "chat.error.sendFailed", defaultValue: "Your message couldn’t be sent. Try again.", comment: "Error under the chat message field when sending failed") }
             }
         }
+    }
+}
+
+/// Quiet progress on an uploading draft photo: a small ring in the corner (indeterminate while preparing).
+private struct DraftProgressRing: View {
+    let value: Double?
+    let reduceMotion: Bool
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(.white.opacity(0.35), lineWidth: 2.5)
+            if let value {
+                Circle().trim(from: 0, to: max(0.04, min(1, value)))
+                    .stroke(.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(reduceMotion ? DIPMotion.quick(reduceMotion: true) : .smooth(duration: 0.4), value: value)
+            } else {
+                ProgressView().controlSize(.mini).tint(.white)
+            }
+        }
+        .frame(width: 18, height: 18)
+        .padding(5)
+        .background(.black.opacity(0.3), in: Circle())
+        .padding(10)
+        .accessibilityHidden(true)
     }
 }
 

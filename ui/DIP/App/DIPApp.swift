@@ -26,6 +26,7 @@ struct DIPApp: App {
     private let makeInvites: ((MembershipContext) -> (any DIPInvitesRepository)?)?
     private let makeNotifications: ((MembershipContext) -> (any DIPNotificationsRepository)?)?
     private let makeNotificationPreferences: ((MembershipContext) -> (any DIPNotificationPreferencesRepository)?)?
+    private let makeRewardCodes: (() -> (any DIPRewardCodesRepository)?)?
     /// Challenge submissions: SDK-backed when configured, the in-memory source in unconfigured Debug builds, nil otherwise.
     private let makeSubmissionSource: (() -> (any SubmissionSource)?)
     private let repository: any AccountsRepository & InterestCatalogRepository
@@ -49,6 +50,7 @@ struct DIPApp: App {
         makeInvites = FirebaseBootstrap.status == .notConfigured ? nil : { FirebaseBootstrap.makeInvitesRepository(context: $0) }
         makeNotifications = FirebaseBootstrap.status == .notConfigured ? nil : { FirebaseBootstrap.makeNotificationsRepository(context: $0) }
         makeNotificationPreferences = FirebaseBootstrap.status == .notConfigured ? nil : { FirebaseBootstrap.makeNotificationPreferencesRepository(context: $0) }
+        makeRewardCodes = FirebaseBootstrap.status == .notConfigured ? nil : { FirebaseBootstrap.makeRewardCodesRepository() }
         makeSubmissionSource = {
             if let firebase = FirebaseBootstrap.makeSubmissionSource() { return firebase }
             #if DEBUG
@@ -143,7 +145,7 @@ struct DIPApp: App {
     /// Configured builds wrap Home with the live weekly theme (one feed per membership, keyed
     /// by the same scope ID); unconfigured builds keep the fixture challenge card.
     @ViewBuilder private func memberHome(_ context: MembershipContext) -> some View {
-        let home = DIPMemberHome(context: context, repository: repository, oauthPhotoURL: FirebaseBootstrap.oauthPhotoURL(), eventReadFactory: makeEventReads, participationFactory: makeParticipation, albumFactory: makeAlbums, invitesFactory: makeInvites, notificationsFactory: makeNotifications, notificationPreferencesFactory: makeNotificationPreferences, pushPermission: push?.permissionControl, mockSnapshot: MockLaunch.snapshot(), onboarding: .standard(), bugReportSubmitter: makeBugReportSubmitter, adminPortalSignIn: { FirebaseBootstrap.makeAdminPortalSignIn() }, deepLinkEventID: eventLinks.pendingEventID, onDeepLinkHandled: { eventLinks.consume($0) }, deepLinkOpensChat: eventLinks.pendingOpensChat, deepLinkChallengeID: eventLinks.pendingChallengeID, onChallengeLinkHandled: { eventLinks.consumeChallenge($0) }, onJoined: { Task { await push?.didJoin() } }, onSignOut: { await push?.signingOut(); await session.signOut() })
+        let home = DIPMemberHome(context: context, repository: repository, oauthPhotoURL: FirebaseBootstrap.oauthPhotoURL(), eventReadFactory: makeEventReads, participationFactory: makeParticipation, albumFactory: makeAlbums, invitesFactory: makeInvites, notificationsFactory: makeNotifications, notificationPreferencesFactory: makeNotificationPreferences, rewardCodesFactory: makeRewardCodes, pushPermission: push?.permissionControl, mockSnapshot: MockLaunch.snapshot(), onboarding: .standard(), bugReportSubmitter: makeBugReportSubmitter, adminPortalSignIn: { FirebaseBootstrap.makeAdminPortalSignIn() }, deepLinkEventID: eventLinks.pendingEventID, onDeepLinkHandled: { eventLinks.consume($0) }, deepLinkOpensChat: eventLinks.pendingOpensChat, deepLinkChallengeID: eventLinks.pendingChallengeID, onChallengeLinkHandled: { eventLinks.consumeChallenge($0) }, onJoined: { Task { await push?.didJoin() } }, onSignOut: { await push?.signingOut(); await session.signOut() })
         .task(id: context.uid) { await push?.memberSignedIn(uid: context.uid) }
         .task(id: context.uid) { await localeSync.sync(context) }
         let submissions = ChallengeSubmissionContext(

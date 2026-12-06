@@ -3624,3 +3624,33 @@ public struct SuggestThemeResponse: Codable, Equatable, Sendable {
         self.creditsCharged = creditsCharged
     }
 }
+
+public struct GetRewardCodesRequest: Codable, Equatable, Sendable {
+    public var contractVersion: Int
+    public var rewardIds: [String]?
+
+    public init(contractVersion: Int, rewardIds: [String]? = nil) {
+        self.contractVersion = contractVersion
+        self.rewardIds = rewardIds
+    }
+}
+
+public struct RewardCode: Codable, Equatable, Sendable {
+    public var id: String
+    public var code: String
+
+    public init(id: String, code: String) {
+        self.id = id
+        self.code = code
+    }
+}
+
+public struct GetRewardCodesResponse: Codable, Equatable, Sendable {
+    public var contractVersion: Int
+    public var rewards: [RewardCode]
+
+    public init(contractVersion: Int, rewards: [RewardCode]) {
+        self.contractVersion = contractVersion
+        self.rewards = rewards
+    }
+}

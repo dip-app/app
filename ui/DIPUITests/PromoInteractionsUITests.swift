@@ -22,6 +22,7 @@ final class PromoInteractionsUITests: XCTestCase {
         show.tap()
         let code = app.descendants(matching: .any)["rewards.code.value"]
         XCTAssertTrue(code.waitForExistence(timeout: 5), "Show code opens the code sheet")
+        XCTAssertTrue(app.descendants(matching: .any)["rewards.code.trademark"].exists, "the sheet carries the brand disclaimer")
         app.buttons["rewards.code.copy"].tap()
         XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 5), "copying confirms")
         app.buttons["rewards.code.close"].tap()

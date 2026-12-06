@@ -8743,6 +8743,66 @@
         "credits",
         "creditsCharged"
       ]
+    },
+    "GetRewardCodesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "getRewardCodesV1: the signed-in member's placeholder code for each reward. The uid comes from Auth. Missing rewardIds means every mock reward.",
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "rewardIds": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          }
+        }
+      },
+      "required": [
+        "contractVersion"
+      ]
+    },
+    "RewardCode": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deterministic placeholder code: SHA-256 of namespace, reward id and uid in Crockford base32, XXXXX-XXXXX.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{5}-[0-9A-Z]{5}$"
+        }
+      },
+      "required": [
+        "id",
+        "code"
+      ]
+    },
+    "GetRewardCodesResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "rewards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RewardCode"
+          }
+        }
+      },
+      "required": [
+        "contractVersion",
+        "rewards"
+      ]
     }
   }
 }

@@ -1804,3 +1804,18 @@ export interface SuggestThemeResponse {
   credits: AiCredits;
   creditsCharged: number;
 }
+
+export interface GetRewardCodesRequest {
+  contractVersion: number;
+  rewardIds?: Array<string>;
+}
+
+export interface RewardCode {
+  id: string;
+  code: string;
+}
+
+export interface GetRewardCodesResponse {
+  contractVersion: number;
+  rewards: Array<RewardCode>;
+}
