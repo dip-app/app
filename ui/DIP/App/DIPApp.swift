@@ -3,6 +3,7 @@ import DIPCore
 import Foundation
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @main
 struct DIPApp: App {
@@ -77,6 +78,13 @@ struct DIPApp: App {
                 session.start(); push?.onLink = { eventLinks.receive($0) }
                 // Launch: finish any push cleanup a previous sign-out could not complete (token deletion needs no sign-in).
                 await push?.refresh()
+                #if DEBUG
+                // `--ad2-climbing` captures: mock launches have no push client, so ask for the system permission directly
+                // to let `xcrun simctl push` show the invitation banner. Nothing is registered with APNs or Firebase.
+                if MockLaunch.mode() != nil, MockLaunch.Flags.contains("--ad2-climbing") {
+                    _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])
+                }
+                #endif
             }
             .onChange(of: session.state) { _, state in sessionStateChanged(state) }
             .onChange(of: scenePhase) { _, phase in

@@ -18,13 +18,17 @@ struct DIPPrototypeApp: View {
     @State private var rsvpError: String?
     @State private var showChat = MockLaunch.Flags.value(of: "--screen=") == "chat"
     @State private var chatNotificationLevel: DIPNotificationLevel?
-    @State private var chatEventID = "puppy-yoga"
+    @State private var chatEventID = Self.focusEventID
     /// Coworker invitations (F4): nil when there is no invitations adapter (the bell then says "not connected").
     private let readsOriginalPhotos: Bool
     /// `--comment-count=N` (review builds): how many comments the comment fixtures put on each photo.
     private static var commentCount: Int {
         MockLaunch.Flags.value(of: "--comment-count=")
             .flatMap { Int($0) } ?? 5
+    }
+    /// The activity the `--screen=` review routes open: Puppy Yoga, or the commercial's climb with `--ad2-climbing` (Debug).
+    static var focusEventID: String {
+        MockLaunch.Flags.contains("--ad2-climbing") ? DIPMockFixtures.cragClimbID : "puppy-yoga"
     }
     @State private var invites: DIPInvitesModel?
     @State private var showInvitations = false
@@ -145,8 +149,8 @@ struct DIPPrototypeApp: View {
             initialValue: screen == "profile" ? .profile : screen == "rewards" ? .rewards : ["events", "memories"].contains(screen) ? .events : .home)
         initialMemories = screen == "memories"
         switch screen {
-        case "event", "event-joined", "invite-picker", "chat": _routes = State(initialValue: [.event("puppy-yoga")])
-        case "attendees": _routes = State(initialValue: [.participants("puppy-yoga")])
+        case "event", "event-joined", "invite-picker", "chat": _routes = State(initialValue: [.event(Self.focusEventID)])
+        case "attendees": _routes = State(initialValue: [.participants(Self.focusEventID)])
         case "past-event": _routes = State(initialValue: [.event("kayaking-memory")])
         case "album": _routes = State(initialValue: [.album("kayaking-memory")])
         case "challenge": _routes = State(initialValue: [.challenge("fitness-challenge")])
@@ -482,8 +486,9 @@ struct DIPPrototypeApp: View {
         .onChange(of: scenePhase) { _, phase in if phase == .active, showNotifications { Task { await refreshPushAuthorization() } } }
         .onAppear {
             if startsWithInvitePicker, inviteSession == nil, let invites {
-                inviteSession = InviteSession(id: "puppy-yoga", title: model.snapshot?.eventDetails["puppy-yoga"]?.title ?? "Puppy Yoga",
-                                              model: invites.makePicker(eventID: "puppy-yoga"))
+                let id = Self.focusEventID
+                inviteSession = InviteSession(id: id, title: model.snapshot?.eventDetails[id]?.title ?? "Puppy Yoga",
+                                              model: invites.makePicker(eventID: id))
             }
         }
         .onChange(of: routes, initial: true) { _, path in

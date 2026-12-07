@@ -252,6 +252,10 @@ public actor DIPMockRepository: DIPRepository {
         detail.attendeeCount = max(0, detail.attendeeCount + delta)
         if let avatars = DIPMockFixtures.attendeeAvatars(eventID: eventID, going: going) {
             detail.attendeeAvatars = avatars
+        } else if eventID == DIPMockFixtures.cragClimbID {
+            // The capture fixture's faces row gains (or loses) the member's own face.
+            detail.attendeeAvatars.removeAll { $0 == snapshot.profile.avatar }
+            if going { detail.attendeeAvatars.insert(snapshot.profile.avatar, at: 0) }
         }
         snapshot.eventDetails[eventID] = detail
         for index in snapshot.home.events.indices where snapshot.home.events[index].id == eventID {

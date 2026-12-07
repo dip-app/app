@@ -29,6 +29,12 @@ final class PreviewAccountsRepository: AccountsRepository, InterestCatalogReposi
         // `--mock-organizer`: an organizer of the same company, who uses the app as a full member (#374).
         profiles[Self.uid(for: Self.organizerEmail)] = Self.profile(
             email: Self.organizerEmail, name: "Alex Morgan", companyId: "company-demo", role: "organizer")
+        #if DEBUG
+        // `--ad2-climbing` (commercial captures): the member follows Outdoors and Fitness, so Home shows the interest chips.
+        if MockLaunch.Flags.contains("--ad2-climbing") {
+            profiles[Self.uid(for: "member@example.invalid")]?.interestTagIds = ["tag-outdoors", "tag-fitness", "tag-social"]
+        }
+        #endif
     }
 
     func observations() -> AsyncStream<AccountObservation> {

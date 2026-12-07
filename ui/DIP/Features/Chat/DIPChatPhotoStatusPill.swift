@@ -173,7 +173,9 @@ enum ChatUploadFixture {
 
     var thumbnails: [Data] {
         let bundle = Bundle.main.url(forResource: "DIPDesignSystem_DIPDesignSystem", withExtension: "bundle").flatMap(Bundle.init(url:))
-        return ["album_Rectangle931", "album_Rectangle934", "album_Rectangle936"].compactMap {
+        let names = MockLaunch.Flags.contains("--ad2-climbing")
+            ? ["CragPhoto1", "CragPhoto2", "CragPhoto3"] : ["album_Rectangle931", "album_Rectangle934", "album_Rectangle936"]
+        return names.compactMap {
             UIImage(named: $0, in: bundle, compatibleWith: nil)?.jpegData(compressionQuality: 0.7)
         }
     }

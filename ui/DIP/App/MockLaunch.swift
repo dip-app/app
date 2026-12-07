@@ -70,6 +70,11 @@ enum MockLaunch {
         if arguments.contains("--screen=chat") || arguments.contains("--chat-photos-fixtures") {
             snapshot = DIPMockFixtures.chatPhotosReview(spanish: Locale.current.language.languageCode?.identifier == "es")
         }
+        // `--ad2-climbing`: the commercial's climbing activity tops Home; `--screen=event-joined` joins it, `--screen=chat` adds its chat.
+        if arguments.contains("--ad2-climbing") {
+            let screen = arguments.first { $0.hasPrefix("--screen=") }.map { String($0.dropFirst("--screen=".count)) }
+            return DIPMockFixtures.ad2CragClimb(joined: screen == "event-joined", chat: screen == "chat")
+        }
         if arguments.contains("--event-cancelled") {
             snapshot.eventDetails["puppy-yoga"]?.metadata?.status = .cancelled
         } else if arguments.contains("--event-full"), let capacity = snapshot.eventDetails["puppy-yoga"]?.metadata?.capacity {
