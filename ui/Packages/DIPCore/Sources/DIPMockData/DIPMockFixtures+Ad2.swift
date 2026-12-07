@@ -5,6 +5,9 @@ import Foundation
 /// with Alex, Priya and Kai going, and its activity chat after the climb.
 public extension DIPMockFixtures {
     static let cragClimbID = "saturday-crag-climb"
+    /// The cover Dipbot picks for this title and description from the hosted cover library (the top lexical match,
+    /// as for any new event). An upcoming event never uses photos of itself as its cover.
+    static let cragClimbCoverURL = "catalog://cover/climbing-outdoor-rock-2100050"
 
     /// - Parameters:
     ///   - joined: the member (the mock member, Sam) is going.
@@ -44,7 +47,7 @@ public extension DIPMockFixtures {
         }
 
         var event = DIPEventDetail(
-            id: cragClimbID, title: "Saturday climb at the crag", image: .asset("EventCardCragClimb"),
+            id: cragClimbID, title: "Saturday climb at the crag", image: DIPEventCover.media(coverImageURL: cragClimbCoverURL, tagIds: ["tag-outdoors", "tag-fitness"]),
             timing: dateText.string(start),
             description: "Top-rope climbing on the sandstone walls along Slippery Rock Creek. Ropes, harnesses and helmets are provided, and first-timers are welcome: we'll start on the easy routes and take turns belaying. Bring water, snacks and shoes you can scramble in.",
             tags: ["Outdoors", "Fitness"], isJoined: isJoined, attendeeCount: people.count, attendeeAvatars: faces,
