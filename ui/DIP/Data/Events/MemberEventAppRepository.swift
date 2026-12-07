@@ -200,9 +200,10 @@ import DIPCore
         let dateText = DIPEventDateText(now: now)
         for (id, event) in joinedRecords.merging(records, uniquingKeysWith: { _, feed in feed }) {
             guard let metadata = try? MemberEventsRepository.metadata(event) else { continue }
-            // V1-08: category-based default image from the approved catalog URL (falls back to tags).
+            // V1-08: category-based default image from the approved catalog URL (falls back to tags). Only an event
+            // that has ended may show one of its own album photos as its cover; upcoming and ongoing ones keep the catalog cover.
             details[id] = DIPEventDetail(id: id, title: event.title,
-                image: DIPEventCover.media(coverImageURL: event.coverImageURL, tagIds: event.tagIds, photo: coverData(id)),
+                image: DIPEventCover.media(coverImageURL: event.coverImageURL, tagIds: event.tagIds, photo: event.endTime <= now ? coverData(id) : nil),
                 timing: event.endTime <= now ? dateText.absolute(event.startTime) : dateText.string(event.startTime), description: event.description, tags: event.tagIds.compactMap { tagLabels[$0] },
                 isJoined: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.isGoing : joinedIDs.contains(id),
                 attendeeCount: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.attendeeCount : event.attendeeCount, attendeeAvatars: (participants[id] ?? previews[id] ?? []).prefix(5).map(\.avatar),

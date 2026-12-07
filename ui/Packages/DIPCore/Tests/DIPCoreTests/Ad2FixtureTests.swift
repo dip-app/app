@@ -40,4 +40,12 @@ final class Ad2FixtureTests: XCTestCase {
         } == true)
         XCTAssertEqual(snapshot.eventDetails[id]?.isJoined, true)
     }
+
+    func testCoverIsTheLibraryPickNotAPhotoOfTheClimb() {
+        let detail = DIPMockFixtures.ad2CragClimb(chat: true).eventDetails[DIPMockFixtures.cragClimbID]
+        guard case .remoteCover(let url, _)? = detail?.image else { return XCTFail("the climb uses a hosted library cover") }
+        XCTAssertEqual(url.lastPathComponent, "climbing-outdoor-rock-2100050.webp")
+        let albumImages = DIPMockFixtures.ad2CragClimb(chat: true).albums[DIPMockFixtures.cragClimbID]?.photos.map(\.image) ?? []
+        XCTAssertFalse(albumImages.contains(detail!.image), "never one of the event's own photos")
+    }
 }
