@@ -458,7 +458,7 @@ public enum DIPBadgeCount {
                 .frame(width: width, alignment: .leading)
                 .dipFixedFrame(height: 205, alignment: .leading)
                 .background {
-                    artwork
+                    joinedArtwork
                         .overlay(.black.opacity(shade))
                         // Keeps the white title/locality readable on light category photos (V1-10).
                         .overlay { DIPPhotoScrim() }
@@ -480,7 +480,7 @@ public enum DIPBadgeCount {
                     }
                 }
                 .overlay {
-                    if isJoined {
+                    if isJoined, DIPJoinedCardLook.current.hasOutline {
                         RoundedRectangle(cornerRadius: 20)
                             .strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, lineWidth: 3)
                             .allowsHitTesting(false)
@@ -495,6 +495,22 @@ public enum DIPBadgeCount {
             .accessibilityHint(Text("Opens the event page", bundle: .module))
             .accessibilityIdentifier("home.event.\(identifier)")
         }
+        /// The photo, treated per the joined look (wash, blur or tint) when the member has joined.
+        @ViewBuilder private var joinedArtwork: some View {
+            let look = DIPJoinedCardLook.current
+            let purple = DIPTokens.Color.actionPrimary.swiftUIColor
+            if !isJoined || look == .outline {
+                artwork
+            } else {
+                switch look {
+                case .wash: artwork.overlay(purple.opacity(0.5))
+                case .blur: artwork.blur(radius: 6, opaque: true).overlay(purple.opacity(0.3))
+                case .tint: artwork.saturation(0).overlay(purple.opacity(0.55).blendMode(.multiply)).overlay(purple.opacity(0.15))
+                case .washOutline: artwork.overlay(purple.opacity(0.35))
+                case .outline: artwork
+                }
+            }
+        }
         private var joinedChip: some View {
             HStack(spacing: 4) {
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
@@ -506,6 +522,21 @@ public enum DIPBadgeCount {
             .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
             .accessibilityIdentifier("home.event.joined")
         }
+    }
+
+    /// How a joined event's card stands apart on Home. Debug builds can try each with `--joined-style=<name>` while the
+    /// owner picks one; release builds always use the default.
+    enum DIPJoinedCardLook: String {
+        case outline, wash, blur, tint, washOutline
+        var hasOutline: Bool { self == .outline || self == .washOutline }
+        static let current: DIPJoinedCardLook = {
+            #if DEBUG
+                let prefix = "--joined-style="
+                if let argument = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix(prefix) }),
+                   let look = DIPJoinedCardLook(rawValue: String(argument.dropFirst(prefix.count))) { return look }
+            #endif
+            return .outline
+        }()
     }
 
     /// The "going" count's pop-in on event cards: same spring as the faces, after them. Fade only with Reduce Motion.
