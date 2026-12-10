@@ -36,6 +36,8 @@ struct DIPSlidingPages: UIViewControllerRepresentable {
         private var hosts: [DIPHomeTab: UIHostingController<AnyView>] = [:]
         private var displayed: DIPHomeTab?
         private var transitioning = false
+        /// Bumped per animated transition, so a late completion or the fallback below only finishes its own.
+        private var generation = 0
 
         init(configuration: DIPSlidingPages) { self.configuration = configuration }
 
@@ -70,13 +72,37 @@ struct DIPSlidingPages: UIViewControllerRepresentable {
                     controller.setViewControllers([target], direction: direction, animated: false)
                 }
             } else {
+                // A quick swipe along the bar selects several tabs in a row. UIPageViewController can drop the
+                // completion of an animated set that a newer one interrupts, which left `transitioning` stuck and
+                // the pages frozen on one tab. Each transition finishes once, from its completion or a fallback.
                 transitioning = true
+                generation += 1
+                let current = generation
                 controller.setViewControllers([target], direction: direction, animated: true) {
                     [weak self, weak controller] _ in
                     guard let self, let controller else { return }
-                    self.transitioning = false
-                    self.display(in: controller)
+                    self.finish(current, in: controller)
                 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self, weak controller] in
+                    guard let self, let controller else { return }
+                    self.finish(current, in: controller)
+                }
+            }
+        }
+
+        /// Ends transition `id` (once), makes sure the page on screen is the one displayed, then catches up with a
+        /// selection that changed meanwhile.
+        private func finish(_ id: Int, in controller: UIPageViewController) {
+            guard transitioning, id == generation else { return }
+            transitioning = false
+            if let displayed, let host = hosts[displayed], controller.viewControllers?.first !== host {
+                controller.setViewControllers([host], direction: .forward, animated: false)
+            }
+            // Not from inside the completion: UIPageViewController can keep the old page on screen when a new
+            // transition starts there.
+            DispatchQueue.main.async { [weak self, weak controller] in
+                guard let self, let controller else { return }
+                self.display(in: controller)
             }
         }
     }

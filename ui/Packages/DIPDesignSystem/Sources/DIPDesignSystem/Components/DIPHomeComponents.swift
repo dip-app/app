@@ -318,6 +318,19 @@ public enum DIPBadgeCount {
             copy.calendarBadge = badge
             return copy
         }
+        /// The member has joined this event: a brand-purple outline and a filled "Joined" chip, so joined events
+        /// stand apart from the ones still open to join at a glance. Informational, the card still opens the event.
+        private var isJoined = false
+        public func joined(_ joined: Bool) -> Self {
+            var copy = self
+            copy.isJoined = joined
+            return copy
+        }
+        private var joinedText: String {
+            String(
+                localized: "ds.eventCard.joined", defaultValue: "Joined", bundle: .module,
+                comment: "Event card status: the member has joined this event")
+        }
         public init(
             title: String, locality: String, imageName: String, avatars: [String],
             attendeeCount: Int, width: CGFloat = 163, shade: Double = 0.1, onSelect: @escaping () -> Void
@@ -361,6 +374,7 @@ public enum DIPBadgeCount {
                         comment: "Event card attendance line; %lld = number of people attending"))
             }
             if let reward = rewardAccessibility ?? rewardText { parts.append(reward) }
+            if isJoined { parts.append(joinedText) }
             return parts.joined(separator: ", ")
         }
         private var calendarValue: String {
@@ -394,20 +408,27 @@ public enum DIPBadgeCount {
                         }
                         .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                     }
-                    if let rewardText {
-                        // Informational (not tappable): the same white chip as "going", with a filled star.
-                        HStack(spacing: 4) {
-                            Image(systemName: "star.fill").font(.system(size: 12))
-                                .foregroundStyle(DIPTokens.Color.notificationAccent.swiftUIColor)
-                            Text(rewardText).font(DIPReferenceAssets.font("Inter-Regular", size: 14)).foregroundStyle(.black)
-                                .lineLimit(1).minimumScaleFactor(0.6)
+                    if isJoined || rewardText != nil {
+                        // Joined chip first (filled brand purple, the "on" look of the app's toggles), then the
+                        // reward; they share the row and shrink before they would collide.
+                        HStack(spacing: 6) {
+                            if isJoined { joinedChip }
+                            if let rewardText {
+                                // Informational (not tappable): the same white chip as "going", with a filled star.
+                                HStack(spacing: 4) {
+                                    Image(systemName: "star.fill").font(.system(size: 12))
+                                        .foregroundStyle(DIPTokens.Color.notificationAccent.swiftUIColor)
+                                    Text(rewardText).font(DIPReferenceAssets.font("Inter-Regular", size: 14)).foregroundStyle(.black)
+                                        .lineLimit(1).minimumScaleFactor(0.6)
+                                }
+                                .dipFixedFrame(height: 22).padding(.horizontal, 8)
+                                .background(.white, in: Capsule())
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(Text(rewardAccessibility ?? rewardText))
+                                .accessibilityIdentifier("home.event.points")
+                            }
                         }
-                        .dipFixedFrame(height: 22).padding(.horizontal, 8)
-                        .background(.white, in: Capsule())
                         .padding(.top, 6)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text(rewardAccessibility ?? rewardText))
-                        .accessibilityIdentifier("home.event.points")
                     }
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 1) {
@@ -445,9 +466,16 @@ public enum DIPBadgeCount {
                             // The light gray needs a ring to stay visible on pale photos (design audit).
                             .overlay { if !isConflict { Circle().strokeBorder(.white, lineWidth: 1.5) } }
                             // Below the going chip, which can span the card's full width.
-                            .padding(.top, 46).padding(.trailing, 10)
+                            .padding(.top, isJoined ? 64 : 46).padding(.trailing, 10)
                             .accessibilityHidden(true)
                             .accessibilityIdentifier(isConflict ? "home.event.calendarConflict" : "home.event.calendarBusy")
+                    }
+                }
+                .overlay {
+                    if isJoined {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, lineWidth: 3)
+                            .allowsHitTesting(false)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -458,6 +486,17 @@ public enum DIPBadgeCount {
             .accessibilityValue(calendarValue)
             .accessibilityHint(Text("Opens the event page", bundle: .module))
             .accessibilityIdentifier("home.event.\(identifier)")
+        }
+        private var joinedChip: some View {
+            HStack(spacing: 4) {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                Text(joinedText).font(DIPReferenceAssets.font("Inter-Regular", size: 14))
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .foregroundStyle(DIPTokens.Color.textOnAccent.swiftUIColor)
+            .dipFixedFrame(height: 22).padding(.horizontal, 8)
+            .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
+            .accessibilityIdentifier("home.event.joined")
         }
     }
 
@@ -499,8 +538,9 @@ public enum DIPBadgeCount {
         let onAction: () -> Void
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dipProgressIndicatorStyle) private var progressStyle
-        /// Marker position while a finger is dragging it; nil when it rests on the selected tab.
-        @State private var dragMarkerX: CGFloat?
+        /// Marker position while a finger is dragging it; nil when it rests on the selected tab. Gesture state, so it
+        /// also resets when the system cancels the drag (a cancelled drag never calls onEnded).
+        @GestureState private var dragMarkerX: CGFloat?
 
         /// Root placement shared by every host of the one bar: centred `barCenterInset` above the
         /// screen's bottom edge (safe area ignored), `horizontalInset` from each side. Height is 80,
@@ -577,13 +617,16 @@ public enum DIPBadgeCount {
             let track = track(width: width)
             let tabs = self.tabs
             return DragGesture(minimumDistance: 6)
+                .updating($dragMarkerX) { value, state, _ in state = track.origin(forFinger: value.location.x) }
                 .onChanged { value in
-                    let x = track.origin(forFinger: value.location.x)
-                    dragMarkerX = x
-                    let index = track.index(forOrigin: x)
+                    let index = track.index(forOrigin: track.origin(forFinger: value.location.x))
                     if tabs[index] != selected { onSelect(tabs[index]) }
                 }
-                .onEnded { _ in dragMarkerX = nil }
+                // A fast flick can lift off between two onChanged updates: the tab under the finger wins.
+                .onEnded { value in
+                    let index = track.index(forOrigin: track.origin(forFinger: value.location.x))
+                    if tabs[index] != selected { onSelect(tabs[index]) }
+                }
         }
 
         public var body: some View {
@@ -612,9 +655,11 @@ public enum DIPBadgeCount {
                 .frame(width: geometry.size.width, height: 80)
                 .clipShape(Capsule())
                 .contentShape(Capsule())
-                .simultaneousGesture(
+                // High priority: once the finger drags, the tab button it started on no longer fires on release (a
+                // button's touch area reaches the next tab, so a one-tab swipe used to snap back). Taps still reach it.
+                .highPriorityGesture(
                     dragGesture(width: geometry.size.width),
-                    including: action == nil && !reduceMotion && showsTabs ? .all : .none)
+                    including: action == nil && !reduceMotion && showsTabs ? .all : .subviews)
                 .animation(DIPMotion.navigation(reduceMotion: reduceMotion), value: action)
                 .animation(
                     reduceMotion ? DIPMotion.navigation(reduceMotion: true) : nil,

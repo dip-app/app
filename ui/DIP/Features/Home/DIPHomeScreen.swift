@@ -46,6 +46,8 @@ struct DIPHomeScreen: View {
     let onRetryEvents: (() -> Void)?
     /// Upcoming events that overlap another joined DIP event (amber) or only the member's own calendar (grey); computed after first paint. Empty changes nothing.
     let calendarOverlaps: DIPCalendarOverlaps
+    /// Events the member has joined: their cards get the purple outline and "Joined" chip. Empty changes nothing.
+    let joinedEventIDs: Set<String>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Open iPhone Duo only: Home is the list pane, events are a two-column grid and the open one is outlined.
     @Environment(\.dipDuoOpen) private var duoOpen
@@ -61,9 +63,10 @@ struct DIPHomeScreen: View {
         eventFilter: DIPHomeEventFilter? = nil, onFilterScope: @escaping (DIPHomeEventScope) -> Void = { _ in },
         onToggleInterest: @escaping (String) -> Void = { _ in }, onClearInterestFilters: @escaping () -> Void = {},
         eventsPhase: DIPHomeEventsPhase = .ready, onRetryEvents: (() -> Void)? = nil,
-        calendarOverlaps: DIPCalendarOverlaps = .none
+        calendarOverlaps: DIPCalendarOverlaps = .none, joinedEventIDs: Set<String> = []
     ) {
         self.calendarOverlaps = calendarOverlaps
+        self.joinedEventIDs = joinedEventIDs
         self.eventsPhase = eventsPhase
         self.onRetryEvents = onRetryEvents
         self.eventFilter = eventFilter
@@ -245,6 +248,7 @@ struct DIPHomeScreen: View {
                         avatarStack: { DIPMediaStack(event.avatars) }
                     ) { onEvent(event.id) }
                     .calendarBadge(Self.badge(for: event.id, in: calendarOverlaps))
+                    .joined(joinedEventIDs.contains(event.id))
                     .transition(cardTransition)
                 }
             }
@@ -270,6 +274,7 @@ struct DIPHomeScreen: View {
                     avatarStack: { DIPMediaStack(event.avatars) }
                 ) { onEvent(event.id) }
                 .calendarBadge(Self.badge(for: event.id, in: calendarOverlaps))
+                .joined(joinedEventIDs.contains(event.id))
                 .transition(cardTransition)
                 .dipDuoSelectionRing(duoSelectedEvent == event.id)
                 .accessibilityAddTraits(duoSelectedEvent == event.id ? .isSelected : [])
