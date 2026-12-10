@@ -308,7 +308,7 @@ struct DiscoverJoinCanvas: View {
         let isPasta = event.id == OnboardingDemoFixtures.pastaNight.id
         let photoCard = DIPPhotoEventCard(
             title: event.title, locality: event.locality, identifier: "onboarding.demo.\(event.id)",
-            attendeeCount: event.attendeeCount,
+            attendeeCount: event.attendeeCount, avatarCount: event.crew.count,
             artwork: { DIPReferenceAssets.image(event.cover).resizable().scaledToFill() },
             avatarStack: { DIPMediaStack(event.crew.map { CrewAvatarImages.reference($0, size: 22) }) },
             onSelect: {})

@@ -14,6 +14,14 @@
                 : .easeOut(duration: navigationDuration)
         }
 
+        /// Attendee faces pop in one after another (spring 0.42/0.62, 0.07 s apart, at most seven steps).
+        public static let facePop: Animation = .spring(response: 0.42, dampingFraction: 0.62)
+        public static func facePopDelay(index: Int) -> Double { 0.08 + Double(min(max(index, 0), 6)) * 0.07 }
+        /// When the label beside a face stack ("16 going") pops in: once the last face has mostly landed.
+        public static func afterFacesDelay(count: Int) -> Double {
+            count > 0 ? facePopDelay(index: count - 1) + 0.24 : facePopDelay(index: 0)
+        }
+
         /// The navigation marker settles like a physical selector rather than easing linearly.
         public static let marker: Animation = .spring(response: 0.38, dampingFraction: 0.82)
 

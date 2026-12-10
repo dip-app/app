@@ -240,7 +240,7 @@ struct DIPHomeScreen: View {
                 ForEach(orderedEvents) { event in
                     DIPPhotoEventCard(
                         title: event.title, locality: event.locality,
-                        identifier: Self.eventIdentifier(event), attendeeCount: event.attendeeCount,
+                        identifier: Self.eventIdentifier(event), attendeeCount: event.attendeeCount, avatarCount: event.avatars.count,
                         rewardText: DIPPointsFormat.rewardShort(event.pointsValue),
                         rewardAccessibility: DIPPointsFormat.rewardAccessibility(event.pointsValue),
                         width: equal ?? (event.id == "hike" ? 169 : 163), shade: event.imageShade,
@@ -266,7 +266,7 @@ struct DIPHomeScreen: View {
             ForEach(orderedEvents) { event in
                 DIPPhotoEventCard(
                     title: event.title, locality: event.locality,
-                    identifier: Self.eventIdentifier(event), attendeeCount: event.attendeeCount,
+                    identifier: Self.eventIdentifier(event), attendeeCount: event.attendeeCount, avatarCount: event.avatars.count,
                     rewardText: DIPPointsFormat.rewardShort(event.pointsValue),
                     rewardAccessibility: DIPPointsFormat.rewardAccessibility(event.pointsValue),
                     width: column, shade: event.imageShade,

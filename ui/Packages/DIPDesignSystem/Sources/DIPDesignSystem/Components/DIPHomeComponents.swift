@@ -301,6 +301,8 @@ public enum DIPBadgeCount {
         let width: CGFloat
         let shade: Double
         let onSelect: () -> Void
+        /// Faces in the avatar stack, so the "going" count pops in after the last one lands.
+        let avatarCount: Int
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         /// Informational: the event overlaps the member's calendar. Never hides or disables the card.
         private var calendarBadge: CalendarBadge = .none
@@ -342,18 +344,21 @@ public enum DIPBadgeCount {
             self.identifier = imageName
             self.artwork = AnyView(DIPReferenceAssets.image(imageName).resizable().scaledToFill())
             self.avatarStack = AnyView(DIPReferenceAvatarStack(names: avatars))
+            self.avatarCount = avatars.count
             self.attendeeCount = attendeeCount
             self.width = width
             self.shade = shade
             self.onSelect = onSelect
         }
         public init<Artwork: View, Avatars: View>(
-            title: String, locality: String, identifier: String, attendeeCount: Int, rewardText: String? = nil, rewardAccessibility: String? = nil,
+            title: String, locality: String, identifier: String, attendeeCount: Int, avatarCount: Int = 0,
+            rewardText: String? = nil, rewardAccessibility: String? = nil,
             width: CGFloat = 163, shade: Double = 0.1,
             artwork: () -> Artwork, avatarStack: () -> Avatars, onSelect: @escaping () -> Void
         ) {
             self.rewardText = rewardText
             self.rewardAccessibility = rewardAccessibility
+            self.avatarCount = avatarCount
             self.title = title
             self.locality = locality
             self.identifier = identifier
@@ -373,8 +378,8 @@ public enum DIPBadgeCount {
                         localized: "ds.eventCard.attending", defaultValue: "\(attendeeCount) attending", bundle: .module,
                         comment: "Event card attendance line; %lld = number of people attending"))
             }
-            if let reward = rewardAccessibility ?? rewardText { parts.append(reward) }
             if isJoined { parts.append(joinedText) }
+            else if let reward = rewardAccessibility ?? rewardText { parts.append(reward) }
             return parts.joined(separator: ", ")
         }
         private var calendarValue: String {
@@ -405,15 +410,18 @@ public enum DIPBadgeCount {
                                 .lineLimit(1).minimumScaleFactor(0.6)
                                 .dipFixedFrame(height: 22).padding(.horizontal, 7)
                                 .background(.white, in: Capsule())
+                                // Follows the faces: pops in once the last one has landed, not with the first.
+                                .modifier(GoingCountPopIn(delay: DIPMotion.afterFacesDelay(
+                                    count: dynamicTypeSize.isAccessibilitySize ? 0 : avatarCount)))
                         }
                         .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                     }
                     if isJoined || rewardText != nil {
-                        // Joined chip first (filled brand purple, the "on" look of the app's toggles), then the
-                        // reward; they share the row and shrink before they would collide.
+                        // Joined events show the filled brand-purple chip (the "on" look of the app's toggles) in
+                        // place of the points: the member already committed, so the reward no longer sells it.
                         HStack(spacing: 6) {
                             if isJoined { joinedChip }
-                            if let rewardText {
+                            if let rewardText, !isJoined {
                                 // Informational (not tappable): the same white chip as "going", with a filled star.
                                 HStack(spacing: 4) {
                                     Image(systemName: "star.fill").font(.system(size: 12))
@@ -497,6 +505,24 @@ public enum DIPBadgeCount {
             .dipFixedFrame(height: 22).padding(.horizontal, 8)
             .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
             .accessibilityIdentifier("home.event.joined")
+        }
+    }
+
+    /// The "going" count's pop-in on event cards: same spring as the faces, after them. Fade only with Reduce Motion.
+    private struct GoingCountPopIn: ViewModifier {
+        let delay: Double
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var shown = false
+        func body(content: Content) -> some View {
+            content
+                .scaleEffect(shown || reduceMotion ? 1 : 0.4)
+                .opacity(shown ? 1 : 0)
+                .onAppear {
+                    guard !shown else { return }
+                    withAnimation(reduceMotion
+                        ? .linear(duration: DIPMotion.reducedMotionDuration)
+                        : DIPMotion.facePop.delay(delay)) { shown = true }
+                }
         }
     }
 
