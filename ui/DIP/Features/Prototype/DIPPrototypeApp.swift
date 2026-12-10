@@ -628,7 +628,9 @@ struct DIPPrototypeApp: View {
                     },
                     eventsPhase: eventsPhase(hasEvents: !lists.discovery.isEmpty),
                     onRetryEvents: { observationID = UUID() },
-                    calendarOverlaps: calendarOverlaps))
+                    calendarOverlaps: calendarOverlaps,
+                    // My Events' upcoming list is exactly the joined events that haven't ended (fixtures included).
+                    joinedEventIDs: Set(lists.upcoming.map(\.id))))
             case .events:
                 if participationUnavailable {
                     AnyView(DIPEmptyState(
