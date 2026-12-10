@@ -538,8 +538,9 @@ public enum DIPBadgeCount {
         let onAction: () -> Void
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dipProgressIndicatorStyle) private var progressStyle
-        /// Marker position while a finger is dragging it; nil when it rests on the selected tab.
-        @State private var dragMarkerX: CGFloat?
+        /// Marker position while a finger is dragging it; nil when it rests on the selected tab. Gesture state, so it
+        /// also resets when the system cancels the drag (a cancelled drag never calls onEnded).
+        @GestureState private var dragMarkerX: CGFloat?
 
         /// Root placement shared by every host of the one bar: centred `barCenterInset` above the
         /// screen's bottom edge (safe area ignored), `horizontalInset` from each side. Height is 80,
@@ -616,13 +617,16 @@ public enum DIPBadgeCount {
             let track = track(width: width)
             let tabs = self.tabs
             return DragGesture(minimumDistance: 6)
+                .updating($dragMarkerX) { value, state, _ in state = track.origin(forFinger: value.location.x) }
                 .onChanged { value in
-                    let x = track.origin(forFinger: value.location.x)
-                    dragMarkerX = x
-                    let index = track.index(forOrigin: x)
+                    let index = track.index(forOrigin: track.origin(forFinger: value.location.x))
                     if tabs[index] != selected { onSelect(tabs[index]) }
                 }
-                .onEnded { _ in dragMarkerX = nil }
+                // A fast flick can lift off between two onChanged updates: the tab under the finger wins.
+                .onEnded { value in
+                    let index = track.index(forOrigin: track.origin(forFinger: value.location.x))
+                    if tabs[index] != selected { onSelect(tabs[index]) }
+                }
         }
 
         public var body: some View {
@@ -651,9 +655,11 @@ public enum DIPBadgeCount {
                 .frame(width: geometry.size.width, height: 80)
                 .clipShape(Capsule())
                 .contentShape(Capsule())
-                .simultaneousGesture(
+                // High priority: once the finger drags, the tab button it started on no longer fires on release (a
+                // button's touch area reaches the next tab, so a one-tab swipe used to snap back). Taps still reach it.
+                .highPriorityGesture(
                     dragGesture(width: geometry.size.width),
-                    including: action == nil && !reduceMotion && showsTabs ? .all : .none)
+                    including: action == nil && !reduceMotion && showsTabs ? .all : .subviews)
                 .animation(DIPMotion.navigation(reduceMotion: reduceMotion), value: action)
                 .animation(
                     reduceMotion ? DIPMotion.navigation(reduceMotion: true) : nil,
