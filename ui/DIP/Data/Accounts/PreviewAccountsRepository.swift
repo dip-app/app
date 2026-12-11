@@ -32,6 +32,11 @@ final class PreviewAccountsRepository: AccountsRepository, InterestCatalogReposi
         profiles[Self.uid(for: Self.organizerEmail)] = Self.profile(
             email: Self.organizerEmail, name: "Alex Morgan", companyId: "company-demo", role: "organizer")
         #if DEBUG
+        // `--mock-member-teams=team-platform` (design review): put the mock member on other teams (empty = none), to see
+        // team-only events from outside their teams.
+        if let teams = MockLaunch.Flags.value(of: "--mock-member-teams=") {
+            profiles[Self.uid(for: "member@example.invalid")]?.teamIds = teams.split(separator: ",").map(String.init)
+        }
         // `--ad2-climbing` (commercial captures): the member follows Outdoors and Fitness, so Home shows the interest chips.
         if MockLaunch.Flags.contains("--ad2-climbing") {
             profiles[Self.uid(for: "member@example.invalid")]?.interestTagIds = ["tag-outdoors", "tag-fitness", "tag-exploring"]

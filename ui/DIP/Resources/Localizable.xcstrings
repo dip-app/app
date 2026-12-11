@@ -10097,6 +10097,24 @@
         }
       }
     },
+    "event.bar.teamOnly" : {
+      "comment" : "Bottom action bar on an activity screen: the activity is limited to teams the member is not on, so joining is closed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Team only event"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evento solo para equipos"
+          }
+        }
+      }
+    },
     "event.bar.unavailable" : {
       "comment" : "Bottom action bar button on an activity screen: event missing or removed",
       "extractionState" : "extracted_with_value",

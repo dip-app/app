@@ -34,6 +34,8 @@ enum EventBarAction {
                 return canAdd ? DIPBottomBarAction(title: String(localized: "event.bar.addPhotos", defaultValue: "Add Photos", comment: "Bottom action bar button on an activity screen: opens the photo picker"), identifier: "participants.album") : nil
             }
             return DIPBottomBarAction(title: String(localized: "event.bar.viewAlbum", defaultValue: "View Album", comment: "Bottom action bar button on an activity screen: opens the photo album"), identifier: "participants.album")
+        case .participants(let id) where snapshot?.eventDetails[id]?.isOutsideTeam == true && snapshot?.eventDetails[id]?.isJoined != true:
+            return teamOnly(identifier: "participants.join")
         case .participants(let id):
             let joined = snapshot?.eventDetails[id]?.isJoined == true
             return DIPBottomBarAction(title: joined ? String(localized: "event.bar.chat", defaultValue: "Activity Chat", comment: "Bottom action bar button on an activity screen: opens the activity chat") : String(localized: "event.bar.join", defaultValue: "Join the Activity", comment: "Bottom action bar button on an activity screen: joins the activity"),
@@ -80,6 +82,7 @@ enum EventBarAction {
             default: break
             }
         }
+        if event.isOutsideTeam && !joined { return teamOnly(identifier: "event.primary") }
         return DIPBottomBarAction(
             title: joined ? String(localized: "event.bar.chat", defaultValue: "Activity Chat", comment: "Bottom action bar button on an activity screen: opens the activity chat") : String(localized: "event.bar.join", defaultValue: "Join the Activity", comment: "Bottom action bar button on an activity screen: joins the activity"),
             style: joined ? .accent : .standard,
@@ -93,6 +96,11 @@ enum EventBarAction {
         updatesPaused
             ? String(localized: "event.unavailable.paused", defaultValue: "We couldn’t reach the latest activities, so this one can’t be shown right now. Go back and try again in a moment.", comment: "Event page message when the live connection is paused and the event cannot be shown")
             : String(localized: "event.unavailable.missing", defaultValue: "This activity isn’t in your company’s list. It may belong to another company or may have been removed.", comment: "Event page message when the event is not in the member's company list")
+    }
+
+    /// The disabled bar on a team-only event for someone outside its teams: same size as every other state, no action.
+    static func teamOnly(identifier: String) -> DIPBottomBarAction {
+        DIPBottomBarAction(title: String(localized: "event.bar.teamOnly", defaultValue: "Team only event", comment: "Bottom action bar on an activity screen: the activity is limited to teams the member is not on, so joining is closed"), style: .complete, identifier: identifier)
     }
 
     static let chatIcon = "event_HeroiconsOutlineChatBubbleOvalLeft"

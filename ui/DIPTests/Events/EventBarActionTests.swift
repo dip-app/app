@@ -149,4 +149,14 @@ final class EventBarActionTests: XCTestCase {
                            EventBarAction.resolve(route: .event(id), snapshot: snapshot, isLoading: false, now: now))
         }
     }
+
+    func testTeamOnlyEventOutsideTheTeamShowsTheDisabledBar() {
+        let soon = metadata(startIn: 3_600, endIn: 7_200)
+        let outside = DIPEventDetail(id: "team", title: "team", image: .asset("cover_games"), timing: "", description: "", tags: [],
+                                     attendeeCount: 3, attendeeAvatars: [], metadata: soon, teamIDs: ["design"], isOutsideTeam: true)
+        let action = EventBarAction.forEvent(outside, isLoading: false, now: now)
+        XCTAssertEqual(action, DIPBottomBarAction(title: "Team only event", style: .complete, identifier: "event.primary"))
+        var inside = outside; inside.isOutsideTeam = false
+        XCTAssertEqual(EventBarAction.forEvent(inside, isLoading: false, now: now).title, "Join the Activity")
+    }
 }

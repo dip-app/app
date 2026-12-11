@@ -596,7 +596,8 @@ struct DIPEventDetailsScreen: View {
     /// Invite Coworker takes the first slot beside Share only while inviting is possible (upcoming, scheduled, not started,
     /// not full, and an invitations adapter exists); otherwise the slot is Directions again.
     private var invitePill: DIPDetailActionRow.InviteAction? {
-        guard let onInvite, !event.isPast, inviteDenial == nil else { return nil }
+        // Outside a team-only event's teams the server refuses invites (EVENT_NOT_FOR_TEAM), so the slot is Directions.
+        guard let onInvite, !event.isPast, !event.isOutsideTeam, inviteDenial == nil else { return nil }
         return .init(accessibilityLabel: String(localized: "event.invite.accessibility", defaultValue: "Invite a coworker to \(event.title)", comment: "VoiceOver label of the invite pill; %@ = activity title"), action: onInvite)
     }
 
