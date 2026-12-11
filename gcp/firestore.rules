@@ -423,6 +423,11 @@ service cloud.firestore {
       allow get: if own(uid) && settingId == 'notifications';
       allow create, update: if own(uid) && activeSelf() && settingId == 'notifications' && validPreferences(request.resource.data);
     }
+    // Mock reward redemptions (redeemRewardV1): one document per member and reward with the member's code.
+    // The owner may read their own (get and list); only the callable writes them.
+    match /users/{uid}/rewardRedemptions/{rewardId} {
+      allow read: if own(uid);
+    }
     // inviteRateLimits is server-only and falls through to the deny-all rule below.
     // users/{uid}/devices (registerDeviceV1/unregisterDeviceV1), events/{e}/pushReceipts and
     // emulatorPushOutbox are server-only and fall through to the deny-all rule below.

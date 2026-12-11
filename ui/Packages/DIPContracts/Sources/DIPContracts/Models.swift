@@ -3654,3 +3654,37 @@ public struct GetRewardCodesResponse: Codable, Equatable, Sendable {
         self.rewards = rewards
     }
 }
+
+public struct RedeemRewardRequest: Codable, Equatable, Sendable {
+    public var contractVersion: Int
+    public var rewardId: String
+
+    public init(contractVersion: Int, rewardId: String) {
+        self.contractVersion = contractVersion
+        self.rewardId = rewardId
+    }
+}
+
+public struct RewardRedemption: Codable, Equatable, Sendable {
+    public var rewardId: String
+    public var code: String
+    public var redeemedAt: Date
+
+    public init(rewardId: String, code: String, redeemedAt: Date) {
+        self.rewardId = rewardId
+        self.code = code
+        self.redeemedAt = redeemedAt
+    }
+}
+
+public struct RedeemRewardResponse: Codable, Equatable, Sendable {
+    public var contractVersion: Int
+    public var redemption: RewardRedemption
+    public var alreadyRedeemed: Bool
+
+    public init(contractVersion: Int, redemption: RewardRedemption, alreadyRedeemed: Bool) {
+        self.contractVersion = contractVersion
+        self.redemption = redemption
+        self.alreadyRedeemed = alreadyRedeemed
+    }
+}

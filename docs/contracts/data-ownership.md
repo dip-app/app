@@ -24,6 +24,7 @@ The schema currently includes all 18 supplied document structs plus embedded Ven
 | .../events/{eventId}/typing/{uid} | Same-company members with a `going` RSVP (list limit <= 50) | Owner writes `{companyId, eventId, userId, name, expiresAt}` while the chat is open; owner may always delete (see below) |
 | .../events/{eventId}/subscriptions/{uid} | Owner only | Owner sets `{level, updatedAt}`; server creates the default on join and removes it on leave |
 | users/{uid}/settings/notifications | Owner only | Owner sets the allow-listed `{contractVersion, push, email, updatedAt}`; server may merge-write a single switch (email unsubscribe) |
+| users/{uid}/rewardRedemptions/{rewardId} | Owner only (get, list) | `redeemRewardV1` only: `{rewardId, code, redeemedAt}` created once per member and mock reward; no client writes. See [reward codes](callables.md#reward-codes-mock-rewards) |
 | users/{uid}/devices/{tokenHash} | None (server-only) | `registerDeviceV1`/`unregisterDeviceV1` only |
 | .../events/{eventId}.changeLog, .updatedBy | Same readers as the event | Server only (`onEventChanged` trigger, `updateEventV1`) |
 | .../photos/{photoId}/comments/{commentId} | Same-company verified members (get; list limit <= 100) | Own-author append under rules (exact fields, profile-matched author, trimmed 1..2000, server timestamp, client ID); no edit/delete; count server-only |
