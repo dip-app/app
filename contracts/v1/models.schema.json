@@ -515,6 +515,37 @@
           "type": "string",
           "format": "date-time",
           "description": "Server-owned: when venue latitude/longitude were last fetched from Google Places. Absent for manually entered or legacy coordinates."
+        },
+        "teamIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "maxItems": 10,
+          "description": "Optional: team catalog ids (companies/{c}/teams) that may see the event. Absent or empty means the whole company."
+        },
+        "teamNames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "description": "Server-owned: team names resolved when the event is written, in the same order as teamIds."
+        },
+        "audience": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 10,
+          "description": "Server-owned: feed visibility keys. [\"all\"] when teamIds is empty, otherwise the team ids. Members query with array-contains-any."
         }
       },
       "required": [
@@ -9034,6 +9065,69 @@
       "required": [
         "contractVersion",
         "rewards"
+      ]
+    },
+    "RedeemRewardRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "redeemRewardV1: the signed-in member redeems one mock reward. The uid comes from Auth. Idempotent per member and reward.",
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "rewardId": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,40}$"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "rewardId"
+      ]
+    },
+    "RewardRedemption": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The member's stored redemption (users/{uid}/rewardRedemptions/{rewardId}); code is the member's placeholder reward code.",
+      "properties": {
+        "rewardId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{5}-[0-9A-Z]{5}$"
+        },
+        "redeemedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "rewardId",
+        "code",
+        "redeemedAt"
+      ]
+    },
+    "RedeemRewardResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "redemption": {
+          "$ref": "#/$defs/RewardRedemption"
+        },
+        "alreadyRedeemed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "redemption",
+        "alreadyRedeemed"
       ]
     }
   }

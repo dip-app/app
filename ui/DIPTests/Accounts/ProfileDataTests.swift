@@ -28,6 +28,40 @@ final class ProfileDataTests: XCTestCase {
         XCTAssertNil(TagDocumentMapper.decode(id: "", fields: ["name": "Fitness", "icon": "🏋️", "sortOrder": 1]))
     }
 
+    // MARK: companies/{c}/teams/{teamId} mapping
+
+    @MainActor
+    func testMapsActiveTeamsAndSkipsArchivedOrMalformedOnes() {
+        XCTAssertEqual(TeamDocumentMapper.decode(id: "team-design", fields: ["name": " Design ", "archived": false]),
+                       TeamTag(id: "team-design", name: "Design"))
+        XCTAssertEqual(TeamDocumentMapper.decode(id: "team-design", fields: ["name": "Design"]), TeamTag(id: "team-design", name: "Design"),
+                       "a missing archived flag means active")
+        let bad: [[String: Any]] = [[:], ["name": "Design", "archived": true], ["name": "  ", "archived": false], ["name": 7]]
+        for fields in bad { XCTAssertNil(TeamDocumentMapper.decode(id: "team", fields: fields), "\(fields)") }
+        XCTAssertNil(TeamDocumentMapper.decode(id: "bad/id", fields: ["name": "Design"]))
+    }
+
+    @MainActor
+    func testProfileMapperReadsTheServerOwnedTeams() throws {
+        func fields(_ extra: [String: Any]) -> [String: Any] {
+            ["companyId": "c1", "displayName": "Sam", "email": "sam@example.test", "photoURL": "", "avatarId": "", "department": "",
+             "jobTitle": "", "city": "", "role": "member", "interestTagIds": [String](), "travelRadiusMiles": 20,
+             "availability": [String](), "friendIds": [String](), "favoritePhotoIds": [String](), "pointsBalance": 0,
+             "createdAt": Timestamp(seconds: 0, nanoseconds: 0)].merging(extra) { $1 }
+        }
+        XCTAssertNil(try AccountDocumentMapper.decode(id: "u1", fields: fields([:]))?.teamIds)
+        XCTAssertEqual(try AccountDocumentMapper.decode(id: "u1", fields: fields(["teamIds": ["team-design", 7]]))?.teamIds, ["team-design"])
+    }
+
+    @MainActor
+    func testPreviewTeamCatalogPutsTheMockMemberOnDesign() async throws {
+        let repository = PreviewAccountsRepository(signedInEmail: "member@example.invalid", delay: .zero)
+        let catalog = TeamCatalog(repository: repository, companyID: "company-demo")
+        await catalog.load()
+        XCTAssertEqual(catalog.names[PreviewAccountsRepository.memberTeamID], "Design")
+        XCTAssertEqual(catalog.teams.map(\.name), ["Design", "Growth", "Platform"])
+    }
+
     // MARK: Preview repository (used by previews and Debug builds without Firebase)
 
     @MainActor

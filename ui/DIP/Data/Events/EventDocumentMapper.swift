@@ -31,7 +31,28 @@ enum EventDocumentMapper {
             pointsValue: integer(f["pointsValue"], default: 0), isOutdoor: boolean(f["isOutdoor"]),
             status: status, attendeeCount: integer(f["attendeeCount"], default: 0),
             createdBy: f["createdBy"] as? String ?? "", createdAt: (f["createdAt"] as? Timestamp)?.dateValue() ?? start,
-            revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]))
+            revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]),
+            teamIds: teamIDs(f["teamIds"]), teamNames: teamNames(ids: f["teamIds"], names: f["teamNames"]))
+    }
+    /// Server-resolved team names, kept parallel to `teamIDs(_:)`: an entry is dropped together with its id, and a
+    /// missing or blank name becomes "" so positions still line up. Nil when the event has no teams.
+    static func teamNames(ids rawIDs: Any?, names rawNames: Any?) -> [String]? {
+        let ids = rawIDs as? [Any] ?? []
+        let names = rawNames as? [Any] ?? []
+        var seen = Set<String>()
+        var result: [String] = []
+        for (index, raw) in ids.enumerated() {
+            guard let id = raw as? String, MemberEventsRepository.validID(id), seen.insert(id).inserted else { continue }
+            let name = index < names.count ? (names[index] as? String ?? "") : ""
+            result.append(text(name, maximum: 80))
+        }
+        return result.isEmpty ? nil : result
+    }
+    /// Team catalog ids the event is limited to; a missing field or non-string entries mean whole company / skipped.
+    static func teamIDs(_ raw: Any?) -> [String] {
+        var seen = Set<String>()
+        return (raw as? [Any] ?? []).compactMap { $0 as? String }
+            .filter { MemberEventsRepository.validID($0) && seen.insert($0).inserted }
     }
 
     private static func requiredStart(_ raw: Any?) throws -> Date {

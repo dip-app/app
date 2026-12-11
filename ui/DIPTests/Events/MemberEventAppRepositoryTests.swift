@@ -8,8 +8,8 @@ import DIPCore
     func event(_ number: Int = 0) -> DIPContracts.Event {
         DIPContracts.Event(id: String(format: "event-%02d", number), companyId: "alpha", title: "Company event \(number)", description: "A real projection", tagIds: [], coverImageURL: "", startTime: now.addingTimeInterval(100), endTime: now.addingTimeInterval(3700), venue: Venue(name: "Cafe", address: "1 Main", locality: "Pittsburgh", latitude: 40, longitude: -79), costCents: 0, costNote: "", capacity: 20, pointsValue: 0, isOutdoor: false, status: "scheduled", attendeeCount: 3, createdBy: "host", createdAt: now, revision: 1)
     }
-    private func bridge(_ source: AppBridgeSource) -> MemberEventAppRepository {
-        let reads = MemberEventsRepository(scope: EventReadScope(uid: "member", companyID: "alpha"), source: source, currentUID: { "member" })
+    private func bridge(_ source: AppBridgeSource, teams: [String] = []) -> MemberEventAppRepository {
+        let reads = MemberEventsRepository(scope: EventReadScope(uid: "member", companyID: "alpha", teamIDs: teams), source: source, currentUID: { "member" })
         let profile = DIPProfile(id: "member", displayName: "Member", department: "", city: "", interestTagIDs: [], interestCatalog: [], photo: .data(Data()), avatar: .data(Data()), favoriteMemories: [])
         return MemberEventAppRepository(reads: reads, profile: profile, clock: { self.now })
     }
@@ -59,6 +59,39 @@ import DIPCore
         do { _ = try await consumer.value; XCTFail() } catch { XCTAssertEqual(error as? EventReadFailure, .unauthenticated) }
         XCTAssertTrue(source.stopped)
     }
+    func testTeamNamesResolveCatalogIDsAndSkipUnknownTeams() async throws {
+        let source = AppBridgeSource()
+        var team = event(1); team.teamIds = ["team-design", "team-retired"]
+        source.page = [event(), team]
+        let repository = bridge(source, teams: ["team-design"])
+        let stream = await repository.observe(); var iterator = stream.makeAsyncIterator()
+        let initial = try await iterator.next()
+        XCTAssertEqual(initial?.eventDetails["event-01"]?.teamIDs, ["team-design", "team-retired"])
+        XCTAssertEqual(initial?.eventDetails["event-01"]?.teamNames, [], "names wait for the team catalog")
+        repository.updateTeamNames(["team-design": "Design", "team-growth": "Growth"])
+        let named = try await iterator.next()
+        XCTAssertEqual(named?.eventDetails["event-01"]?.teamNames, ["Design"])
+        XCTAssertEqual(named?.eventDetails["event-01"]?.isTeamOnly, true)
+        XCTAssertEqual(named?.eventDetails["event-00"]?.teamIDs, [])
+        XCTAssertEqual(named?.eventDetails["event-00"]?.teamNames, [])
+        XCTAssertEqual(named?.home.events.first { $0.id == "event-01" }?.teamNames, ["Design"])
+        repository.stop()
+    }
+    func testFeedShowsOnlyWholeCompanyAndOwnTeamEventsAndRefetchesWhenTeamsChange() async throws {
+        let source = AppBridgeSource()
+        var design = event(1); design.teamIds = ["team-design"]
+        var growth = event(2); growth.teamIds = ["team-growth", "team-platform"]
+        source.page = [event(), design, growth]
+        let repository = bridge(source, teams: ["team-design"])
+        let stream = await repository.observe(); var iterator = stream.makeAsyncIterator()
+        let initial = try await iterator.next()
+        XCTAssertEqual(initial?.home.events.map(\.id), ["event-00", "event-01"])
+        repository.updateTeams(["team-platform"])
+        let moved = try await iterator.next()
+        XCTAssertEqual(moved?.home.events.map(\.id), ["event-00", "event-02"])
+        XCTAssertEqual(source.scopes.last?.teamIDs, ["team-platform"])
+        repository.stop()
+    }
     func testLiveReadBridgeNeverPretendsToPerformAnRSVP() async throws {
         let repository = bridge(AppBridgeSource())
         do { try await repository.setRSVP(eventID: "event-00", going: true); XCTFail() }
@@ -70,15 +103,17 @@ import DIPCore
     var page: [DIPContracts.Event] = []
     var error: EventReadFailure?
     var cursors: [EventFeedCursor?] = []
+    var scopes: [EventReadScope] = []
     var suspend = false
     var stopped = false
     var pending: CheckedContinuation<[DIPContracts.Event], Error>?
     var detailContinuation: AsyncThrowingStream<DIPContracts.Event?, Error>.Continuation?
     func feed(scope: EventReadScope, query: EventFeedQuery, after: EventFeedCursor?) async throws -> [DIPContracts.Event] {
-        cursors.append(after)
+        cursors.append(after); scopes.append(scope)
         if let error { throw error }
         if suspend { return try await withCheckedThrowingContinuation { pending = $0 } }
-        return page
+        // Mirrors the Firestore `audience` filter: whole-company events, plus events for the member's teams.
+        return page.filter { scope.canSee(eventTeamIDs: $0.teamIds ?? []) }
     }
     func detail(scope: EventReadScope, eventID: String) async throws -> DIPContracts.Event? { page.first { $0.id == eventID } }
     func observeDetail(scope: EventReadScope, eventID: String) -> AsyncThrowingStream<DIPContracts.Event?, Error> { AsyncThrowingStream { detailContinuation = $0 } }

@@ -18329,6 +18329,24 @@
         }
       }
     },
+    "rewards.challenge.redeemed" : {
+      "comment" : "Rewards: outlined tag on a challenge reward the member has already redeemed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Redeemed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canjeado"
+          }
+        }
+      }
+    },
     "rewards.challenge.showCode" : {
       "comment" : "Rewards: solid button on the unlocked challenge reward that opens its code",
       "extractionState" : "extracted_with_value",
@@ -18487,6 +18505,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código de ejemplo para esta vista previa."
+          }
+        }
+      }
+    },
+    "rewards.code.redeemFailed" : {
+      "comment" : "Rewards code sheet: one-line note when redeeming the reward failed; the code can still be copied",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t save this redemption."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar este canje."
+          }
+        }
+      }
+    },
+    "rewards.code.redeemedOn" : {
+      "comment" : "Rewards code sheet: footnote once the reward is redeemed; %@ = redemption date",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Redeemed %@. Placeholder code for this preview."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canjeado el %@. Código de ejemplo para esta vista previa."
+          }
+        }
+      }
+    },
+    "rewards.code.retry" : {
+      "comment" : "Rewards code sheet: text button that retries redeeming the reward",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo"
           }
         }
       }

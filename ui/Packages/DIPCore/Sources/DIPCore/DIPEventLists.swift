@@ -34,7 +34,8 @@ public struct DIPEventLists: Equatable, Sendable {
         func summary(_ event: DIPEventDetail) -> DIPEventSummary {
             .init(id: event.id, title: event.title, locality: label(event), image: event.image,
                   avatars: event.attendeeAvatars, attendeeCount: event.attendeeCount, tagIDs: event.tagIDs,
-                  pointsValue: event.metadata?.pointsValue ?? 0)
+                  pointsValue: event.metadata?.pointsValue ?? 0, teamIDs: event.teamIDs, teamNames: event.teamNames,
+                  startTime: event.metadata?.startTime)
         }
         discovery = scheduled.filter { $0.metadata!.startTime > now }.sorted(by: ascending).map(summary)
             + snapshot.home.events.filter { snapshot.eventDetails[$0.id]?.metadata == nil }

@@ -1849,3 +1849,20 @@ export interface GetRewardCodesResponse {
   contractVersion: number;
   rewards: Array<RewardCode>;
 }
+
+export interface RedeemRewardRequest {
+  contractVersion: number;
+  rewardId: string;
+}
+
+export interface RewardRedemption {
+  rewardId: string;
+  code: string;
+  redeemedAt: string;
+}
+
+export interface RedeemRewardResponse {
+  contractVersion: number;
+  redemption: RewardRedemption;
+  alreadyRedeemed: boolean;
+}

@@ -328,6 +328,14 @@ public enum DIPBadgeCount {
             copy.isJoined = joined
             return copy
         }
+        /// Only members of the event's team can see it: a mint "Team" chip takes the "going" count's place (the faces
+        /// stay, and the count is still spoken). Informational, the card still opens the event.
+        private var isTeamOnly = false
+        public func teamOnly(_ isTeam: Bool) -> Self {
+            var copy = self
+            copy.isTeamOnly = isTeam
+            return copy
+        }
         private var joinedText: String {
             String(
                 localized: "ds.eventCard.joined", defaultValue: "Joined", bundle: .module,
@@ -369,9 +377,10 @@ public enum DIPBadgeCount {
             self.avatarStack = AnyView(avatarStack())
             self.onSelect = onSelect
         }
-        /// Title, date and place (the card shows them on two lines; spoken with a comma), attendance and reward.
+        /// Title, date and place (the card shows them on two lines; spoken with a comma), team, attendance and reward.
         private var spokenLabel: String {
             var parts = [title, locality.replacingOccurrences(of: "\n", with: ", ")]
+            if isTeamOnly { parts.append(DIPTeamText.teamEvent) }
             if attendeeCount > 0 {
                 parts.append(
                     String(
@@ -398,21 +407,30 @@ public enum DIPBadgeCount {
         public var body: some View {
             Button(action: onSelect) {
                 VStack(alignment: .leading, spacing: 0) {
-                    // Nobody has joined yet: no "0 Attending" tag (and no empty avatar stack).
-                    if attendeeCount > 0 {
+                    // Nobody has joined yet: no "0 Attending" tag (and no empty avatar stack). A team event keeps its
+                    // "Team" chip in that spot.
+                    if attendeeCount > 0 || isTeamOnly {
                         HStack(spacing: -4) {
                             // At accessibility sizes the faces give way so the count keeps one line (it wrapped
                             // per syllable, "16 / goi / ng", inside the narrow card).
-                            if !dynamicTypeSize.isAccessibilitySize { avatarStack }
-                            Text("\(attendeeCount) going", bundle: .module)
-                                .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
-                                .foregroundStyle(.black)
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                                .dipFixedFrame(height: 22).padding(.horizontal, 7)
-                                .background(.white, in: Capsule())
-                                // Follows the faces: pops in once the last one has landed, not with the first.
-                                .modifier(GoingCountPopIn(delay: DIPMotion.afterFacesDelay(
-                                    count: dynamicTypeSize.isAccessibilitySize ? 0 : avatarCount)))
+                            if attendeeCount > 0, !dynamicTypeSize.isAccessibilitySize { avatarStack }
+                            Group {
+                                if isTeamOnly {
+                                    // Same size and place as the "going" count it replaces.
+                                    DIPTeamChip(DIPTeamText.team)
+                                        .accessibilityIdentifier("home.event.team")
+                                } else {
+                                    Text("\(attendeeCount) going", bundle: .module)
+                                        .font(DIPReferenceAssets.font("Inter-Regular", size: 14))
+                                        .foregroundStyle(.black)
+                                        .lineLimit(1).minimumScaleFactor(0.6)
+                                        .dipFixedFrame(height: 22).padding(.horizontal, 7)
+                                        .background(.white, in: Capsule())
+                                }
+                            }
+                            // Follows the faces: pops in once the last one has landed, not with the first.
+                            .modifier(GoingCountPopIn(delay: DIPMotion.afterFacesDelay(
+                                count: dynamicTypeSize.isAccessibilitySize || attendeeCount == 0 ? 0 : avatarCount)))
                         }
                         .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                     }
@@ -473,7 +491,7 @@ public enum DIPBadgeCount {
                             .background((isConflict ? DIPTokens.Color.calendarConflict : DIPTokens.Color.calendarBusy).swiftUIColor, in: Circle())
                             // The light gray needs a ring to stay visible on pale photos (design audit).
                             .overlay { if !isConflict { Circle().strokeBorder(.white, lineWidth: 1.5) } }
-                            // Below the going chip, which can span the card's full width.
+                            // Below the going (or Team) chip, which can span the card's full width.
                             .padding(.top, isJoined ? 64 : 46).padding(.trailing, 10)
                             .accessibilityHidden(true)
                             .accessibilityIdentifier(isConflict ? "home.event.calendarConflict" : "home.event.calendarBusy")
@@ -802,4 +820,38 @@ public enum DIPBadgeCount {
         }
     }
 
+    #Preview("Event cards, team") {
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                DIPPhotoEventCard(
+                    title: "Design Offsite", locality: "Tomorrow, 9:00 AM\nLawrenceville, PA", imageName: "EventCard",
+                    avatars: ["AvatarRed", "AvatarTeal", "AvatarPink"], attendeeCount: 16, onSelect: {})
+                    .teamOnly(true)
+                DIPPhotoEventCard(
+                    title: "Design Offsite", locality: "Tomorrow, 9:00 AM\nLawrenceville, PA", imageName: "EventCard1",
+                    avatars: ["AvatarRed", "AvatarTeal", "AvatarPink"], attendeeCount: 16, onSelect: {})
+                    .teamOnly(true).joined(true).calendarBadge(.busy)
+                DIPPhotoEventCard(
+                    title: "Platform Lunch", locality: "Fri, 12:00 PM\nPittsburgh, PA", imageName: "EventCard2",
+                    avatars: [], attendeeCount: 0, onSelect: {})
+                    .teamOnly(true).calendarBadge(.conflict)
+                DIPPhotoEventCard(
+                    title: "Board Games", locality: "Fri, 6:00 PM\nPittsburgh, PA", imageName: "EventCard",
+                    avatars: ["AvatarRed", "AvatarTeal"], attendeeCount: 4, onSelect: {})
+            }
+            .padding(20)
+        }
+    }
+
+    #Preview("Team chips, accessibility text") {
+        VStack(alignment: .leading, spacing: 16) {
+            DIPPhotoEventCard(
+                title: "Design Offsite", locality: "Tomorrow, 9:00 AM\nLawrenceville, PA", imageName: "EventCard",
+                avatars: ["AvatarRed", "AvatarTeal"], attendeeCount: 16, onSelect: {})
+                .teamOnly(true).joined(true)
+            DIPTeamChip(DIPTeamText.label(teamNames: ["Design", "Platform", "Ops"]), size: .header)
+        }
+        .padding(20)
+        .environment(\.dynamicTypeSize, .accessibility3)
+    }
 #endif

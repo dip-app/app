@@ -28,6 +28,13 @@ final class EventDocumentMapperTests: XCTestCase {
         f = fields(); f["startTime"] = "2033-05-18T00:00:00Z"; XCTAssertThrowsError(try decode(f))
         XCTAssertThrowsError(try EventDocumentMapper.decode(id: "bad/id", companyID: "alpha", fields: fields()))
     }
+    func testTeamIDsAreReadTolerantly() throws {
+        XCTAssertEqual(try XCTUnwrap(decode(fields())).teamIds, [], "a missing field means the whole company")
+        var f = fields(); f["teamIds"] = ["team-design", 7, "bad/id", "team-design", NSNull(), "team-growth"]
+        XCTAssertEqual(try XCTUnwrap(decode(f)).teamIds, ["team-design", "team-growth"], "non-string, invalid and repeated ids are dropped")
+        f = fields(); f["teamIds"] = "team-design"
+        XCTAssertEqual(try XCTUnwrap(decode(f)).teamIds, [], "a non-array value is ignored, not fatal")
+    }
     func testOddCountersFallBackInsteadOfHidingTheEvent() throws {
         var f = fields()
         f["costCents"] = true; f["capacity"] = 2.5; f["attendeeCount"] = -1; f["revision"] = 0; f["pointsValue"] = Double.infinity; f["isOutdoor"] = 1

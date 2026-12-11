@@ -134,9 +134,9 @@ struct DIPHomeScreen: View {
         if overlaps.dip.contains(id) { return .conflict }
         return overlaps.personal.contains(id) ? .busy : .none
     }
-    /// Events that fit the calendar come first, then personal-calendar overlaps, then DIP overlaps (never hidden).
+    /// Calendar fit first, then `DIPHomeEventOrdering`'s stable grouping (joined or very soon, team, rest), so fit order holds within each group.
     private var orderedEvents: [DIPEventSummary] {
-        DIPCalendarFit.prioritized(home.events, id: \.id, overlaps: calendarOverlaps)
+        DIPHomeEventOrdering.ordered(home.events, joinedIDs: joinedEventIDs, overlaps: calendarOverlaps, now: Date())
     }
     private var swap: Animation { DIPMotion.filter(reduceMotion: reduceMotion) }
 
@@ -249,6 +249,7 @@ struct DIPHomeScreen: View {
                     ) { onEvent(event.id) }
                     .calendarBadge(Self.badge(for: event.id, in: calendarOverlaps))
                     .joined(joinedEventIDs.contains(event.id))
+                    .teamOnly(event.isTeamOnly)
                     .transition(cardTransition)
                 }
             }
@@ -275,6 +276,7 @@ struct DIPHomeScreen: View {
                 ) { onEvent(event.id) }
                 .calendarBadge(Self.badge(for: event.id, in: calendarOverlaps))
                 .joined(joinedEventIDs.contains(event.id))
+                .teamOnly(event.isTeamOnly)
                 .transition(cardTransition)
                 .dipDuoSelectionRing(duoSelectedEvent == event.id)
                 .accessibilityAddTraits(duoSelectedEvent == event.id ? .isSelected : [])
