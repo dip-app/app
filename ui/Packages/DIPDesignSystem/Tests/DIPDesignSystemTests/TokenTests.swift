@@ -20,6 +20,12 @@ final class TokenTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(contrast(DIPTokens.Color.textOnAccent, DIPTokens.Color.actionPrimary), 3.0)
     }
 
+    /// The team chip carries 14 pt text, so ink on the mint must meet the 4.5:1 body-text minimum (about 8.65:1).
+    func testTextOnTeamMeetsBodyTextContrast() {
+        XCTAssertEqual(DIPTokens.Color.teamAccent.hex, "#33D6A6")
+        XCTAssertGreaterThanOrEqual(contrast(DIPTokens.Color.textOnTeam, DIPTokens.Color.teamAccent), 4.5)
+    }
+
     func testColorRepresentationPreservesReference() {
         XCTAssertEqual(DIPTokens.Color.actionPrimary.hex, "#7B88FA")
         XCTAssertEqual(DIPTokens.Color.actionPrimary.red, 123.0 / 255.0, accuracy: 0.0001)

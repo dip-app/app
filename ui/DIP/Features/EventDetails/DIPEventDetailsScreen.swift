@@ -402,8 +402,19 @@ struct DIPEventDetailsScreen: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// Team-only events carry the mint team chip top-leading on the cover: the tags sit bottom-trailing and the back
+    /// button and date pill live in the header above, so that corner is free.
     private var hero: some View {
         DIPDetailHero(image: event.image, tags: event.tags, identifierPrefix: "event")
+            .overlay(alignment: .topLeading) {
+                if event.isTeamOnly {
+                    DIPTeamChip(DIPTeamText.label(teamNames: event.teamNames), size: .header)
+                        .padding(10)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(DIPTeamText.accessibilityLabel(teamNames: event.teamNames))
+                        .accessibilityIdentifier("event.detail.team")
+                }
+            }
     }
 
     private var activityDetails: some View {
