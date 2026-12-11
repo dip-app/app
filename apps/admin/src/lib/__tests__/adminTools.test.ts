@@ -83,10 +83,10 @@ describe("import file", () => {
 describe("import flow (mock callables)", () => {
   const sheet = [
     ["email", "displayName", "role", "teams", "department", "jobTitle", "workLocation"],
-    ["new.person@acme.com", "New Person", "member", "Platform", "Eng", "Dev", "Remote"], // create
+    ["new.person@acme.com", "New Person", "member", "Engineering", "Eng", "Dev", "Remote"], // create
     ["pat@acme.com", "Pat Member", "", "", "", "", "Berlin"], // update location
     ["casey.novak@acme.com", "", "", "", "", "", ""], // blank cells keep everything: unchanged
-    ["new.two@acme.com", "Two", "member", "Book Club; book  club; mentors", "", "", ""], // unknown team: created once, not an error
+    ["new.two@acme.com", "Two", "member", "Book Club; book  club; design", "", "", ""], // unknown team: created once, not an error
     ["bad-email", "X", "", "", "", "", ""], // rejected in the browser
   ];
   it("previews without writing, then applies chunk by chunk and idempotently", async () => {

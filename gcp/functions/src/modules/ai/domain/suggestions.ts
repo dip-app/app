@@ -3,6 +3,7 @@ import type { CatalogTag, CurrentTheme, DecisionAnswer, DecisionQuestion } from 
 import { block } from "./prompt";
 import { reasonWithBasis } from "./suggestionReasons";
 import { BUDGETS, GOALS, GROUP_SIZES, SETTINGS, TIMINGS } from "./vocabulary";
+import { teamPlanningLine } from "./teamScope";
 
 /**
  * Per-step suggestions for the admin's card flow (getEventIdeaSuggestionsV1). The decision model (Jev, or the OpenAI
@@ -43,6 +44,8 @@ export interface SuggestionFacts {
   theme: CurrentTheme | null;
   past: PastEventStats | null;
   catalog: readonly CatalogTag[];
+  /** Teams the plan is for (team-scoped suggestions); absent means the whole company. */
+  teamNames?: readonly string[];
 }
 
 /** Candidate interests sent to the model: the top buckets only (already suppressed under 5 members). */
@@ -89,6 +92,9 @@ export function suggestionState(facts: SuggestionFacts): string {
   const state: Record<string, unknown> = {
     purpose: "An HR admin is planning the next workplace social event for this company and wants a sensible default for each choice.",
   };
+  if (facts.teamNames && facts.teamNames.length > 0) {
+    state.planningFor = teamPlanningLine({ teamIds: [...facts.teamNames], teamNames: [...facts.teamNames] });
+  }
   if (facts.interests.length > 0) {
     state.memberInterests = facts.interests.slice(0, INTEREST_CANDIDATES).map(i => ({ interest: nameOf(facts, i.tagId), interestedMembers: BUCKET_TEXT[i.bucket] }));
   }

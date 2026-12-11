@@ -6,7 +6,7 @@ import { parseCoverKey, type CoverKeySource } from "../../covers/domain/coverCat
 import { createHashOf, parseCreateEventRequest, parseUpdateEventRequest } from "../domain/eventDraft";
 import { OrganizerError } from "../domain/errors";
 import { factsOf, pointsLocked, rulePoints } from "../domain/eventPoints";
-import type { OrganizerStore, OrganizerTransaction, PointsWrite, StoredEvent, VenueLocationStamp } from "./ports";
+import type { EventTeams, OrganizerStore, OrganizerTransaction, PointsWrite, StoredEvent, VenueLocationStamp } from "./ports";
 import type { ParsedDraft, ParsedUpdate } from "../domain/eventDraft";
 
 /** Trusted caller identity, derived only from the verified Auth token. */
@@ -101,6 +101,20 @@ function requireCaller(caller: Caller | null): Caller {
   return caller;
 }
 
+/**
+ * Targeted teams must be existing, active teams of the event's company (TEAM_NOT_FOUND otherwise). Their names are
+ * denormalized onto the event in the same order, so the app and the portal show them without reading the team catalog.
+ */
+async function resolveEventTeams(tx: OrganizerTransaction, companyId: string, teamIds: readonly string[]): Promise<EventTeams> {
+  if (teamIds.length === 0) return { teamIds: [], teamNames: [] };
+  const teams = await tx.getTeams(companyId, teamIds);
+  const teamNames = teams.map((team) => {
+    if (!team || team.archived) throw new OrganizerError("invalid-argument", "TEAM_NOT_FOUND", "Choose teams from the catalog.", ["teamIds"]);
+    return team.name;
+  });
+  return { teamIds: [...teamIds], teamNames };
+}
+
 async function requireKnownTags(tx: OrganizerTransaction, tagIds: readonly string[]) {
   const missing = await tx.missingTagIds(tagIds);
   if (missing.length > 0) throw new OrganizerError("invalid-argument", "TAG_NOT_FOUND", "Choose tags from the list.", ["tagIds"]);
@@ -155,19 +169,21 @@ export async function createEvent(
       throw new OrganizerError("invalid-argument", "VALIDATION_FAILED", "New events must start in the future.", ["startTime"]);
     }
     await requireKnownTags(tx, request.event.tagIds);
+    const teams = await resolveEventTeams(tx, request.companyId, request.teamIds);
     await requireStoredDynamicCover(request.event.coverImageURL, coverKeys);
     // Never 0 by accident: a Dipbot draft's suggestion, else the rule value that Dipbot refines right after the write.
     const points: PointsWrite = request.suggestedPoints !== undefined
       ? { value: request.suggestedPoints, source: "dipbot" } : await rulePointsFor(tx, request.event);
     const eventId = ids.eventId();
-    tx.createEvent(request.companyId, eventId, authenticated.uid, request.event, venueLocationStamp(request.event.venue, null, clock.now()), points);
+    tx.createEvent(request.companyId, eventId, authenticated.uid, request.event, venueLocationStamp(request.event.venue, null, clock.now()), points, teams);
     tx.createReceipt(request.companyId, authenticated.uid, request.requestId, { hash, eventId, revision: 1 });
     // The audit id derives from the request, and the receipt check above returns before this point on a replay: one entry per event.
     tx.writeAudit(request.companyId, `event_create_${authenticated.uid}_${request.requestId}`, auditEntry(request.companyId, { uid: authenticated.uid, ...membership }, {
       id: `event_create_${authenticated.uid}_${request.requestId}`, action: "event.create", targetType: "event", targetId: eventId,
       summary: `Created the event "${request.event.title}"`, summaryKey: "event.create", summaryParams: { title: request.event.title }, requestId: request.requestId,
       changes: [change("title", null, request.event.title), change("startTime", null, iso(request.event.startTime)), change("capacity", null, request.event.capacity),
-        change("pointsValue", null, points.value), change("pointsSource", null, points.source)],
+        change("pointsValue", null, points.value), change("pointsSource", null, points.source),
+        ...(teams.teamNames.length > 0 ? [change("teams", null, teams.teamNames.join(", "))] : [])],
     }));
     return { contractVersion: 1, eventId, revision: 1 };
   });
@@ -208,15 +224,19 @@ export async function updateEvent(
     }
     if (request.status !== current.status) await checkStatusChange(tx, request, current.status, membership.role, clock.now());
     await requireKnownTags(tx, request.event.tagIds);
+    // Absent keeps the event's teams; a list (possibly empty) replaces them.
+    const teams = request.teamIds === undefined ? undefined : await resolveEventTeams(tx, request.companyId, request.teamIds);
     // Keeping the event's current cover needs no lookup (a cover later removed from the library stays on events that already use it).
     if (request.event.coverImageURL !== current.coverImageURL) await requireStoredDynamicCover(request.event.coverImageURL, coverKeys);
     const points = await pointsForUpdate(tx, request, current, clock.now());
     const nextRevision = current.revision + 1;
-    tx.updateEvent(request.companyId, request.eventId, request.event, request.status, nextRevision, authenticated.uid, venueLocationStamp(request.event.venue, current, clock.now()), points);
+    tx.updateEvent(request.companyId, request.eventId, request.event, request.status, nextRevision, authenticated.uid, venueLocationStamp(request.event.venue, current, clock.now()), points, teams);
     // expectedRevision makes this the only writer of revision N+1, so the revision-based id records each saved change exactly once.
     const statusChanged = request.status !== current.status;
     const auditId = `event_update_${request.eventId}_r${nextRevision}`;
     const changes = eventChanges(current, request.event, request.status, points);
+    const teamsBefore = (current.teamNames ?? []).join(", ");
+    if (teams && (current.teamIds ?? []).join(",") !== teams.teamIds.join(",")) changes.push(change("teams", teamsBefore || null, teams.teamNames.join(", ") || null));
     tx.writeAudit(request.companyId, auditId, auditEntry(request.companyId, { uid: authenticated.uid, ...membership }, {
       id: auditId, action: statusChanged ? (request.status === "cancelled" ? "event.cancel" : "event.status") : "event.update",
       targetType: "event", targetId: request.eventId,

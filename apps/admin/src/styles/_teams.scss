@@ -1,0 +1,94 @@
+@use "@/styles/variables.scss" as *;
+
+// Team picking (components/TeamPicker.tsx): the read-only team chips, the picker (chips + filter box + list), its
+// popover, the editable Members cell and the Dipbot scope button. Same recipe as pro.scss and the address typeahead
+// (_where.scss): hairlines, 4-8px radii, 36px controls, a wash on hover, the purple ring on focus.
+$line: #e2e4ec;
+$line-strong: #c4c8d6;
+$ctl-border: #8a8fa5;
+$ctl-border-hover: #5f6478;
+$subtle: #f6f7fa;
+$wash-press: #eceef4;
+$tint: #eef0ff;
+
+.content {
+  // ---------- Read-only chips (cells, summaries)
+  .team-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .team-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; max-width: 100%; padding: 0 8px; border: 1px solid $line-strong; border-radius: 4px;
+    background: $white; color: $ink; font-size: 12px; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  // ---------- Picker: chips and the filter box share one field, the list sits under it
+  .team-picker { position: relative; display: grid; gap: 4px; min-width: 0; }
+  .tp-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 36px; padding: 3px 6px; background: $white; border: 1px solid $ctl-border; border-radius: 6px; cursor: text;
+    transition: border-color var(--dur-fast) var(--ease-standard);
+    &:hover { border-color: $ctl-border-hover; }
+    &:focus-within { outline: 2px solid var(--primary); outline-offset: 0; border-color: $ctl-border; } }
+  .team-picker[data-disabled="true"] .tp-field { background: #eceef4; cursor: not-allowed; }
+  .team-chip.removable { padding-right: 2px; background: $tint; border-color: $line-strong; }
+  .tp-chip-name { overflow: hidden; text-overflow: ellipsis; }
+  .tp-chip-x { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--muted); cursor: pointer;
+    &:hover { background: $wash-press; color: $ink; }
+    &:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; } }
+  .field .tp-field input.tp-input, .tp-input { flex: 1 1 96px; min-width: 96px; height: 28px; padding: 0 4px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: $ink;
+    &:focus-visible { outline: 0; } &::placeholder { color: #646a80; } }
+  .tp-list { list-style: none; margin: 0; padding: 4px; display: grid; gap: 1px; max-height: 232px; overflow-y: auto; background: $white; border: 1px solid $line-strong; border-radius: 8px;
+    &[hidden] { display: none; } }
+  .team-picker[data-mode="inline"] .tp-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); box-shadow: 0 8px 24px rgba(30, 33, 43, .12); }
+  .team-picker[data-mode="inline"]:has(.tp-empty) .tp-list { top: 40px; }
+  .tp-option { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 8px; border-radius: 6px; cursor: pointer; font-size: 14px;
+    transition: background-color var(--dur-fast) var(--ease-standard);
+    &:hover, &[data-active="true"] { background: $subtle; }
+    &[data-active="true"] { box-shadow: inset 0 0 0 1px $ctl-border; }
+    &[aria-selected="true"] { font-weight: 600; }
+    &[aria-disabled="true"] { color: #646a80; cursor: not-allowed; &:hover { background: none; } } }
+  .tp-check { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border: 1px solid $ctl-border; border-radius: 4px; background: $white; color: $white; }
+  .tp-option[aria-selected="true"] .tp-check { background: var(--primary); border-color: var(--primary); }
+  .tp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tp-none { padding: 8px 10px; font-size: 13px; color: var(--muted); }
+  .tp-empty { margin: 0; }
+
+  // ---------- Popover (Members cell, Dipbot scope)
+  .team-pop { position: fixed; z-index: 60; display: grid; gap: 10px; padding: 12px; background: $white; border: 1px solid $line-strong; border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(30, 33, 43, .16); font-size: 14px; text-align: left; white-space: normal;
+    .tp-list { border: 0; padding: 0; max-height: 224px; } }
+  .team-pop-head { display: grid; gap: 2px; }
+  .team-pop-title { margin: 0; font-size: 14px; font-weight: 600; color: $ink; }
+  .team-pop-hint { margin: 0; font-size: 12px; line-height: 1.4; }
+  .team-pop-foot { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid $line;
+    .team-pop-count { margin-right: auto; font-size: 12px; } }
+  .team-pop-clear { font-size: 13px; }
+
+  // ---------- Members table: the editable Teams cell
+  .team-cell { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin: -4px -6px; padding: 4px 6px; border: 0; border-radius: 6px; background: none;
+    font: inherit; color: inherit; text-align: left; cursor: pointer; box-sizing: content-box; max-width: 100%;
+    transition: background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+    .team-chips { flex: 0 1 auto; }
+    &:hover:not([disabled]), &[aria-expanded="true"] { background: $subtle; box-shadow: inset 0 0 0 1px $line-strong; }
+    &:active:not([disabled]) { background: $wash-press; }
+    &:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; }
+    &[aria-busy="true"] { cursor: progress; opacity: .7; } }
+  .team-cell-icon { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-left: auto; border-radius: 4px; color: var(--muted); opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-standard); }
+  .team-cell:hover .team-cell-icon, .team-cell:focus-visible .team-cell-icon, .team-cell[aria-expanded="true"] .team-cell-icon { opacity: 1; }
+  .team-cell-empty { font-size: 13px; }
+  .team-td { min-width: 160px; }
+  // Touch screens have no hover: the pencil stays visible so the cell reads as editable.
+  @media (pointer: coarse) { .team-cell-icon { opacity: 1; } }
+  @media (max-width: 700px) {
+    .table.responsive .team-td .team-cell { margin: 0; width: auto; min-height: 44px; box-shadow: inset 0 0 0 1px $line; }
+    .team-cell-icon { opacity: 1; }
+  }
+
+  // ---------- Header scope button (Dipbot page)
+  .team-scope { position: relative; display: inline-flex; }
+  .team-scope-btn { gap: 6px; max-width: 260px;
+    svg { flex: none; }
+    // Scoped: the quiet selected look of filter chips (structure.scss .phase-chips), never a second primary.
+    &.pill-btn.gray[data-scoped="true"] { box-shadow: inset 0 0 0 1px var(--primary); background: $tint; color: #3d48b8; font-weight: 600;
+      &:hover:not([disabled]) { background: $tint; box-shadow: inset 0 0 0 2px var(--primary); } } }
+  .team-scope-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  // ---------- Event editor: the Teams field's footnote with the counted members
+  .teams-field .hint { display: block; }
+  @media (prefers-reduced-motion: reduce) { .team-cell, .team-cell-icon, .tp-option, .tp-field { transition: none; } }
+}

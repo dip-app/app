@@ -136,6 +136,7 @@ function seed(): Persisted {
         startTime: iso(6, 22), endTime: iso(6, 23, 30),
         venue: { name: "Lawrenceville Studio", address: "3200 Butler St", locality: "Lawrenceville, PA", latitude: 40.4655, longitude: -79.9606 },
         costCents: 1500, costNote: "Includes mat rental", capacity: 24, attendeeCount: 16, status: "scheduled",
+        teamIds: ["team-people-ops"], teamNames: ["People Ops"],
       },
       {
         ...base, id: "kayaking", title: "Kayaking", pointsValue: 45, pointsSource: "admin",
@@ -176,7 +177,7 @@ function showcaseEvents(): AdminEvent[] {
     ({ ...base, id, title, description, coverImageURL: cover, tagIds, startTime: iso(day, hour), endTime: iso(day, hour + Math.floor(hours), (hours % 1) * 60), venue: where, costCents, capacity, attendeeCount, ...extra });
   const office = venue("Acme HQ, 4th floor", "500 Grant St", "Downtown, Pittsburgh, PA");
   return [
-    row("trivia-night", "Trivia Night", "Teams of four, three rounds, one very competitive host.", "catalog://default/games", ["tag-games"], 1, 22, 2, venue("The Pub on Penn", "1700 Penn Ave", "Strip District, PA"), 0, 40, 31, { pointsValue: 25, pointsSource: "dipbot" }),
+    row("trivia-night", "Trivia Night", "Teams of four, three rounds, one very competitive host.", "catalog://default/games", ["tag-games"], 1, 22, 2, venue("The Pub on Penn", "1700 Penn Ave", "Strip District, PA"), 0, 40, 31, { pointsValue: 25, pointsSource: "dipbot", teamIds: ["team-engineering", "team-design"], teamNames: ["Engineering", "Design"] }),
     row("lunch-learn-ai", "Lunch & Learn: AI at Work", "A practical hour on using AI tools safely, with lunch.", "catalog://cover/theme-learning", ["tag-learning"], 2, 16, 1, office, 0, 60, 44, { pointsValue: 15, pointsSource: "dipbot" }),
     row("sunrise-hike", "Sunrise Hike", "An easy 5 km loop with coffee at the top.", "catalog://default/hiking", ["tag-outdoors", "tag-fitness"], 3, 11, 3, venue("Frick Park", "Beechwood Blvd", "Squirrel Hill, PA"), 0, 20, 7, { isOutdoor: true, pointsValue: 40, pointsSource: "dipbot" }),
     row("pottery-wheel", "Pottery on the Wheel", "Make a mug or a bowl; the studio fires and glazes it.", "catalog://cover/theme-arts", ["tag-arts", "tag-wellness"], 4, 22, 2.5, venue("Clay Studio", "2600 Smallman St", "Strip District, PA"), 3500, 12, 12, { pointsValue: 50, pointsSource: "admin" }),
@@ -267,6 +268,17 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
     return data.session;
   }
 
+  /** Mirrors the server: an event keeps the ids of its teams and their current names; unknown team ids are refused. */
+  async function teamFields(draft: EventDraft): Promise<Pick<AdminEvent, "teamIds" | "teamNames"> | null> {
+    if (draft.teamIds === undefined) return null;
+    const ids = [...new Set(draft.teamIds)];
+    if (ids.length === 0) return { teamIds: [], teamNames: [] };
+    const { teams } = await ops.companyInfo();
+    const names = ids.map((id) => teams.find((team) => team.id === id)?.name);
+    if (names.some((name) => name === undefined)) throw new ApiError("invalid-argument", "One of those teams doesn’t exist.", { teamIds: "Unknown team." }, "TEAM_NOT_FOUND");
+    return { teamIds: ids, teamNames: names as string[] };
+  }
+
   const ops = createMockOps({
     store, now,
     themes: (companyId) => (load().themes ?? []).filter((t) => t.companyId === companyId).map((t) => ({
@@ -335,8 +347,10 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
       }
       const errors = validateDraft(draft, { requireFuture: true, now: now() });
       if (Object.keys(errors).length) throw new ApiError("invalid-argument", "Check the highlighted fields.", errors);
+      const teams = await teamFields(draft);
       const event: AdminEvent = {
         ...normalizeDraft(draft),
+        ...(teams && teams.teamIds?.length ? teams : {}),
         id: `evt-${requestId.slice(0, 8)}`,
         companyId: session.companyId,
         status: "scheduled",
@@ -383,7 +397,8 @@ export function createMockApi(store: KeyValueStore, now: () => Date = () => new 
         throw new ApiError("failed-precondition", "Points can't change once the event has started, because check-ins award them.",
           { pointsValue: t("errors.pointsLocked") }, "POINTS_LOCKED", undefined, "errors.pointsLocked");
       }
-      data.events[index] = { ...current, ...normalizeDraft(draft), ...(changesPoints ? nextPoints : {}), status, revision: current.revision + 1 };
+      const teams = await teamFields(draft);
+      data.events[index] = { ...current, ...normalizeDraft(draft), ...(teams ?? {}), ...(changesPoints ? nextPoints : {}), status, revision: current.revision + 1 };
       save(data);
       return { eventId, revision: current.revision + 1 };
     },

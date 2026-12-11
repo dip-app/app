@@ -2,7 +2,7 @@
 // @i18n-migrated
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { AiCredits, AiSuggestionProvider, AiSuggestionQuestion, EventIdeaContext, EventIdeaSuggestions, GenerateDraftsResult, GeneratedEventDraft } from "@/lib/adminTypes";
 import { type Art, spotArt, stateArt } from "@/lib/ideaArt";
 import { tagArt, tagBlurb } from "@/lib/tagArt";
@@ -37,6 +37,8 @@ import { useLoad } from "./useLoad";
 import { useTags } from "./TagCatalog";
 import { useSkeletonGate } from "./useDelayedShow";
 import { Button, InlineNotice } from "@/components/kit";
+import { useDipbotTeams } from "@/lib/dipbotScope";
+import { selectedTeams } from "@/lib/teamPicker";
 
 type Phase = "edit" | "generating" | "results" | "error";
 /** Quick mode ("Generate suggestions" in the New event header): armed by the button's one-time token, then running. */
@@ -116,7 +118,15 @@ function Option({ type, name, label, hint, checked, disabled, onChange, children
 export function Ideas() {
   const { api } = useApp();
   const router = useRouter();
-  const ctxState = useLoad((a) => a.eventIdeaContext(), "event-idea-context");
+  // Team scope (header control): every Dipbot call on the page reads these teams' members only. Ids the company no
+  // longer has are dropped once its teams are known.
+  const [scopeIds] = useDipbotTeams();
+  const company = useLoad((a) => a.companyInfo(), "company");
+  const scopeTeams = company.data ? selectedTeams(company.data.teams, scopeIds) : scopeIds.map((id) => ({ id, name: id }));
+  const teamKey = scopeTeams.map((team) => team.id).join(",");
+  const teamIds = useMemo(() => (teamKey ? teamKey.split(",") : []), [teamKey]);
+  const scope = useMemo(() => (teamIds.length ? { teamIds } : {}), [teamIds]);
+  const ctxState = useLoad((a) => (teamIds.length ? a.eventIdeaContext({ teamIds }) : a.eventIdeaContext()), teamKey ? `event-idea-context|${teamKey}` : "event-idea-context");
   const ctx = ctxState.data;
   const holdIdeas = useSkeletonGate(!ctx && !ctxState.error);
   const catalog = useTags();
@@ -172,7 +182,7 @@ export function Ideas() {
     if (!enabled) return;
     let live = true;
     setSuggest("loading");
-    api.eventIdeaSuggestions()
+    (teamIds.length ? api.eventIdeaSuggestions({ teamIds }) : api.eventIdeaSuggestions())
       .then((s) => {
         if (!live) return;
         setSuggest(s);
@@ -182,7 +192,7 @@ export function Ideas() {
       })
       .catch(() => { if (live) { setSuggest(null); setSettled(true); } });
     return () => { live = false; };
-  }, [api, enabled, foldCredits]);
+  }, [api, enabled, foldCredits, teamIds]);
   // A saved answer loads fast; the loading line shows only when the first visit is really computing.
   useEffect(() => {
     if (suggest !== "loading") { setSlow(false); return; }
@@ -194,7 +204,7 @@ export function Ideas() {
     const before = suggest.computedAt;
     setRefreshing(true);
     try {
-      const s = await api.eventIdeaSuggestions({ refresh: true, requestId: crypto.randomUUID() });
+      const s = await api.eventIdeaSuggestions({ refresh: true, requestId: crypto.randomUUID(), ...scope });
       setSuggest(s);
       foldCredits(s);
       rememberTiming(s);
@@ -206,7 +216,7 @@ export function Ideas() {
     } finally {
       setRefreshing(false);
     }
-  }, [api, foldCredits, refreshing, suggest]);
+  }, [api, foldCredits, refreshing, suggest, scope]);
   const panelRef = useRef<HTMLElement>(null);
   // "Let Dipbot pick for me" highlights what it selected for a moment.
   const [flashing, setFlashing] = useState(false);
@@ -248,7 +258,8 @@ export function Ideas() {
     const choices = choicesOf(source);
     if (!choices) return;
     const prompt = source.prompt.trim();
-    const signature = signatureOf(choices, prompt, source.count, source.considerations);
+    // The scope is part of the request: other teams are a new request, never a replay.
+    const signature = `${signatureOf(choices, prompt, source.count, source.considerations)}|${teamIds.join(",")}`;
     const requestId = requestIdFor(attempt.current, signature, regenerate, () => crypto.randomUUID());
     attempt.current = { requestId, signature, retryable: false };
     const mine = ++run.current;
@@ -257,7 +268,7 @@ export function Ideas() {
     setFailure(null);
     setNoteError("");
     try {
-      const response = await api.generateEventDrafts({ requestId, choices, prompt, count: source.count, considerations: source.considerations });
+      const response = await api.generateEventDrafts({ requestId, choices, prompt, count: source.count, considerations: source.considerations, ...scope });
       if (mine !== run.current) return;
       setResult(response);
       ctxState.setData({ ...(ctx as EventIdeaContext), usage: response.usage, credits: response.credits });
@@ -279,7 +290,7 @@ export function Ideas() {
       setFailure(error);
       setPhase("error");
     }
-  }, [api, ctx, ctxState]);
+  }, [api, ctx, ctxState, teamIds, scope]);
 
   // Mock preview only: ?step=1..5 or ?step=results opens that state with preset answers.
   useEffect(() => {
@@ -642,7 +653,7 @@ export function Ideas() {
       <ul className="draft-list">
         {result.drafts.map((draft, i) => (
           <DraftCard key={`${i}-${draft.title}`} draft={draft} credits={ctx.credits} siblingCovers={result.drafts.filter((_, j) => j !== i).map((d) => d.coverImageURL)} onOpen={(coverImageURL) => {
-            try { saveAiDraft(window.sessionStorage, { ...draft, coverImageURL }, Date.now(), coverImageURL === draft.coverImageURL ? "dipbot" : "admin"); } catch { /* the editor then opens empty */ }
+            try { saveAiDraft(window.sessionStorage, { ...draft, coverImageURL }, Date.now(), coverImageURL === draft.coverImageURL ? "dipbot" : "admin", teamIds); } catch { /* the editor then opens empty */ }
             router.push("/events/new/?from=ai");
           }} />
         ))}
@@ -652,8 +663,8 @@ export function Ideas() {
 
   return (
     <div className="ideas">
-      <div className="ideas-head"><PrivacyInfo /><CreditsMeter credits={ctx.credits} visitCharged={loaded ? loaded.creditsCharged : undefined} daily={usage.dailyGenerationLimit >= UNLIMITED_DAILY ? undefined : { left: dailyLeft, limit: usage.dailyGenerationLimit }} /></div>
-      <IdeasForYou onCredits={applyCredits} onCustomize={customize} />
+      <div className="ideas-head"><PrivacyInfo scope={company.data ? scopeTeams.map((team) => team.name) : []} /><CreditsMeter credits={ctx.credits} visitCharged={loaded ? loaded.creditsCharged : undefined} daily={usage.dailyGenerationLimit >= UNLIMITED_DAILY ? undefined : { left: dailyLeft, limit: usage.dailyGenerationLimit }} /></div>
+      <IdeasForYou key={teamKey} teamIds={teamIds} onCredits={applyCredits} onCustomize={customize} />
       <div className="ideas-layout">
         <div className="ideas-main">
           {stepper}

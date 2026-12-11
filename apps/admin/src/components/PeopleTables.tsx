@@ -5,20 +5,27 @@ import Link from "next/link";
 import { TableRegion } from "@/components/TableRegion";
 import { Avatar, Info, formatDate } from "@/components/Ui";
 import { Button, SortHeader, type TableSort } from "@/components/kit";
-import { ROLE_LABEL, type Member, type MemberSort, type RosterRow, type RosterSort } from "@/lib/adminTypes";
+import { ROLE_LABEL, type Member, type MemberSort, type RosterRow, type RosterSort, type Team } from "@/lib/adminTypes";
+import { TeamCell, TeamChips } from "@/components/TeamPicker";
 import { t, type MessageKey } from "@/lib/i18n";
 
 /** Members tab table: people who joined (signed in). The name opens Member detail. */
-export function MemberTable({ members, teamName, showPoints, busy, sort }: {
+export function MemberTable({ members, teamName, showPoints, busy, sort, editTeams }: {
   members: Member[]; teamName: (id: string) => string; /** Admins see balances; organizers read people without them. */ showPoints: boolean; busy: boolean;
   /** Name and Points sort on the server (listMembersV1 orders every page, not only the loaded one). */
   sort?: TableSort<MemberSort["by"]>;
+  /**
+   * Admins who can edit people: the Teams cell opens the team picker and saves on close. The column then stays on every
+   * width (a labeled row on phones) instead of moving into the name's sub line. Absent: read-only.
+   */
+  editTeams?: { teams: readonly Team[]; saving: string; onSave: (member: Member, teamIds: string[]) => void };
 }) {
+  const teamsHide = editTeams ? "" : "phone-hide mid-hide";
   return (
     <TableRegion label={t("members.table.label")} busy={busy}>
       <table className="table responsive person-table">
         <caption className="sr-only">{t("members.table.label")}</caption>
-        <thead><tr>{sort ? <SortHeader column="name" sort={sort}>{t("members.table.name")}</SortHeader> : <th scope="col">{t("members.table.name")}</th>}<th scope="col" className="mid-hide">{t("members.table.role")}</th><th scope="col" className="mid-hide">{t("members.table.teams")}</th><th scope="col" className="mid-hide">{t("members.table.location")}</th><th scope="col">{t("members.table.status")}</th>{showPoints && (sort ? <SortHeader column="points" sort={sort} align="right" className="mid-hide">{t("members.table.points")}</SortHeader> : <th scope="col" className="right mid-hide">{t("members.table.points")}</th>)}</tr></thead>
+        <thead><tr>{sort ? <SortHeader column="name" sort={sort}>{t("members.table.name")}</SortHeader> : <th scope="col">{t("members.table.name")}</th>}<th scope="col" className="mid-hide">{t("members.table.role")}</th><th scope="col" className={editTeams ? undefined : "mid-hide"}>{t("members.table.teams")}</th><th scope="col" className="mid-hide">{t("members.table.location")}</th><th scope="col">{t("members.table.status")}</th>{showPoints && (sort ? <SortHeader column="points" sort={sort} align="right" className="mid-hide">{t("members.table.points")}</SortHeader> : <th scope="col" className="right mid-hide">{t("members.table.points")}</th>)}</tr></thead>
         <tbody>
           {members.map((m) => {
             const teamsText = m.teamIds.map(teamName).join(", ");
@@ -28,9 +35,13 @@ export function MemberTable({ members, teamName, showPoints, busy, sort }: {
             return (
               <tr key={m.id}>
                 <th scope="row"><Link className="person" href={`/members/detail/?id=${encodeURIComponent(m.id)}`}><Avatar name={m.displayName} userId={m.id} photoURL={m.photoURL} avatarId={m.avatarId} /><span><strong>{m.displayName}</strong><br /><span className="muted">{m.email}</span>
-                  <span className="person-sub mid-show facts">{[ROLE_LABEL[m.role], teamsText, m.workLocation, showPoints && m.pointsBalance !== null ? t("members.sub.points", { count: m.pointsBalance }) : ""].filter(Boolean).map((fact, i) => <span key={i} className="fact">{fact}</span>)}{m.status !== "active" && <span className="phone-only">{status}</span>}</span></span></Link></th>
+                  <span className="person-sub mid-show facts">{[ROLE_LABEL[m.role], editTeams ? "" : teamsText, m.workLocation, showPoints && m.pointsBalance !== null ? t("members.sub.points", { count: m.pointsBalance }) : ""].filter(Boolean).map((fact, i) => <span key={i} className="fact">{fact}</span>)}{m.status !== "active" && <span className="phone-only">{status}</span>}</span></span></Link></th>
                 <td className="phone-hide mid-hide" data-label={t("members.table.role")}>{ROLE_LABEL[m.role]}</td>
-                <td className="phone-hide mid-hide" data-label={t("members.table.teams")}>{teamsText || <span className="muted">{t("common.none")}</span>}</td>
+                <td className={`team-td ${teamsHide}`.trim()} data-label={t("members.table.teams")}>
+                  {editTeams
+                    ? <TeamCell teams={editTeams.teams} teamIds={m.teamIds} personName={m.displayName} saving={editTeams.saving === m.id} onSave={(ids) => editTeams.onSave(m, ids)} />
+                    : <TeamChips names={m.teamIds.map(teamName)} empty={<span className="muted">{t("common.none")}</span>} />}
+                </td>
                 <td className="phone-hide mid-hide" data-label={t("members.table.location")}>{m.workLocation || <span className="muted">{t("common.notSet")}</span>}</td>
                 <td className="phone-hide" data-label={t("members.table.status")}>{status}</td>
                 {showPoints && <td className="right phone-hide mid-hide" data-label={t("members.table.points")}>{m.pointsBalance}</td>}

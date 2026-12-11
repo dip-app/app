@@ -2,7 +2,7 @@ import type {
   AddAttendeeInput, AlbumComment, AlbumPhoto, ApplyStepResponse, Attendee, AuditEntry, CompanyInfo,
   BackfillStep, ImportJobInfo, ImportPlanRequest, ImportPlanResponse, Member, MemberPage, MemberPatch, MemberQuery, MemberStatus, ResendResult, InviteEmailResult,
   CompanyInsights, BugReportDetail, BugReportPage, BugReportPatch, BugReportQuery, BugReportUpdate,
-  DipbotIdeas, DipbotIdeasInput, EmailSwitch, EmailSwitches, SuggestThemeInput, SuggestThemeResult, EventIdeaContext, EventIdeaSuggestions, EventIdeaSuggestionsInput, GenerateDraftsInput, GenerateDraftsResult, RosterPage, RosterQuery, RosterRow, Submission, SubmissionPage, SubmissionStatus,
+  DipbotIdeas, DipbotIdeasInput, TeamInterestCounts, TeamScope, EmailSwitch, EmailSwitches, SuggestThemeInput, SuggestThemeResult, EventIdeaContext, EventIdeaSuggestions, EventIdeaSuggestionsInput, GenerateDraftsInput, GenerateDraftsResult, RosterPage, RosterQuery, RosterRow, Submission, SubmissionPage, SubmissionStatus,
 } from "./adminTypes";
 import type { ImportCoverPhotoResult, PickEventCoverInput, PickEventCoverResult, SearchCoverPhotosResult } from "./covers";
 import type { TagStat } from "./tagStats";
@@ -94,10 +94,15 @@ export interface AdminOpsApi {
   // ----- Tag interest counts (TAG-5)
   /** `companies/{companyId}/tagStats`: member counts per interest tag. [] when the company has none yet; null when the role can't read them (counts are then hidden). */
   tagStats(): Promise<TagStat[] | null>;
+  /**
+   * getTeamInterestCountsV1: the same counts among the members of these teams (the New event tag chips once teams are
+   * chosen). `teamIds` is never empty: with no teams the chips use `tagStats`.
+   */
+  teamInterestCounts(teamIds: string[]): Promise<TeamInterestCounts>;
 
   // ----- AI event ideas (admins only; getEventIdeaContextV1, generateEventDraftsV1)
   /** Interest buckets, the running weekly theme and the remaining AI quota. `enabled` is false when the company has AI event ideas off. */
-  eventIdeaContext(): Promise<EventIdeaContext>;
+  eventIdeaContext(scope?: TeamScope): Promise<EventIdeaContext>;
   /** Returns up to `count` drafts for review; nothing is written to events. Retrying with the same `requestId` replays the stored result without spending quota. */
   generateEventDrafts(input: GenerateDraftsInput): Promise<GenerateDraftsResult>;
   /** getEventIdeaSuggestionsV1: per-step suggestions (Jev, then the OpenAI fallback, then a heuristic). One call per `sessionId`, cached by the server. */

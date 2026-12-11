@@ -408,6 +408,28 @@
             "type": "string"
           }
         },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional targeted teams (companies/{c}/teams ids), set by createEventV1/updateEventV1. Empty or absent means the whole company. Visibility is not enforced by rules: every member of the company can read the event; the app filters the Home feed by the member's users/{uid}.teamIds."
+        },
+        "teamNames": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": "Server-owned: names of teamIds, same order, copied from the team documents when the event was written (not updated by a later team rename). Empty or absent with teamIds."
+        },
         "coverImageURL": {
           "type": "string"
         },
@@ -1928,6 +1950,18 @@
           "maximum": 100,
           "multipleOf": 5,
           "description": "Optional: the suggestedPoints of the Dipbot draft this event was created from, passed through unchanged. Stored as pointsValue with pointsSource dipbot; without it the server assigns points after create."
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional teams the event is for (at most 10, unique). Each must be an existing, active team of the company (TEAM_NOT_FOUND otherwise). Absent or empty means the whole company. The server stores teamIds and the resolved teamNames."
         }
       },
       "required": [
@@ -2012,6 +2046,18 @@
           "minimum": 0,
           "maximum": 200,
           "description": "Optional points override. An integer sets pointsValue with pointsSource admin; null hands points back to Dipbot; absent keeps the current points. Refused with POINTS_LOCKED once the event has started (check-ins award points from then on)."
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional: absent keeps the event's teams; an empty list clears them (whole company); a list replaces them (and re-resolves teamNames). Same checks as CreateEventRequest.teamIds."
         }
       },
       "required": [
@@ -6632,6 +6678,18 @@
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional team scope (at most 10 unique team ids, each an existing active team of the company, else invalid-argument TEAM_NOT_FOUND). When non-empty, member metrics (interest counts, member size) come only from active members in at least one of these teams, computed from member documents at request time, and the team names are given to Dipbot. Absent or empty: company-wide, unchanged."
         }
       },
       "required": [
@@ -6686,6 +6744,26 @@
         "themeSuggestEnabled": {
           "type": "boolean",
           "description": "True when Suggest theme (suggestThemeV1) is available for this company: AI on for the company, AI_THEME_SUGGEST_ENABLED not false and aiSettings.themeSuggestEnabled not false. Absent from older servers (treat as false)."
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Echo of the request's team scope; absent for a company-wide request."
+        },
+        "teamNames": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of teamIds, same order; absent for a company-wide request."
         }
       },
       "required": [
@@ -6726,6 +6804,18 @@
         "refresh": {
           "type": "boolean",
           "description": "true recomputes the saved suggestions (1 credit, only when a model answers). Needs a requestId or sessionId."
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional team scope (at most 10 unique team ids, each an existing active team of the company, else invalid-argument TEAM_NOT_FOUND). When non-empty, member metrics (interest counts, member size) come only from active members in at least one of these teams, computed from member documents at request time, and the team names are given to Dipbot. Absent or empty: company-wide, unchanged. A team-scoped answer is saved per set of teams (companies/{c}/aiCache/suggestions_<key>), separately from the company-wide one; credits are unchanged."
         }
       },
       "required": [
@@ -6912,6 +7002,18 @@
           "type": "string",
           "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "description": "Idempotency key of one refresh press (required for refresh)."
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional team scope (at most 10 unique team ids, each an existing active team of the company, else invalid-argument TEAM_NOT_FOUND). When non-empty, member metrics (interest counts, member size) come only from active members in at least one of these teams, computed from member documents at request time, and the team names are given to Dipbot. Absent or empty: company-wide, unchanged. Team-scoped ideas are saved per set of teams (companies/{c}/aiCache/ideas_<key>) with their own lease, automatic run and refresh counter; credits are unchanged."
         }
       },
       "required": [
@@ -7282,6 +7384,18 @@
             "maxLength": 64
           },
           "description": "Chosen consideration ids from the fixed catalog (accessibility, dietary, vibe, logistics, inclusion, safety). Unknown ids are rejected."
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Optional team scope (at most 10 unique team ids, each an existing active team of the company, else invalid-argument TEAM_NOT_FOUND). When non-empty, member metrics (interest counts, member size) come only from active members in at least one of these teams, computed from member documents at request time, and the team names are given to Dipbot. Absent or empty: company-wide, unchanged. Part of the requestId payload hash only when non-empty."
         }
       },
       "required": [
@@ -7436,6 +7550,111 @@
         "usage",
         "replay",
         "credits"
+      ]
+    },
+    "GetTeamInterestCountsRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "getTeamInterestCountsV1: interested members per catalog tag among the active members of the given teams (the tag chips of a team-targeted event; company-wide chips read companies/{c}/tagStats). event.manage (organizer or admin); the tenant comes from the server membership and companyId must equal it. Read-only, computed from member documents on each call, never stored.",
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "companyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "teamIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Existing, active teams of the company (TEAM_NOT_FOUND otherwise)."
+        }
+      },
+      "required": [
+        "contractVersion",
+        "companyId",
+        "teamIds"
+      ]
+    },
+    "TeamInterestCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One catalog tag and how many active members of the requested teams picked it (exact; organizers and admins already read exact company counts in tagStats).",
+      "properties": {
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "memberCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "tagId",
+        "memberCount"
+      ]
+    },
+    "GetTeamInterestCountsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "teamIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "The requested teams, in request order."
+        },
+        "teamNames": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of teamIds, same order."
+        },
+        "memberCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Active members in at least one of the teams."
+        },
+        "counts": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/TeamInterestCount"
+          },
+          "description": "Interested members per catalog tag among those members, catalog order. Tags nobody picked are absent (read as 0)."
+        }
+      },
+      "required": [
+        "contractVersion",
+        "teamIds",
+        "teamNames",
+        "memberCount",
+        "counts"
       ]
     },
     "PickEventCoverRequest": {

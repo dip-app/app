@@ -31,6 +31,11 @@ export interface EventDraft {
   costNote: string;
   capacity: number;
   isOutdoor: boolean;
+  /**
+   * The teams the event is for (company team ids). Absent or empty: everyone. Sent whenever the draft has it; on update
+   * [] clears the teams.
+   */
+  teamIds?: string[];
 }
 
 /** Who set `pointsValue` (server-owned): Dipbot, the standard rule when Dipbot was unavailable, or a person. */
@@ -53,6 +58,8 @@ export interface AdminEvent extends EventDraft {
   createdBy: string;
   createdAt: string;
   revision: number;
+  /** Server-resolved names of `teamIds`, in the same order (absent from older servers). */
+  teamNames?: string[];
 }
 
 export type ApiErrorCode =
@@ -193,6 +200,7 @@ export function normalizeDraft(draft: EventDraft): EventDraft {
     costNote: draft.costNote.trim(),
     capacity: draft.capacity,
     isOutdoor: draft.isOutdoor,
+    ...(draft.teamIds ? { teamIds: [...new Set(draft.teamIds)] } : {}),
   };
 }
 

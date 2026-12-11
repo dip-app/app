@@ -214,10 +214,11 @@ export function draftToPrefill(d: GeneratedEventDraft, knownTagIds: readonly str
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** A draft handed to the editor. `coverBy` says whether the cover is still Dipbot's own pick (the editor then shows "Dipbot picked this"). */
-export type HandedAiDraft = GeneratedEventDraft & { coverBy?: "dipbot" | "admin" };
+/** `teamIds`: the Dipbot page's team scope when the draft was made; the editor starts the event for those teams. */
+export type HandedAiDraft = GeneratedEventDraft & { coverBy?: "dipbot" | "admin"; teamIds?: string[] };
 
-export function saveAiDraft(store: Store, draft: GeneratedEventDraft, now: number = Date.now(), coverBy: "dipbot" | "admin" = "dipbot"): void {
-  store.setItem(AI_DRAFT_KEY, JSON.stringify({ draft: { ...draft, coverBy }, savedAt: now }));
+export function saveAiDraft(store: Store, draft: GeneratedEventDraft, now: number = Date.now(), coverBy: "dipbot" | "admin" = "dipbot", teamIds: readonly string[] = []): void {
+  store.setItem(AI_DRAFT_KEY, JSON.stringify({ draft: { ...draft, coverBy, ...(teamIds.length ? { teamIds: [...teamIds] } : {}) }, savedAt: now }));
 }
 
 /** Reads the hand-off once: the entry is removed whatever it holds. Entries older than an hour or malformed ones are ignored. */
@@ -230,7 +231,11 @@ export function takeAiDraft(store: Store, now: number = Date.now()): HandedAiDra
     const d = parsed.draft;
     if (typeof parsed.savedAt !== "number" || now - parsed.savedAt > AI_DRAFT_TTL_MS || parsed.savedAt > now + 60_000) return null;
     if (!d || typeof d.title !== "string" || typeof d.description !== "string" || !Array.isArray(d.tagIds)) return null;
-    return d as HandedAiDraft;
+    const teams = (d as { teamIds?: unknown }).teamIds;
+    const teamIds = Array.isArray(teams) ? teams.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 128).slice(0, 100) : [];
+    const { teamIds: _dropped, ...rest } = d as HandedAiDraft;
+    void _dropped;
+    return { ...(rest as HandedAiDraft), ...(teamIds.length ? { teamIds } : {}) };
   } catch { return null; }
 }
 

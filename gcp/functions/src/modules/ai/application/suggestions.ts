@@ -18,7 +18,9 @@ import {
 import {
   aggregatePastEvents, fromAnswers, hasSignal, heuristicSuggestions, suggestionQuestions, suggestionState, type PastEventInput, type Suggestion, type SuggestionFacts,
 } from "../domain/suggestions";
+import { TeamIdsSchema, teamScopeKey } from "../domain/teamScope";
 import type { AiDeps, DecisionPort } from "./ports";
+import { resolveTeamScope, scopedSources } from "./teamScope";
 import type { Caller } from "./ports";
 
 /** Recent past events of a company, for aggregate counts only. */
@@ -54,6 +56,7 @@ const RequestSchema = z.strictObject({
   sessionId: z.string().regex(UUID).optional(),
   requestId: z.string().regex(UUID).optional(),
   refresh: z.boolean().optional(),
+  teamIds: TeamIdsSchema,
 });
 
 /** Worst case of one run: every provider in the chain is tried once at the token ceilings. */
@@ -93,12 +96,16 @@ export async function getEventIdeaSuggestions(deps: SuggestionDeps, rawCaller: C
   const requestId = (parsed.data.requestId ?? parsed.data.sessionId)?.toLowerCase();
   if (refresh && !requestId) throw invalid(["requestId"]);
   await deps.limiter?.consume(caller.uid);
-  const cachePath = aiPaths.suggestionCache(companyId);
+  const teamIds = parsed.data.teamIds ?? [];
+  // Team-scoped answers are saved per set of teams, next to (never over) the company-wide answer.
+  const scopeKey = teamScopeKey(teamIds);
+  const cachePath = aiPaths.suggestionCache(companyId, scopeKey);
   const worst = suggestionWorstMicros(deps.providers);
   const maxAgeMs = deps.cacheMaxAgeMs ?? DEFAULT_CACHE_MAX_AGE_DAYS * DAY_MS;
 
   const start = await deps.store.runReadOnly(async tx => {
     await authorize(tx, caller, companyId, "ai.generate");
+    const scope = await resolveTeamScope(tx, companyId, teamIds);
     const now = deps.now();
     const [settingsDoc, monthDoc, cacheDoc, platformDoc] = await tx.getMany([
       aiPaths.settings(companyId), aiPaths.month(companyId, monthKey(now)), cachePath, aiPaths.platform(monthKey(now)),
@@ -117,7 +124,7 @@ export async function getEventIdeaSuggestions(deps: SuggestionDeps, rawCaller: C
       platformOk = false;
     }
     return {
-      cacheDoc: cacheDoc ?? null, ledger, credits: creditsSummary(ledger),
+      scope, cacheDoc: cacheDoc ?? null, ledger, credits: creditsSummary(ledger),
       creditsOk: creditsRemaining(ledger) >= CREDIT_COSTS.suggestPanel,
       budgetOk: monthLeft >= worst && dayLeft >= worst && platformOk,
     };
@@ -125,13 +132,14 @@ export async function getEventIdeaSuggestions(deps: SuggestionDeps, rawCaller: C
 
   const now = deps.now();
   const [stats, catalog, theme, past] = await Promise.all([
-    deps.interests.countsFor(companyId), deps.catalog.list(), deps.themes.current(companyId, now), deps.pastEvents.recent(companyId, now),
+    scopedSources(deps.store, deps.interests, start.scope).interests.countsFor(companyId), deps.catalog.list(), deps.themes.current(companyId, now), deps.pastEvents.recent(companyId, now),
   ]);
   const facts: SuggestionFacts = {
     interests: summarizeInterests(stats, catalog).top,
     theme,
     past: aggregatePastEvents(past, new Set(catalog.map(tag => tag.id))),
     catalog,
+    ...(start.scope.teamIds.length > 0 ? { teamNames: start.scope.teamNames } : {}),
   };
   const fingerprint = suggestionFingerprint({ facts, maxInterestCount: Math.max(0, ...(stats ?? []).map(s => s.memberCount)) });
 
@@ -244,7 +252,7 @@ export async function getEventIdeaSuggestions(deps: SuggestionDeps, rawCaller: C
     charged = 0;
     if (answered) {
       // One credit per run that a model answered. The key makes a repeated request free; heuristic and failed runs are never charged.
-      const outcomeOfCharge = chargeCredits(loaded.ledger, `suggest_${requestId ?? `auto_${fingerprint}`}`, CREDIT_COSTS.suggestPanel);
+      const outcomeOfCharge = chargeCredits(loaded.ledger, `suggest_${requestId ?? `auto_${scopeKey ? `${scopeKey}_` : ""}${fingerprint}`}`, CREDIT_COSTS.suggestPanel);
       if (outcomeOfCharge === "charged") {
         charged = CREDIT_COSTS.suggestPanel;
         put(tx, loaded.path, loaded.doc, ledgerDocument(loaded.ledger));

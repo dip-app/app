@@ -24,6 +24,7 @@ import { bugs } from "./bugs";
 import { roster } from "./roster";
 import { importer } from "./importer";
 import { drafts } from "./drafts";
+import { teams } from "./teams";
 
 export type Prefixed<T, P extends string> = { [K in keyof T & string as `${P}${K}`]: T[K] };
 
@@ -54,6 +55,7 @@ export const en = {
   ...roster,
   ...drafts,
   ...importer,
+  ...teams,
   ...prefixed("ai.", ai),
 };
 

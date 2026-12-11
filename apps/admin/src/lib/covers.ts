@@ -125,6 +125,8 @@ export interface PickEventCoverInput {
   tagIds?: string[];
   theme?: CoverThemeKey;
   excludeCoverImageURLs?: string[];
+  /** The event's teams: the pick leans on what those members like. */
+  teamIds?: string[];
 }
 const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const COVER_URL_RE = /^catalog:\/\/(?:default\/[a-z]+|cover\/[a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -141,10 +143,12 @@ export function buildPickRequest(event: CoverEvent, exclude: readonly string[] =
   const tagIds = [...new Set((event.tagIds ?? []).filter((id): id is string => typeof id === "string" && ID_RE.test(id)))].slice(0, 10);
   const excludeCoverImageURLs = [...new Set(exclude.filter((url) => COVER_URL_RE.test(url)))].slice(0, 10);
   const theme = THEMES.find((t) => t.key === event.theme)?.key;
+  const teamIds = [...new Set((event.teamIds ?? []).filter((id): id is string => typeof id === "string" && ID_RE.test(id)))].slice(0, 20);
   return {
     title,
     ...(description ? { description } : {}),
     ...(tagIds.length ? { tagIds } : {}),
+    ...(teamIds.length ? { teamIds } : {}),
     ...(theme ? { theme } : {}),
     ...(excludeCoverImageURLs.length ? { excludeCoverImageURLs } : {}),
   };
@@ -178,7 +182,7 @@ type CoverSearchStatus = "ok" | "rate_limited" | "quota" | "unavailable";
 export interface SearchCoverPhotosResult { candidates: CoverPhotoCandidate[]; status: CoverSearchStatus }
 export interface ImportCoverPhotoResult { coverImageURL: string; coverAlt: string; newPhoto: boolean }
 
-export interface CoverEvent { title: string; description?: string; tagIds?: readonly string[]; theme?: CoverThemeKey | "" | null }
+export interface CoverEvent { title: string; description?: string; tagIds?: readonly string[]; theme?: CoverThemeKey | "" | null; teamIds?: readonly string[] }
 
 /**
  * Deterministic pick: tag match 3, label/alt word 1 (title words count double), theme 2, illustration -1, excluded

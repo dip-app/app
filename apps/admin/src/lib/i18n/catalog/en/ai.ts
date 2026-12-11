@@ -15,6 +15,7 @@ export const ai = {
   "off.action": "New event",
   "privacy.link": "What does {ai} see?",
   "privacy": "{ai} sees rounded interest counts, totals of past events and your choices. It never sees names or personal data.",
+  "privacy.scope": "Right now {ai} looks only at members of {teams}.",
 
   // Steps
   "step.interests.label": "Interests",

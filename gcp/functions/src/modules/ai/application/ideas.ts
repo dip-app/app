@@ -24,6 +24,8 @@ import { loadLedger, loadLedgerOf } from "./credits";
 import { runIdeaAgent, type IdeaAgentResult } from "./ideaAgent";
 import type { AgentModelPort, AiDeps, Caller, DecisionAnswer, IdeasSettings } from "./ports";
 import { suggestionWorstMicros, type SuggestionProvider } from "./suggestions";
+import { COMPANY_WIDE, TeamIdsSchema, teamScopeKey, type TeamScope } from "../domain/teamScope";
+import { resolveTeamScope, scopedSignals, scopedSources } from "./teamScope";
 
 /**
  * getDipbotIdeasV1 (docs/design/stretch/dipbot-daily-ideas.md). Admin only (`ai.generate`).
@@ -56,6 +58,7 @@ const RequestSchema = z.strictObject({
   companyId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   mode: z.enum(["load", "auto", "refresh"]),
   requestId: z.string().regex(UUID).optional(),
+  teamIds: TeamIdsSchema,
 });
 
 type Answer = GetDipbotIdeasResponse;
@@ -79,11 +82,15 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
 
   const cfg = deps.settings.ideas ?? DEFAULT_SETTINGS;
   const maxAgeMs = cfg.maxAgeHours * HOUR_MS;
-  const cachePath = aiPaths.ideasCache(companyId);
+  const teamIds = parsed.data.teamIds ?? [];
+  // Team-scoped ideas are saved per set of teams (own lease, refresh counter and charge keys), never over the company's.
+  const scopeKey = teamScopeKey(teamIds);
+  const cachePath = aiPaths.ideasCache(companyId, scopeKey);
   const worst = ideasWorstCaseMicros(cfg.model) + suggestionWorstMicros(deps.rankers);
 
   const start = await deps.store.runReadOnly(async tx => {
     const actor = await authorize(tx, caller, companyId, "ai.generate");
+    const scope = await resolveTeamScope(tx, companyId, teamIds);
     const now = deps.now();
     const [settingsDoc, monthDoc, cacheDoc, platformDoc] = await tx.getMany([
       aiPaths.settings(companyId), aiPaths.month(companyId, monthKey(now)), cachePath, aiPaths.platform(monthKey(now)),
@@ -101,7 +108,7 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
       platformOk = false;
     }
     return {
-      actor, cacheDoc: cacheDoc ?? null, ledger, credits: creditsSummary(ledger),
+      actor, scope, cacheDoc: cacheDoc ?? null, ledger, credits: creditsSummary(ledger),
       enabled: cfg.enabled && limits.enabled && settingsDoc?.ideasEnabled !== false,
       creditsOk: creditsRemaining(ledger) >= CREDIT_COSTS.ideas,
       budgetOk: monthLeft >= worst && dayLeft >= worst && platformOk,
@@ -130,7 +137,9 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
     };
   }
 
-  const signals = await gatherSignals({ store: deps.signals, interests: deps.interests, catalog: deps.catalog }, companyId, now, timeZone, weekKeyOf(now, timeZone));
+  // A team scope swaps in the team's interests and member count, computed from the member documents; the rest stays company-wide.
+  const sources = scopedSources(deps.store, deps.interests, start.scope);
+  const signals = await gatherSignals({ store: scopedSignals(deps.signals, sources, start.scope), interests: sources.interests, catalog: deps.catalog }, companyId, now, timeZone, weekKeyOf(now, timeZone));
   const snapshot = ideaSnapshot(signals, await deps.catalog.list());
   // Model text follows the admin who starts the run (their account language); English is the default.
   const locale = start.actor.locale === "es" ? "es" : "en";
@@ -181,7 +190,7 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
 
   // Claim the lease, re-checking the rules inside the transaction, and reserve the credits in the same step.
   const token = randomUUID();
-  const chargeKey = mode === "refresh" ? `ideas_${requestId}` : `ideas_auto_${day}`;
+  const chargeKey = mode === "refresh" ? `ideas_${requestId}` : `ideas_auto_${day}${scopeKey ? `_${scopeKey}` : ""}`;
   const claim = await deps.store.runTransaction(async tx => {
     const at = deps.now();
     const atDay = localDayKey(at, timeZone);
@@ -229,7 +238,7 @@ export async function getDipbotIdeas(deps: IdeasDeps, rawCaller: Caller | null, 
   }
 
   // We hold the lease and the reservation. Whatever happens next, settle once: spend, refund or keep, release.
-  const run = await produce(deps, snapshot, cfg.model, locale);
+  const run = await produce(deps, snapshot, cfg.model, locale, start.scope);
   const answered = run.ideas !== null;
   const spent = { micros: run.micros, tokensIn: run.tokensIn, tokensOut: run.tokensOut };
   const charged = answered ? CREDIT_COSTS.ideas : 0;
@@ -301,13 +310,13 @@ interface Produced {
 }
 
 /** Runs the agent, validates and builds the ideas, ranks them. Never throws; every failure is an unanswered run. */
-async function produce(deps: IdeasDeps, snapshot: IdeaSnapshot, model: string, locale: "en" | "es"): Promise<Produced> {
+async function produce(deps: IdeasDeps, snapshot: IdeaSnapshot, model: string, locale: "en" | "es", scope: TeamScope = COMPANY_WIDE): Promise<Produced> {
   const empty: IdeaAgentResult = { modelIdeas: null, traces: [], usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, reasoning: 0 }, model: "", turns: 0, outcome: "unavailable" };
   let agent = empty;
   try {
     agent = await runIdeaAgent({
       model: deps.agent!, maxOutputTokens: ideaOutputCeiling(model), ...(deps.agentDeadlineMs !== undefined ? { deadlineMs: deps.agentDeadlineMs } : {}),
-    }, snapshot, { locale });
+    }, snapshot, { locale, ...(scope.teamIds.length > 0 ? { teamNames: scope.teamNames } : {}) });
   } catch {
     // Treated as an unanswered run below.
   }

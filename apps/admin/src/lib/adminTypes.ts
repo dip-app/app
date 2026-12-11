@@ -79,9 +79,24 @@ export const ADMIN_CALLABLES = {
   dipbotIdeas: "getDipbotIdeasV1",
   suggestTheme: "suggestThemeV1",
   setMyLocale: "setMyLocaleV1",
+  /** Interest counts per tag among the members of some teams (the New event tag chips once teams are chosen). */
+  teamInterestCounts: "getTeamInterestCountsV1",
 } as const;
 
 export interface Team { id: string; name: string }
+
+/**
+ * Member metrics scoped to some teams. Every Dipbot call that reads member data takes it: absent or [] means the whole
+ * company. Only ids of the company's teams are sent; the server checks them.
+ */
+export interface TeamScope { teamIds?: string[] }
+
+/** getTeamInterestCountsV1: members interested in each tag, among the members of the given teams. */
+export interface TeamInterestCounts {
+  counts: Record<string, number>;
+  /** Members in those teams (each person once, whatever teams they share). */
+  memberCount: number;
+}
 
 export interface CompanyInfo {
   id: string;
@@ -546,8 +561,8 @@ export interface EventIdeaSuggestions {
   /** Credits this call charged: 0 for every cached load. */ creditsCharged: number; considerations: AiConsiderationRank[];
 }
 /** `refresh` recomputes the saved suggestions (1 credit). Only an explicit button press sends it. */
-export interface EventIdeaSuggestionsInput { refresh?: boolean; requestId?: string }
-export interface GenerateDraftsInput { requestId: string; choices: AiEventChoices; prompt: string; count: number; considerations?: string[] }
+export interface EventIdeaSuggestionsInput extends TeamScope { refresh?: boolean; requestId?: string }
+export interface GenerateDraftsInput extends TeamScope { requestId: string; choices: AiEventChoices; prompt: string; count: number; considerations?: string[] }
 export interface GenerateDraftsResult { drafts: GeneratedEventDraft[]; usage: AiUsage; credits: AiCredits; replay: boolean }
 
 // ---------- Ideas for you (docs/design/stretch/dipbot-daily-ideas.md). Mirrors GetDipbotIdeasRequest/Response and DipbotIdea.
@@ -592,7 +607,7 @@ export interface DipbotIdeas {
   creditsCharged: number;
 }
 /** `load` never spends credits; `auto` is the one background call per page load; `refresh` is the button (needs a requestId). */
-export interface DipbotIdeasInput { mode: DipbotIdeaMode; requestId?: string }
+export interface DipbotIdeasInput extends TeamScope { mode: DipbotIdeaMode; requestId?: string }
 
 /**
  * Opt-in emails a person switches on in Your settings (docs/design/email-catalog.md). Ids are the shared email

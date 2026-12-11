@@ -138,6 +138,12 @@ export function themeFromDoc(id: string, data: DocumentData): WeeklyTheme {
 }
 
 /** Maps an `events` document (Firestore Timestamps) to the portal's event shape (ISO strings). */
+/** The callables take the event's teams next to the draft (`teamIds` on the request), never inside `event`. */
+export function wireDraft(draft: EventDraft): { event: EventDraft; teamIds?: string[] } {
+  const { teamIds, ...event } = normalizeDraft(draft);
+  return { event, ...(teamIds !== undefined ? { teamIds } : {}) };
+}
+
 function eventFromDoc(id: string, data: DocumentData): AdminEvent {
   const venue = (data.venue ?? {}) as Record<string, unknown>;
   return {
@@ -158,6 +164,9 @@ function eventFromDoc(id: string, data: DocumentData): AdminEvent {
     costNote: String(data.costNote ?? ""),
     capacity: Number(data.capacity ?? 0),
     isOutdoor: data.isOutdoor === true,
+    // Teams the event is for (absent on older events: everyone). Names are the server's copy, for display only.
+    ...(Array.isArray(data.teamIds) ? { teamIds: data.teamIds.filter((t: unknown): t is string => typeof t === "string") } : {}),
+    ...(Array.isArray(data.teamNames) ? { teamNames: data.teamNames.filter((t: unknown): t is string => typeof t === "string") } : {}),
     pointsValue: Number(data.pointsValue ?? 0),
     ...(data.pointsSource === "dipbot" || data.pointsSource === "fallback" || data.pointsSource === "admin" ? { pointsSource: data.pointsSource as PointsSource } : {}),
     status: data.status === "cancelled" ? "cancelled" : "scheduled",
@@ -289,17 +298,22 @@ export function createFirebaseApi(config: LiveConfig, deps: FirebaseApiDeps = {}
     }),
     createEvent: (requestId: string, draft: EventDraft, options?: { suggestedPoints?: number }) => run(async () => {
       const session = await organizer();
+      const { event, teamIds } = wireDraft(draft);
       const result = await createCallable({
-        contractVersion: 1, companyId: session.companyId, requestId, event: normalizeDraft(draft),
+        contractVersion: 1, companyId: session.companyId, requestId, event,
         ...(options?.suggestedPoints !== undefined ? { suggestedPoints: options.suggestedPoints } : {}),
+        ...(teamIds?.length ? { teamIds } : {}),
       });
       return { eventId: result.data.eventId, revision: result.data.revision };
     }),
     updateEvent: (eventId: string, expectedRevision: number, draft: EventDraft, status: EventStatus, points?: number | null) => run(async () => {
       const session = await organizer();
+      const { event, teamIds } = wireDraft(draft);
       const result = await updateCallable({
-        contractVersion: 1, companyId: session.companyId, eventId, expectedRevision, event: normalizeDraft(draft), status,
+        contractVersion: 1, companyId: session.companyId, eventId, expectedRevision, event, status,
         ...(points !== undefined ? { pointsValue: points } : {}),
+        // Absent keeps the event's teams; [] clears them.
+        ...(teamIds !== undefined ? { teamIds } : {}),
       });
       return { eventId: result.data.eventId, revision: result.data.revision };
     }),

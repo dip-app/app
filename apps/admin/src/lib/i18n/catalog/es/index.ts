@@ -26,6 +26,7 @@ import { bugs } from "./bugs";
 import { roster } from "./roster";
 import { importer } from "./importer";
 import { drafts } from "./drafts";
+import { teams } from "./teams";
 
 export const es: Record<MessageKey, string> = {
   ...common,
@@ -50,5 +51,6 @@ export const es: Record<MessageKey, string> = {
   ...roster,
   ...drafts,
   ...importer,
+  ...teams,
   ...prefixed("ai.", ai),
 };

@@ -19,7 +19,7 @@ vi.mock("../AppProvider", () => ({
   useApp: () => ({
     session,
     api: {
-      tagStats: async () => [], listThemes: async () => [], createEvent, createTheme, resolvePlace: async () => ({ placeId: "p1", name: null, address: "1 Main St", locality: "Pittsburgh, PA", latitude: 40.4, longitude: -79.9, kind: "other", setting: "unknown" }),
+      tagStats: async () => [], companyInfo: async () => ({ id: "acme", name: "Acme", emailDomain: "acme.com", teams: [] }), listThemes: async () => [], createEvent, createTheme, resolvePlace: async () => ({ placeId: "p1", name: null, address: "1 Main St", locality: "Pittsburgh, PA", latitude: 40.4, longitude: -79.9, kind: "other", setting: "unknown" }),
     },
   }),
 }));

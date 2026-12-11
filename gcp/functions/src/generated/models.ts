@@ -95,6 +95,8 @@ export interface Event {
   title: string;
   description: string;
   tagIds: Array<string>;
+  teamIds?: Array<string>;
+  teamNames?: Array<string>;
   coverImageURL: string;
   startTime: string;
   endTime: string;
@@ -455,6 +457,7 @@ export interface CreateEventRequest {
   requestId: string;
   event: EventDraft;
   suggestedPoints?: number;
+  teamIds?: Array<string>;
 }
 
 export interface CreateEventResponse {
@@ -472,6 +475,7 @@ export interface UpdateEventRequest {
   status: "scheduled" | "cancelled" | "completed";
   statusReason?: string;
   pointsValue?: number | null;
+  teamIds?: Array<string>;
 }
 
 export interface UpdateEventResponse {
@@ -1430,6 +1434,7 @@ export interface AiUsageSummary {
 export interface GetEventIdeaContextRequest {
   contractVersion: number;
   companyId: string;
+  teamIds?: Array<string>;
 }
 
 export interface GetEventIdeaContextResponse {
@@ -1442,6 +1447,8 @@ export interface GetEventIdeaContextResponse {
   usage: AiUsageSummary;
   credits: AiCredits;
   themeSuggestEnabled?: boolean;
+  teamIds?: Array<string>;
+  teamNames?: Array<string>;
 }
 
 export interface GetEventIdeaSuggestionsRequest {
@@ -1450,6 +1457,7 @@ export interface GetEventIdeaSuggestionsRequest {
   sessionId?: string;
   requestId?: string;
   refresh?: boolean;
+  teamIds?: Array<string>;
 }
 
 export interface AiStepSuggestion {
@@ -1483,6 +1491,7 @@ export interface GetDipbotIdeasRequest {
   companyId: string;
   mode: "load" | "auto" | "refresh";
   requestId?: string;
+  teamIds?: Array<string>;
 }
 
 export interface DipbotIdea {
@@ -1538,6 +1547,7 @@ export interface GenerateEventDraftsRequest {
   prompt: string;
   count: number;
   considerations?: Array<string>;
+  teamIds?: Array<string>;
 }
 
 export interface GeneratedEventDraft {
@@ -1563,6 +1573,25 @@ export interface GenerateEventDraftsResponse {
   usage: AiUsageSummary;
   replay: boolean;
   credits: AiCredits;
+}
+
+export interface GetTeamInterestCountsRequest {
+  contractVersion: number;
+  companyId: string;
+  teamIds: Array<string>;
+}
+
+export interface TeamInterestCount {
+  tagId: string;
+  memberCount: number;
+}
+
+export interface GetTeamInterestCountsResponse {
+  contractVersion: number;
+  teamIds: Array<string>;
+  teamNames: Array<string>;
+  memberCount: number;
+  counts: Array<TeamInterestCount>;
 }
 
 export interface PickEventCoverRequest {

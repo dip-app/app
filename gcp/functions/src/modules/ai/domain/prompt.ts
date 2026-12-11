@@ -5,6 +5,7 @@ import type { AiInterestTag } from "../../../generated/models";
 import { considerationById } from "./considerations";
 import { EVENT_POINTS } from "../../organizer/domain/eventPoints";
 import { BUDGET_CENTS, CHOICE_LABELS, COVER_CATEGORIES, GROUP_CAPACITY, LIMITS } from "./vocabulary";
+import { teamPlanningLine } from "./teamScope";
 
 /**
  * Prompt design (docs/design/stretch/ai-event-creation.md, Prompt design), tuned for small, cheap models:
@@ -152,6 +153,8 @@ export interface GeneratePromptInput {
   now: Date;
   /** Language of the model-written text (the admin's account language); default English. */
   locale?: "en" | "es";
+  /** Teams the drafts are for (team-scoped planning); absent or empty means the whole company. */
+  teamNames?: readonly string[];
 }
 
 /** Inner text of a tag block; `<` and `>` are escaped so data can never close or open a tag. */
@@ -199,8 +202,10 @@ export function buildGenerateUserContent(input: GeneratePromptInput): string {
     fewMembers: input.thinTagIds.map(id => names.get(id) ?? id),
   };
   const theme = input.theme ? { title: input.theme.title, tags: input.theme.tagIds.map(named) } : "no theme this week";
+  const teamLine = teamPlanningLine({ teamIds: [...(input.teamNames ?? [])], teamNames: [...(input.teamNames ?? [])] });
   return [
     block("request", request),
+    ...(teamLine ? [block("planning_for_teams", teamLine)] : []),
     block("company_interests", input.topInterests.length > 0 || input.thinTagIds.length > 0 ? interests : "no interest data yet"),
     block("weekly_theme", theme),
     block("admin_note", input.note),
