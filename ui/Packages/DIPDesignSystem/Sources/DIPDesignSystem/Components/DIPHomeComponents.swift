@@ -320,7 +320,7 @@ public enum DIPBadgeCount {
             copy.calendarBadge = badge
             return copy
         }
-        /// The member has joined this event: a brand-purple outline and a filled "Joined" chip, so joined events
+        /// The member has joined this event: a blurred, purple-washed photo and a "Joined" chip, so joined events
         /// stand apart from the ones still open to join at a glance. Informational, the card still opens the event.
         private var isJoined = false
         public func joined(_ joined: Bool) -> Self {
@@ -417,8 +417,8 @@ public enum DIPBadgeCount {
                         .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                     }
                     if isJoined || rewardText != nil {
-                        // Joined events show the filled brand-purple chip (the "on" look of the app's toggles) in
-                        // place of the points: the member already committed, so the reward no longer sells it.
+                        // Joined events show the "Joined" chip in place of the points: the member already committed, so the
+                        // reward no longer sells it.
                         HStack(spacing: 6) {
                             if isJoined { joinedChip }
                             if let rewardText, !isJoined {
@@ -458,7 +458,7 @@ public enum DIPBadgeCount {
                 .frame(width: width, alignment: .leading)
                 .dipFixedFrame(height: 205, alignment: .leading)
                 .background {
-                    artwork
+                    cardArtwork
                         .overlay(.black.opacity(shade))
                         // Keeps the white title/locality readable on light category photos (V1-10).
                         .overlay { DIPPhotoScrim() }
@@ -479,13 +479,6 @@ public enum DIPBadgeCount {
                             .accessibilityIdentifier(isConflict ? "home.event.calendarConflict" : "home.event.calendarBusy")
                     }
                 }
-                .overlay {
-                    if isJoined {
-                        RoundedRectangle(cornerRadius: 20)
-                            .strokeBorder(DIPTokens.Color.actionPrimary.swiftUIColor, lineWidth: 3)
-                            .allowsHitTesting(false)
-                    }
-                }
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .contentShape(RoundedRectangle(cornerRadius: 20))
             }
@@ -495,15 +488,26 @@ public enum DIPBadgeCount {
             .accessibilityHint(Text("Opens the event page", bundle: .module))
             .accessibilityIdentifier("home.event.\(identifier)")
         }
+        /// A joined event's photo is blurred under a light brand-purple wash; any other photo is shown as it is.
+        @ViewBuilder private var cardArtwork: some View {
+            if isJoined {
+                artwork.blur(radius: 6, opaque: true)
+                    .overlay(DIPTokens.Color.actionPrimary.swiftUIColor.opacity(0.3))
+            } else {
+                artwork
+            }
+        }
+        /// White like the "going" chip, so it stands out on the blurred purple photo; the check carries the accent.
         private var joinedChip: some View {
             HStack(spacing: 4) {
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
                 Text(joinedText).font(DIPReferenceAssets.font("Inter-Regular", size: 14))
                     .lineLimit(1).minimumScaleFactor(0.6)
             }
-            .foregroundStyle(DIPTokens.Color.textOnAccent.swiftUIColor)
+            .foregroundStyle(.black)
             .dipFixedFrame(height: 22).padding(.horizontal, 8)
-            .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
+            .background(.white, in: Capsule())
             .accessibilityIdentifier("home.event.joined")
         }
     }
