@@ -13,6 +13,9 @@ struct DIPRewardEntry: Identifiable, Equatable {
     let style: DIPGiftStyle
     /// Small brand disclaimer shown in the code sheet in place of the subtitle; nil shows the subtitle.
     var trademark: String? = nil
+
+    /// Rewards with a per-member code (redeemRewardV1's known ids) open the code sheet; the rest are not live yet.
+    var hasCode: Bool { id == "strava" || id == "challenge-strava" }
 }
 
 enum DIPRewardsMock {
@@ -42,7 +45,8 @@ enum DIPRewardsMock {
         DIPRewardEntry(
             id: "strava", title: "Strava Premium", subtitle: String(localized: "rewards.strava.subtitle", defaultValue: "Exclusive Offer!", comment: "Rewards discount card subtitle (mock content)"),
             body: String(localized: "rewards.strava.body", defaultValue: "20% off Strava’s premium plans within the US, available until March 31st", comment: "Rewards discount card description (mock content)"),
-            badge: String(localized: "rewards.strava.badge", defaultValue: "20% off", comment: "Rewards discount card tag (mock content)"), style: .orangeBox),
+            badge: String(localized: "rewards.strava.badge", defaultValue: "20% off", comment: "Rewards discount card tag (mock content)"), style: .orangeBox,
+            trademark: String(localized: "rewards.challenge.trademark", defaultValue: "Strava is a registered trademark of Strava, Inc.", comment: "Rewards code sheet: small brand disclaimer under the reward name (Strava is a brand name; keep it)")),
         DIPRewardEntry(
             id: "nike", title: "Nike Athleisure", subtitle: String(localized: "rewards.nike.subtitle", defaultValue: "Limited Time Only!", comment: "Rewards discount card subtitle (mock content)"),
             body: String(localized: "rewards.nike.body", defaultValue: "15% off all Nike branded activewear except shoes, available until March 25th", comment: "Rewards discount card description (mock content)"),

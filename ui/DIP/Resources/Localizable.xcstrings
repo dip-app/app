@@ -3049,22 +3049,6 @@
         }
       }
     },
-    "This is a mock preview. Entering and redeeming are not connected yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta es una vista previa de prueba. Participar y canjear aún no están conectados."
-          }
-        },
-        "tlh" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "chovnatlh legh vam. ta' 'ej pop laj rarbe' DaH."
-          }
-        }
-      }
-    },
     "This screen shows coworkers’ photos. Remove the screenshot if needed." : {
       "localizations" : {
         "es" : {
@@ -18559,6 +18543,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inténtalo de nuevo"
+          }
+        }
+      }
+    },
+    "rewards.comingSoon" : {
+      "comment" : "Rewards: message of the alert for a reward that cannot be entered or redeemed yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming soon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy pronto."
           }
         }
       }
