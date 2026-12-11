@@ -18,10 +18,10 @@ In the iOS app, someone outside a team-only event's teams can open its page, see
 - `swift test` in DIPCore: 382 XCTest tests pass, including `TeamAccessTests`.
 - `xcodebuild test -only-testing:DIPTests` on an iPhone 17 Pro simulator (iOS 27.2): 375 run, 0 failures, 2 skipped.
 - `ios-i18n-sync.py` changed nothing and `ios-i18n-check.py` is OK (1222 keys).
-- The page has not been reviewed on screen in English or Spanish, and the UI tests were not run.
+- Outsider event page reviewed in mock mode on an iPhone 18 Pro simulator in English and Spanish. The participants page was not reviewed on screen, and the UI tests were not run.
 
 ## Decisions
 The bar is display only; `setRsvpV1` is what must refuse outsiders.
 
 ## Handoff
-Review the outsider page on screen: launch with `--mock-member --mock-member-teams=team-platform` and open `dip://events/hike`. Live outsiders can open the page only once the rules allow the read, and Join is only enforced once the server checks teams; both are on `claude/team-join-gate`.
+To see the outsider page, launch with `--mock-member --mock-member-teams=team-platform` and open `dip://events/hike`; screenshots are on the `screens/teams` branch. Live outsiders can open the page only once the rules allow the read, and Join is only enforced once the server checks teams; both are on `claude/team-join-gate`.
