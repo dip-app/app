@@ -23,6 +23,15 @@ test('Event accepts an optional server-owned changeLog and updatedBy; old events
   assert.equal(check({...fixtures.event, changeLog: Array(51).fill(entry)}), false);
 });
 
+test('Event accepts optional teamIds and a server-owned audience', () => {
+  const check = validate('Event');
+  assert.equal(check({...fixtures.event, teamIds: [], audience: ['all']}), true, JSON.stringify(check.errors));
+  assert.equal(check({...fixtures.event, teamIds: ['design', 'platform'], audience: ['design', 'platform']}), true, JSON.stringify(check.errors));
+  assert.equal(check({...fixtures.event, teamIds: Array(11).fill('t')}), false);
+  assert.equal(check({...fixtures.event, teamIds: ['bad/id']}), false);
+  assert.equal(check({...fixtures.event, teamIds: ['']}), false);
+});
+
 test('EventMessage, EventSubscription and DeviceRegistration document shapes', () => {
   assert.equal(validate('EventMessage')({companyId: 'c', eventId: 'e', authorId: 'u', authorName: 'Avery', authorAvatarId: 'a1',
     text: 'On my way', createdAt: '2026-11-10T12:00:00Z'}), true);

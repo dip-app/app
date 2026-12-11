@@ -31,7 +31,14 @@ enum EventDocumentMapper {
             pointsValue: integer(f["pointsValue"], default: 0), isOutdoor: boolean(f["isOutdoor"]),
             status: status, attendeeCount: integer(f["attendeeCount"], default: 0),
             createdBy: f["createdBy"] as? String ?? "", createdAt: (f["createdAt"] as? Timestamp)?.dateValue() ?? start,
-            revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]))
+            revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]),
+            teamIds: teamIDs(f["teamIds"]))
+    }
+    /// Team catalog ids the event is limited to; a missing field or non-string entries mean whole company / skipped.
+    static func teamIDs(_ raw: Any?) -> [String] {
+        var seen = Set<String>()
+        return (raw as? [Any] ?? []).compactMap { $0 as? String }
+            .filter { MemberEventsRepository.validID($0) && seen.insert($0).inserted }
     }
 
     private static func requiredStart(_ raw: Any?) throws -> Date {

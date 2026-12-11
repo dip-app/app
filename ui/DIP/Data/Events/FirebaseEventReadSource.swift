@@ -17,6 +17,7 @@ import DIPContracts
         let scope = EventReadScope(uid: context.uid, companyID: context.companyID)
         let source = FirebaseEventReadSource(firestore: firestore)
         let repository = MemberEventsRepository(scope: scope, source: source, currentUID: { auth.currentUser?.uid })
+        repository.updateTeams(context.profile.teamIds ?? [])
         source.onInvalidation = { [weak repository] in repository?.invalidate() }
         let authHandle = auth.addStateDidChangeListener { [weak source] _, user in
             let uid = user?.uid
@@ -34,6 +35,8 @@ import DIPContracts
         var request = firestore.collection("companies").document(scope.companyID).collection("events")
             .whereField("companyId", isEqualTo: scope.companyID)
             .whereField("status", in: ["scheduled", "completed"])
+            // Team-only events: whole-company events carry audience ["all"], team events their team ids (server-written).
+            .whereField("audience", arrayContainsAny: scope.audienceKeys)
             .whereField("startTime", isGreaterThanOrEqualTo: Timestamp(date: query.startsAtOrAfter))
             .order(by: "startTime").order(by: FieldPath.documentID()).limit(to: query.pageSize)
         if let cursor { request = request.start(after: [Timestamp(date: cursor.startTime), cursor.eventID]) }

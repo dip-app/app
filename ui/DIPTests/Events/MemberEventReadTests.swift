@@ -98,6 +98,27 @@ import DIPCore
         catch { XCTAssertEqual(error as? EventReadFailure, .unauthenticated) }
         XCTAssertTrue(source.stopped)
     }
+    func testAudienceKeysAndTeamVisibility() {
+        var teams = EventReadScope(uid: "member", companyID: "alpha", teamIDs: ["team-design", "team-design", "all"])
+        XCTAssertEqual(teams.audienceKeys, ["all", "team-design"])
+        XCTAssertEqual(scope.audienceKeys, ["all"], "a member without teams sees whole-company events only")
+        teams.teamIDs = (0..<40).map { "team-\($0)" }
+        XCTAssertEqual(teams.audienceKeys.count, 1 + EventReadScope.maximumFeedTeams)
+        XCTAssertTrue(scope.canSee(eventTeamIDs: []))
+        XCTAssertFalse(scope.canSee(eventTeamIDs: ["team-design"]))
+        XCTAssertTrue(EventReadScope(uid: "member", companyID: "alpha", teamIDs: ["team-design"]).canSee(eventTeamIDs: ["team-growth", "team-design"]))
+    }
+    func testTeamChangeUpdatesScopeAndRefusesOldCursors() async throws {
+        let source = StubEventSource(); source.page = [event()]
+        let repository = repository(source); let query = EventFeedQuery(startsAtOrAfter: instant, pageSize: 1)
+        let first = try await repository.feed(query)
+        XCTAssertFalse(repository.updateTeams([]), "unchanged teams need no refetch")
+        XCTAssertTrue(repository.updateTeams(["team-design", "bad/id", "team-design"]))
+        XCTAssertEqual(repository.scope.teamIDs, ["team-design"])
+        XCTAssertEqual(repository.scope.uid, "member"); XCTAssertEqual(repository.scope.companyID, "alpha")
+        do { _ = try await repository.feed(query, after: first.nextCursor); XCTFail() }
+        catch { XCTAssertEqual(error as? EventReadFailure, .invalidCursor) }
+    }
     func testInvalidScopeNeverConstructsASourceQuery() async throws {
         let source = StubEventSource()
         let repository = MemberEventsRepository(scope: EventReadScope(uid: "member", companyID: "../other"), source: source, currentUID: { "member" })

@@ -113,6 +113,8 @@ export interface Event {
   updatedBy?: string;
   changeLog?: Array<EventChangeLogEntry>;
   venueLocationAt?: string;
+  teamIds?: Array<string>;
+  audience?: Array<string>;
 }
 
 export interface EventChangeLogEntry {

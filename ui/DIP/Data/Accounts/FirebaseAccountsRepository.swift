@@ -158,6 +158,31 @@ enum TagDocumentMapper {
     }
 }
 
+extension FirebaseAccountsRepository: TeamCatalogRepository {
+    /// Reads `companies/{companyId}/teams` (same-company members only). Archived and malformed documents are
+    /// skipped rather than failing the whole catalog; TeamCatalog sorts the result.
+    func teams(companyID: String) async throws -> [TeamTag] {
+        guard let user = auth.currentUser, user.isEmailVerified else { throw AccountsFailure.unauthenticated }
+        guard MemberEventsRepository.validID(companyID) else { throw AccountsFailure.invalidInput }
+        do {
+            let snapshot = try await firestore.collection("companies").document(companyID).collection("teams").getDocuments()
+            return snapshot.documents.compactMap { TeamDocumentMapper.decode(id: $0.documentID, fields: $0.data()) }
+        } catch { throw Self.failure(error) }
+    }
+}
+
+/// Maps `companies/{c}/teams/{teamId}` (contracts `Team`: name, archived) without Codable.
+enum TeamDocumentMapper {
+    static func decode(id: String, fields: [String: Any]) -> TeamTag? {
+        guard MemberEventsRepository.validID(id), let name = fields["name"] as? String else { return nil }
+        // Archived teams are hidden from members; a missing flag means active.
+        if (fields["archived"] as? Bool) == true { return nil }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return TeamTag(id: id, name: trimmed)
+    }
+}
+
 extension FirebaseAccountsRepository {
     /// The foreground window's top-most view controller, to present Google sign-in.
     static func topViewController() -> UIViewController? {
@@ -224,7 +249,7 @@ enum AccountDocumentMapper {
             return result
         }
         guard let timestamp = f["createdAt"] as? Timestamp else { throw AccountsFailure.invalidProfile }
-        let profile = try AppUser(id: id, companyId: string("companyId"), displayName: string("displayName"), email: string("email"), photoURL: string("photoURL"), avatarId: string("avatarId"), department: string("department"), jobTitle: string("jobTitle"), city: string("city"), role: string("role"), interestTagIds: strings("interestTagIds"), travelRadiusMiles: integer("travelRadiusMiles"), availability: strings("availability"), friendIds: strings("friendIds"), favoritePhotoIds: strings("favoritePhotoIds"), pointsBalance: integer("pointsBalance"), createdAt: timestamp.dateValue(), locale: f["locale"] as? String)
+        let profile = try AppUser(id: id, companyId: string("companyId"), displayName: string("displayName"), email: string("email"), photoURL: string("photoURL"), avatarId: string("avatarId"), department: string("department"), jobTitle: string("jobTitle"), city: string("city"), role: string("role"), interestTagIds: strings("interestTagIds"), travelRadiusMiles: integer("travelRadiusMiles"), availability: strings("availability"), friendIds: strings("friendIds"), favoritePhotoIds: strings("favoritePhotoIds"), pointsBalance: integer("pointsBalance"), createdAt: timestamp.dateValue(), teamIds: (f["teamIds"] as? [Any])?.compactMap { $0 as? String }, locale: f["locale"] as? String)
         _ = try MembershipContext(uid: id, profile: profile)
         return profile
     }

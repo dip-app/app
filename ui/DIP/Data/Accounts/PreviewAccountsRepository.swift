@@ -7,7 +7,7 @@ import Foundation
 /// and mimics resolveMembershipV1's domain rules closely enough to click through
 /// onboarding. It is not evidence about Firebase behavior.
 @MainActor
-final class PreviewAccountsRepository: AccountsRepository, InterestCatalogRepository, MemberLocaleRepository {
+final class PreviewAccountsRepository: AccountsRepository, InterestCatalogRepository, TeamCatalogRepository, MemberLocaleRepository {
     static let companiesByDomain = ["example.invalid": "company-demo"]
     static let personalDomains: Set<String> = ["gmail.com", "icloud.com", "outlook.com", "yahoo.com"]
 
@@ -26,6 +26,8 @@ final class PreviewAccountsRepository: AccountsRepository, InterestCatalogReposi
         self.delay = delay
         profiles[Self.uid(for: "member@example.invalid")] = Self.profile(
             email: "member@example.invalid", name: "Sam Rivera", companyId: "company-demo")
+        // The mock member is on the Design team, so its team-only fixture events are theirs to see.
+        profiles[Self.uid(for: "member@example.invalid")]?.teamIds = [Self.memberTeamID]
         // `--mock-organizer`: an organizer of the same company, who uses the app as a full member (#374).
         profiles[Self.uid(for: Self.organizerEmail)] = Self.profile(
             email: Self.organizerEmail, name: "Alex Morgan", companyId: "company-demo", role: "organizer")
@@ -121,6 +123,20 @@ final class PreviewAccountsRepository: AccountsRepository, InterestCatalogReposi
         guard signedInEmail != nil else { throw AccountsFailure.unauthenticated }
         try await pause()
         return Self.interestCatalog
+    }
+
+    /// Synthetic team catalog shaped like `companies/{c}/teams/{teamId}` (same ids as the DIPMockData fixtures).
+    static let teamCatalog: [TeamTag] = [
+        .init(id: "team-design", name: "Design"),
+        .init(id: "team-platform", name: "Platform"),
+        .init(id: "team-growth", name: "Growth"),
+    ]
+    static let memberTeamID = "team-design"
+
+    func teams(companyID: String) async throws -> [TeamTag] {
+        guard let email = signedInEmail, profiles[Self.uid(for: email)]?.companyId == companyID else { throw AccountsFailure.unauthenticated }
+        try await pause()
+        return Self.teamCatalog
     }
 
     private func publish() {

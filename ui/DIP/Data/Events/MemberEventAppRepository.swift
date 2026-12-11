@@ -9,6 +9,8 @@ import DIPCore
     private let reads: MemberEventsRepository
     private let profile: DIPProfile
     private var tagLabels: [String: String] = [:]
+    /// Team catalog names by id (`updateTeamNames`); ids not in the catalog get no name.
+    private var teamNames: [String: String] = [:]
     private let clock: () -> Date
     private var query: EventFeedQuery?
     private var cursor: EventFeedCursor?
@@ -168,6 +170,12 @@ import DIPCore
     }
     func updateAuthor(_ author: ChatAuthor) { if chatAuthor != nil { chatAuthor = author } }
     func updateTagLabels(_ labels: [String: String]) { tagLabels = labels; if query != nil { publish() } }
+    func updateTeamNames(_ names: [String: String]) { teamNames = names; if query != nil { publish() } }
+    /// The member's teams changed (profile listener): later feed reads use them, and a loaded feed is read again.
+    func updateTeams(_ teamIDs: [String]) {
+        guard !stopped, reads.updateTeams(teamIDs), query != nil else { return }
+        Task { [weak self] in await self?.refresh() }
+    }
     func stop() {
         guard !stopped else { return }; stopped = true; generation = UUID()
         detailTask?.cancel(); detailTask = nil; detailID = nil
@@ -207,7 +215,8 @@ import DIPCore
                 timing: event.endTime <= now ? dateText.absolute(event.startTime) : dateText.string(event.startTime), description: event.description, tags: event.tagIds.compactMap { tagLabels[$0] },
                 isJoined: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.isGoing : joinedIDs.contains(id),
                 attendeeCount: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.attendeeCount : event.attendeeCount, attendeeAvatars: (participants[id] ?? previews[id] ?? []).prefix(5).map(\.avatar),
-                isPast: event.endTime <= clock() || event.status == "completed", metadata: metadata, tagIDs: event.tagIds)
+                isPast: event.endTime <= clock() || event.status == "completed", metadata: metadata, tagIDs: event.tagIds,
+                teamIDs: event.teamIds ?? [], teamNames: (event.teamIds ?? []).compactMap { teamNames[$0] })
         }
         var snapshot = DIPAppSnapshot(home: DIPHomeSnapshot(unreadCount: 0, profileAvatar: profile.avatar,
             challenge: nil, events: [], recentAttendeeAvatars: []), activeEvents: [], memories: [], profile: profile,
