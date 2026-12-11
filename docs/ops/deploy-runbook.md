@@ -225,5 +225,6 @@ Follow-up release (join gate): opening a team-only event is for everyone in the 
 1. **Functions** `setRsvpV1`, `respondToInviteV1`, `sendInviteV1`, `listCoworkersV1` (or all functions as in section 1). From here a member outside an event's teams gets `permission-denied` with `details.reason` `EVENT_NOT_FOR_TEAM` when they join, accept an invite to it or invite to it, and `listCoworkersV1` lists only the event's teams.
 2. **Firestore rules.** `firebase deploy --only firestore:rules --project team05-dip`. Event gets, going RSVP rows, album photos and photo comments go back to the plain same-company rules, so a link to another team's event opens in the app; the feed stays audience-filtered. Ship after step 1, so nobody who can newly open an event can join it.
 3. **Hosting (admin).** Adds the `errors.eventNotForTeam` catalog key.
+4. **TestFlight 0.1.24.** `MARKETING_VERSION` in `ui/project.yml` is already 0.1.24.
 
 Smoke tests: a member outside an event's teams opens its link in the app and sees the event page, attendees and album; joining fails with `EVENT_NOT_FOR_TEAM` (the app should show the join button disabled as "Team only event"); the event is still not on their Home feed; `sendInviteV1` from them fails the same way. The share page (`eventSharePageV1`) shows team-only events on purpose, with a chip listing the teams.

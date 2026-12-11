@@ -16,12 +16,13 @@ Team-only events: anyone in the company can open one, but only its teams can joi
 - Share page: unchanged from session 008; it shows team-only events with the team chip.
 - i18n: `errors.eventNotForTeam` ("This event is only for some teams.") in the server error keys and the portal en/es catalogs. `setRsvpV1` and the invite callables now add `messageKey` to error details, like the rewards and submissions callables.
 - Docs: data-ownership.md (team-only events), admin.md, callables.md, runbook section 10 (follow-up release order), CURRENT_STATE.md.
+- iOS version: `MARKETING_VERSION` 0.1.24 in `ui/project.yml`.
 
 ## Validation
 - `gcp/functions`: `tsc --noEmit` passes; `npm test` passes. New unit tests in participation, invites and organizer-event-teams.
 - `npm run test:rules`: every Firestore test passes, including the updated `events-audience` cases (an outsider can get the event, its going RSVPs, album and comments; cannot list through an unfiltered or wrong-team feed; the 12-value cap holds). The 13 Storage tests fail in this container for environment reasons, as before this change.
 - `check:backend-i18n`, `test:backend-i18n`, `check:admin-i18n`, `test:admin-i18n`, `test:docs` and `test:sessions` pass.
-- Not run here: the new subtests in the `participation-callable` and `invites-callable` integration tests. In this container the Functions emulator stops while it loads the Firestore triggers.
+- Before release, on a Mac: `npm run test:rules` (231 pass, Storage included), `npm run test:participation:integration` (7 pass), `npm run test:invites:integration` (9 pass), `npm run test:unit` and `npm run test:swift` pass.
 
 ## Decisions
 - Owner decision: links must not force sign-in, so the share page shows team-only events with the team chip, and a direct open in the app works for anyone in the company. Only joining is closed.
@@ -30,4 +31,4 @@ Team-only events: anyone in the company can open one, but only its teams can joi
 - A member who is going keeps the event after its teams change. They can leave and invite team members, but can't rejoin once they leave.
 
 ## Handoff
-Deploy in this order: functions (setRsvpV1, respondToInviteV1, sendInviteV1, listCoworkersV1), then Firestore rules, then admin Hosting (catalog key); runbook section 10. Run `npm run test:participation:integration` and `npm run test:invites:integration` where the Functions emulator works. iOS: show the join button disabled with "Team only event" copy for members outside the event's teams.
+Deploy in this order: functions (setRsvpV1, respondToInviteV1, sendInviteV1, listCoworkersV1), then Firestore rules, then admin Hosting (catalog key); runbook section 10. Then iOS 0.1.24 on TestFlight. iOS: show the join button disabled with "Team only event" copy for members outside the event's teams.
