@@ -167,7 +167,7 @@ private struct FacePopIn: ViewModifier {
                 guard !shown else { return }
                 let animation: Animation = reduceMotion
                     ? .linear(duration: DIPMotion.reducedMotionDuration)
-                    : .spring(response: 0.42, dampingFraction: 0.62).delay(0.08 + Double(min(index, 6)) * 0.07)
+                    : DIPMotion.facePop.delay(DIPMotion.facePopDelay(index: index))
                 withAnimation(animation) { shown = true }
             }
     }
