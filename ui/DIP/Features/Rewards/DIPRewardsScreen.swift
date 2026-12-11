@@ -424,7 +424,8 @@ struct DIPRewardCodeSheet: View {
                         ? String(localized: "rewards.code.copied", defaultValue: "Copied", comment: "Rewards code sheet: confirmation after copying the code")
                         : String(localized: "rewards.code.copy", defaultValue: "Copy code", comment: "Rewards code sheet: button that copies the code"),
                     style: .accent, identifier: "rewards.code.copy",
-                    icon: copied ? "system:checkmark" : "system:doc.on.doc",
+                    // The turning member faces at rest; a check once copied.
+                    icon: copied ? "system:checkmark" : nil, showsProgress: !copied,
                     // Silent in the bar: the copy plays its own success haptic below.
                     kind: .navigate),
                 selected: .rewards, onAction: copy)
