@@ -170,6 +170,15 @@ import DIPCore
     }
     func updateAuthor(_ author: ChatAuthor) { if chatAuthor != nil { chatAuthor = author } }
     func updateTagLabels(_ labels: [String: String]) { tagLabels = labels; if query != nil { publish() } }
+    /// The live catalog name wins (a renamed team updates at once); otherwise the name stored on the event.
+    nonisolated static func teamNames(_ event: DIPContracts.Event, catalog: [String: String]) -> [String] {
+        let stored = event.teamNames ?? []
+        return (event.teamIds ?? []).enumerated().compactMap { index, id in
+            if let name = catalog[id], !name.isEmpty { return name }
+            let fallback = index < stored.count ? stored[index] : ""
+            return fallback.isEmpty ? nil : fallback
+        }
+    }
     func updateTeamNames(_ names: [String: String]) { teamNames = names; if query != nil { publish() } }
     /// The member's teams changed (profile listener): later feed reads use them, and a loaded feed is read again.
     func updateTeams(_ teamIDs: [String]) {
@@ -216,7 +225,7 @@ import DIPCore
                 isJoined: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.isGoing : joinedIDs.contains(id),
                 attendeeCount: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.attendeeCount : event.attendeeCount, attendeeAvatars: (participants[id] ?? previews[id] ?? []).prefix(5).map(\.avatar),
                 isPast: event.endTime <= clock() || event.status == "completed", metadata: metadata, tagIDs: event.tagIds,
-                teamIDs: event.teamIds ?? [], teamNames: (event.teamIds ?? []).compactMap { teamNames[$0] })
+                teamIDs: event.teamIds ?? [], teamNames: Self.teamNames(event, catalog: teamNames))
         }
         var snapshot = DIPAppSnapshot(home: DIPHomeSnapshot(unreadCount: 0, profileAvatar: profile.avatar,
             challenge: nil, events: [], recentAttendeeAvatars: []), activeEvents: [], memories: [], profile: profile,

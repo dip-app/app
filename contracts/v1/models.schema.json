@@ -492,6 +492,16 @@
           "maxItems": 10,
           "description": "Optional: team catalog ids (companies/{c}/teams) that may see the event. Absent or empty means the whole company."
         },
+        "teamNames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 10,
+          "description": "Server-owned: team names resolved when the event is written, in the same order as teamIds."
+        },
         "audience": {
           "type": "array",
           "items": {

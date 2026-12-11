@@ -114,6 +114,7 @@ export interface Event {
   changeLog?: Array<EventChangeLogEntry>;
   venueLocationAt?: string;
   teamIds?: Array<string>;
+  teamNames?: Array<string>;
   audience?: Array<string>;
 }
 
