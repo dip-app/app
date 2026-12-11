@@ -9,8 +9,8 @@ import { KNOWN_REWARD_IDS, MAX_REWARD_IDS, REWARD_ID_PATTERN, rewardCode } from 
 
 export interface RewardsCaller { uid: string }
 
-export type RewardsErrorCode = "unauthenticated" | "invalid-argument";
-export type RewardsErrorReason = "UNAUTHENTICATED" | "VALIDATION_FAILED";
+export type RewardsErrorCode = "unauthenticated" | "invalid-argument" | "internal";
+export type RewardsErrorReason = "UNAUTHENTICATED" | "VALIDATION_FAILED" | "INTERNAL";
 
 export class RewardsError extends Error {
   constructor(readonly code: RewardsErrorCode, readonly reason: RewardsErrorReason, message: string, readonly fields: readonly string[] = []) {

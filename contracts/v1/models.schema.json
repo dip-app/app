@@ -8803,6 +8803,69 @@
         "contractVersion",
         "rewards"
       ]
+    },
+    "RedeemRewardRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "redeemRewardV1: the signed-in member redeems one mock reward. The uid comes from Auth. Idempotent per member and reward.",
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "rewardId": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,40}$"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "rewardId"
+      ]
+    },
+    "RewardRedemption": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The member's stored redemption (users/{uid}/rewardRedemptions/{rewardId}); code is the member's placeholder reward code.",
+      "properties": {
+        "rewardId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{5}-[0-9A-Z]{5}$"
+        },
+        "redeemedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "rewardId",
+        "code",
+        "redeemedAt"
+      ]
+    },
+    "RedeemRewardResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "redemption": {
+          "$ref": "#/$defs/RewardRedemption"
+        },
+        "alreadyRedeemed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "redemption",
+        "alreadyRedeemed"
+      ]
     }
   }
 }
