@@ -46,7 +46,7 @@ struct DIPHomeScreen: View {
     let onRetryEvents: (() -> Void)?
     /// Upcoming events that overlap another joined DIP event (amber) or only the member's own calendar (grey); computed after first paint. Empty changes nothing.
     let calendarOverlaps: DIPCalendarOverlaps
-    /// Events the member has joined: their cards get the purple outline and "Joined" chip. Empty changes nothing.
+    /// Events the member has joined: their cards get the blurred photo and "Joined" chip. Empty changes nothing.
     let joinedEventIDs: Set<String>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Open iPhone Duo only: Home is the list pane, events are a two-column grid and the open one is outlined.
