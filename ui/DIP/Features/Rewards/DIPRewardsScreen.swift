@@ -6,7 +6,7 @@ import UIKit
 
 /// Rewards tab, following the Figma Rewards frame (76:7200): the raffle entry (progress built into it), then
 /// "Discounted Experiences". The ticket-shaped cards are replaced by solid gift-box cards with a small
-/// bow. Mock-backed (V2-S03 stretch): entries are local and selecting one only shows a notice.
+/// bow. The Strava card opens the member's code; the others are not live yet and say so.
 struct DIPRewardsScreen: View {
     let unreadCount: Int
     let profileAvatar: MediaReference
@@ -16,8 +16,7 @@ struct DIPRewardsScreen: View {
     let onProfile: () -> Void
     /// The points pill: the member's real balance, or the design's mock 520 for fixture profiles.
     private let pointsDisplay: DIPPointsDisplay
-    /// The unlocked challenge reward is mock content; only fixture (non-live) members see it, so a real member is never
-    /// told they unlocked something they did not earn.
+    /// Whether the unlocked challenge reward card shows (every member today; false hides it, e.g. in previews).
     private let showsChallengeReward: Bool
     /// The member whose reward codes are shown (the fallback code is derived from it).
     private let memberID: String
@@ -27,6 +26,8 @@ struct DIPRewardsScreen: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var notice: DIPRewardEntry?
+    /// A discount card whose code sheet is open (only cards with a reward code, today Strava).
+    @State private var codeEntry: DIPRewardEntry?
     /// The challenge reward's unlock beat: the lock opens and the "Unlocked" tag settles in shortly after the page appears.
     @State private var rewardUnlocked = false
     @State private var showsCode = false
@@ -177,7 +178,11 @@ struct DIPRewardsScreen: View {
         .alert(notice?.title ?? String(localized: "rewards.title", defaultValue: "Rewards", comment: "Rewards tab header title"), isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK") { notice = nil }
         } message: {
-            Text("This is a mock preview. Entering and redeeming are not connected yet.")
+            Text(String(localized: "rewards.comingSoon", defaultValue: "Coming soon.", comment: "Rewards: message of the alert for a reward that cannot be entered or redeemed yet"))
+        }
+        .sheet(item: $codeEntry) { entry in
+            DIPRewardCodeSheet(entry: entry, memberID: memberID, repository: rewardCodes,
+                               onClose: { codeEntry = nil }, onRedeemed: { _ in })
         }
     }
 
@@ -305,7 +310,7 @@ struct DIPRewardsScreen: View {
     /// on a gift-box card instead of the notched ticket shape.
     private func entryCard(_ entry: DIPRewardEntry, progress: Bool = false) -> some View {
         let dark = entry.style.usesDarkText
-        return Button { notice = entry } label: {
+        return Button { if entry.hasCode { codeEntry = entry } else { notice = entry } } label: {
             DIPGiftBoxCard(style: entry.style, tag: entry.badge) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(entry.title.uppercased())

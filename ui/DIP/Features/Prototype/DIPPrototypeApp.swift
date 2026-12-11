@@ -458,7 +458,7 @@ struct DIPPrototypeApp: View {
             // Same inputs as the Rewards tab: a fixture profile (no account) shows the design's mock points.
             DIPWeeklyRewardsPreviewSheet(
                 pointsDisplay: pointsDisplay(accountProfile?.pointsBalance),
-                showsChallengeReward: !eventReadsOnly,
+                showsChallengeReward: true,
                 onSeeAll: { showRewardsPreview = false; selectTab(.rewards) },
                 onClose: { showRewardsPreview = false })
             .dipDuoSheetSizing(duoOpen)
@@ -658,8 +658,8 @@ struct DIPPrototypeApp: View {
                     onNotifications: openNotifications, onProfile: { selectTab(.profile) },
                     pointsDisplay: pointsDisplay(accountProfile == nil ? nil : (accountProfile ?? snapshot.profile).pointsBalance),
                     memberID: (accountProfile ?? snapshot.profile).id, rewardCodes: rewardCodesRepository,
-                    // Mock content: only fixture (non-live) members see the unlocked challenge reward.
-                    showsChallengeReward: !eventReadsOnly))
+                    // Every member, live or fixture, sees this week's unlocked challenge reward and its code.
+                    showsChallengeReward: true))
             }
         }
         return pages
@@ -709,10 +709,10 @@ struct DIPPrototypeApp: View {
         return model.isLoading && !hasEvents ? .loading : .ready
     }
 
-    /// Whether the member has unlocked this week's challenge reward. Only fixture (non-live) members see the mock
-    /// unlocked reward, the same rule as the Rewards tab; `--challenge-rewards-locked` shows the locked state (DEBUG).
+    /// Whether the member has unlocked this week's challenge reward: every member, live or fixture, the same as the
+    /// Rewards tab; `--challenge-rewards-locked` shows the locked state (DEBUG).
     private var challengeRewardUnlocked: Bool {
-        !eventReadsOnly && !MockLaunch.Flags.contains("--challenge-rewards-locked")
+        !MockLaunch.Flags.contains("--challenge-rewards-locked")
     }
 
     /// The points pill. A fixture profile (no account) or a non-live shell, which also shows the mock unlocked
