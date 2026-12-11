@@ -14,6 +14,17 @@ struct DIPSheetBottomBar: View {
     /// Room under the sheet's content: the bar, its 21 pt inset from the bottom edge, and a 20 pt gap above it.
     static let clearance = DIPFloatingNavigation.height + DIPFloatingNavigation.standardInsets.bottom + 20
 
+    /// A detent exactly as tall as `contentHeight`, which includes `clearance`. The clearance is measured from the
+    /// screen's bottom edge, and a height detent adds the window's bottom safe area itself, so that part is taken off.
+    static func detent(contentHeight: CGFloat) -> PresentationDetent {
+        .height(max(1, contentHeight - (keyWindow?.safeAreaInsets.bottom ?? 0)))
+    }
+
+    private static var keyWindow: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first { $0.isKeyWindow }
+    }
+
     var body: some View {
         GeometryReader { proxy in
             let insets = Self.screenAlignedInsets(sheetFrame: proxy.frame(in: .global))
@@ -34,9 +45,7 @@ struct DIPSheetBottomBar: View {
     /// detent (or a sheet flush with the screen) the gaps are zero and this is `standardInsets` unchanged.
     static func screenAlignedInsets(sheetFrame: CGRect) -> EdgeInsets {
         let standard = DIPFloatingNavigation.standardInsets
-        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows).first { $0.isKeyWindow }
-        guard let screen = window?.bounds.size, sheetFrame.width > 0 else { return standard }
+        guard let screen = keyWindow?.bounds.size, sheetFrame.width > 0 else { return standard }
         return EdgeInsets(
             top: 0,
             leading: max(0, standard.leading - max(0, sheetFrame.minX)),

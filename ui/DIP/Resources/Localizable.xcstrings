@@ -18491,24 +18491,6 @@
         }
       }
     },
-    "rewards.code.preview" : {
-      "comment" : "Rewards code sheet: footnote saying the code is a mock",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Placeholder code for this preview."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Código de ejemplo para esta vista previa."
-          }
-        }
-      }
-    },
     "rewards.code.redeemFailed" : {
       "comment" : "Rewards code sheet: one-line note when redeeming the reward failed; the code can still be copied",
       "extractionState" : "extracted_with_value",
@@ -18534,13 +18516,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Redeemed %@. Placeholder code for this preview."
+            "value" : "Redeemed %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canjeado el %@. Código de ejemplo para esta vista previa."
+            "value" : "Canjeado el %@."
           }
         }
       }
