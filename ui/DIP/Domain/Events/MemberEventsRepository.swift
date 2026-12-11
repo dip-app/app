@@ -14,8 +14,8 @@ struct EventReadScope: Hashable, Sendable {
         var seen: Set<String> = [Self.everyoneAudience]
         return [Self.everyoneAudience] + Array(teamIDs.filter { seen.insert($0).inserted }.prefix(Self.maximumFeedTeams))
     }
-    /// Firestore allows 30 disjunctions per query: the feed's two statuses times (1 + 14) audience keys.
-    static let maximumFeedTeams = 14
+    /// Firestore caps a query at 100 filters: with the two statuses that leaves "all" plus 11 team ids (measured in the emulator).
+    static let maximumFeedTeams = 11
     static let everyoneAudience = "all"
 
     /// True when a member with these teams may see an event limited to `eventTeamIDs` (empty = whole company).

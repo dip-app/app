@@ -19,7 +19,7 @@ export function eventTeamNames(event: Pick<AdminEvent, "teamIds" | "teamNames">)
   return count ? [t("events.teams.count", { count })] : [];
 }
 
-/** Team names as chips in the team accent (the iOS "Team" chip): white text on teal. */
+/** Team names as chips in the team accent (the iOS "Team" chip): ink text on mint. */
 export function TeamAccentChips({ names }: { names: readonly string[] }) {
   return <span className="team-chips">{names.map((name, i) => <span key={`${i}-${name}`} className="team-chip accent">{name}</span>)}</span>;
 }

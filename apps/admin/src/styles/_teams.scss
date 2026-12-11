@@ -90,13 +90,13 @@ $tint: #eef0ff;
 
   // ---------- Team events (components/EventTeams.tsx): the filled "See teams" row button and its popover. One
   // treatment: the button sits where Attendees sits, same size, filled in the team accent (never a second purple).
-  .pill-btn.team { background: var(--team-accent); color: $white; font-weight: 600; box-shadow: none;
+  .pill-btn.team { background: var(--team-accent); color: var(--team-accent-ink); font-weight: 600; box-shadow: none;
     &:hover:not([disabled]), &[aria-expanded="true"] { background: var(--team-accent-hover); }
-    &:focus-visible { outline: 2px solid var(--team-accent); outline-offset: 2px; } }
-  .team-chip.accent { background: var(--team-accent); border-color: var(--team-accent); color: $white; font-weight: 600; }
+    &:focus-visible { outline: 2px solid var(--team-accent-strong); outline-offset: 2px; } }
+  .team-chip.accent { background: var(--team-accent); border-color: var(--team-accent); color: var(--team-accent-ink); font-weight: 600; }
   .event-teams-pop { gap: 8px;
-    &:focus { outline: none; } &:focus-visible { outline: 2px solid var(--team-accent); outline-offset: 0; }
-    .team-pop-title { display: flex; align-items: center; gap: 6px; color: var(--team-accent); }
+    &:focus { outline: none; } &:focus-visible { outline: 2px solid var(--team-accent-strong); outline-offset: 0; }
+    .team-pop-title { display: flex; align-items: center; gap: 6px; color: var(--team-accent-ink); svg { color: var(--team-accent-strong); } }
     .team-chips { gap: 6px; }
     .team-chip.accent { min-height: 24px; } }
 
