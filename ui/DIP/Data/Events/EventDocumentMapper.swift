@@ -21,6 +21,7 @@ enum EventDocumentMapper {
             title: title.isEmpty ? String(localized: "event.untitled", defaultValue: "Untitled activity", comment: "Fallback title for an event that has no title") : title,
             description: text(f["description"], maximum: 5000),
             tagIds: (f["tagIds"] as? [Any] ?? []).compactMap { $0 as? String }.filter(MemberEventsRepository.validID),
+            teamIds: teamIDs(f["teamIds"]), teamNames: teamNames(ids: f["teamIds"], names: f["teamNames"]),
             coverImageURL: f["coverImageURL"] as? String ?? "", startTime: start, endTime: end,
             venue: Venue(name: text(v["name"], maximum: 200), address: text(v["address"], maximum: 300),
                          locality: text(v["locality"], maximum: 200),
@@ -31,8 +32,7 @@ enum EventDocumentMapper {
             pointsValue: integer(f["pointsValue"], default: 0), isOutdoor: boolean(f["isOutdoor"]),
             status: status, attendeeCount: integer(f["attendeeCount"], default: 0),
             createdBy: f["createdBy"] as? String ?? "", createdAt: (f["createdAt"] as? Timestamp)?.dateValue() ?? start,
-            revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]),
-            teamIds: teamIDs(f["teamIds"]), teamNames: teamNames(ids: f["teamIds"], names: f["teamNames"]))
+            revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]))
     }
     /// Server-resolved team names, kept parallel to `teamIDs(_:)`: an entry is dropped together with its id, and a
     /// missing or blank name becomes "" so positions still line up. Nil when the event has no teams.
