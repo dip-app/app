@@ -19,6 +19,13 @@ public enum DIPMockFixtures {
         "Volunteering": "tag-volunteering", "Wellness": "tag-wellness",
     ]
 
+    /// Synthetic company team catalog (ids fixed independently of names), shared with the preview accounts catalog.
+    public static let teamNames: [String: String] = ["team-design": "Design", "team-platform": "Platform", "team-growth": "Growth"]
+    /// The mock member's team; its team-only fixture events are visible to them.
+    public static let memberTeamIDs = ["team-design"]
+    /// Upcoming V1 fixture events limited to teams (every other event is for the whole company).
+    static let v1TeamIDs: [String: [String]] = ["cooking-class": ["team-design"], "hike": ["team-design", "team-growth"]]
+
     /// Coherent, opt-in V1 development data. These venues and dates are synthetic;
     /// the original frame-comparison fixtures remain unchanged.
     public static func v1Events(now: Date = Date()) -> DIPAppSnapshot {
@@ -60,6 +67,7 @@ public enum DIPMockFixtures {
             }
             // Catalog tag ids for the display tags, so the Home interest filter (and its chips) has something to match.
             if event.tagIDs.isEmpty { event.tagIDs = event.tags.compactMap { v1TagIDs[$0] } }
+            if let teams = v1TeamIDs[id] { event.teamIDs = teams; event.teamNames = teams.compactMap { teamNames[$0] } }
             event.isJoined = joinedIDs.contains(id)
             event.timing = event.isPast ? dateText.absolute(start) : dateText.string(start)
             snapshot.eventDetails[id] = event

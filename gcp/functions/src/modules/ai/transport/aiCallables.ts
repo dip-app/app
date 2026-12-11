@@ -9,6 +9,7 @@ import { callerFromRequest } from "../../organizer/transport/organizerCallables"
 import { FirestoreAdminRateLimiter, FirestoreAdminStore } from "../../admin/infrastructure/firestoreAdminStore";
 import { getEventIdeaContext } from "../application/context";
 import { generateEventDrafts } from "../application/generate";
+import { getTeamInterestCounts } from "../application/teamInterests";
 import { LlmUnavailableError } from "../application/ports";
 import type { AiDeps, Caller, DecisionPort, LlmPort } from "../application/ports";
 import { aiConfig, secretPresent } from "../infrastructure/aiConfig";
@@ -106,4 +107,8 @@ export const getEventIdeaContextV1 = onCall(
 export const generateEventDraftsV1 = onCall(
   { ...base, secrets: [OPENAI_API_KEY, JEV_API_KEY], timeoutSeconds: 300, memory: "512MiB", maxInstances: 5 },
   command("generateEventDraftsV1", generateEventDrafts),
+);
+export const getTeamInterestCountsV1 = onCall(
+  { ...base, timeoutSeconds: 60, memory: "256MiB", maxInstances: 5 },
+  command("getTeamInterestCountsV1", getTeamInterestCounts),
 );

@@ -127,7 +127,12 @@
         "attendeeCount": 1,
         "createdBy": "admin-demo",
         "createdAt": "2026-10-28T12:00:00Z",
-        "revision": 1
+        "revision": 1,
+        "teamIds": [],
+        "teamNames": [],
+        "audience": [
+          "all"
+        ]
       }
     },
     {

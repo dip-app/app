@@ -1409,6 +1409,104 @@
         }
       }
     },
+    "ds.team.chip" : {
+      "comment" : "Chip on an event that only members of a team can see",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Team"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipo"
+          }
+        }
+      }
+    },
+    "ds.team.event" : {
+      "comment" : "VoiceOver part of an event card label: only members of a team can see this event",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Team event"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evento de equipo"
+          }
+        }
+      }
+    },
+    "ds.team.forMany" : {
+      "comment" : "VoiceOver label of the team chip on an event page; %@ = team names as a list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For teams %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para los equipos %@"
+          }
+        }
+      }
+    },
+    "ds.team.forOne" : {
+      "comment" : "VoiceOver label of the team chip on an event page; %@ = team name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For team %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para el equipo %@"
+          }
+        }
+      }
+    },
+    "ds.team.more" : {
+      "comment" : "Team chip with three or more teams; %1$@ = first team, %2$lld = number of other teams",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ +%2$lld"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "ds.team.pair" : {
+      "comment" : "Team chip with two team names; %1$@ = first team, %2$@ = second team",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ + %2$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "→" : {
       "shouldTranslate" : false
     }

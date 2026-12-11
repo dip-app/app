@@ -23,6 +23,8 @@ struct DIPMemberHome: View {
     private let onJoined: (() -> Void)?
     @State private var editor: ProfileEditor
     @State private var catalog: InterestCatalog
+    /// Company team catalog (names for team-only events), loaded once per account scope like the interest catalog.
+    @State private var teams: TeamCatalog
     private let eventReadFactory: ((MembershipContext) -> MemberEventsRepository?)?
     private let participationFactory: (() -> (any ParticipationSource)?)?
     private let albumFactory: (() -> (any PhotoAlbumSource)?)?
@@ -120,7 +122,9 @@ struct DIPMemberHome: View {
                 tourInterests = OnboardingInterestsModel(editor: editor, uid: context.uid)
             }
             return HomeScope(
-                editor: editor, catalog: InterestCatalog(repository: repository), calendar: calendarModel,
+                editor: editor, catalog: InterestCatalog(repository: repository),
+                teams: TeamCatalog(repository: repository as? any TeamCatalogRepository, companyID: context.companyID),
+                calendar: calendarModel,
                 prototypeRepository: DIPMockRepository(initialSnapshot: MemberProfileBridge.seed(
                     context: context, oauthPhotoURL: oauthPhotoURL, base: mockSnapshot ?? DIPMockFixtures.reference),
                     initialFailures: MockLaunch.shellFailures(), firstSnapshotDelay: MockLaunch.shellLoadDelay()),
@@ -134,6 +138,7 @@ struct DIPMemberHome: View {
         _calendar = State(initialValue: scope.calendar)
         _editor = State(initialValue: scope.editor)
         _catalog = State(initialValue: scope.catalog)
+        _teams = State(initialValue: scope.teams)
         _tour = State(initialValue: scope.tour)
         _tourInterests = State(initialValue: scope.tourInterests)
         _prototypeRepository = State(initialValue: scope.prototypeRepository)
@@ -214,11 +219,14 @@ struct DIPMemberHome: View {
             }
             await catalog.load()
             liveEvents?.updateTagLabels(Dictionary(catalog.tags.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }))
+            await teams.load()
+            liveEvents?.updateTeamNames(teams.names)
         }
         .onDisappear { liveEvents?.stop(); liveEvents = nil }
         .onChange(of: context.profile) { _, profile in
             editor.receive(context)
             liveEvents?.updateAuthor(ChatAuthor(name: profile.displayName, avatarID: profile.avatarId))
+            liveEvents?.updateTeams(profile.teamIds ?? [])
         }
     }
 
@@ -334,6 +342,7 @@ struct DIPMemberHome: View {
 @MainActor final class HomeScope {
     let editor: ProfileEditor
     let catalog: InterestCatalog
+    let teams: TeamCatalog
     let calendar: DIPCalendarModel
     let prototypeRepository: DIPMockRepository
     let notifications: (any DIPNotificationsRepository)?
@@ -342,10 +351,10 @@ struct DIPMemberHome: View {
     let tour: OnboardingTourModel?
     let tourInterests: OnboardingInterestsModel?
 
-    init(editor: ProfileEditor, catalog: InterestCatalog, calendar: DIPCalendarModel, prototypeRepository: DIPMockRepository,
+    init(editor: ProfileEditor, catalog: InterestCatalog, teams: TeamCatalog, calendar: DIPCalendarModel, prototypeRepository: DIPMockRepository,
          notifications: (any DIPNotificationsRepository)?, notificationPreferences: (any DIPNotificationPreferencesRepository)?,
          invites: (any DIPInvitesRepository)?, tour: OnboardingTourModel?, tourInterests: OnboardingInterestsModel?) {
-        self.editor = editor; self.catalog = catalog; self.calendar = calendar; self.prototypeRepository = prototypeRepository
+        self.editor = editor; self.catalog = catalog; self.teams = teams; self.calendar = calendar; self.prototypeRepository = prototypeRepository
         self.notifications = notifications; self.notificationPreferences = notificationPreferences; self.invites = invites
         self.tour = tour; self.tourInterests = tourInterests
     }

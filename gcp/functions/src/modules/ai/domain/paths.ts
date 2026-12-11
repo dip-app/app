@@ -9,10 +9,16 @@ export const aiPaths = {
   emailSettings: (companyId: string) => `emailSettings/${companyId}`,
   /** Platform-wide spend of one UTC month, shared by every company (top level, server-owned). */
   platform: (monthKey: string) => `aiUsagePlatform/${monthKey}`,
-  /** The saved Dipbot suggestions of the whole company (one document, server-only, shared by every admin). */
-  suggestionCache: (companyId: string) => `companies/${companyId}/aiCache/suggestions`,
-  /** The saved Dipbot daily ideas of the whole company (one document, server-only, with the run lease and refresh counters). */
-  ideasCache: (companyId: string) => `companies/${companyId}/aiCache/ideas`,
+  /**
+   * The saved Dipbot suggestions of the whole company (one document, server-only, shared by every admin). A team-scoped answer
+   * lives next to it under `suggestions_<teamScopeKey>`, so it never overwrites the company-wide one.
+   */
+  suggestionCache: (companyId: string, scopeKey = "") => `companies/${companyId}/aiCache/suggestions${scopeKey ? `_${scopeKey}` : ""}`,
+  /**
+   * The saved Dipbot daily ideas of the whole company (one document, server-only, with the run lease and refresh counters).
+   * Team-scoped ideas, with their own lease and counters, live under `ideas_<teamScopeKey>`.
+   */
+  ideasCache: (companyId: string, scopeKey = "") => `companies/${companyId}/aiCache/ideas${scopeKey ? `_${scopeKey}` : ""}`,
   request: (companyId: string, uid: string, requestId: string) => `companies/${companyId}/aiRequests/${uid}_${requestId}`,
   /** Content-free record of one cover pick (provider, source, chosen key); never the event text. */
   coverPick: (companyId: string, uid: string, requestId: string) => `companies/${companyId}/aiCoverPicks/${uid}_${requestId}`,

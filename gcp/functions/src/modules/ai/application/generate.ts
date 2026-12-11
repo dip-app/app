@@ -20,6 +20,8 @@ import {
 } from "../domain/quota";
 import { parseGenerateRequest, type ParsedGenerateRequest } from "../domain/request";
 import { loadLedger } from "./credits";
+import { COMPANY_WIDE, type TeamScope } from "../domain/teamScope";
+import { resolveTeamScope, scopedSources } from "./teamScope";
 import { LlmUnavailableError, type AiDeps, type Caller, type CatalogTag, type LlmUsage } from "./ports";
 
 const REQUEST_RETENTION_MS = 24 * 3_600_000;
@@ -79,6 +81,8 @@ interface Reservation {
   actor: Actor; limits: Limits; attempt: number; month: string; day: string;
   /** Where the run's credits were charged, under which key, and the period figures needed to answer after a month change. */
   credits: { path: string; key: string; base: LedgerBase };
+  /** Teams the drafts are planned for (whole company when empty). */
+  scope: TeamScope;
 }
 
 const SETTLE_ATTEMPTS = 3;
@@ -102,13 +106,18 @@ export async function generateEventDrafts(deps: AiDeps, rawCaller: Caller | null
   const catalog = await deps.catalog.list();
   const request = parseGenerateRequest(data, new Set(catalog.map(tag => tag.id)));
   const { companyId, requestId } = request;
-  const hash = payloadHash({ choices: request.choices, prompt: request.prompt, count: request.count, ...(request.considerations.length > 0 ? { considerations: request.considerations } : {}) });
+  const hash = payloadHash({
+    choices: request.choices, prompt: request.prompt, count: request.count, ...(request.considerations.length > 0 ? { considerations: request.considerations } : {}),
+    // Only when present, so hashes of company-wide requests stay as before.
+    ...(request.teamIds.length > 0 ? { teamIds: request.teamIds } : {}),
+  });
   const worst = worstCaseMicros(deps.settings);
   const key = `${caller.uid}_${requestId}`;
   await deps.limiter?.consume(caller.uid);
 
   const reserved = await deps.store.runTransaction(async (tx): Promise<{ replay: GenerateEventDraftsResponse } | { reservation: Reservation }> => {
     const actor = await authorize(tx, caller, companyId, "ai.generate");
+    const scope = await resolveTeamScope(tx, companyId, request.teamIds);
     const now = deps.now();
     const month = monthKey(now);
     const day = dayKey(now);
@@ -154,7 +163,7 @@ export async function generateEventDrafts(deps: AiDeps, rawCaller: Caller | null
     put(tx, aiPaths.request(companyId, caller.uid, requestId), requestDoc ?? null, {
       uid: caller.uid, hash, status: "pending", attempts: attempt, month, day, updatedAt: now, expireAt: new Date(now.getTime() + REQUEST_RETENTION_MS),
     });
-    return { reservation: { actor, limits, attempt, month, day, credits: { path: creditsPath, key: charge, base } } };
+    return { reservation: { actor, limits, attempt, month, day, credits: { path: creditsPath, key: charge, base }, scope } };
   });
   if ("replay" in reserved) {
     deps.log?.("ai.generate", { companyId, requestId, outcome: "replay" });
@@ -168,7 +177,7 @@ export async function generateEventDrafts(deps: AiDeps, rawCaller: Caller | null
   const timer = setTimeout(() => controller.abort(), deps.deadlineMs ?? RUN_DEADLINE_MS);
   const meter = createMeter(deps, controller.signal);
   try {
-    result = await run(deps, request, catalog, meter, controller.signal, reservation.actor.locale === "es" ? "es" : "en");
+    result = await run(deps, request, catalog, meter, controller.signal, reservation.actor.locale === "es" ? "es" : "en", reservation.scope);
   } catch (error) {
     unexpected = error;
     // Settle with whatever was really spent before the failure.
@@ -193,6 +202,7 @@ const categoryNames = (categories: readonly string[]) => categories.filter(name 
 
 async function run(
   deps: AiDeps, request: ParsedGenerateRequest, catalog: readonly CatalogTag[], meter: Metering, signal: AbortSignal, locale: "en" | "es" = "en",
+  scope: TeamScope = COMPANY_WIDE,
 ): Promise<RunResult> {
   const { record, snapshot } = meter;
   const stop = (status: "flagged" | "failed", reason: AdminErrorReason, detail: string, extra: AuditChange[] = []): RunResult =>
@@ -201,7 +211,7 @@ async function run(
   // Company reads are free and independent of the note screening, so they run while the note is screened.
   const now = deps.now();
   const companyReads = Promise.all([
-    bestEffort(deps, "interests", () => deps.interests.countsFor(request.companyId), null),
+    bestEffort(deps, "interests", () => scopedSources(deps.store, deps.interests, scope).interests.countsFor(request.companyId), null),
     bestEffort(deps, "theme", () => deps.themes.current(request.companyId, now), null),
   ]);
   try {
@@ -224,6 +234,7 @@ async function run(
     const input = buildGenerateUserContent({
       choices: request.choices, count: request.count, note: request.prompt, considerations: request.considerations, catalog, topInterests: interests.top,
       thinTagIds: interests.thinTagIds.slice(0, THIN_IN_PROMPT), theme, now, locale,
+      ...(scope.teamIds.length > 0 ? { teamNames: scope.teamNames } : {}),
     });
     const schema = modelDraftsSchema(catalogIds, { count: request.count, choices: request.choices });
     const context = { count: request.count, choices: request.choices, catalogIds: new Set(catalogIds), catalogNames: new Map(catalog.map(tag => [tag.id, tag.name])) };

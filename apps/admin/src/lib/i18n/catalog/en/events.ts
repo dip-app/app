@@ -3,7 +3,7 @@
 export const events = {
   // Events list
   "events.list.title": "Events",
-  "events.list.subtitle": "Everything your company can see in the DIP app.",
+  "events.list.subtitle": "Everything your company can see in the DIP app. Team events show only to their teams.",
   "events.list.new": "New event",
   "events.list.loading": "Loading events",
   "events.list.loadFailed": "Couldn’t load events. Check your connection and try again.",
@@ -29,6 +29,11 @@ export const events = {
   "events.table.actions": "Actions",
   "events.row.going": "{count} of {capacity} going",
   "events.row.attendees": "Attendees",
+  "events.row.seeTeams": "See teams",
+  "events.row.seeTeamsLabel": "See teams for {title}: {teams}",
+  "events.teams.title": "Team event",
+  "events.teams.hint": "{count, plural, one {Only members of this team see it in the DIP app.} other {Only members of these teams see it in the DIP app.}}",
+  "events.teams.count": "{count, plural, one {# team} other {# teams}}",
   "events.row.album": "Album",
   "events.row.edit": "Edit",
   "events.row.editLabel": "Edit {title}",

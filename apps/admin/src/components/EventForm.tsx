@@ -26,6 +26,10 @@ import { toast } from "./Toast";
 import { useTags } from "./TagCatalog";
 import { WhereSection } from "./WhereSection";
 import { WhenPicker } from "./WhenPicker";
+import { TeamPicker } from "./TeamPicker";
+import { useLoad } from "./useLoad";
+import { writeDipbotTeams } from "@/lib/dipbotScope";
+import { selectedTeams } from "@/lib/teamPicker";
 import { t as tAi } from "@/lib/aiStrings";
 import { t } from "@/lib/i18n";
 import { Button, ChipToggle, ErrorSummary, type ErrorSummaryItem, InlineNotice } from "@/components/kit";
@@ -150,13 +154,38 @@ export function EventForm({ event, onReload }: Props) {
     setPrice(centsToDollars(fill.costCents));
     setCoverBy(fill.coverImageURL && taken.coverBy !== "admin" ? fill.coverImageURL : null);
     if (typeof taken.suggestedPoints === "number") setSuggestedPoints(taken.suggestedPoints);
+    if (taken.teamIds?.length) setDraft((current) => ({ ...current, teamIds: [...taken.teamIds!] }));
     setFromAi(true);
   }, [catalog.status, catalog.tags]);
   // Dipbot's suggested times: the best slot Dipbot saw in this tab (no request here), else the two defaults.
   const [hint, setHint] = useState<TimeHint | null>(null);
   useEffect(() => { try { setHint(readTimeHint(window.sessionStorage)); } catch { /* defaults */ } }, []);
   const presets = timePresets(hint);
-  const tagCounts = hasStats(stats) ? countsByTag(stats) : null;
+  // Teams the event is for: the company's teams load once (shared cache with Members). With teams chosen, the tag chips
+  // count those teams' members (getTeamInterestCountsV1); a late answer for an older choice is ignored.
+  const company = useLoad((a) => a.companyInfo(), "company");
+  const companyTeams = useMemo(() => company.data?.teams ?? [], [company.data]);
+  const teamIds = useMemo(() => selectedTeams(companyTeams, draft.teamIds ?? []).map((team) => team.id), [companyTeams, draft.teamIds]);
+  const teamKey = teamIds.join(",");
+  const [teamCounts, setTeamCounts] = useState<{ key: string; counts: Map<string, number>; memberCount: number } | { key: string; failed: true } | null>(null);
+  useEffect(() => {
+    if (!teamKey) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.teamInterestCounts(teamKey.split(",")).then(
+        (result) => !cancelled && setTeamCounts({ key: teamKey, counts: new Map(Object.entries(result.counts)), memberCount: result.memberCount }),
+        () => !cancelled && setTeamCounts({ key: teamKey, failed: true }),
+      );
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [api, teamKey]);
+  const scopedAnswer = teamKey && teamCounts?.key === teamKey ? teamCounts : null;
+  const scopedCounts = scopedAnswer && !("failed" in scopedAnswer) ? scopedAnswer : null;
+  // The counts failed: the chips stay count-free (never company-wide numbers) and a quiet line says why.
+  const scopedFailed = !!scopedAnswer && "failed" in scopedAnswer;
+  // Chosen teams: their counts once they arrive (no company-wide numbers meanwhile, which would read as theirs).
+  const tagCounts = teamKey ? (scopedCounts?.counts ?? null) : hasStats(stats) ? countsByTag(stats) : null;
+  const showTeams = companyTeams.length > 0 || (draft.teamIds?.length ?? 0) > 0;
   // One key per create attempt, kept across retries so a lost response can never create two events.
   const requestId = useRef(crypto.randomUUID());
   const [confirmCancel, setConfirmCancel] = useState<EventDraft | null>(null);
@@ -197,6 +226,8 @@ export function EventForm({ event, onReload }: Props) {
     registerEditorStash(() => {
       const { draft: d, price: p, coverBy: c, dirty: changed } = latest.current;
       if (changed) { try { stashEditor(window.sessionStorage, { draft: d, price: p, coverBy: c } satisfies Stash); } catch { /* keep going */ } }
+      // Dipbot's quick run plans for the same teams as the form (none: everyone).
+      writeDipbotTeams(d.teamIds ?? []);
     });
     return () => registerEditorStash(null);
   }, [editing]);
@@ -222,7 +253,9 @@ export function EventForm({ event, onReload }: Props) {
     submitEvent.preventDefault();
     if (saving) return;
     const cents = dollarsToCents(price);
-    const candidate: EventDraft = normalizeDraft({ ...draft, costCents: cents });
+    // A team deleted since the draft was saved is dropped (the server would refuse the whole event for it).
+    const keptTeams = draft.teamIds && company.data ? draft.teamIds.filter((id) => companyTeams.some((team) => team.id === id)) : draft.teamIds;
+    const candidate: EventDraft = normalizeDraft({ ...draft, costCents: cents, ...(keptTeams ? { teamIds: keptTeams } : {}) });
     const found = validateDraft(candidate, {
       requireFuture: !editing, minCapacity: event?.attendeeCount,
       // The server owns tag existence; the client checks it only against a catalog it managed to load.
@@ -324,6 +357,13 @@ export function EventForm({ event, onReload }: Props) {
           <textarea id="description" aria-describedby={err("description") ? "description-error" : undefined} value={draft.description} maxLength={LIMITS.descriptionMax} aria-invalid={invalid("description")} onChange={(e) => set("description", e.target.value)} />
           {err("description") && <span className="error" id="description-error">{err("description")}</span>}
         </div>
+        {showTeams && (
+          <div className="field teams-field">
+            <label htmlFor="teams">{t("events.form.optional", { label: t("teams.event.label") })}</label>
+            <TeamPicker teams={companyTeams} value={draft.teamIds ?? []} onChange={(ids) => set("teamIds", ids)} label={t("teams.event.label")} inputId="teams" describedBy="teams-hint" />
+            <span className="hint" id="teams-hint">{t("teams.event.hint")}</span>
+          </div>
+        )}
         <fieldset className="field">
           <legend>{t("events.form.optional", { label: t("events.form.tags") })}</legend>
           <div className="chips">
@@ -338,13 +378,15 @@ export function EventForm({ event, onReload }: Props) {
               </ChipToggle>
             ))}
           </div>
+          {scopedCounts && <span className="hint" role="status">{t("teams.event.counts", { count: scopedCounts.memberCount })}</span>}
+          {scopedFailed && <span className="hint" role="status">{t("teams.event.countsFailed")}</span>}
           {err("tagIds") && <span className="error" id="tags-error">{err("tagIds")}</span>}
         </fieldset>
         <fieldset className="field">
           <legend>{t("events.form.coverImage")}</legend>
           <span className="hint">{t("events.form.coverHint")}</span>
           <CoverPicker value={draft.coverImageURL} onChange={(url, by) => { set("coverImageURL", url); setCoverBy(by === "dipbot" ? url : null); }} dipbotURL={coverBy} firstId="cover-first"
-            event={{ title: draft.title, description: draft.description, tagIds: draft.tagIds }}
+            event={{ title: draft.title, description: draft.description, tagIds: draft.tagIds, teamIds }}
             describedBy={err("coverImageURL") ? "cover-error" : undefined} invalid={!!err("coverImageURL")} />
           {err("coverImageURL") && <span className="error" id="cover-error">{err("coverImageURL")}</span>}
         </fieldset>

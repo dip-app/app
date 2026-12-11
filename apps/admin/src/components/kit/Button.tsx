@@ -5,15 +5,15 @@
 import Link from "next/link";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
-type ButtonVariant = "primary" | "outline" | "danger" | "plain";
+type ButtonVariant = "primary" | "outline" | "danger" | "plain" | "team";
 type ButtonSize = "md" | "sm";
 
 // One variant name per look. The class names are the portal's existing .pill-btn modifiers, so the CSS stays in one place
 // (pro.scss). "dark" used to be a second spelling of primary.
-const VARIANT_CLASS: Record<ButtonVariant, string> = { primary: " purple", outline: " gray", danger: " danger", plain: "" };
+const VARIANT_CLASS: Record<ButtonVariant, string> = { primary: " purple", outline: " gray", danger: " danger", plain: "", team: " team" };
 
 interface Common {
-  /** primary: the one main action; outline: every other action; danger: destructive (outlined, solid only in its confirm dialog); plain: inherits context (inside a banner). */
+  /** primary: the one main action; outline: every other action; danger: destructive (outlined, solid only in its confirm dialog); plain: inherits context (inside a banner); team: filled in the team accent, only for something limited to teams (the events table's "See teams", the Dipbot scope once set). */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Pending: aria-busy, a spinner over the hidden label, presses are ignored, the button keeps its width and place. */

@@ -13,7 +13,7 @@ import { DipbotCoverTag } from "./DipbotCoverTag";
 import { DipbotAction } from "./DipbotAction";
 import { Button } from "@/components/kit";
 
-interface CoverPickerEvent { title: string; description?: string; tagIds?: readonly string[]; theme?: CoverThemeKey }
+interface CoverPickerEvent { title: string; description?: string; tagIds?: readonly string[]; theme?: CoverThemeKey; teamIds?: readonly string[] }
 
 interface Props {
   value: string;

@@ -14,7 +14,7 @@ const event = (status: string) => ({
   startTime: Timestamp.fromMillis(4_000_000_000_000), endTime: Timestamp.fromMillis(4_000_003_600_000),
   venue: { name: "Pub", address: "1 Main", locality: "PGH", latitude: 1, longitude: 1 },
   costCents: 0, costNote: "", capacity: 10, pointsValue: 0, isOutdoor: false, status, attendeeCount: 0,
-  createdBy: "admin", createdAt: Timestamp.fromMillis(1000), revision: 1,
+  createdBy: "admin", createdAt: Timestamp.fromMillis(1000), revision: 1, teamIds: [], teamNames: [], audience: ["all"],
 });
 const db = (uid: string, verified = true) => environment.authenticatedContext(uid, { email_verified: verified }).firestore();
 const events = (uid: string, company = "company-a") => db(uid).collection(`companies/${company}/events`);
@@ -46,7 +46,10 @@ test("signed-out and unverified callers cannot read events", async () => {
 test("same-company members read scheduled events only", async () => {
   await assertSucceeds(events("member").doc("scheduled").get());
   await assertFails(events("member").doc("cancelled").get());
-  await assertSucceeds(events("member").where("companyId", "==", "company-a").where("status", "==", "scheduled").limit(20).get());
+  await assertSucceeds(events("member").where("companyId", "==", "company-a").where("status", "==", "scheduled")
+    .where("audience", "array-contains-any", ["all"]).limit(20).get());
+  // Without the audience filter a member list could return team-targeted events.
+  await assertFails(events("member").where("companyId", "==", "company-a").where("status", "==", "scheduled").limit(20).get());
   // An unfiltered list could return cancelled events, so rules refuse it for members.
   await assertFails(events("member").get());
 });

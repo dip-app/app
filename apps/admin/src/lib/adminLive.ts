@@ -14,7 +14,7 @@ const ROSTER_SORT_FIELD: Record<RosterSort["by"], string> = { name: "displayName
 import {
   ADMIN_CALLABLES, type AlbumComment, type AlbumPhoto, type ApplyStepResponse, type Attendee, type AuditEntry, type CompanyInfo,
   type AiBucket, type AiConsiderationRank, type AiEventChoices, type DipbotIdea, type DipbotIdeas, type SuggestThemeResult, type ThemeSuggestion, type AiCredits, type AiStepSuggestion, type AiSuggestionProvider, type AiUsage, type EventIdeaContext, type EventIdeaSuggestions, type GeneratedEventDraft, type GenerateDraftsResult, type BackfillStep, type CompanyInsights, INSIGHTS_SECTIONS, type BugCategory, type BugDiagnostics, type BugReport, type BugReportCounts, type BugStatus, type ImportJobInfo, type ImportPlanResponse, type ImportRow, type Member, type MemberQuery, type Role, type RosterCounts, type RosterRow,
-  type Submission, emailSwitchesFrom,
+  type Submission, type TeamInterestCounts, emailSwitchesFrom,
 } from "./adminTypes";
 import type { Session } from "./api";
 import type { TagStat } from "./tagStats";
@@ -56,6 +56,25 @@ function rosterFromDoc(id: string, d: DocumentData): RosterRow {
     ...(typeof d.resendCount === "number" && d.resendCount > 0 ? { resendCount: d.resendCount } : {}), ...(iso(d.lastResentAt) ? { lastResentAt: iso(d.lastResentAt) } : {}),
     ...(typeof d.inviteEmailCount === "number" && d.inviteEmailCount > 0 ? { inviteEmailCount: d.inviteEmailCount } : {}), ...(iso(d.lastInviteEmailAt) ? { lastInviteEmailAt: iso(d.lastInviteEmailAt) } : {}),
   };
+}
+
+/** The team scope a Dipbot call sends: only when teams are chosen (no field means the whole company, as before). */
+export function scopeFields(teamIds: readonly string[] | undefined): { teamIds?: string[] } {
+  const ids = [...new Set((teamIds ?? []).filter((id) => typeof id === "string" && id.length > 0))];
+  return ids.length ? { teamIds: ids } : {};
+}
+
+/** getTeamInterestCountsV1 -> counts per tag (non-negative integers only) and the members counted. */
+export function teamCountsFromWire(d: DocumentData): TeamInterestCounts {
+  // The callable answers a list of { tagId, memberCount } (tags nobody picked are left out: 0); a map is read too.
+  const entries: [unknown, unknown][] = Array.isArray(d.counts)
+    ? (d.counts as unknown[]).map((row) => [obj(row).tagId, obj(row).memberCount])
+    : Object.entries(obj(d.counts));
+  const counts: Record<string, number> = {};
+  for (const [tagId, value] of entries) {
+    if (typeof tagId === "string" && tagId && typeof value === "number" && Number.isFinite(value) && value >= 0) counts[tagId] = Math.round(value);
+  }
+  return { counts, memberCount: typeof d.memberCount === "number" && d.memberCount >= 0 ? Math.round(d.memberCount) : 0 };
 }
 
 /** A `tagStats` document -> portal TagStat. */
@@ -599,20 +618,25 @@ export function createLiveOps({ app, db, functions, organizer, run }: Deps): Adm
       }
     }),
 
-    eventIdeaContext: () => run(async () => {
+    teamInterestCounts: (teamIds) => run(async () => {
       const session = await organizer();
-      return ideaContextFromWire(await call<DocumentData>(ADMIN_CALLABLES.eventIdeaContext, session, {}, false));
+      return teamCountsFromWire(await call<DocumentData>(ADMIN_CALLABLES.teamInterestCounts, session, { teamIds: scopeFields(teamIds).teamIds ?? [] }, false));
+    }),
+
+    eventIdeaContext: (scope) => run(async () => {
+      const session = await organizer();
+      return ideaContextFromWire(await call<DocumentData>(ADMIN_CALLABLES.eventIdeaContext, session, scopeFields(scope?.teamIds), false));
     }),
     eventIdeaSuggestions: (input) => run(async () => {
       const session = await organizer();
       // A plain visit sends no model-spending flag: the server answers from the saved company suggestions.
-      const payload = input?.refresh ? { requestId: input.requestId ?? crypto.randomUUID(), refresh: true } : {};
+      const payload = { ...(input?.refresh ? { requestId: input.requestId ?? crypto.randomUUID(), refresh: true } : {}), ...scopeFields(input?.teamIds) };
       return suggestionsFromWire(await call<DocumentData>(ADMIN_CALLABLES.eventIdeaSuggestions, session, payload, false));
     }),
     dipbotIdeas: (input) => run(async () => {
       const session = await organizer();
       // Only `refresh` carries a requestId (the caller's); load and auto are not commands the server replays.
-      const payload = { mode: input.mode, ...(input.mode === "refresh" ? { requestId: input.requestId ?? crypto.randomUUID() } : {}) };
+      const payload = { mode: input.mode, ...(input.mode === "refresh" ? { requestId: input.requestId ?? crypto.randomUUID() } : {}), ...scopeFields(input.teamIds) };
       return dipbotIdeasFromWire(await call<DocumentData>(ADMIN_CALLABLES.dipbotIdeas, session, payload, false));
     }),
     // The caller owns the requestId (one per press, reused on a retry), so a lost response is never charged twice.
@@ -627,6 +651,8 @@ export function createLiveOps({ app, db, functions, organizer, run }: Deps): Adm
       const data = await call<DocumentData>(ADMIN_CALLABLES.pickEventCover, session, {
         requestId: crypto.randomUUID(), title: input.title, description: input.description, tagIds: input.tagIds,
         theme: input.theme, excludeCoverImageURLs: input.excludeCoverImageURLs,
+        // input.teamIds is not sent yet: pickEventCoverV1's request schema is strict and has no teamIds. Add
+        // `...scopeFields(input.teamIds)` here once the callable accepts it.
       });
       return {
         coverImageURL: String(data.coverImageURL ?? ""),
@@ -689,6 +715,7 @@ export function createLiveOps({ app, db, functions, organizer, run }: Deps): Adm
       return draftsFromWire(await call<DocumentData>(ADMIN_CALLABLES.generateEventDrafts, session, {
         requestId: input.requestId, choices: input.choices, prompt: input.prompt, count: input.count,
         ...(input.considerations && input.considerations.length > 0 ? { considerations: input.considerations } : {}),
+        ...scopeFields(input.teamIds),
       }));
     }),
 

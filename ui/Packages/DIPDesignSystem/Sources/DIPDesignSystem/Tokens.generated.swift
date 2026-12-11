@@ -68,6 +68,10 @@ public enum DIPTokens {
         public static let textError = RGBColor(hex: "#C62828", red: 198.0 / 255.0, green: 40.0 / 255.0, blue: 40.0 / 255.0)
         /// Source: proposal.
         public static let textOnCalendarConflict = RGBColor(hex: "#1E212B", red: 30.0 / 255.0, green: 33.0 / 255.0, blue: 43.0 / 255.0)
+        /// Source: proposal.
+        public static let teamAccent = RGBColor(hex: "#33D6A6", red: 51.0 / 255.0, green: 214.0 / 255.0, blue: 166.0 / 255.0)
+        /// Source: proposal.
+        public static let textOnTeam = RGBColor(hex: "#1E212B", red: 30.0 / 255.0, green: 33.0 / 255.0, blue: 43.0 / 255.0)
     }
     public enum Spacing {
         public static let compact: Double = 5

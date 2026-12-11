@@ -206,3 +206,18 @@ Rules, indexes, Functions and Hosting are shared choke points (`firebase.json`, 
 4. Merge `feature/v2-combined` into `main` once production runs it, so `main` always describes production.
 
 Never deploy from a dirty worktree, from a feature branch that is not in the combined branch, or with a `--project` you did not type yourself.
+
+## 10. Release notes: team-only events (iOS 0.1.23)
+
+This release departs from the section 1 order: the backfill and indexes go first, the rules go after the app, and Hosting goes last. The new rules refuse any member feed query without an `audience` filter and hide events that lack the field, so they must not ship before every event has `audience`, the index is built and the new app is out. Contract: [team-only events](../contracts/data-ownership.md#team-only-events).
+
+1. **Backfill `audience`.** Take a Firestore export first (section 6). Then `node scripts/backfill-event-audience.mjs --project team05-dip` (dry run: read the counts) and `node scripts/backfill-event-audience.mjs --project team05-dip --apply`. It writes only `audience`, so no change log, push or email. Rerun the dry run until it reports nothing to write.
+2. **Indexes.** `firebase deploy --only firestore:indexes --project team05-dip`. Wait until the new `events (companyId, status, audience array-contains, startTime)` index is `Enabled` in the console (or `READY` in `gcloud firestore indexes composite list --project team05-dip`) before step 4.
+3. **Functions.** As in section 1 (`nvm use 22`, env file check). Adds `getTeamInterestCountsV1`; `createEventV1`/`updateEventV1` start writing `teamIds`, `teamNames` and `audience`. Run the backfill dry run once more: events created between steps 1 and 3 by the old functions have no `audience`; `--apply` if it finds any.
+4. **TestFlight 0.1.23.** `MARKETING_VERSION` in `ui/project.yml` is already 0.1.23 (App Store Connect assigns the build number on upload); build and upload ([TestFlight checklist](testflight-universal-links.md#c-build-and-upload)). Its feed filters `audience` (`"all"` plus up to 11 of the member's teams).
+5. **Firestore rules.** `firebase deploy --only firestore:rules --project team05-dip`. **Older builds (0.1.22 and earlier) lose the Home feed from this point:** their feed query has no `audience` filter and the rules refuse it. Ship the rules once testers have 0.1.23. Until this step, team-only events are visible to every member of the company, which is why the portal (step 6) waits.
+6. **Hosting (admin).** As in section 1. Adds the team picker on Members, the Teams field on the event form, the Dipbot team scope and See teams on the Events table.
+
+Smoke tests: as an organizer, create an event for one team; a member of that team sees it on Home with the Team chip, a member outside it does not (and its link opens only for organizers, team members and anyone already joined); a whole-company event still shows for everyone; Dipbot scoped to a team shows that team's interest counts.
+
+Known gap: `setRsvpV1`, `sendInviteV1` and the share page (`eventSharePageV1`) do not check `audience`. Someone who has the id of another team's event can still join it or invite a coworker to it, and the share page shows its title and date. Rules protect reads only.

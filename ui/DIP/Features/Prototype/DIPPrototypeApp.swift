@@ -1338,10 +1338,12 @@ struct DIPPrototypeApp: View {
     private func duoDefaultEventID() -> String? {
         guard duoOpen, isMasterDetailTab, let snapshot = model.snapshot else { return nil }
         let lists = DIPEventLists(snapshot: snapshot, now: Date())
-        // Home lists calendar-friendly events first (`DIPHomeScreen.orderedEvents`); the default is that first card.
+        // Home's order (`DIPHomeScreen.orderedEvents`: calendar fit, then joined/very soon, team, rest); the default is that first card.
         if selectedTab == .home {
-            return DIPDuoPaneLayout.defaultSelection(
-                in: visibleHomeEvents(snapshot, lists: lists).map(\.id), conflicted: calendarOverlaps.dip, busy: calendarOverlaps.personal)
+            let ordered = DIPHomeEventOrdering.ordered(
+                visibleHomeEvents(snapshot, lists: lists), joinedIDs: Set(lists.upcoming.map(\.id)),
+                overlaps: calendarOverlaps, now: Date())
+            return DIPDuoPaneLayout.defaultSelection(in: ordered.map(\.id))
         }
         return DIPDuoPaneLayout.defaultSelection(in: lists.upcoming.map(\.id))
     }

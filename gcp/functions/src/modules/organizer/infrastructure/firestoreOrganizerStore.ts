@@ -5,6 +5,7 @@ import { POINTS_SOURCES, type PointsSource } from "../domain/eventPoints";
 import type { IdGenerator } from "../application/organizerCommands";
 import type { ParsedDraft } from "../domain/eventDraft";
 import { OrganizerError } from "../domain/errors";
+import { eventAudience } from "../domain/eventAudience";
 
 /** Random opaque event IDs (base64url, matches the contract's ID pattern). */
 export const randomIds: IdGenerator = { eventId: () => randomBytes(15).toString("base64url") };
@@ -92,7 +93,11 @@ export class FirestoreOrganizerStore implements OrganizerStore {
           const tagIds: unknown = snap.get("tagIds");
           const pointsValue: unknown = snap.get("pointsValue");
           const pointsSource: unknown = snap.get("pointsSource");
+          const teamIds: unknown = snap.get("teamIds");
+          const teamNames: unknown = snap.get("teamNames");
           return {
+            ...(Array.isArray(teamIds) ? { teamIds: teamIds.filter((id): id is string => typeof id === "string") } : {}),
+            ...(Array.isArray(teamNames) ? { teamNames: teamNames.filter((name): name is string => typeof name === "string") } : {}),
             ...(Number.isSafeInteger(pointsValue) ? { pointsValue: pointsValue as number } : {}),
             ...(POINTS_SOURCES.includes(pointsSource as PointsSource) ? { pointsSource: pointsSource as PointsSource } : {}),
             ...(typeof title === "string" ? { title } : {}), ...(typeof description === "string" ? { description } : {}),
@@ -121,6 +126,15 @@ export class FirestoreOrganizerStore implements OrganizerStore {
           const snap = await transaction.get(events(companyId).doc(eventId).collection("photos").limit(1));
           return !snap.empty;
         },
+        async getTeams(companyId, teamIds) {
+          if (teamIds.length === 0) return [];
+          const snaps = await transaction.getAll(...teamIds.map((id) => db.collection("companies").doc(companyId).collection("teams").doc(id)));
+          return snaps.map((snap) => {
+            if (!snap.exists) return null;
+            const name: unknown = snap.get("name");
+            return { name: typeof name === "string" ? name : snap.id, archived: snap.get("archived") === true };
+          });
+        },
         async missingTagIds(tagIds) {
           if (tagIds.length === 0) return [];
           const snaps = await transaction.getAll(...tagIds.map((id) => db.collection("tags").doc(id)));
@@ -132,10 +146,14 @@ export class FirestoreOrganizerStore implements OrganizerStore {
           if (missing.length > 0) await tx.missingTagIds(missing);
           return tagIds.map((id) => tagNameCache.get(id) ?? "").filter((name) => name !== "");
         },
-        createEvent(companyId, eventId, uid, draft, venueLocation, points) {
+        createEvent(companyId, eventId, uid, draft, venueLocation, points, teams) {
           transaction.create(events(companyId).doc(eventId), {
             companyId,
             ...eventFields(draft),
+            // Empty lists mean the whole company (events written before team targeting have neither field).
+            teamIds: teams?.teamIds ?? [],
+            teamNames: teams?.teamNames ?? [],
+            audience: eventAudience(teams?.teamIds),
             ...(venueLocation?.kind === "set" ? { venueLocationAt: Timestamp.fromDate(venueLocation.at) } : {}),
             ...pointsFields(points),
             status: "scheduled",
@@ -157,10 +175,10 @@ export class FirestoreOrganizerStore implements OrganizerStore {
         writeAudit(companyId, id, entry) {
           transaction.create(db.collection("companies").doc(companyId).collection("auditLog").doc(id), { ...entry, createdAt: FieldValue.serverTimestamp() });
         },
-        updateEvent(companyId, eventId, draft, status, nextRevision, updatedBy, venueLocation, points) {
+        updateEvent(companyId, eventId, draft, status, nextRevision, updatedBy, venueLocation, points, teams, audience) {
           const stamp = venueLocation?.kind === "set" ? { venueLocationAt: Timestamp.fromDate(venueLocation.at) }
             : venueLocation?.kind === "clear" ? { venueLocationAt: FieldValue.delete() } : {};
-          transaction.update(events(companyId).doc(eventId), { ...eventFields(draft), ...stamp, ...(points ? pointsFields(points) : {}), status, revision: nextRevision, updatedBy });
+          transaction.update(events(companyId).doc(eventId), { ...eventFields(draft), ...stamp, ...(points ? pointsFields(points) : {}), ...(teams ? { teamIds: teams.teamIds, teamNames: teams.teamNames } : {}), ...(audience ? { audience } : {}), status, revision: nextRevision, updatedBy });
         },
       };
       return work(tx);

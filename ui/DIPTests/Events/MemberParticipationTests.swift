@@ -198,7 +198,7 @@ import DIPCore
     var page: [DIPContracts.Event] = []
     var extra: [DIPContracts.Event] = []
     func feed(scope: EventReadScope, query: EventFeedQuery, after: EventFeedCursor?) async throws -> [DIPContracts.Event] {
-        page.filter { $0.startTime >= query.startsAtOrAfter }
+        page.filter { $0.startTime >= query.startsAtOrAfter && scope.canSee(eventTeamIDs: $0.teamIds ?? []) }
     }
     func detail(scope: EventReadScope, eventID: String) async throws -> DIPContracts.Event? {
         (page + extra).first { $0.id == eventID }

@@ -21,6 +21,7 @@ enum EventDocumentMapper {
             title: title.isEmpty ? String(localized: "event.untitled", defaultValue: "Untitled activity", comment: "Fallback title for an event that has no title") : title,
             description: text(f["description"], maximum: 5000),
             tagIds: (f["tagIds"] as? [Any] ?? []).compactMap { $0 as? String }.filter(MemberEventsRepository.validID),
+            teamIds: teamIDs(f["teamIds"]), teamNames: teamNames(ids: f["teamIds"], names: f["teamNames"]),
             coverImageURL: f["coverImageURL"] as? String ?? "", startTime: start, endTime: end,
             venue: Venue(name: text(v["name"], maximum: 200), address: text(v["address"], maximum: 300),
                          locality: text(v["locality"], maximum: 200),
@@ -32,6 +33,26 @@ enum EventDocumentMapper {
             status: status, attendeeCount: integer(f["attendeeCount"], default: 0),
             createdBy: f["createdBy"] as? String ?? "", createdAt: (f["createdAt"] as? Timestamp)?.dateValue() ?? start,
             revision: integer(f["revision"], default: 1, minimum: 1), changeLog: changeLog(f["changeLog"]))
+    }
+    /// Server-resolved team names, kept parallel to `teamIDs(_:)`: an entry is dropped together with its id, and a
+    /// missing or blank name becomes "" so positions still line up. Nil when the event has no teams.
+    static func teamNames(ids rawIDs: Any?, names rawNames: Any?) -> [String]? {
+        let ids = rawIDs as? [Any] ?? []
+        let names = rawNames as? [Any] ?? []
+        var seen = Set<String>()
+        var result: [String] = []
+        for (index, raw) in ids.enumerated() {
+            guard let id = raw as? String, MemberEventsRepository.validID(id), seen.insert(id).inserted else { continue }
+            let name = index < names.count ? (names[index] as? String ?? "") : ""
+            result.append(text(name, maximum: 80))
+        }
+        return result.isEmpty ? nil : result
+    }
+    /// Team catalog ids the event is limited to; a missing field or non-string entries mean whole company / skipped.
+    static func teamIDs(_ raw: Any?) -> [String] {
+        var seen = Set<String>()
+        return (raw as? [Any] ?? []).compactMap { $0 as? String }
+            .filter { MemberEventsRepository.validID($0) && seen.insert($0).inserted }
     }
 
     private static func requiredStart(_ raw: Any?) throws -> Date {

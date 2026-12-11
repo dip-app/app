@@ -13,7 +13,7 @@ try {
  await db.doc('companies/read-demo').set({ name: 'Synthetic Event Company' });
  const start = Date.now() + 86400000;
  for (const id of ['event-a', 'event-b']) {
-  await db.doc(`companies/read-demo/events/${id}`).set({ companyId: 'read-demo', title: id === 'event-a' ? 'Emulator lunch' : 'Emulator walk', description: 'Synthetic emulator-only event', tagIds: [], coverImageURL: '', startTime: Timestamp.fromMillis(start), endTime: Timestamp.fromMillis(start + 3600000), venue: { name: 'Cafe', address: '1 Main', locality: 'Pittsburgh', latitude: 40, longitude: -79 }, costCents: 0, costNote: '', capacity: 20, attendeeCount: 0, pointsValue: 0, isOutdoor: false, status: 'scheduled', revision: 1, createdBy: 'synthetic-host', createdAt: Timestamp.now() });
+  await db.doc(`companies/read-demo/events/${id}`).set({ companyId: 'read-demo', title: id === 'event-a' ? 'Emulator lunch' : 'Emulator walk', description: 'Synthetic emulator-only event', tagIds: [], coverImageURL: '', startTime: Timestamp.fromMillis(start), endTime: Timestamp.fromMillis(start + 3600000), venue: { name: 'Cafe', address: '1 Main', locality: 'Pittsburgh', latitude: 40, longitude: -79 }, costCents: 0, costNote: '', capacity: 20, attendeeCount: 0, pointsValue: 0, isOutdoor: false, status: 'scheduled', teamIds: [], teamNames: [], audience: ['all'], revision: 1, createdBy: 'synthetic-host', createdAt: Timestamp.now() });
  }
  await db.doc('testRuns/member-event-reads').set({ kind: 'member-event-read-e2e' });
  console.log('Seeded synthetic member event-read test data in demo-dip emulators only.');

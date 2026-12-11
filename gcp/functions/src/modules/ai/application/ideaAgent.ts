@@ -3,6 +3,7 @@ import { sizeBucket } from "../../suggestions/domain/questions";
 import { CONSIDERATION_IDS } from "../domain/considerations";
 import { ideaToolDefinitions, runIdeaTool, safeLine } from "../domain/ideaTools";
 import { block } from "../domain/prompt";
+import { teamPlanningLine } from "../domain/teamScope";
 import { REPEAT_WINDOW_DAYS } from "../../suggestions/domain/rules";
 import { IDEA_LIMITS, modelIdeasSchema, type IdeaSnapshot, type ModelIdea, type ToolTrace } from "../domain/ideaTypes";
 import { parseModelIdeas } from "../domain/ideaValidate";
@@ -81,14 +82,16 @@ export interface IdeaAgentResult {
 }
 
 /** One-line company context: season, month, how much data there is and the member size bucket. */
-export function ideaInput(snapshot: IdeaSnapshot, locale: IdeaLocale = "en"): string {
+export function ideaInput(snapshot: IdeaSnapshot, locale: IdeaLocale = "en", teamNames: readonly string[] = []): string {
   const s = snapshot.summary;
   const data = s.dataLevel === "none" ? "no event history yet" : s.dataLevel === "some" ? "some event history" : "rich event history";
   const since = snapshot.signals.now.getTime() - REPEAT_WINDOW_DAYS * DAY_MS;
   const recent = [...new Set(s.eligible.filter(e => e.end.getTime() >= since).map(e => safeLine(e.title, 60)).filter(Boolean))].slice(0, 12);
+  const teamLine = teamPlanningLine({ teamIds: [...teamNames], teamNames: [...teamNames] });
   return [
     `Company context: ${s.season}, ${MONTH_NAMES[s.month - 1]}, ${data}, ${sizeBucket(s.memberCount)}. Suggest events between ${dayLabel(snapshot, IDEA_LIMITS.leadDays)} and ${dayLabel(snapshot, IDEA_LIMITS.horizonDays)}.`,
     `Write in ${LANGUAGE_NAMES[locale]}.`,
+    ...(teamLine ? [block("planning_for_teams", teamLine)] : []),
     block("recent_events_do_not_repeat", recent.length > 0 ? recent : "none"),
   ].join("\n");
 }
@@ -105,7 +108,7 @@ function nullArgs(name: string): string {
   return JSON.stringify(Object.fromEntries(Object.keys(tool?.args.shape ?? {}).map(key => [key, null])));
 }
 
-export async function runIdeaAgent(deps: IdeaAgentDeps, snapshot: IdeaSnapshot, options: { locale?: IdeaLocale } = {}): Promise<IdeaAgentResult> {
+export async function runIdeaAgent(deps: IdeaAgentDeps, snapshot: IdeaSnapshot, options: { locale?: IdeaLocale; teamNames?: readonly string[] } = {}): Promise<IdeaAgentResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), deps.deadlineMs ?? IDEA_LIMITS.deadlineMs);
   const onOuterAbort = () => controller.abort();
@@ -114,7 +117,7 @@ export async function runIdeaAgent(deps: IdeaAgentDeps, snapshot: IdeaSnapshot, 
 
   const tools = ideaToolDefinitions();
   const schema = modelIdeasSchema(snapshot.catalogTags.map(t => t.id), CONSIDERATION_IDS);
-  const input = ideaInput(snapshot, options.locale ?? "en");
+  const input = ideaInput(snapshot, options.locale ?? "en", options.teamNames ?? []);
   const items: AgentItem[] = [];
   const traces: ToolTrace[] = [];
   if (deps.prefetch ?? true) {

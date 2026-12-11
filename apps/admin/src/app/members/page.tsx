@@ -22,6 +22,7 @@ import { invitesCsv, membersCsv } from "@/lib/exports";
 import { formatNumber, t, type MessageKey } from "@/lib/i18n";
 import { oneOf, useQueryState } from "@/lib/useQueryState";
 import { useSlashFocus } from "@/lib/useSlashFocus";
+import { saveMemberTeams } from "@/lib/memberTeams";
 
 /**
  * Everyone at the company on one page. All, Active and Deactivated list people who joined (the members callable);
@@ -134,6 +135,17 @@ function Members() {
 
   const teams = company.data?.teams ?? [];
   const teamName = (id: string) => teams.find((item) => item.id === id)?.name ?? id;
+  // Admins edit a person's teams right in the table (the same updateMemberV1 as Member detail). One save per row at a time.
+  const canEditTeams = can(session?.role, "members.edit") && company.data !== null;
+  const [savingTeams, setSavingTeams] = useState("");
+  async function saveTeams(member: Member, teamIds: string[]) {
+    setSavingTeams(member.id);
+    const outcome = await saveMemberTeams(api, member, teamIds, members.mutate);
+    setSavingTeams("");
+    if (outcome.kind === "saved") toast(t("teams.cell.saved", { name: member.displayName }));
+    else if (outcome.kind === "conflict") toast(t("teams.cell.conflict", { name: member.displayName }), { tone: "error" });
+    else toastError(outcome.error, t("teams.cell.saveFailed", { name: member.displayName }));
+  }
   // Organizers read people without balances (the backend leaves points out for them).
   const showPoints = members.items.some((m) => m.pointsBalance !== null);
 
@@ -316,7 +328,7 @@ function Members() {
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
       <div key={view} {...tabPanelProps("members", view)}>
         {joinedView
-          ? <JoinedPanel members={members} sort={memberSortState} query={query} knownTotal={query !== "" || memberFilters ? undefined : view === "all" ? total ?? undefined : countFor(view)} teamName={teamName} showPoints={showPoints}
+          ? <JoinedPanel members={members} sort={memberSortState} query={query} knownTotal={query !== "" || memberFilters ? undefined : view === "all" ? total ?? undefined : countFor(view)} teamName={teamName} showPoints={showPoints} editTeams={canEditTeams ? { teams, saving: savingTeams, onSave: (member, ids) => void saveTeams(member, ids) } : undefined}
               invitesBelow={inviteState !== null && invites.items.length > 0} />
           : <InvitesPanel list={invites} sort={inviteSort} view={view as "invited" | "revoked"} query={query} filtered={memberFilters} counts={counts} teamName={teamName} actions={actions} canImport={canImport} />}
         {view === "all" && inviteState && invites.items.length > 0 && (
@@ -378,7 +390,9 @@ function Members() {
 }
 
 /** All, Active and Deactivated: people who joined. */
-function JoinedPanel({ members, sort, query, knownTotal, teamName, showPoints, invitesBelow }: {
+function JoinedPanel({ members, sort, query, knownTotal, teamName, showPoints, invitesBelow, editTeams }: {
+  /** Admins: the Teams cell edits in place (MemberTable). */
+  editTeams?: React.ComponentProps<typeof MemberTable>["editTeams"];
   members: Paged<Member, number>; sort: TableSort<MemberSort["by"]>; query: string; /** How many the list has in all, when known (no search or filter). */ knownTotal?: number; teamName: (id: string) => string; showPoints: boolean;
   /** Invited people matched below (All): an empty member list then says so instead of "No one matches". */
   invitesBelow: boolean;
@@ -397,7 +411,8 @@ function JoinedPanel({ members, sort, query, knownTotal, teamName, showPoints, i
   return (
     <>
       <ResultCount>{count}</ResultCount>
-      <MemberTable members={members.items} teamName={teamName} showPoints={showPoints} busy={members.loading} sort={sort} />
+      <MemberTable members={members.items} teamName={teamName} showPoints={showPoints} busy={members.loading} sort={sort}
+        editTeams={editTeams} />
       {members.error && <ErrorNotice error={members.error} />}
       {members.hasMore && <LoadMore hideCount shown={members.items.length} total={total ?? undefined} loading={members.loadingMore} onClick={members.loadMore} />}
     </>

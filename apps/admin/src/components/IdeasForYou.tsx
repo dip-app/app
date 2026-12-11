@@ -24,6 +24,8 @@ interface Props {
   onCredits: (credits: AiCredits) => void;
   /** "Customize with Dipbot": prefill the wizard with the idea and jump to its last step. */
   onCustomize: (answers: Answers) => void;
+  /** The page's team scope: ideas are for these teams' members, and an opened idea starts the event for them. Remount on change. */
+  teamIds?: readonly string[];
 }
 
 const SKELETONS = 3;
@@ -72,7 +74,9 @@ function IdeaCard({ idea, onUse, onCustomize }: { idea: DipbotIdea; onUse: (idea
  * most one background `auto` when the server says a run is due); nothing here depends on the wizard, so step changes never
  * refetch. The only other request is the Refresh button.
  */
-export function IdeasForYou({ onCredits, onCustomize }: Props) {
+export function IdeasForYou({ onCredits, onCustomize, teamIds = [] }: Props) {
+  // Read once per mount: the page remounts this section (key) when the scope changes.
+  const scope = useRef(teamIds.length ? { teamIds: [...teamIds] } : {}).current;
   const { api } = useApp();
   const router = useRouter();
   const headId = useId();
@@ -94,7 +98,7 @@ export function IdeasForYou({ onCredits, onCustomize }: Props) {
   useEffect(() => {
     let live = true;
     if (!boot.current || boot.current.api !== api || boot.current.attempt !== attempt) {
-      boot.current = { api, attempt, load: api.dipbotIdeas({ mode: "load" }) };
+      boot.current = { api, attempt, load: api.dipbotIdeas({ mode: "load", ...scope }) };
     }
     const run = boot.current;
     setFailed(false);
@@ -103,7 +107,7 @@ export function IdeasForYou({ onCredits, onCustomize }: Props) {
       setData(first);
       if (!first.enabled || !first.autoRefreshDue) return;
       setUpdating(true);
-      run.auto ??= api.dipbotIdeas({ mode: "auto" }).catch(() => null);
+      run.auto ??= api.dipbotIdeas({ mode: "auto", ...scope }).catch(() => null);
       void run.auto.then((next) => {
         if (!live) return;
         setUpdating(false);
@@ -114,7 +118,7 @@ export function IdeasForYou({ onCredits, onCustomize }: Props) {
       });
     }, () => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [api, attempt]);
+  }, [api, attempt, scope]);
 
   const toggle = () => {
     const next = !collapsed;
@@ -126,7 +130,7 @@ export function IdeasForYou({ onCredits, onCustomize }: Props) {
     if (running || !data) return;
     setRunning(true);
     try {
-      const next = await api.dipbotIdeas({ mode: "refresh", requestId: crypto.randomUUID() });
+      const next = await api.dipbotIdeas({ mode: "refresh", requestId: crypto.randomUUID(), ...scope });
       creditsRef.current(next.credits);
       if (next.ideas.length > 0 && next.outcome !== "failed") setData(next);
       else setData((current) => (current ? { ...current, credits: next.credits, refreshesLeftToday: next.refreshesLeftToday } : current));
@@ -138,10 +142,10 @@ export function IdeasForYou({ onCredits, onCustomize }: Props) {
     } finally {
       setRunning(false);
     }
-  }, [api, data, running]);
+  }, [api, data, running, scope]);
 
   const use = (idea: DipbotIdea) => {
-    try { saveAiDraft(window.sessionStorage, idea.draft); } catch { /* the editor then opens empty */ }
+    try { saveAiDraft(window.sessionStorage, idea.draft, Date.now(), "dipbot", scope.teamIds ?? []); } catch { /* the editor then opens empty */ }
     router.push("/events/new/?from=ai");
   };
 

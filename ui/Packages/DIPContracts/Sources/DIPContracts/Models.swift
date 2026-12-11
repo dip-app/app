@@ -185,6 +185,9 @@ public struct Event: Codable, Equatable, Sendable {
     public var title: String
     public var description: String
     public var tagIds: [String]
+    public var teamIds: [String]?
+    public var teamNames: [String]?
+    public var audience: [String]?
     public var coverImageURL: String
     public var startTime: Date
     public var endTime: Date
@@ -204,12 +207,15 @@ public struct Event: Codable, Equatable, Sendable {
     public var changeLog: [EventChangeLogEntry]?
     public var venueLocationAt: Date?
 
-    public init(id: String? = nil, companyId: String, title: String, description: String, tagIds: [String], coverImageURL: String, startTime: Date, endTime: Date, venue: Venue, costCents: Int, costNote: String, capacity: Int, pointsValue: Int, pointsSource: String? = nil, isOutdoor: Bool, status: String, attendeeCount: Int, createdBy: String, createdAt: Date, revision: Int, updatedBy: String? = nil, changeLog: [EventChangeLogEntry]? = nil, venueLocationAt: Date? = nil) {
+    public init(id: String? = nil, companyId: String, title: String, description: String, tagIds: [String], teamIds: [String]? = nil, teamNames: [String]? = nil, audience: [String]? = nil, coverImageURL: String, startTime: Date, endTime: Date, venue: Venue, costCents: Int, costNote: String, capacity: Int, pointsValue: Int, pointsSource: String? = nil, isOutdoor: Bool, status: String, attendeeCount: Int, createdBy: String, createdAt: Date, revision: Int, updatedBy: String? = nil, changeLog: [EventChangeLogEntry]? = nil, venueLocationAt: Date? = nil) {
         self.id = id
         self.companyId = companyId
         self.title = title
         self.description = description
         self.tagIds = tagIds
+        self.teamIds = teamIds
+        self.teamNames = teamNames
+        self.audience = audience
         self.coverImageURL = coverImageURL
         self.startTime = startTime
         self.endTime = endTime
@@ -911,13 +917,15 @@ public struct CreateEventRequest: Codable, Equatable, Sendable {
     public var requestId: String
     public var event: EventDraft
     public var suggestedPoints: Int?
+    public var teamIds: [String]?
 
-    public init(contractVersion: Int, companyId: String, requestId: String, event: EventDraft, suggestedPoints: Int? = nil) {
+    public init(contractVersion: Int, companyId: String, requestId: String, event: EventDraft, suggestedPoints: Int? = nil, teamIds: [String]? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.requestId = requestId
         self.event = event
         self.suggestedPoints = suggestedPoints
+        self.teamIds = teamIds
     }
 }
 
@@ -942,8 +950,9 @@ public struct UpdateEventRequest: Codable, Equatable, Sendable {
     public var status: String
     public var statusReason: String?
     public var pointsValue: Int?
+    public var teamIds: [String]?
 
-    public init(contractVersion: Int, companyId: String, eventId: String, expectedRevision: Int, event: EventDraft, status: String, statusReason: String? = nil, pointsValue: Int? = nil) {
+    public init(contractVersion: Int, companyId: String, eventId: String, expectedRevision: Int, event: EventDraft, status: String, statusReason: String? = nil, pointsValue: Int? = nil, teamIds: [String]? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.eventId = eventId
@@ -952,6 +961,7 @@ public struct UpdateEventRequest: Codable, Equatable, Sendable {
         self.status = status
         self.statusReason = statusReason
         self.pointsValue = pointsValue
+        self.teamIds = teamIds
     }
 }
 
@@ -2864,10 +2874,12 @@ public struct AiUsageSummary: Codable, Equatable, Sendable {
 public struct GetEventIdeaContextRequest: Codable, Equatable, Sendable {
     public var contractVersion: Int
     public var companyId: String
+    public var teamIds: [String]?
 
-    public init(contractVersion: Int, companyId: String) {
+    public init(contractVersion: Int, companyId: String, teamIds: [String]? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
+        self.teamIds = teamIds
     }
 }
 
@@ -2881,8 +2893,10 @@ public struct GetEventIdeaContextResponse: Codable, Equatable, Sendable {
     public var usage: AiUsageSummary
     public var credits: AiCredits
     public var themeSuggestEnabled: Bool?
+    public var teamIds: [String]?
+    public var teamNames: [String]?
 
-    public init(contractVersion: Int, enabled: Bool, interestDataAvailable: Bool, topInterests: [AiInterestTag], thinInterestTagIds: [String], currentTheme: AiIdeaTheme? = nil, usage: AiUsageSummary, credits: AiCredits, themeSuggestEnabled: Bool? = nil) {
+    public init(contractVersion: Int, enabled: Bool, interestDataAvailable: Bool, topInterests: [AiInterestTag], thinInterestTagIds: [String], currentTheme: AiIdeaTheme? = nil, usage: AiUsageSummary, credits: AiCredits, themeSuggestEnabled: Bool? = nil, teamIds: [String]? = nil, teamNames: [String]? = nil) {
         self.contractVersion = contractVersion
         self.enabled = enabled
         self.interestDataAvailable = interestDataAvailable
@@ -2892,6 +2906,8 @@ public struct GetEventIdeaContextResponse: Codable, Equatable, Sendable {
         self.usage = usage
         self.credits = credits
         self.themeSuggestEnabled = themeSuggestEnabled
+        self.teamIds = teamIds
+        self.teamNames = teamNames
     }
 }
 
@@ -2901,13 +2917,15 @@ public struct GetEventIdeaSuggestionsRequest: Codable, Equatable, Sendable {
     public var sessionId: String?
     public var requestId: String?
     public var refresh: Bool?
+    public var teamIds: [String]?
 
-    public init(contractVersion: Int, companyId: String, sessionId: String? = nil, requestId: String? = nil, refresh: Bool? = nil) {
+    public init(contractVersion: Int, companyId: String, sessionId: String? = nil, requestId: String? = nil, refresh: Bool? = nil, teamIds: [String]? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.sessionId = sessionId
         self.requestId = requestId
         self.refresh = refresh
+        self.teamIds = teamIds
     }
 }
 
@@ -2968,12 +2986,14 @@ public struct GetDipbotIdeasRequest: Codable, Equatable, Sendable {
     public var companyId: String
     public var mode: String
     public var requestId: String?
+    public var teamIds: [String]?
 
-    public init(contractVersion: Int, companyId: String, mode: String, requestId: String? = nil) {
+    public init(contractVersion: Int, companyId: String, mode: String, requestId: String? = nil, teamIds: [String]? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.mode = mode
         self.requestId = requestId
+        self.teamIds = teamIds
     }
 }
 
@@ -3075,8 +3095,9 @@ public struct GenerateEventDraftsRequest: Codable, Equatable, Sendable {
     public var prompt: String
     public var count: Int
     public var considerations: [String]?
+    public var teamIds: [String]?
 
-    public init(contractVersion: Int, companyId: String, requestId: String, choices: AiEventChoices, prompt: String, count: Int, considerations: [String]? = nil) {
+    public init(contractVersion: Int, companyId: String, requestId: String, choices: AiEventChoices, prompt: String, count: Int, considerations: [String]? = nil, teamIds: [String]? = nil) {
         self.contractVersion = contractVersion
         self.companyId = companyId
         self.requestId = requestId
@@ -3084,6 +3105,7 @@ public struct GenerateEventDraftsRequest: Codable, Equatable, Sendable {
         self.prompt = prompt
         self.count = count
         self.considerations = considerations
+        self.teamIds = teamIds
     }
 }
 
@@ -3134,6 +3156,44 @@ public struct GenerateEventDraftsResponse: Codable, Equatable, Sendable {
         self.usage = usage
         self.replay = replay
         self.credits = credits
+    }
+}
+
+public struct GetTeamInterestCountsRequest: Codable, Equatable, Sendable {
+    public var contractVersion: Int
+    public var companyId: String
+    public var teamIds: [String]
+
+    public init(contractVersion: Int, companyId: String, teamIds: [String]) {
+        self.contractVersion = contractVersion
+        self.companyId = companyId
+        self.teamIds = teamIds
+    }
+}
+
+public struct TeamInterestCount: Codable, Equatable, Sendable {
+    public var tagId: String
+    public var memberCount: Int
+
+    public init(tagId: String, memberCount: Int) {
+        self.tagId = tagId
+        self.memberCount = memberCount
+    }
+}
+
+public struct GetTeamInterestCountsResponse: Codable, Equatable, Sendable {
+    public var contractVersion: Int
+    public var teamIds: [String]
+    public var teamNames: [String]
+    public var memberCount: Int
+    public var counts: [TeamInterestCount]
+
+    public init(contractVersion: Int, teamIds: [String], teamNames: [String], memberCount: Int, counts: [TeamInterestCount]) {
+        self.contractVersion = contractVersion
+        self.teamIds = teamIds
+        self.teamNames = teamNames
+        self.memberCount = memberCount
+        self.counts = counts
     }
 }
 

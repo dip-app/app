@@ -69,6 +69,8 @@ export function suggestionFingerprint(input: FingerprintInput): string {
     interests: facts.interests.map(i => [i.tagId, i.bucket]),
     members: countBucket(input.maxInterestCount),
     theme: facts.theme ? [facts.theme.title, [...facts.theme.tagIds].sort()] : null,
+    // Only for team-scoped answers, so company-wide fingerprints stay as before.
+    ...(facts.teamNames && facts.teamNames.length > 0 ? { teams: [...facts.teamNames] } : {}),
     past: past && {
       total: eventCountBucket(past.total),
       outdoor: past.outdoor * 2 > past.total,

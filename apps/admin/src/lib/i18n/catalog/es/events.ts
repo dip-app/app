@@ -5,7 +5,7 @@ import type { events as source } from "../en/events";
 export const events: Record<keyof typeof source, string> = {
   // Events list
   "events.list.title": "Eventos",
-  "events.list.subtitle": "Todo lo que tu empresa puede ver en la app de DIP.",
+  "events.list.subtitle": "Todo lo que tu empresa puede ver en la app de DIP. Los eventos de equipo solo los ven sus equipos.",
   "events.list.new": "Nuevo evento",
   "events.list.loading": "Cargando eventos",
   "events.list.loadFailed": "No se pudieron cargar los eventos. Revisa tu conexión e inténtalo de nuevo.",
@@ -31,6 +31,11 @@ export const events: Record<keyof typeof source, string> = {
   "events.table.actions": "Acciones",
   "events.row.going": "{count} de {capacity} asistirán",
   "events.row.attendees": "Asistentes",
+  "events.row.seeTeams": "Ver equipos",
+  "events.row.seeTeamsLabel": "Ver equipos de {title}: {teams}",
+  "events.teams.title": "Evento de equipo",
+  "events.teams.hint": "{count, plural, one {Solo los miembros de este equipo lo ven en la app de DIP.} other {Solo los miembros de estos equipos lo ven en la app de DIP.}}",
+  "events.teams.count": "{count, plural, one {# equipo} other {# equipos}}",
   "events.row.album": "Álbum",
   "events.row.edit": "Editar",
   "events.row.editLabel": "Editar {title}",

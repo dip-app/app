@@ -17,6 +17,8 @@ export const LIMITS = {
   maxTags: 10,
   tagIdMax: 128,
   textMax: 500,
+  /** Teams one event can target (Event.teamIds). */
+  maxTeams: 10,
 } as const;
 
 /**
@@ -145,17 +147,36 @@ function companyIdOf(record: Record_): string {
   return value as string;
 }
 
+/**
+ * Optional `teamIds` of a create or update: unique ids, at most LIMITS.maxTeams, in the caller's order. Empty means the whole
+ * company. Existence and archive state are checked by the command (TEAM_NOT_FOUND).
+ */
+function parseTeamIds(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > LIMITS.maxTeams) fail(["teamIds"]);
+  const ids = (value as unknown[]).map((id) => {
+    if (typeof id !== "string" || !ID_PATTERN.test(id)) fail(["teamIds"]);
+    return id as string;
+  });
+  if (new Set(ids).size !== ids.length) fail(["teamIds"]);
+  return ids;
+}
+
 /** `suggestedPoints`: a Dipbot draft's suggested points (10 to 100, steps of 5), passed through by the portal. */
-export interface ParsedCreate { companyId: string; requestId: string; event: ParsedDraft; suggestedPoints?: number }
+export interface ParsedCreate { companyId: string; requestId: string; event: ParsedDraft; suggestedPoints?: number; teamIds: string[] }
 type EventStatus = "scheduled" | "cancelled" | "completed";
 const EVENT_STATUSES: readonly EventStatus[] = ["scheduled", "cancelled", "completed"];
-/** `points`: absent keeps the current points, a number is an organizer override, null hands points back to Dipbot. */
-export interface ParsedUpdate { companyId: string; eventId: string; expectedRevision: number; event: ParsedDraft; status: EventStatus; statusReason?: string; points?: number | null }
+/**
+ * `points`: absent keeps the current points, a number is an organizer override, null hands points back to Dipbot.
+ * `teamIds`: absent keeps the event's teams, an empty list clears them (whole company), a list replaces them.
+ */
+export interface ParsedUpdate {
+  companyId: string; eventId: string; expectedRevision: number; event: ParsedDraft; status: EventStatus; statusReason?: string; points?: number | null; teamIds?: string[];
+}
 
 export function parseCreateEventRequest(data: unknown): ParsedCreate {
   const record = asRecord(data, "request");
-  // suggestedPoints is the only optional key.
-  const { suggestedPoints, ...required } = record;
+  // suggestedPoints and teamIds are the optional keys.
+  const { suggestedPoints, teamIds, ...required } = record;
   exactKeys(required, ["contractVersion", "companyId", "requestId", "event"], "");
   if (record.contractVersion !== 1) fail(["contractVersion"]);
   const requestId = record.requestId;
@@ -164,13 +185,14 @@ export function parseCreateEventRequest(data: unknown): ParsedCreate {
   return {
     companyId: companyIdOf(record), requestId: (requestId as string).toLowerCase(), event: parseEventDraft(record.event),
     ...(suggestedPoints !== undefined ? { suggestedPoints: suggestedPoints as number } : {}),
+    teamIds: teamIds === undefined ? [] : parseTeamIds(teamIds),
   };
 }
 
 export function parseUpdateEventRequest(data: unknown): ParsedUpdate {
   const record = asRecord(data, "request");
-  // statusReason and pointsValue are the optional keys.
-  const { statusReason: _optional, pointsValue: points, ...required } = record;
+  // statusReason, pointsValue and teamIds are the optional keys.
+  const { statusReason: _optional, pointsValue: points, teamIds, ...required } = record;
   exactKeys(required, ["contractVersion", "companyId", "eventId", "expectedRevision", "event", "status"], "");
   if (record.contractVersion !== 1) fail(["contractVersion"]);
   const eventId = record.eventId;
@@ -190,13 +212,16 @@ export function parseUpdateEventRequest(data: unknown): ParsedUpdate {
     status: record.status as EventStatus,
     ...(typeof reason === "string" ? { statusReason: reason } : {}),
     ...(points !== undefined ? { points: points as number | null } : {}),
+    ...(teamIds !== undefined ? { teamIds: parseTeamIds(teamIds) } : {}),
   };
 }
 
-/** Receipt digest of a create: the draft hash, plus the suggested points only when present (older receipts stay valid). */
-export function createHashOf(request: Pick<ParsedCreate, "event" | "suggestedPoints">): string {
-  const hash = draftHash(request.event);
-  return request.suggestedPoints === undefined ? hash : createHash("sha256").update(`${hash}|points:${request.suggestedPoints}`).digest("hex");
+/** Receipt digest of a create: the draft hash, plus the suggested points and teams only when present (older receipts stay valid). */
+export function createHashOf(request: Pick<ParsedCreate, "event" | "suggestedPoints"> & { teamIds?: readonly string[] }): string {
+  let hash = draftHash(request.event);
+  if (request.suggestedPoints !== undefined) hash = createHash("sha256").update(`${hash}|points:${request.suggestedPoints}`).digest("hex");
+  if (request.teamIds && request.teamIds.length > 0) hash = createHash("sha256").update(`${hash}|teams:${JSON.stringify(request.teamIds)}`).digest("hex");
+  return hash;
 }
 
 /** Stable digest of the normalized draft, so a reused requestId with different content is detectable. */

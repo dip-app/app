@@ -42,7 +42,8 @@ export function CreditsNotice({ credits }: { credits: AiCredits }) {
 }
 
 /** "What does Dipbot see?": the privacy note lives behind a small link in the header instead of a footnote. */
-export function PrivacyInfo() {
+/** `scope`: the team names Dipbot is limited to on this page (none: everyone), said under the usual note. */
+export function PrivacyInfo({ scope = [] }: { scope?: readonly string[] }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -57,7 +58,7 @@ export function PrivacyInfo() {
   return (
     <div className="privacy-info" ref={box}>
       <button type="button" className="link-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>{t("privacy.link")}</button>
-      {open && <p id={id} className="privacy-pop" role="note">{t("privacy")}</p>}
+      {open && <p id={id} className="privacy-pop" role="note">{t("privacy")}{scope.length > 0 && <>{" "}{t("privacy.scope", { teams: scope.join(", ") })}</>}</p>}
     </div>
   );
 }

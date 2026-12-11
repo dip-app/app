@@ -30,6 +30,8 @@ export interface EventSnapshot {
   costNote: string;
   /** Null while the field is empty. */
   capacity: number | null;
+  /** The teams the event is for (company team ids; absent in drafts saved before teams). */
+  teamIds?: string[];
 }
 
 export function eventSnapshot(draft: EventDraft, price: string, coverBy: string | null): EventSnapshot {
@@ -40,6 +42,7 @@ export function eventSnapshot(draft: EventDraft, price: string, coverBy: string 
     venue: { name: draft.venue.name, address: draft.venue.address, locality: draft.venue.locality, placeId: draft.venue.placeId ?? null },
     isOutdoor: draft.isOutdoor, price, costNote: draft.costNote,
     capacity: Number.isFinite(draft.capacity) ? draft.capacity : null,
+    ...(draft.teamIds?.length ? { teamIds: [...draft.teamIds] } : {}),
   };
 }
 
@@ -47,7 +50,7 @@ export function eventSnapshot(draft: EventDraft, price: string, coverBy: string 
 export function eventMeaningful(s: EventSnapshot): boolean {
   return Boolean(
     s.title.trim() || s.description.trim() || s.tagIds.length || s.coverImageURL || s.venue.name.trim() || s.venue.address.trim()
-    || s.venue.locality.trim() || s.price.trim() || s.costNote.trim() || s.isOutdoor || (s.capacity !== null && s.capacity !== emptyDraft().capacity),
+    || s.venue.locality.trim() || s.price.trim() || s.costNote.trim() || s.isOutdoor || (s.teamIds?.length ?? 0) > 0 || (s.capacity !== null && s.capacity !== emptyDraft().capacity),
   );
 }
 
@@ -73,6 +76,8 @@ export function parseEventSnapshot(raw: unknown): EventSnapshot | null {
     costNote: asString(o.costNote, 500),
     capacity: capacity !== null && Number.isNaN(capacity) ? null : capacity,
   };
+  const teamIds = asStringList(o.teamIds, 100, 128);
+  if (teamIds.length) snapshot.teamIds = teamIds;
   return eventMeaningful(snapshot) ? snapshot : null;
 }
 
@@ -107,6 +112,7 @@ export function restoreEvent(s: EventSnapshot, options: { now?: Date; knownTagId
       venue: { ...base.venue, name: s.venue.name, address: s.venue.address, locality: s.venue.locality, placeId: s.venue.placeId },
       isOutdoor: s.isOutdoor, costNote: s.costNote,
       capacity: s.capacity ?? Number.NaN,
+      ...(s.teamIds?.length ? { teamIds: [...s.teamIds] } : {}),
     },
     price: s.price,
     coverBy: cover && s.coverBy === cover ? cover : null,

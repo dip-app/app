@@ -5,6 +5,23 @@ import DIPCore
 struct EventReadScope: Hashable, Sendable {
     let uid: String
     let companyID: String
+    /// The member's team catalog ids (`users/{uid}.teamIds`, server-owned). The feed shows whole-company events
+    /// (`audience` contains "all") and events for these teams. Empty for every non-feed use of the scope.
+    var teamIDs: [String] = []
+
+    /// Values for the feed's `audience` array-contains-any filter: "all" plus at most `maximumFeedTeams` team ids.
+    var audienceKeys: [String] {
+        var seen: Set<String> = [Self.everyoneAudience]
+        return [Self.everyoneAudience] + Array(teamIDs.filter { seen.insert($0).inserted }.prefix(Self.maximumFeedTeams))
+    }
+    /// Firestore caps a query at 100 filters: with the two statuses that leaves "all" plus 11 team ids (measured in the emulator).
+    static let maximumFeedTeams = 11
+    static let everyoneAudience = "all"
+
+    /// True when a member with these teams may see an event limited to `eventTeamIDs` (empty = whole company).
+    func canSee(eventTeamIDs: [String]) -> Bool {
+        eventTeamIDs.isEmpty || !Set(eventTeamIDs).isDisjoint(with: teamIDs)
+    }
 }
 enum EventReadFailure: Error, Equatable {
     case unauthenticated, permissionDenied, invalidQuery, invalidCursor, invalidDocument, unavailable
@@ -36,7 +53,8 @@ struct EventFeedPage: Equatable, Sendable {
 /// One repository per observed membership. Invalidation permanently ends this tenant lease.
 /// The host must clear rendered event state on invalidation/sign-out before installing another lease.
 @MainActor final class MemberEventsRepository {
-    let scope: EventReadScope
+    /// Uid and company never change for this lease; `teamIDs` follows the member's profile (`updateTeams`).
+    private(set) var scope: EventReadScope
     private let source: any EventReadSource
     private let currentUID: () -> String?
     private var active = true
@@ -47,6 +65,15 @@ struct EventFeedPage: Equatable, Sendable {
     private func requireActive() throws {
         guard Self.validID(scope.companyID), !scope.uid.isEmpty, !scope.uid.contains("/") else { invalidate(); throw EventReadFailure.invalidQuery }
         guard active, currentUID() == scope.uid else { invalidate(); throw EventReadFailure.unauthenticated }
+    }
+    /// Applies the member's current teams to later feed reads. Returns true when they changed, so the caller
+    /// refetches; cursors from the old teams are then refused as invalid.
+    @discardableResult func updateTeams(_ teamIDs: [String]) -> Bool {
+        var seen = Set<String>()
+        let next = teamIDs.filter { Self.validID($0) && seen.insert($0).inserted }
+        guard next != scope.teamIDs else { return false }
+        scope.teamIDs = next
+        return true
     }
     func invalidate() {
         guard active else { return }; active = false

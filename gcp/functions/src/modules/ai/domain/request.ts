@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AiEventChoices } from "../../../generated/models";
 import { AdminError, invalid } from "../../admin/domain/errors";
 import { isConsiderationId, MAX_CONSIDERATIONS } from "./considerations";
+import { TeamIdsSchema } from "./teamScope";
 import { BUDGETS, GOALS, GROUP_SIZES, LIMITS, SETTINGS, TIMINGS } from "./vocabulary";
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
@@ -15,12 +16,14 @@ export interface ParsedGenerateRequest {
   /** Catalog consideration ids (accessibility, food, vibe, ...), validated and unique. */
   considerations: string[];
   count: number;
+  /** Teams the drafts are planned for (resolved against the catalog by the command); empty means the whole company. */
+  teamIds: string[];
 }
 
 const companyId = z.string().regex(ID_PATTERN);
 
 /** Strict schema of getEventIdeaContextV1. */
-export const ContextRequestSchema = z.strictObject({ contractVersion: z.literal(1), companyId });
+export const ContextRequestSchema = z.strictObject({ contractVersion: z.literal(1), companyId, teamIds: TeamIdsSchema });
 
 /**
  * Field paths of a failed parse as VALIDATION_FAILED fields: dotted paths ("choices.goal"), unknown keys named by
@@ -41,10 +44,11 @@ export function fieldsOf(error: z.ZodError): string[] {
   return [...fields];
 }
 
-export function parseContextRequest(data: unknown): { companyId: string } {
+export function parseContextRequest(data: unknown): { companyId: string; teamIds?: string[] } {
   const parsed = ContextRequestSchema.safeParse(data);
   if (!parsed.success) throw invalid(fieldsOf(parsed.error));
-  return { companyId: parsed.data.companyId };
+  const teamIds = parsed.data.teamIds ?? [];
+  return { companyId: parsed.data.companyId, ...(teamIds.length > 0 ? { teamIds: [...teamIds] } : {}) };
 }
 
 const LINE_BREAKS = new RegExp("\\r\\n?|\\u2028|\\u2029", "g");
@@ -110,15 +114,16 @@ export function GenerateRequestSchema(catalogIds: ReadonlySet<string>) {
       .refine(ids => new Set(ids).size === ids.length)
       .refine(ids => ids.every(isConsiderationId)).default([]),
     count: z.number().int().min(1).max(LIMITS.draftsMax),
+    teamIds: TeamIdsSchema,
   });
 }
 
 export function parseGenerateRequest(data: unknown, catalogIds: ReadonlySet<string>): ParsedGenerateRequest {
   const parsed = GenerateRequestSchema(catalogIds).safeParse(data);
   if (!parsed.success) throw invalid(fieldsOf(parsed.error));
-  const { choices, prompt, ...rest } = parsed.data;
+  const { choices, prompt, teamIds, ...rest } = parsed.data;
   if (containsContactInfo(prompt)) {
     throw new AdminError("invalid-argument", "AI_PROMPT_REJECTED", "Leave out links, email addresses and phone numbers.", ["prompt"]);
   }
-  return { ...rest, choices: { ...choices, focusTagIds: [...choices.focusTagIds] }, prompt, considerations: [...rest.considerations] };
+  return { ...rest, choices: { ...choices, focusTagIds: [...choices.focusTagIds] }, prompt, considerations: [...rest.considerations], teamIds: [...(teamIds ?? [])] };
 }

@@ -16,6 +16,7 @@ export const ai: Record<keyof typeof source, string> = {
   "off.action": "Nuevo evento",
   "privacy.link": "¿Qué ve {ai}?",
   "privacy": "{ai} ve conteos redondeados de intereses, totales de eventos pasados y tus elecciones. Nunca ve nombres ni datos personales.",
+  "privacy.scope": "Ahora mismo {ai} solo considera a los miembros de {teams}.",
 
   // Steps
   "step.interests.label": "Intereses",

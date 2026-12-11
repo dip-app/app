@@ -111,4 +111,20 @@ final class EventListsTests: XCTestCase {
         XCTAssertEqual(DIPEventLists(snapshot: fixtures, now: now).upcoming, fixtures.activeEvents)
         XCTAssertNil(DIPMockFixtures.reference.eventDetails["puppy-yoga"]?.metadata)
     }
+
+    func testV1FixturesIncludeTeamOnlyEventsForTheMockMembersTeam() {
+        let fixtures = DIPMockFixtures.v1Events(now: now)
+        let cooking = fixtures.eventDetails["cooking-class"]
+        XCTAssertEqual(cooking?.teamIDs, ["team-design"])
+        XCTAssertEqual(cooking?.teamNames, ["Design"])
+        XCTAssertEqual(fixtures.eventDetails["hike"]?.teamNames, ["Design", "Growth"])
+        XCTAssertEqual(fixtures.eventDetails["puppy-yoga"]?.isTeamOnly, false)
+        XCTAssertTrue(fixtures.eventDetails.values.filter(\.isTeamOnly).allSatisfy {
+            !$0.isPast && !Set($0.teamIDs).isDisjoint(with: DIPMockFixtures.memberTeamIDs)
+        })
+        let summaries = DIPEventLists(snapshot: fixtures, now: now)
+        let hike = (summaries.discovery + summaries.upcoming).first { $0.id == "hike" }
+        XCTAssertEqual(hike?.teamNames, ["Design", "Growth"])
+        XCTAssertTrue(DIPMockFixtures.reference.eventDetails.values.allSatisfy { $0.teamIDs.isEmpty }, "frame fixtures stay unchanged")
+    }
 }

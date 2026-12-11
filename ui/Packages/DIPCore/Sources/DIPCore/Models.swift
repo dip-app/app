@@ -23,10 +23,19 @@ public struct DIPEventSummary: Identifiable, Equatable, Sendable {
     public var tagIDs: [String]
     /// Points the event awards (`Event.pointsValue`); the card hides the points pill at 0.
     public var pointsValue: Int
-    public init(id: String, title: String, locality: String, image: MediaReference, avatars: [MediaReference] = [], attendeeCount: Int = 0, imageShade: Double = 0, tagIDs: [String] = [], pointsValue: Int = 0) {
+    /// Team catalog ids the event is limited to; empty means the whole company can see it.
+    public var teamIDs: [String]
+    /// Display names for `teamIDs`, in the same order, for ids found in the team catalog.
+    public var teamNames: [String]
+    /// Start of the event, when known (live data); used to keep events starting very soon at the front.
+    public var startTime: Date?
+    /// True when the event is limited to one or more teams.
+    public var isTeamOnly: Bool { !teamIDs.isEmpty }
+    public init(id: String, title: String, locality: String, image: MediaReference, avatars: [MediaReference] = [], attendeeCount: Int = 0, imageShade: Double = 0, tagIDs: [String] = [], pointsValue: Int = 0, teamIDs: [String] = [], teamNames: [String] = [], startTime: Date? = nil) {
         self.id = id; self.title = title; self.locality = locality; self.image = image
         self.avatars = avatars; self.attendeeCount = attendeeCount; self.imageShade = imageShade; self.tagIDs = tagIDs
         self.pointsValue = max(0, pointsValue)
+        self.teamIDs = teamIDs; self.teamNames = teamNames; self.startTime = startTime
     }
 }
 
@@ -202,8 +211,14 @@ public struct DIPEventDetail: Identifiable, Equatable, Sendable {
     public var attendeeOverflowCount: Int { max(0, attendeeCount - attendeeAvatars.count) }
     /// Catalog tag ids (the `tags` above are the display names).
     public var tagIDs: [String]
-    public init(id: String, title: String, image: MediaReference, timing: String, description: String, tags: [String], isJoined: Bool = false, attendeeCount: Int = 0, attendeeAvatars: [MediaReference], isPast: Bool = false, metadata: DIPEventMetadata? = nil, tagIDs: [String] = []) {
+    /// Team catalog ids the event is limited to; empty means the whole company can see it.
+    public var teamIDs: [String]
+    /// Display names for `teamIDs`, in the same order, for ids found in the team catalog.
+    public var teamNames: [String]
+    public var isTeamOnly: Bool { !teamIDs.isEmpty }
+    public init(id: String, title: String, image: MediaReference, timing: String, description: String, tags: [String], isJoined: Bool = false, attendeeCount: Int = 0, attendeeAvatars: [MediaReference], isPast: Bool = false, metadata: DIPEventMetadata? = nil, tagIDs: [String] = [], teamIDs: [String] = [], teamNames: [String] = []) {
         self.tagIDs = tagIDs
+        self.teamIDs = teamIDs; self.teamNames = teamNames
         self.metadata = metadata
         self.isPast = isPast
         self.id = id; self.title = title; self.image = image; self.timing = timing; self.description = description

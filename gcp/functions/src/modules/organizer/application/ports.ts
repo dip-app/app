@@ -37,7 +37,16 @@ export interface StoredEvent {
   /** Server-owned points and their source; absent source on events created before Dipbot points. */
   pointsValue?: number;
   pointsSource?: PointsSource;
+  /** Targeted teams and their names at write time; absent or empty means the whole company. */
+  teamIds?: string[];
+  teamNames?: string[];
 }
+
+/** One team catalog entry as an event write sees it (companies/{c}/teams/{teamId}). */
+export interface StoredTeam { name: string; archived: boolean }
+
+/** Targeted teams of an event: ids and the names resolved at write time, same order. Empty lists mean the whole company. */
+export interface EventTeams { teamIds: string[]; teamNames: string[] }
 
 /**
  * What to do with the server-owned `venueLocationAt` when an event is saved: stamp it (a Google place ID with new or changed
@@ -63,19 +72,22 @@ export interface OrganizerTransaction {
   hasAnyRsvp(companyId: string, eventId: string): Promise<boolean>;
   /** True when the event's album has at least one photo (a completed event with photos is not reopened casually). */
   hasAnyPhoto(companyId: string, eventId: string): Promise<boolean>;
+  /** The company's team documents for these ids, in order (null where missing). */
+  getTeams(companyId: string, teamIds: readonly string[]): Promise<Array<StoredTeam | null>>;
   /** Tag IDs that do not exist in the shared tags catalog. */
   missingTagIds(tagIds: readonly string[]): Promise<string[]>;
   /** Catalog names of these tags (unknown ids skipped); the points rule matches names because production ids are opaque. */
   tagNames?(tagIds: readonly string[]): Promise<string[]>;
   /** Creates the event, revision 1, with server-owned fields (points 0 without `points`); fails if it exists. */
-  createEvent(companyId: string, eventId: string, uid: string, draft: ParsedDraft, venueLocation?: VenueLocationStamp, points?: PointsWrite): void;
+  createEvent(companyId: string, eventId: string, uid: string, draft: ParsedDraft, venueLocation?: VenueLocationStamp, points?: PointsWrite, teams?: EventTeams): void;
   /** Creates the private deduplication receipt; fails if it exists. */
   createReceipt(companyId: string, uid: string, requestId: string, receipt: CommandReceipt): void;
   /** Full-draft replacement; increments revision to `nextRevision` and records `updatedBy` (the editor UID, for the change log). */
   /** Appends one audit entry (`companies/{c}/auditLog/{id}`, create-only) in the same transaction as the command. */
   writeAudit(companyId: string, id: string, entry: AuditEntry): void;
-  /** `points` replaces the server-owned points and source; absent leaves them as they are. */
-  updateEvent(companyId: string, eventId: string, draft: ParsedDraft, status: "scheduled" | "cancelled" | "completed", nextRevision: number, updatedBy: string, venueLocation?: VenueLocationStamp, points?: PointsWrite): void;
+  /** `points` replaces the server-owned points and source, `teams` the targeted teams; absent leaves them as they are. `audience`
+   * (always passed by updateEvent) is the server-owned read audience: ["all"] or the teamIds the event has after this write. */
+  updateEvent(companyId: string, eventId: string, draft: ParsedDraft, status: "scheduled" | "cancelled" | "completed", nextRevision: number, updatedBy: string, venueLocation?: VenueLocationStamp, points?: PointsWrite, teams?: EventTeams, audience?: string[]): void;
 }
 
 export interface OrganizerStore {

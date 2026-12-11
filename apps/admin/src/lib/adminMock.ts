@@ -11,6 +11,7 @@ import { t } from "./aiStrings";
 import { ApiError } from "./contract";
 import { validateRow } from "./importFile";
 import { mockTagStats } from "./tagStatsMock";
+import { mockTeamCounts, scopedInterests } from "./teamCountsMock";
 import { bundledTagId, previewTagId } from "./catalog";
 import { type ImportCoverPhotoResult, type PickEventCoverResult, type SearchCoverPhotosResult, lexicalPick } from "./covers";
 import { rankConsiderationsByRules } from "./considerations";
@@ -86,12 +87,12 @@ interface StoredBug extends BugReport {
   updatedAt: string | null; updatedByName: string | null;
 }
 
-const KEY = "dip-admin-mock-ops-v4";
+const KEY = "dip-admin-mock-ops-v5";
 const AI_KEY = "dip-admin-mock-ai-v1";
 const OFFICE_KEY = "dip-admin-mock-office-v1";
 /** Preview usage: some of the quota is already spent so the meter has something to show. */
 interface AiState { usage: Record<string, { monthly: number; daily: number }>; receipts: Record<string, GenerateDraftsResult>; credits?: Record<string, number>; venueRequests?: string[] }
-const TEAMS = ["Platform", "Mentors", "Wellness", "Events crew", "Design"];
+const TEAMS = ["Engineering", "Design", "Sales", "Marketing", "People Ops", "Customer Success"];
 const LOCATIONS = ["Pittsburgh", "Philadelphia", "New York", "Remote"];
 const DEPARTMENTS = ["Engineering", "People", "Marketing", "Finance", "Operations"];
 const FIRST = ["Alex", "Pat", "Casey", "Riley", "Sam", "Jordan", "Morgan", "Taylor", "Avery", "Quinn", "Jamie", "Robin", "Drew", "Skyler", "Cameron", "Reese", "Emery", "Harper", "Rowan", "Sage", "Blake", "Dana", "Kai", "Lee", "Noor", "Ola", "Pia", "Quin", "Remy", "Tess"];
@@ -124,7 +125,7 @@ function seedOps(now: Date): OpsState {
     const email = i === 0 ? "alex@acme.com" : i === 1 ? "pat@acme.com" : `${slug(first)}.${slug(last)}@acme.com`;
     return {
       companyId: "acme", id: i === 0 ? "uid-admin" : i === 1 ? "uid-member" : i === 2 ? "uid-casey-novak" : `uid-${slug(first)}-${slug(last)}`, email,
-      displayName: `${first} ${last}`, role, teamIds: [teams[i % 5].id, ...(i % 4 === 0 ? [teams[(i + 2) % 5].id] : [])],
+      displayName: `${first} ${last}`, role, teamIds: [teams[i % TEAMS.length].id, ...(i % 4 === 0 ? [teams[(i + 2) % TEAMS.length].id] : [])],
       workLocation: LOCATIONS[i % 4], department: DEPARTMENTS[i % 5], jobTitle: i % 3 === 0 ? "Manager" : "Specialist",
       status: i === 20 ? "deactivated" : "active", pointsBalance: (i * 137) % 900, createdAt: isoAgo(now, 200 - i * 6),
       avatarId: i % 3 === 0 ? `avatar-${(i % 8) + 1}` : "", city: LOCATIONS[i % 4], revision: 1,
@@ -196,7 +197,7 @@ function seedOps(now: Date): OpsState {
     [12, 2, { action: "event.create", targetType: "event", targetId: "trivia-night", summary: "Created Trivia Night" }],
     [27, 0, { action: "roster.inviteEmail", targetType: "roster", targetId: "priya.shah@acme.com", summary: "Emailed an invite to Priya Shah" }],
     [32, 2, { action: "event.create", targetType: "event", targetId: "sunrise-hike", summary: "Created Sunrise Hike" }],
-    [44, 0, { action: "team.upsert", targetType: "team", targetId: "team-events-crew", summary: "Renamed the Events crew team" }],
+    [44, 0, { action: "team.upsert", targetType: "team", targetId: "team-people-ops", summary: "Renamed the People team to People Ops" }],
     [55, 2, { action: "attendee.remove", targetType: "attendee", targetId: "kayaking/uid-sam-okafor", summary: "Removed Sam Okafor from Kayaking", reason: "Asked to be taken off the list" }],
     [70, 0, { action: "points.adjust", targetType: "points", targetId: "uid-drew-dubois", summary: "Added 50 points for Drew Dubois", reason: "Organized the food drive", changes: [{ field: "points", before: "694", after: "744" }] }],
     [78, 2, { action: "event.update", targetType: "event", targetId: "kayaking", summary: "Updated Kayaking", changes: [{ field: "description", before: "Paddle the river.", after: "Paddle the Delaware River with coworkers." }] }],
@@ -205,7 +206,7 @@ function seedOps(now: Date): OpsState {
     [168, 0, { action: "roster.upsert", targetType: "roster", targetId: "tomas.reyes@acme.com", summary: "Invited Tomas Reyes", changes: [{ field: "role", before: "", after: "member" }] }],
     [190, 0, { action: "member.status", targetType: "member", targetId: "uid-blake-lopez", summary: "Deactivated Blake Lopez", reason: "Left the company" }],
     [220, 2, { action: "photo.comment.remove", targetType: "comment", targetId: "game-cafe/c-2-1", summary: "Removed a photo comment", reason: "Off-topic" }],
-    [260, 0, { action: "member.update", targetType: "member", targetId: "uid-casey-novak", summary: "Changed teams for Casey Novak", changes: [{ field: "teams", before: "Wellness", after: "Wellness, Events crew" }] }],
+    [260, 0, { action: "member.update", targetType: "member", targetId: "uid-casey-novak", summary: "Changed teams for Casey Novak", changes: [{ field: "teams", before: "Sales, Marketing", after: "Sales" }] }],
     [300, 2, { action: "event.create", targetType: "event", targetId: "bake-off", summary: "Created Office Bake-Off" }],
     [330, 0, { action: "company.office.update", targetType: "company", targetId: "acme", summary: "Set the company office" }],
   ];
@@ -362,6 +363,17 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
   const company = (state: OpsState, session: Session) => state.companies[session.companyId];
   const teamNames = (state: OpsState, session: Session, ids: string[]) =>
     ids.map((id) => company(state, session).teams.find((t) => t.id === id)?.name ?? id).join("; ");
+  /** The demo team scope: null for the whole company (no teams, or none the company has), else those members' interests. */
+  const teamScoped = (session: Session, teamIds: readonly string[] | undefined) => {
+    if (!teamIds?.length) return null;
+    const state = load();
+    const known = company(state, session).teams.filter((team) => teamIds.includes(team.id)).map((team) => team.id);
+    return known.length ? scopedInterests(mockTeamCounts(state.members.filter((m) => m.companyId === session.companyId), known)) : null;
+  };
+  const teamNameList = (session: Session, ids: readonly string[]) => {
+    const names = company(load(), session).teams.filter((team) => ids.includes(team.id)).map((team) => team.name);
+    return names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  };
   const reasonRequired = (reason: string, field = "reason") => {
     if (reason.trim().length < 3) throw new ApiError("invalid-argument", "Give a reason (at least 3 characters).", { [field]: "Give a reason." }, "VALIDATION_FAILED");
   };
@@ -1023,10 +1035,13 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
     },
 
     // ----- AI event ideas (admin only, like the server)
-    async eventIdeaContext(): Promise<EventIdeaContext> {
+    async eventIdeaContext(scope): Promise<EventIdeaContext> {
       const session = staff("ai.generate");
       const { monthly, daily } = aiUsage(session.companyId);
-      const ctx = mockIdeaContext(aiScenario(), monthly, daily, aiCreditsUsed(session.companyId), now());
+      const base = mockIdeaContext(aiScenario(), monthly, daily, aiCreditsUsed(session.companyId), now());
+      // A team scope answers from those teams' members only (fewer people: smaller buckets, more thin tags).
+      const scoped = base.interestDataAvailable ? teamScoped(session, scope?.teamIds) : null;
+      const ctx = scoped ? { ...base, topInterests: scoped.top, thinInterestTagIds: scoped.thin, interestDataAvailable: scoped.top.length > 0 } : base;
       return { ...ctx, topInterests: ctx.topInterests.map((i) => ({ ...i, tagId: previewTagId(i.tagId) })), thinInterestTagIds: ctx.thinInterestTagIds.map(previewTagId) };
     },
     // A fake Jev provider: fixed, typed answers (no model call). `?jev=` picks a scenario, `?ai=nodata` has no suggestions.
@@ -1044,7 +1059,10 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
       if (scenario === "error") throw new ApiError("failed-precondition", "Suggestions are not available right now.", {}, "AI_UNAVAILABLE");
       const session = staff("ai.generate");
       const used = aiCreditsUsed(session.companyId);
-      const found = mockSuggestions(aiScenario() === "nodata" ? "none" : scenario);
+      const unscoped = mockSuggestions(aiScenario() === "nodata" ? "none" : scenario);
+      // Scoped to teams: the interest suggestion is those members' favorite tag.
+      const favorite = teamScoped(session, input?.teamIds)?.top[0]?.tagId;
+      const found = favorite ? { ...unscoped, suggestions: unscoped.suggestions.map((x) => (x.question === "interest" ? { ...x, value: favorite } : x)) } : unscoped;
       const considerations = rankConsiderationsByRules({ tagIds: ["tag-fitness", "tag-games"], goal: "team_bonding", groupSize: "team", budget: "under_15", timing: "after_work" })
         .map((r, i) => ({ id: r.id, probability: Math.round(Math.max(0.05, 0.86 - i * 0.04) * 1000) / 1000 }));
       const shape = (at: number, status: EventIdeaSuggestions["cacheStatus"], charged: number, credits: number, reason?: "data" | "age", answer = found): EventIdeaSuggestions => ({
@@ -1079,7 +1097,13 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
       const used = () => (scenario === "exhausted" ? MOCK_CREDIT_ALLOWANCE : aiCreditsUsed(session.companyId));
       const ran = () => ideasRun.at !== null;
       const shape = (over: Partial<DipbotIdeas> = {}, charged = 0): DipbotIdeas => {
-        const ideas = buildMockIdeas(!ran() && (scenario === "computing" || scenario === "empty") ? "starter" : "stored", ideasRun.generation, now())
+        const built = buildMockIdeas(!ran() && (scenario === "computing" || scenario === "empty") ? "starter" : "stored", ideasRun.generation, now());
+        // A team scope reorders the set towards those members' favorite tags and says who it is for.
+        const scoped = teamScoped(session, input.teamIds);
+        const favorites = scoped ? scoped.top.map((x) => x.tagId) : [];
+        const rank = (tags: string[]) => Math.min(...tags.map((tag) => (favorites.includes(tag) ? favorites.indexOf(tag) : 99)));
+        const names = scoped ? teamNameList(session, input.teamIds ?? []) : "";
+        const ideas = (scoped ? [...built].sort((a, b) => rank(a.tagIds) - rank(b.tagIds)).map((i) => ({ ...i, why: `For ${names}: ${i.why.charAt(0).toLowerCase()}${i.why.slice(1)}` })) : built)
           .map((i) => ({ ...i, tagIds: i.tagIds.map(previewTagId), choices: { ...i.choices, focusTagIds: i.choices.focusTagIds.map(previewTagId) } }));
         const hours = 60 * 60_000;
         const generatedAt = ran() ? new Date(ideasRun.at!).toISOString() : ideas[0]?.source === "catalog" ? undefined : new Date(now().getTime() - (scenario === "fresh" ? 2 : 26) * hours).toISOString();
@@ -1280,6 +1304,16 @@ export function createMockOps(deps: MockOpsDeps): AdminOpsApi {
     },
 
     // ----- tag interest counts (preview scenarios: ?tagstats=empty, ?tagstats=denied)
+    async teamInterestCounts(teamIds) {
+      const session = staff("insights.view");
+      if (!Array.isArray(teamIds) || teamIds.length === 0) throw new ApiError("invalid-argument", "Pick at least one team.", { teamIds: "Pick at least one team." }, "VALIDATION_FAILED");
+      const state = load();
+      const known = new Set(company(state, session).teams.map((team) => team.id));
+      if (teamIds.some((id) => !known.has(id))) throw new ApiError("invalid-argument", "One of those teams doesn’t exist.", { teamIds: "Unknown team." }, "TEAM_NOT_FOUND");
+      await aiDelay(250);
+      const result = mockTeamCounts(state.members.filter((m) => m.companyId === session.companyId), teamIds);
+      return { ...result, counts: Object.fromEntries(Object.entries(result.counts).map(([tagId, n]) => [previewTagId(tagId), n])) };
+    },
     async tagStats() {
       const session = staff("insights.view");
       const scenario = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tagstats");
