@@ -22,7 +22,7 @@ Team-only events: anyone in the company can open one, but only its teams can joi
 - `gcp/functions`: `tsc --noEmit` passes; `npm test` passes. New unit tests in participation, invites and organizer-event-teams.
 - `npm run test:rules`: every Firestore test passes, including the updated `events-audience` cases (an outsider can get the event, its going RSVPs, album and comments; cannot list through an unfiltered or wrong-team feed; the 12-value cap holds). The 13 Storage tests fail in this container for environment reasons, as before this change.
 - `check:backend-i18n`, `test:backend-i18n`, `check:admin-i18n`, `test:admin-i18n`, `test:docs` and `test:sessions` pass.
-- Before release, on a Mac: `npm run test:rules` (231 pass, Storage included), `npm run test:participation:integration` (7 pass), `npm run test:invites:integration` (9 pass), `npm run test:unit` and `npm run test:swift` pass.
+- Before release, on a Mac: `npm run test:rules` (231 pass, Storage included), `npm run test:participation:integration` (7 pass), `npm run test:invites:integration` (9 pass), `npm run test:unit` and `npm run test:swift` pass. DIPTests with the iOS join state (session 010): 375 run, 0 failures, 2 skipped.
 
 ## Decisions
 - Owner decision: links must not force sign-in, so the share page shows team-only events with the team chip, and a direct open in the app works for anyone in the company. Only joining is closed.
