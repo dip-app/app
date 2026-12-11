@@ -82,6 +82,20 @@ describe("share page domain", () => {
     assert.ok(renderSharePage(preview).includes(`<h1 dir="auto" class="long">${preview.pageTitle}</h1>`));
   });
 
+  test("team-only events carry the team chip on the cover, listing every team; other pages have none", () => {
+    const page = (teamNames: string[], isTeamOnly = true) => renderSharePage(buildPreview("evt_123", { ...EVENT, isTeamOnly, teamNames }));
+    const chip = (html: string) => /<div class="cover[^>]*><img [^>]*><p class="team"><svg .*?<\/svg>(.*?)<\/p><\/div>/.exec(html)?.[1];
+    assert.equal(chip(page(["DIP Team"])), '<span dir="auto"><span class="sr">For team </span>DIP Team</span>');
+    assert.equal(chip(page(["Design", " Platform ", "Sales"])), '<span dir="auto"><span class="sr">For teams </span>Design + Platform + Sales</span>');
+    assert.equal(chip(page([])), '<span dir="auto">Team</span>'); // no known name: still marked as a team event
+    assert.ok(!page(["<img src=x onerror=1>"]).includes("<img src=x"));
+    assert.ok(!page(["Stale name"], false).includes('class="team"'));
+    assert.ok(!renderSharePage(buildPreview("evt_123", EVENT)).includes('class="team"'));
+    assert.ok(!renderSharePage(buildPreview("evt_123", { ...EVENT, isTeamOnly: true, teamNames: ["Design"], status: "cancelled" })).includes("Design"));
+    const html = page(["Design"]);
+    assert.ok(!html.slice(0, html.indexOf("<body>")).includes("Design")); // not in the link preview tags
+  });
+
   test("the page body never repeats the date or shows the fallback description", () => {
     const empty = renderSharePage(buildPreview("evt_123", { ...EVENT, description: "  " }));
     assert.ok(!empty.includes('class="summary"'));

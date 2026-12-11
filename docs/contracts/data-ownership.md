@@ -50,7 +50,8 @@ Not deployed. An event with `teamIds` is visible only to members of those teams.
 - Event get: organizers always; members for `scheduled`/`completed` events whose `audience` shares an entry with `["all"]` + their `users/{uid}.teamIds` (a document without `audience` counts as `["all"]`), or when they have their own RSVP row, so a joined event never disappears when its teams change.
 - Event list (members): the query must filter `audience array-contains-any` a subset of `["all"]` + their teams, besides the existing company, status and limit constraints. Documents without `audience` are not listable by members, so the backfill must run before these rules ship. Firestore allows at most 12 values with the two-value `status in`, so the app queries `"all"` plus up to 11 of the member's teams. Index: `events (companyId, status, audience array-contains, startTime)`.
 - Going RSVP rows, album photos and photo comments of an event: readable when the event is (organizer, audience member, own RSVP row); orphaned subcollections keep the plain same-company rule. A member's own RSVP row stays readable as before.
-- Known gap: `setRsvpV1`, `sendInviteV1` and the public share page (`eventSharePageV1`) do not check `audience`, so a member who learns the id of another team's event can still join it, invite to it or open its share page.
+- Known gap: `setRsvpV1` and `sendInviteV1` do not check `audience`, so a member who learns the id of another team's event can still join it or invite to it.
+- By design, the public share page (`eventSharePageV1`) shows team-only events to anyone with the link, marked with a chip that lists the teams: links must work without signing in ([share links](../design/share-links.md)).
 
 ## Storage
 

@@ -220,4 +220,4 @@ This release departs from the section 1 order: the backfill and indexes go first
 
 Smoke tests: as an organizer, create an event for one team; a member of that team sees it on Home with the Team chip, a member outside it does not (and its link opens only for organizers, team members and anyone already joined); a whole-company event still shows for everyone; Dipbot scoped to a team shows that team's interest counts.
 
-Known gap: `setRsvpV1`, `sendInviteV1` and the share page (`eventSharePageV1`) do not check `audience`. Someone who has the id of another team's event can still join it or invite a coworker to it, and the share page shows its title and date. Rules protect reads only.
+Known gap: `setRsvpV1` and `sendInviteV1` do not check `audience`. Someone who has the id of another team's event can still join it or invite a coworker to it. The share page (`eventSharePageV1`) shows team-only events on purpose, with a chip listing the teams. Rules protect reads only.
