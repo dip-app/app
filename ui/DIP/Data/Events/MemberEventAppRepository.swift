@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import DIPAccounts
 import DIPContracts
 import DIPCore
 
@@ -180,6 +181,14 @@ import DIPCore
         }
     }
     func updateTeamNames(_ names: [String: String]) { teamNames = names; if query != nil { publish() } }
+    /// Organizers and admins may join any company event, team-only ones included (mirrors setRsvpV1).
+    private var bypassesTeams = false
+    func updateTeamAccess(role: MembershipRole) {
+        let next = role != .member
+        guard next != bypassesTeams else { return }
+        bypassesTeams = next
+        if query != nil { publish() }
+    }
     /// The member's teams changed (profile listener): later feed reads use them, and a loaded feed is read again.
     func updateTeams(_ teamIDs: [String]) {
         guard !stopped, reads.updateTeams(teamIDs), query != nil else { return }
@@ -225,7 +234,9 @@ import DIPCore
                 isJoined: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.isGoing : joinedIDs.contains(id),
                 attendeeCount: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.attendeeCount : event.attendeeCount, attendeeAvatars: (participants[id] ?? previews[id] ?? []).prefix(5).map(\.avatar),
                 isPast: event.endTime <= clock() || event.status == "completed", metadata: metadata, tagIDs: event.tagIds,
-                teamIDs: event.teamIds ?? [], teamNames: Self.teamNames(event, catalog: teamNames))
+                teamIDs: event.teamIds ?? [], teamNames: Self.teamNames(event, catalog: teamNames),
+                isOutsideTeam: DIPTeamAccess.isOutside(eventTeamIDs: event.teamIds ?? [], memberTeamIDs: reads.scope.teamIDs,
+                    isJoined: rsvpStates[id]?.pending != nil ? rsvpStates[id]!.isGoing : joinedIDs.contains(id), bypassesTeams: bypassesTeams))
         }
         var snapshot = DIPAppSnapshot(home: DIPHomeSnapshot(unreadCount: 0, profileAvatar: profile.avatar,
             challenge: nil, events: [], recentAttendeeAvatars: []), activeEvents: [], memories: [], profile: profile,

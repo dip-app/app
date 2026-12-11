@@ -216,9 +216,12 @@ public struct DIPEventDetail: Identifiable, Equatable, Sendable {
     /// Display names for `teamIDs`, in the same order, for ids found in the team catalog.
     public var teamNames: [String]
     public var isTeamOnly: Bool { !teamIDs.isEmpty }
-    public init(id: String, title: String, image: MediaReference, timing: String, description: String, tags: [String], isJoined: Bool = false, attendeeCount: Int = 0, attendeeAvatars: [MediaReference], isPast: Bool = false, metadata: DIPEventMetadata? = nil, tagIDs: [String] = [], teamIDs: [String] = [], teamNames: [String] = []) {
+    /// A team-only event this member can see (opened from a link or a notification) but isn't on any of its teams:
+    /// the page shows it, and the bar offers no Join. Never set for organizers, admins or members already going.
+    public var isOutsideTeam: Bool
+    public init(id: String, title: String, image: MediaReference, timing: String, description: String, tags: [String], isJoined: Bool = false, attendeeCount: Int = 0, attendeeAvatars: [MediaReference], isPast: Bool = false, metadata: DIPEventMetadata? = nil, tagIDs: [String] = [], teamIDs: [String] = [], teamNames: [String] = [], isOutsideTeam: Bool = false) {
         self.tagIDs = tagIDs
-        self.teamIDs = teamIDs; self.teamNames = teamNames
+        self.teamIDs = teamIDs; self.teamNames = teamNames; self.isOutsideTeam = isOutsideTeam
         self.metadata = metadata
         self.isPast = isPast
         self.id = id; self.title = title; self.image = image; self.timing = timing; self.description = description

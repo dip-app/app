@@ -215,6 +215,7 @@ struct DIPMemberHome: View {
                         profile: MemberProfileBridge.profile(context: context, tags: [], oauthPhotoURL: oauthPhotoURL),
                         participation: participationFactory?(), albums: albumFactory?(),
                         chatAuthor: ChatAuthor(name: context.profile.displayName, avatarID: context.profile.avatarId))
+                    liveEvents?.updateTeamAccess(role: context.membershipRole)
                 } else { eventConfigurationError = true }
             }
             await catalog.load()
