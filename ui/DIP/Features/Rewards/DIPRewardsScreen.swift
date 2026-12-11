@@ -372,6 +372,8 @@ struct DIPRewardCodeSheet: View {
     /// Counts copies; each one replays the ticket's pop and the check's bounce.
     @State private var copies = 0
     @State private var appeared = false
+    /// The content's height with the room for the bottom bar; zero until the first layout.
+    @State private var contentHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -404,13 +406,16 @@ struct DIPRewardCodeSheet: View {
                     .foregroundStyle(.secondary)
             }
             ticket
-            footnote
-            if redeemFailed { redeemError }
-            Spacer(minLength: 0)
+            if redeemFailed { redeemError } else { redeemedDate }
         }
         .padding(.horizontal, 24)
-        // The code and footnote stay clear of the bottom bar.
+        // The code and the date stay clear of the bottom bar.
         .padding(.bottom, DIPSheetBottomBar.clearance)
+        // The sheet is as tall as this content.
+        .fixedSize(horizontal: false, vertical: !dynamicTypeSize.isAccessibilitySize)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { contentHeight = $0 })
+        // A zero minimum keeps the content at the top: the bar's room reaches past the sheet's bottom safe area.
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         // Copying is the sheet's main action, so it is the shared bottom-bar pill in the bar's usual place.
         .overlay(alignment: .bottom) {
             DIPSheetBottomBar(
@@ -436,12 +441,18 @@ struct DIPRewardCodeSheet: View {
             .accessibilityIdentifier("rewards.code.close")
             .padding(8)
         }
-        // Accessibility text sizes do not fit half a screen (the code and Copy button were pushed out): open full height.
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
+        .presentationDetents([detent])
         .presentationDragIndicator(.visible)
         // Solid sheet: the code must read clearly over the bright cards behind it.
         .presentationBackground(.white)
         .preferredColorScheme(.light)
+    }
+
+    /// As tall as the content. Accessibility text sizes open full height (the code and Copy button were pushed out of a
+    /// short sheet).
+    private var detent: PresentationDetent {
+        if dynamicTypeSize.isAccessibilitySize { return .large }
+        return contentHeight > 0 ? DIPSheetBottomBar.detent(contentHeight: contentHeight) : .medium
     }
 
     /// The code on a ticket. It springs in with a slight tilt when the sheet opens; each copy pops it, its dashed
@@ -488,18 +499,17 @@ struct DIPRewardCodeSheet: View {
             .accessibilityIdentifier("rewards.code.value")
     }
 
-    /// "Placeholder code for this preview.", led by the redemption date once it is saved.
-    private var footnote: some View {
-        Text(redemption.map { saved -> String in
-            let date = saved.redeemedAt.formatted(date: .abbreviated, time: .omitted)
-            return String(localized: "rewards.code.redeemedOn", defaultValue: "Redeemed \(date). Placeholder code for this preview.", comment: "Rewards code sheet: footnote once the reward is redeemed; %@ = redemption date")
-        } ?? String(localized: "rewards.code.preview", defaultValue: "Placeholder code for this preview.", comment: "Rewards code sheet: footnote saying the code is a mock"))
+    /// "Redeemed <date>.", once the redemption is saved. Its line is kept free before that, so the sheet does not resize.
+    private var redeemedDate: some View {
+        let date = (redemption?.redeemedAt ?? Date()).formatted(date: .abbreviated, time: .omitted)
+        return Text(String(localized: "rewards.code.redeemedOn", defaultValue: "Redeemed \(date).", comment: "Rewards code sheet: footnote once the reward is redeemed; %@ = redemption date"))
             .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .contentTransition(.opacity)
-            .accessibilityIdentifier(redemption == nil ? "rewards.code.preview" : "rewards.code.redeemed")
+            .opacity(redemption == nil ? 0 : 1)
+            .accessibilityHidden(redemption == nil)
+            .accessibilityIdentifier("rewards.code.redeemed")
     }
 
     /// Quiet: the code stays usable, so the failure is one line with a text button, not an alert.
