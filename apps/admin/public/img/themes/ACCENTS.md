@@ -8,7 +8,7 @@ Use these hex values as each theme's `accent`. The title sits bottom-left: use i
 | fitness | Fitness | #FB72E4 | pink (existing) |
 | outdoors | Outdoors | #6BE5D0 | teal |
 | food | Food & Drink | #FF7C73 | coral |
-| arts | Arts & Crafts | #7B88FA | purple |
+| arts | Crafting | #7B88FA | purple |
 | games | Games | #FFCC3E | yellow |
 | music | Music | #66D9FF | blue |
 | learning | Learning | #6BFF9B | green |

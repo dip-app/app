@@ -32,7 +32,7 @@ final class PreviewAccountsRepository: AccountsRepository, InterestCatalogReposi
         #if DEBUG
         // `--ad2-climbing` (commercial captures): the member follows Outdoors and Fitness, so Home shows the interest chips.
         if MockLaunch.Flags.contains("--ad2-climbing") {
-            profiles[Self.uid(for: "member@example.invalid")]?.interestTagIds = ["tag-outdoors", "tag-fitness", "tag-social"]
+            profiles[Self.uid(for: "member@example.invalid")]?.interestTagIds = ["tag-outdoors", "tag-fitness", "tag-exploring"]
         }
         #endif
     }
@@ -107,10 +107,14 @@ final class PreviewAccountsRepository: AccountsRepository, InterestCatalogReposi
     static let interestCatalog: [InterestTag] = [
         .init(id: "tag-fitness", name: "Fitness", icon: "🏋️", sortOrder: 1),
         .init(id: "tag-outdoors", name: "Outdoors", icon: "🥾", sortOrder: 2),
-        .init(id: "tag-social", name: "Social", icon: "🎉", sortOrder: 3),
+        .init(id: "tag-exploring", name: "Exploring", icon: "🧭", sortOrder: 3),
         .init(id: "tag-food", name: "Food & Drink", icon: "🍜", sortOrder: 4),
-        .init(id: "tag-arts", name: "Arts", icon: "🎨", sortOrder: 5),
-        .init(id: "tag-wellness", name: "Wellness", icon: "🧘", sortOrder: 6),
+        .init(id: "tag-arts", name: "Crafting", icon: "🎨", sortOrder: 5),
+        .init(id: "tag-games", name: "Games", icon: "🎲", sortOrder: 6),
+        .init(id: "tag-music", name: "Music", icon: "🎵", sortOrder: 7),
+        .init(id: "tag-learning", name: "Learning", icon: "📚", sortOrder: 8),
+        .init(id: "tag-volunteering", name: "Volunteering", icon: "🤝", sortOrder: 9),
+        .init(id: "tag-wellness", name: "Wellness", icon: "🧘", sortOrder: 10),
     ]
 
     func interestTags() async throws -> [InterestTag] {

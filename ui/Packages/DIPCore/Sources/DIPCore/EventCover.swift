@@ -17,10 +17,10 @@ public enum DIPEventCover: String, CaseIterable, Sendable {
 
     /// Tag IDs (`tags/{tagId}`) that imply a category when the cover URL is not a catalog entry.
     static let tagCategories: [String: DIPEventCover] = [
-        "tag-fitness": .fitness, "tag-energetic": .fitness, "tag-hype": .fitness, "tag-wellness": .fitness,
-        "tag-outdoors": .outdoors, "tag-hiking": .hiking,
-        "tag-games": .games, "tag-social": .games, "tag-chill": .games,
-        "tag-cooking": .cooking, "tag-food": .cooking,
+        "tag-fitness": .fitness, "tag-wellness": .fitness,
+        "tag-outdoors": .outdoors, "tag-exploring": .outdoors, "tag-hiking": .hiking,
+        "tag-games": .games,
+        "tag-food": .cooking,
     ]
 
     public init?(catalogURL: String) {

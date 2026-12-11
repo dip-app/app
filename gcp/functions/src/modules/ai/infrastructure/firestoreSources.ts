@@ -4,11 +4,10 @@ import type { CatalogTag, CurrentTheme, InterestSource, InterestStat, TagCatalog
 
 /** The default tags seeded by the admin portal (apps/admin/src/lib/catalog.ts). */
 export const DEFAULT_TAGS: readonly CatalogTag[] = [
-  { id: "tag-fitness", name: "Fitness" }, { id: "tag-energetic", name: "Energetic" }, { id: "tag-hype", name: "Hype" },
-  { id: "tag-outdoors", name: "Outdoors" }, { id: "tag-social", name: "Social" }, { id: "tag-cooking", name: "Cooking" },
-  { id: "tag-games", name: "Games" }, { id: "tag-chill", name: "Chill" },
-  { id: "tag-food", name: "Food & Drink" }, { id: "tag-arts", name: "Arts & Crafts" }, { id: "tag-music", name: "Music" },
-  { id: "tag-learning", name: "Learning" }, { id: "tag-volunteering", name: "Volunteering" }, { id: "tag-wellness", name: "Wellness" },
+  { id: "tag-fitness", name: "Fitness" }, { id: "tag-outdoors", name: "Outdoors" }, { id: "tag-exploring", name: "Exploring" },
+  { id: "tag-food", name: "Food & Drink" }, { id: "tag-arts", name: "Crafting" }, { id: "tag-games", name: "Games" },
+  { id: "tag-music", name: "Music" }, { id: "tag-learning", name: "Learning" }, { id: "tag-volunteering", name: "Volunteering" },
+  { id: "tag-wellness", name: "Wellness" },
 ];
 
 /**

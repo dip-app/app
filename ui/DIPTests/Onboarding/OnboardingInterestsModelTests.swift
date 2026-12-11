@@ -25,9 +25,9 @@ final class OnboardingInterestsModelTests: XCTestCase {
     private let tags: [InterestTag] = [
         .init(id: "tag-fitness", name: "Fitness", icon: "", sortOrder: 1),
         .init(id: "tag-outdoors", name: "Outdoors", icon: "", sortOrder: 2),
-        .init(id: "tag-social", name: "Social", icon: "", sortOrder: 3),
+        .init(id: "tag-exploring", name: "Exploring", icon: "", sortOrder: 3),
         .init(id: "tag-food", name: "Food & Drink", icon: "", sortOrder: 4),
-        .init(id: "tag-arts", name: "Arts", icon: "", sortOrder: 5),
+        .init(id: "tag-arts", name: "Crafting", icon: "", sortOrder: 5),
     ]
     private var manyTags: [InterestTag] {
         (1...12).map { InterestTag(id: "tag-\($0)", name: "Interest \($0)", icon: "", sortOrder: $0) }
@@ -57,8 +57,8 @@ final class OnboardingInterestsModelTests: XCTestCase {
     // MARK: Pre-selection and selection rules
 
     func testPreselectsStoredInterestsAndStartsClean() throws {
-        let (model, _, _) = try makeModel(interests: ["tag-social", "tag-fitness"])
-        XCTAssertEqual(model.selection, ["tag-social", "tag-fitness"])
+        let (model, _, _) = try makeModel(interests: ["tag-exploring", "tag-fitness"])
+        XCTAssertEqual(model.selection, ["tag-exploring", "tag-fitness"])
         XCTAssertFalse(model.isDirty)
         XCTAssertEqual(model.bar.action, .saveAndStart)
         XCTAssertEqual(model.bar.title, "Save and start")
@@ -92,23 +92,23 @@ final class OnboardingInterestsModelTests: XCTestCase {
     }
 
     func testSavedOrderFollowsCatalogAndKeepsUnavailableStoredIDs() throws {
-        let (model, _, _) = try makeModel(interests: ["retired-1", "tag-social"])
+        let (model, _, _) = try makeModel(interests: ["retired-1", "tag-exploring"])
         XCTAssertEqual(model.options.last?.id, "retired-1")
         XCTAssertEqual(model.options.last?.name, "Unavailable interest")
         model.toggle("tag-arts"); model.toggle("tag-fitness")
-        XCTAssertEqual(model.orderedSelection, ["tag-fitness", "tag-social", "tag-arts", "retired-1"])
+        XCTAssertEqual(model.orderedSelection, ["tag-fitness", "tag-exploring", "tag-arts", "retired-1"])
     }
 
     // MARK: Save
 
     func testSaveWritesInterestsWithCurrentDepartmentCityAndKeepsOtherFields() async throws {
-        let (model, repository, editor) = try makeModel(interests: ["tag-social"])
+        let (model, repository, editor) = try makeModel(interests: ["tag-exploring"])
         model.toggle("tag-arts")
         await model.performBarAction()
         XCTAssertEqual(model.outcome, .completed(saved: true))
         let write = try XCTUnwrap(repository.writes.last)
         XCTAssertEqual(repository.writes.count, 1)
-        XCTAssertEqual(write.interestTagIds, ["tag-social", "tag-arts"])
+        XCTAssertEqual(write.interestTagIds, ["tag-exploring", "tag-arts"])
         XCTAssertEqual(write.department, "Research")
         XCTAssertEqual(write.city, "Pittsburgh")
         XCTAssertEqual(write.jobTitle, "Engineer")
@@ -116,7 +116,7 @@ final class OnboardingInterestsModelTests: XCTestCase {
         XCTAssertEqual(write.travelRadiusMiles, 40)
         XCTAssertEqual(write.photoURL, "https://example.invalid/p.jpg")
         XCTAssertEqual(write.avatarId, "avatar-01")
-        XCTAssertEqual(editor.profile.interestTagIds, ["tag-social", "tag-arts"])
+        XCTAssertEqual(editor.profile.interestTagIds, ["tag-exploring", "tag-arts"])
     }
 
     func testSaveUsesDepartmentAndCityFromTheLatestProfile() async throws {
@@ -249,13 +249,13 @@ final class OnboardingInterestsModelTests: XCTestCase {
     func testNewerProfileUpdatesAnUntouchedSelectionOnly() throws {
         var current = stored(interests: ["tag-fitness"])
         let model = OnboardingInterestsModel(profile: { current }, catalog: .loaded(tags)) { _ in }
-        current.interestTagIds = ["tag-social"]
+        current.interestTagIds = ["tag-exploring"]
         model.receiveProfile()
-        XCTAssertEqual(model.selection, ["tag-social"])
+        XCTAssertEqual(model.selection, ["tag-exploring"])
         model.toggle("tag-arts")
         current.interestTagIds = ["tag-food"]
         model.receiveProfile()
-        XCTAssertEqual(model.selection, ["tag-social", "tag-arts"], "edits are kept")
+        XCTAssertEqual(model.selection, ["tag-exploring", "tag-arts"], "edits are kept")
     }
 
     // MARK: Embedded picker via the model

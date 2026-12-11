@@ -90,9 +90,9 @@ describe("flow helpers", () => {
     let a = emptyAnswers();
     expect(stepValid("interests", a)).toBe(true);
     expect(firstOpenStep(a)).toBe(1);
-    for (const id of ["tag-fitness", "tag-games", "tag-music", "tag-chill"]) a = toggleInterest(a, id);
+    for (const id of ["tag-fitness", "tag-games", "tag-music", "tag-wellness"]) a = toggleInterest(a, id);
     expect(a.focusTagIds).toHaveLength(MAX_FOCUS);
-    expect(a.focusTagIds).not.toContain("tag-chill");
+    expect(a.focusTagIds).not.toContain("tag-wellness");
     a = toggleInterest(a, "tag-games");
     expect(a.focusTagIds).toEqual(["tag-fitness", "tag-music"]);
     // No pick is a valid answer: any interest can fit.

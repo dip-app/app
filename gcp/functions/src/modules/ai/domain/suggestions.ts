@@ -187,9 +187,8 @@ export function fromAnswers(answers: Record<string, DecisionAnswer>, facts: Sugg
 // ---------- Deterministic heuristic (no provider, or every provider failed)
 
 const GOAL_OF_TAG: Record<string, AiEventChoices["goal"][]> = {
-  "tag-fitness": ["wellness"], "tag-energetic": ["competition"], "tag-hype": ["celebrate"], "tag-outdoors": ["wellness", "team_bonding"],
-  "tag-social": ["team_bonding"], "tag-cooking": ["team_bonding"], "tag-games": ["competition"], "tag-chill": ["wellness"],
-  "tag-food": ["team_bonding"], "tag-arts": ["learning"], "tag-music": ["celebrate"], "tag-learning": ["learning"],
+  "tag-fitness": ["wellness"], "tag-outdoors": ["wellness", "team_bonding"], "tag-exploring": ["learning", "team_bonding"],
+  "tag-games": ["competition"], "tag-food": ["team_bonding"], "tag-arts": ["learning"], "tag-music": ["celebrate"], "tag-learning": ["learning"],
   "tag-volunteering": ["give_back"], "tag-wellness": ["wellness"],
 };
 const BUCKET_WEIGHT: Record<AiInterestTag["bucket"], number> = { "20+": 4, "10-19": 2, "5-9": 1 };

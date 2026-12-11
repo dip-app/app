@@ -37,6 +37,6 @@ describe("Overview in Spanish", () => {
     expect(interestLabel(2)).toBe("2 miembros interesados");
     expect(weekRange("2026-11-09T12:00:00Z", "2026-11-15T12:00:00Z")).toContain(" al ");
     expect(refreshFailureMessage(["insights", "interestCounts"])).toContain("resumen de datos y conteos de intereses");
-    expect(tagBlurb({ name: "Chill" })).toBe("Tranquilo y relajado");
+    expect(tagBlurb({ name: "Exploring" })).toBe("Museos, paseos, escapadas");
   });
 });

@@ -123,7 +123,7 @@ const WHY_TEXT: Record<ThemeLocale, { interest: string; fresh: string; fill: str
 
 /** Theme names in our own copy (the English ones are THEME_LABELS). */
 const LABELS_ES: Readonly<Record<ThemeKey, string>> = {
-  fitness: "Fitness", outdoors: "Aire libre", food: "Comida y bebida", arts: "Arte y manualidades", games: "Juegos",
+  fitness: "Fitness", outdoors: "Aire libre", food: "Comida y bebida", arts: "Manualidades", games: "Juegos",
   music: "Música", learning: "Aprendizaje", volunteering: "Voluntariado", wellness: "Bienestar",
 };
 const labelOf = (theme: ThemeKey, locale: ThemeLocale) => (locale === "es" ? LABELS_ES[theme] : THEME_LABELS[theme]);

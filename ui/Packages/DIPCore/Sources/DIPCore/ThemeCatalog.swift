@@ -85,7 +85,7 @@ public enum DIPThemeCatalog {
         key: "food", displayName: String(localized: "theme.food.name", defaultValue: "Food & Drink", bundle: .module, comment: "Weekly theme name shown on the challenge card and details"), illustration: .asset("MascotFood"), accent: .themed(hex: "#FF7C73"),
         goalUnitSuggestions: ["gatherings", "meals", "tastings"], isKnown: true) }
     public static var arts: DIPTheme { DIPTheme(
-        key: "arts", displayName: String(localized: "theme.arts.name", defaultValue: "Arts & Crafts", bundle: .module, comment: "Weekly theme name shown on the challenge card and details"), illustration: .asset("MascotArts"), accent: .themed(hex: "#7B88FA"),
+        key: "arts", displayName: String(localized: "theme.arts.name", defaultValue: "Crafting", bundle: .module, comment: "Weekly theme name shown on the challenge card and details"), illustration: .asset("MascotArts"), accent: .themed(hex: "#7B88FA"),
         goalUnitSuggestions: ["creations", "projects", "sessions"], isKnown: true) }
     public static var games: DIPTheme { DIPTheme(
         key: "games", displayName: String(localized: "theme.games.name", defaultValue: "Games", bundle: .module, comment: "Weekly theme name shown on the challenge card and details"), illustration: .asset("MascotGames"), accent: .themed(hex: "#FFCC3E"),

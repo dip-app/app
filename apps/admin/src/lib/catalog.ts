@@ -23,11 +23,10 @@ export function coverFor(url: string): CoverOption | undefined {
 export interface Tag { id: string; name: string; /** Optional one-line description on the tag document; Dipbot cards show it instead of the built-in blurb. */ description?: string }
 
 export const TAGS: Tag[] = [
-  { id: "tag-fitness", name: "Fitness" }, { id: "tag-energetic", name: "Energetic" }, { id: "tag-hype", name: "Hype" },
-  { id: "tag-outdoors", name: "Outdoors" }, { id: "tag-social", name: "Social" }, { id: "tag-cooking", name: "Cooking" },
-  { id: "tag-games", name: "Games" }, { id: "tag-chill", name: "Chill" },
-  { id: "tag-food", name: "Food & Drink" }, { id: "tag-arts", name: "Arts & Crafts" }, { id: "tag-music", name: "Music" },
-  { id: "tag-learning", name: "Learning" }, { id: "tag-volunteering", name: "Volunteering" }, { id: "tag-wellness", name: "Wellness" },
+  { id: "tag-fitness", name: "Fitness" }, { id: "tag-outdoors", name: "Outdoors" }, { id: "tag-exploring", name: "Exploring" },
+  { id: "tag-food", name: "Food & Drink" }, { id: "tag-arts", name: "Crafting" }, { id: "tag-games", name: "Games" },
+  { id: "tag-music", name: "Music" }, { id: "tag-learning", name: "Learning" }, { id: "tag-volunteering", name: "Volunteering" },
+  { id: "tag-wellness", name: "Wellness" },
 ];
 
 export const TAG_IDS = TAGS.map((tag) => tag.id);
@@ -66,9 +65,11 @@ export const previewTagId = (id: string): string => (opaqueTagsPreview() && TAG_
 /** The reverse of `previewTagId`, for requests the mock receives. */
 export const bundledTagId = (id: string): string => (opaqueTagsPreview() ? TAG_IDS.find((own) => opaqueTagId(own) === id) ?? id : id);
 
-/** Production-like tag names for `?tags=live` (mock only): real catalogs hold names that match none of our theme keys. */
+/**
+ * Production-like tag names for `?tags=live` (mock only): the broad interests production holds after the migration.
+ * Some ("Exploring", "Crafting", "Food & Drink") match none of our theme keys, so screens must resolve by name.
+ */
 export const LIVE_TAG_NAMES = [
-  "Fitness", "Water Sport", "Bonding", "Energetic", "Hype", "Weekly Activity", "Cooking", "Outdoors", "Carpentry", "Social",
-  "Food", "Games", "Volunteering", "Creative", "Pottery", "Trivia Night", "Rooftop Happy Hour",
+  "Fitness", "Outdoors", "Exploring", "Food & Drink", "Crafting", "Games", "Music", "Learning", "Volunteering", "Wellness",
 ];
 export const liveTagsPreview = (): boolean => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tags") === "live";

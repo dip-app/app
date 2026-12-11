@@ -53,7 +53,7 @@ class MemorySignals {
 function modelIdea(extra: Partial<ModelIdea> = {}): ModelIdea {
   return {
     title: "Pasta making workshop", description: "Roll and cut fresh pasta together, then share a long lunch table.", theme: "food",
-    tagIds: ["tag-food", "tag-cooking"], goal: "team_bonding", weekday: 3, daypart: "weekday_lunch", durationMinutes: 90, costBucket: "under_15",
+    tagIds: ["tag-food", "tag-learning"], goal: "team_bonding", weekday: 3, daypart: "weekday_lunch", durationMinutes: 90, costBucket: "under_15",
     groupSize: "team", isOutdoor: false, venueType: "activity_venue", venueSearchHint: "cooking school", why: "A cozy way to meet new teammates.",
     considerationIds: [], catalogIdeaId: null, ...extra,
   };

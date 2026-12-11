@@ -56,9 +56,20 @@ function displayValue(doc: Doc, field: TrackedField): string | null {
   return null;
 }
 
+/**
+ * A server-side interest migration that rewrites `tagIds` also sets a new `tagRemapId` in the same write. That tag
+ * change is bookkeeping, not an organizer edit, so it is neither logged nor pushed; any other field changed in the
+ * same write still counts.
+ */
+function isTagRemap(before: Doc, after: Doc): boolean {
+  return typeof after.tagRemapId === "string" && after.tagRemapId !== "" && before.tagRemapId !== after.tagRemapId;
+}
+
 export function diffEvent(before: Doc, after: Doc): FieldChange[] {
   const changes: FieldChange[] = [];
+  const tagRemap = isTagRemap(before, after);
   for (const field of TRACKED_FIELDS) {
+    if (field === "tagIds" && tagRemap) continue;
     // Compare full values (not the truncated display) so edits beyond the preview length still count.
     const full = (doc: Doc) => {
       const value = raw(doc, field);

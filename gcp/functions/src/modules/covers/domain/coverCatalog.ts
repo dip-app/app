@@ -29,19 +29,15 @@ const COVER_PREFIX = "catalog://cover/";
 /** Weekly-theme themes a catalog tag points at. */
 const TAG_THEMES: Readonly<Record<string, CoverTheme>> = {
   "tag-outdoors": "outdoors",
+  "tag-exploring": "outdoors",
   "tag-food": "food",
-  "tag-cooking": "food",
   "tag-arts": "arts",
   "tag-games": "games",
-  "tag-hype": "games",
-  "tag-social": "games",
   "tag-music": "music",
   "tag-learning": "learning",
   "tag-volunteering": "volunteering",
   "tag-wellness": "wellness",
-  "tag-chill": "wellness",
   "tag-fitness": "fitness",
-  "tag-energetic": "fitness",
 };
 
 /** Themes for a draft's tag ids, in tag order without duplicates. */

@@ -201,11 +201,11 @@ describe("Firestore sources", () => {
     await db.doc("companies/alpha/tagStats/tag-music").set({ memberCount: 4 });
     await db.doc("companies/alpha/tagStats/tag-bad").set({ memberCount: "many" });
     await db.doc("companies/alpha/tagStats/tag-neg").set({ memberCount: -1 });
-    await db.doc("companies/beta/tagStats/tag-chill").set({ memberCount: 99 });
+    await db.doc("companies/beta/tagStats/tag-wellness").set({ memberCount: 99 });
     const stats = (await source.countsFor("alpha"))!.sort((x, y) => (x.tagId < y.tagId ? -1 : 1));
     // The tag-counts store reads a non-numeric count as 0 (suppressed downstream); negative counts are dropped here.
     assert.deepEqual(stats, [{ tagId: "tag-bad", memberCount: 0 }, { tagId: "tag-games", memberCount: 25 }, { tagId: "tag-music", memberCount: 4 }]);
-    assert.deepEqual(await source.countsFor("beta"), [{ tagId: "tag-chill", memberCount: 99 }]);
+    assert.deepEqual(await source.countsFor("beta"), [{ tagId: "tag-wellness", memberCount: 99 }]);
   });
 
   test("tag catalog: sortOrder then id, names trimmed, DEFAULT_TAGS fallback, cached", async () => {
@@ -237,8 +237,8 @@ describe("Firestore sources", () => {
     await db.doc("companies/beta/challenges/other").set(challenge({ title: "Beta theme", companyId: "beta" }));
     const themes = new FirestoreThemeSource(db);
     assert.equal(await themes.current("alpha", now), null);
-    await db.doc("companies/alpha/challenges/now").set(challenge({ title: "  Cook-off week  ", tagIds: ["tag-cooking", 7, "tag-food"] }));
-    assert.deepEqual(await themes.current("alpha", now), { title: "Cook-off week", tagIds: ["tag-cooking", "tag-food"] });
+    await db.doc("companies/alpha/challenges/now").set(challenge({ title: "  Cook-off week  ", tagIds: ["tag-arts", 7, "tag-food"] }));
+    assert.deepEqual(await themes.current("alpha", now), { title: "Cook-off week", tagIds: ["tag-arts", "tag-food"] });
     assert.equal(await themes.current("alpha", new Date(now.getTime() + 200 * 3_600_000)), null, "past the end of the running theme");
   });
 

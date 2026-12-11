@@ -114,9 +114,8 @@ const stem = (word: string): string => {
 const tokens = (text: string): string[] => words(text).filter((w) => !STOP.has(w)).map(stem);
 
 const TAG_THEME: Record<string, CoverThemeKey> = {
-  "tag-outdoors": "outdoors", "tag-food": "food", "tag-cooking": "food", "tag-arts": "arts", "tag-games": "games", "tag-hype": "games",
-  "tag-social": "games", "tag-music": "music", "tag-learning": "learning", "tag-volunteering": "volunteering", "tag-wellness": "wellness",
-  "tag-chill": "wellness", "tag-fitness": "fitness", "tag-energetic": "fitness",
+  "tag-fitness": "fitness", "tag-outdoors": "outdoors", "tag-exploring": "outdoors", "tag-food": "food", "tag-arts": "arts",
+  "tag-games": "games", "tag-music": "music", "tag-learning": "learning", "tag-volunteering": "volunteering", "tag-wellness": "wellness",
 };
 
 // pickEventCoverV1 wire types (docs/contracts/callables.md)

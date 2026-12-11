@@ -39,8 +39,7 @@ const TOP: { tagId: string; bucket: AiBucket }[] = [
   { tagId: "tag-food", bucket: "20+" },
   { tagId: "tag-games", bucket: "10-19" },
   { tagId: "tag-outdoors", bucket: "10-19" },
-  { tagId: "tag-social", bucket: "10-19" },
-  { tagId: "tag-cooking", bucket: "5-9" },
+  { tagId: "tag-exploring", bucket: "10-19" },
   { tagId: "tag-wellness", bucket: "5-9" },
 ];
 const THIN = ["tag-music", "tag-arts", "tag-volunteering", "tag-learning"];
@@ -84,23 +83,23 @@ interface Template {
 }
 
 const TEMPLATES: Template[] = [
-  { title: "Lunchtime Walk and Talk", tags: ["tag-fitness", "tag-outdoors", "tag-social"], cover: "outdoors", venueType: "park_or_outdoors", hint: "park near the office", outdoor: true, minutes: 60,
+  { title: "Lunchtime Walk and Talk", tags: ["tag-fitness", "tag-outdoors"], cover: "outdoors", venueType: "park_or_outdoors", hint: "park near the office", outdoor: true, minutes: 60,
     text: "A relaxed loop around the neighborhood in pairs that switch halfway, so everyone chats with someone new. Wear comfortable shoes. The route has no steep sections.", goals: ["wellness", "team_bonding"], why: "Gentle and outdoors, easy to fit into a lunch break." },
-  { title: "Team Trivia Showdown", tags: ["tag-games", "tag-social"], cover: "games", venueType: "restaurant_or_cafe", hint: "cafe with a private room", outdoor: false, minutes: 90,
+  { title: "Team Trivia Showdown", tags: ["tag-games"], cover: "games", venueType: "restaurant_or_cafe", hint: "cafe with a private room", outdoor: false, minutes: 90,
     text: "Mixed teams compete across five short rounds, from pop culture to office history. Bring your sharpest guesses. Snacks are on the table and there is a small prize for the winning team.", goals: ["competition", "celebrate", "team_bonding"], why: "Seated and competitive, lets quieter people shine in a team." },
-  { title: "Cook-Along Potluck", tags: ["tag-cooking", "tag-food", "tag-social"], cover: "cooking", venueType: "community_site", hint: "community kitchen", outdoor: false, minutes: 120,
+  { title: "Cook-Along Potluck", tags: ["tag-food"], cover: "cooking", venueType: "community_site", hint: "community kitchen", outdoor: false, minutes: 120,
     text: "Small groups cook one dish each from a simple recipe, then everyone shares the meal. Vegetarian options are included by default, and ingredient lists are posted ahead of time.", goals: ["team_bonding", "learning", "celebrate"], why: "Hands-on and shared, people leave having made something together." },
-  { title: "Beginner Bowling League Night", tags: ["tag-games", "tag-energetic"], cover: "games", venueType: "activity_venue", hint: "bowling alley", outdoor: false, minutes: 120,
+  { title: "Beginner Bowling League Night", tags: ["tag-games", "tag-fitness"], cover: "games", venueType: "activity_venue", hint: "bowling alley", outdoor: false, minutes: 120,
     text: "Two games of casual bowling with rotating lanes. No experience needed, and bumpers are available. Shoe rental is included in the price.", goals: ["competition", "celebrate"], why: "Casual and active, no skills needed to join in." },
-  { title: "Sunrise Stretch and Coffee", tags: ["tag-wellness", "tag-fitness", "tag-chill"], cover: "fitness", venueType: "office", hint: "open area at the office", outdoor: false, minutes: 45,
+  { title: "Sunrise Stretch and Coffee", tags: ["tag-wellness", "tag-fitness"], cover: "fitness", venueType: "office", hint: "open area at the office", outdoor: false, minutes: 45,
     text: "A gentle, instructor-led stretch session followed by coffee and a short chat. All levels are welcome and mats are provided.", goals: ["wellness"], why: "Low effort and calm, a soft start to the day." },
   { title: "Trail Cleanup and Picnic", tags: ["tag-volunteering", "tag-outdoors"], cover: "hiking", venueType: "park_or_outdoors", hint: "local nature preserve", outdoor: true, minutes: 150,
     text: "Help tidy a nearby trail in small crews, then enjoy a picnic lunch together. Gloves and bags are supplied. The path is mostly flat.", goals: ["give_back", "team_bonding"], why: "Gives back locally and ends with a relaxed meal." },
-  { title: "Lunch and Learn: Skills Swap", tags: ["tag-learning", "tag-social"], cover: "cooking", venueType: "office", hint: "meeting room", outdoor: false, minutes: 60,
+  { title: "Lunch and Learn: Skills Swap", tags: ["tag-learning"], cover: "cooking", venueType: "office", hint: "meeting room", outdoor: false, minutes: 60,
     text: "Three colleagues each teach a five minute skill, from keyboard shortcuts to quick stretches. Everyone leaves with something new to try.", goals: ["learning", "team_bonding"], why: "Short and low-pressure, people teach and learn from peers." },
-  { title: "Charity 5K Fun Run", tags: ["tag-fitness", "tag-volunteering", "tag-energetic"], cover: "fitness", venueType: "park_or_outdoors", hint: "city park loop", outdoor: true, minutes: 120,
+  { title: "Charity 5K Fun Run", tags: ["tag-fitness", "tag-volunteering"], cover: "fitness", venueType: "park_or_outdoors", hint: "city park loop", outdoor: true, minutes: 120,
     text: "Walk, jog or run a friendly 5K that raises money for a local cause. Teams of four track a combined time, and there is a finish line snack table.", goals: ["give_back", "competition", "wellness"], why: "Active and purposeful, any pace works." },
-  { title: "Board Game Cafe Social", tags: ["tag-games", "tag-chill", "tag-social"], cover: "games", venueType: "restaurant_or_cafe", hint: "board game cafe", outdoor: false, minutes: 120,
+  { title: "Board Game Cafe Social", tags: ["tag-games", "tag-wellness"], cover: "games", venueType: "restaurant_or_cafe", hint: "board game cafe", outdoor: false, minutes: 120,
     text: "Pick from a shelf of easy-to-learn games and play in relaxed groups. A host explains the rules, so no one needs to read a manual.", goals: ["team_bonding", "celebrate"], why: "Relaxed and seated, easy to join late or leave early." },
 ];
 

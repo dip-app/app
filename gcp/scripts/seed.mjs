@@ -36,7 +36,7 @@ const personalDomains = new Set(JSON.parse(await readFile(
 const paths = new Set();
 const companyDomains = new Set();
 for (const document of fixture.firestoreDocuments) {
-  const allowed = /^(companies\/company-demo(?:\/events\/event-demo(?:\/rsvps\/member-demo)?)?|users\/(?:member-demo|admin-demo)|tags\/tag-social)$/.test(document.path);
+  const allowed = /^(companies\/company-demo(?:\/events\/event-demo(?:\/rsvps\/member-demo)?)?|users\/(?:member-demo|admin-demo)|tags\/tag-games)$/.test(document.path);
   if (!allowed || paths.has(document.path) || typeof document.data !== "object" || document.data === null) {
     throw new Error(`Unexpected or duplicate fixture document: ${document.path}`);
   }

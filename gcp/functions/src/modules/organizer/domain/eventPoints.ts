@@ -35,7 +35,7 @@ export interface PointsFacts {
   tagNames: readonly string[];
 }
 
-const ACTIVE = /fitness|sport|energetic|active|athlet|deporte|activo|en[eé]rg/i;
+const ACTIVE = /fitness|sport|energetic|active|athlet|deporte|activo|ejercicio|en[eé]rg/i;
 const GIVING = /volunteer|voluntari|community|comunidad/i;
 const OUTDOOR = /outdoor|aire libre|nature|naturaleza/i;
 

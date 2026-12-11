@@ -111,7 +111,7 @@ final class ProfileDataTests: XCTestCase {
         let catalog = InterestCatalog(repository: repository)
         await catalog.load()
         XCTAssertEqual(catalog.tags.map(\.sortOrder), catalog.tags.map(\.sortOrder).sorted())
-        XCTAssertTrue(catalog.tags.contains { $0.id == "tag-social" })
+        XCTAssertTrue(catalog.tags.contains { $0.id == "tag-exploring" })
         session.stop()
     }
 }

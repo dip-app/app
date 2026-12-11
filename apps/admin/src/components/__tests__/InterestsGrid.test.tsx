@@ -5,7 +5,7 @@ import type { TagStat } from "@/lib/tagStats";
 import { InterestsCard } from "../Overview";
 import { stubLocalStorage } from "./storageStub";
 
-const tags = [{ id: "a", name: "Fitness" }, { id: "b", name: "Cooking" }, { id: "c", name: "Zzz Unknown Thing" }];
+const tags = [{ id: "a", name: "Fitness" }, { id: "b", name: "Crafting" }, { id: "c", name: "Zzz Unknown Thing" }];
 const stat = (tagId: string, memberCount: number): TagStat => ({ tagId, memberCount, updatedAt: "2026-11-01T00:00:00.000Z" });
 
 let storage: Storage;

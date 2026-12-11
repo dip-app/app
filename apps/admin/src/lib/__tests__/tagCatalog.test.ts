@@ -29,7 +29,7 @@ describe("Dipbot draft hand-off with opaque IDs", () => {
 
   it("keeps the draft's tags that exist in the live catalog, by ID", () => {
     const ids = [opaqueTagId("tag-fitness"), opaqueTagId("tag-outdoors"), "not-in-catalog"];
-    const fill = draftToPrefill({ ...draft, tagIds: ids }, [opaqueTagId("tag-fitness"), opaqueTagId("tag-outdoors"), opaqueTagId("tag-social")]);
+    const fill = draftToPrefill({ ...draft, tagIds: ids }, [opaqueTagId("tag-fitness"), opaqueTagId("tag-outdoors"), opaqueTagId("tag-exploring")]);
     expect(fill.tagIds).toEqual([opaqueTagId("tag-fitness"), opaqueTagId("tag-outdoors")]);
   });
 

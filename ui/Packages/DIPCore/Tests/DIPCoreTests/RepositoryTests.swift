@@ -24,7 +24,9 @@ final class RepositoryTests: XCTestCase {
         let repository = DIPMockRepository()
         let initial = await repository.currentSnapshot()
         let profile = initial.profile
-        let eleven = Array(profile.interestCatalog.map(\.id).prefix(11))
+        // The catalog holds the ten broad interests; one more id makes eleven.
+        XCTAssertEqual(profile.interestCatalog.count, 10)
+        let eleven = profile.interestCatalog.map(\.id) + ["tag-extra"]
         await expect(.rejected(.init(localized: "Choose up to 10 interests"))) {
             try await repository.updateProfile(.init(department: profile.department, city: profile.city, interestTagIDs: eleven))
         }
@@ -100,7 +102,7 @@ final class RepositoryTests: XCTestCase {
         XCTAssertEqual(snapshot.memories[3].id, "boat-ride")
         XCTAssertEqual(snapshot.memories[3].image, .asset("events-past_EventCard3"))
         XCTAssertEqual(snapshot.profile.displayName, "Elissa Woode")
-        XCTAssertEqual(snapshot.profile.interests, ["Fitness", "Cooking", "Outdoors", "Carpentry"])
+        XCTAssertEqual(snapshot.profile.interests, ["Fitness", "Food & Drink", "Outdoors", "Crafting"])
         XCTAssertEqual(snapshot.profile.favoriteMemories.map(\.dateLabel), ["03/01", "02/10", "02/07", "02/04", "01/07", "12/30"])
         XCTAssertEqual(snapshot.eventDetails["puppy-yoga"]?.attendeeCount, 16)
         XCTAssertEqual(snapshot.eventDetails["puppy-yoga"]?.attendeeOverflowCount, 12)

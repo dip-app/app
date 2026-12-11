@@ -87,7 +87,7 @@ export class DemoLlm implements LlmPort {
     const count = Math.min(Math.max(Number(/Write exactly (\d+) event draft/.exec(request.input)?.[1] ?? 3) || 3, 1), 10);
     const focus = focusTagIds(request.input);
     const limits = limitsOf(request.input);
-    let parsed = request.schema.safeParse({ drafts: drafts(count, focus.length > 0 ? focus : ["tag-social"], limits) });
+    let parsed = request.schema.safeParse({ drafts: drafts(count, focus.length > 0 ? focus : ["tag-learning"], limits) });
     if (!parsed.success) {
       // Focus ids missing from the catalog: recover the allowed ids from the schema's enum error.
       const issue = parsed.error.issues.find(i => i.code === "invalid_value") as { values?: unknown[] } | undefined;
@@ -116,9 +116,9 @@ export class DemoDecisions implements DecisionPort {
 
 const DEMO_IDEAS = [
   { title: "Lunch walk and talk", description: "A relaxed 30 minute loop around the block with a coworker you do not work with every day. Wear comfortable shoes.", theme: "fitness", tagIds: ["tag-fitness", "tag-outdoors"], goal: "wellness", weekday: 3, daypart: "weekday_lunch", durationMinutes: 45, costBucket: "free", groupSize: "team", isOutdoor: true, venueType: "park_or_outdoors", venueSearchHint: "city park with a loop path", why: "Easy to join and a good fit for a lunch hour.", considerationIds: [], catalogIdeaId: null },
-  { title: "Potluck lunch and recipe swap", description: "Everyone brings a dish and the recipe. Share a long table and leave with new favorites.", theme: "food", tagIds: ["tag-food", "tag-cooking"], goal: "team_bonding", weekday: 4, daypart: "weekday_lunch", durationMinutes: 60, costBucket: "free", groupSize: "team", isOutdoor: false, venueType: "office", venueSearchHint: "shared kitchen", why: "Food events bring people together across teams.", considerationIds: [], catalogIdeaId: null },
-  { title: "Board game afternoon", description: "Pick a table and play a few rounds. No experience needed, we teach as we go.", theme: "games", tagIds: ["tag-games", "tag-social"], goal: "team_bonding", weekday: 5, daypart: "weekday_afternoon", durationMinutes: 90, costBucket: "free", groupSize: "small", isOutdoor: false, venueType: "office", venueSearchHint: "quiet meeting room", why: "Games are an easy way to meet new people.", considerationIds: [], catalogIdeaId: null },
-  { title: "Paint and sip evening", description: "A guided painting session with snacks. Every canvas comes out different.", theme: "arts", tagIds: ["tag-arts", "tag-chill"], goal: "celebrate", weekday: 2, daypart: "after_work", durationMinutes: 120, costBucket: "under_15", groupSize: "small", isOutdoor: false, venueType: "activity_venue", venueSearchHint: "art studio with group classes", why: "A creative break that needs no skills.", considerationIds: [], catalogIdeaId: null },
+  { title: "Potluck lunch and recipe swap", description: "Everyone brings a dish and the recipe. Share a long table and leave with new favorites.", theme: "food", tagIds: ["tag-food"], goal: "team_bonding", weekday: 4, daypart: "weekday_lunch", durationMinutes: 60, costBucket: "free", groupSize: "team", isOutdoor: false, venueType: "office", venueSearchHint: "shared kitchen", why: "Food events bring people together across teams.", considerationIds: [], catalogIdeaId: null },
+  { title: "Board game afternoon", description: "Pick a table and play a few rounds. No experience needed, we teach as we go.", theme: "games", tagIds: ["tag-games"], goal: "team_bonding", weekday: 5, daypart: "weekday_afternoon", durationMinutes: 90, costBucket: "free", groupSize: "small", isOutdoor: false, venueType: "office", venueSearchHint: "quiet meeting room", why: "Games are an easy way to meet new people.", considerationIds: [], catalogIdeaId: null },
+  { title: "Paint and sip evening", description: "A guided painting session with snacks. Every canvas comes out different.", theme: "arts", tagIds: ["tag-arts", "tag-wellness"], goal: "celebrate", weekday: 2, daypart: "after_work", durationMinutes: 120, costBucket: "under_15", groupSize: "small", isOutdoor: false, venueType: "activity_venue", venueSearchHint: "art studio with group classes", why: "A creative break that needs no skills.", considerationIds: [], catalogIdeaId: null },
   { title: "Community cleanup morning", description: "Spend a weekend morning picking up litter in a local park, then share coffee.", theme: "volunteering", tagIds: ["tag-volunteering", "tag-outdoors"], goal: "give_back", weekday: 6, daypart: "weekend_daytime", durationMinutes: 120, costBucket: "free", groupSize: "company", isOutdoor: true, venueType: "community_site", venueSearchHint: "park cleanup day", why: "Giving back together builds team spirit.", considerationIds: [], catalogIdeaId: null },
 ];
 
@@ -142,9 +142,9 @@ export class DemoAgentModel implements AgentModelPort {
 
 const DEMO_THEMES = [
   { title: "Lunch Walk Club", description: "Take a 20 minute walk at lunch on three days this week, alone or with a coworker. Post a photo from your route.", themeKey: "fitness", tagIds: ["tag-fitness", "tag-outdoors"], weekStart: null, why: ["A low-key way to move that fits a busy week."], catalogThemeId: null },
-  { title: "Recipe Swap", description: "Cook something from a coworker's family recipe and share your own. Post a photo of the dish and its name.", themeKey: "food", tagIds: ["tag-food", "tag-cooking"], weekStart: null, why: ["Food themes get people talking across teams."], catalogThemeId: null },
-  { title: "Five Minute Sketch", description: "Draw something on your desk for five minutes a day. No skills needed. Post your favorite sketch.", themeKey: "arts", tagIds: ["tag-arts", "tag-chill"], weekStart: null, why: ["A calm creative break anyone can try."], catalogThemeId: null },
-  { title: "Song of the Day", description: "Share one song a day that gets you through the afternoon. Post the song and why you picked it.", themeKey: "music", tagIds: ["tag-music", "tag-social"], weekStart: null, why: ["Easy to join from any desk."], catalogThemeId: null },
+  { title: "Recipe Swap", description: "Cook something from a coworker's family recipe and share your own. Post a photo of the dish and its name.", themeKey: "food", tagIds: ["tag-food"], weekStart: null, why: ["Food themes get people talking across teams."], catalogThemeId: null },
+  { title: "Five Minute Sketch", description: "Draw something on your desk for five minutes a day. No skills needed. Post your favorite sketch.", themeKey: "arts", tagIds: ["tag-arts", "tag-wellness"], weekStart: null, why: ["A calm creative break anyone can try."], catalogThemeId: null },
+  { title: "Song of the Day", description: "Share one song a day that gets you through the afternoon. Post the song and why you picked it.", themeKey: "music", tagIds: ["tag-music"], weekStart: null, why: ["Easy to join from any desk."], catalogThemeId: null },
 ];
 
 /**

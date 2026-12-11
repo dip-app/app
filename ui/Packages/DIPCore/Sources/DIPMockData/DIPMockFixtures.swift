@@ -6,16 +6,17 @@ import Foundation
 public enum DIPMockFixtures {
     /// Synthetic preview catalog. IDs are fixed independently of display names.
     public static let interestCatalog: [DIPInterest] = [
-        ("tag-fitness", "Fitness"), ("tag-cooking", "Cooking"), ("tag-outdoors", "Outdoors"),
-        ("tag-carpentry", "Carpentry"), ("tag-art", "Art"), ("tag-board-games", "Board Games"),
-        ("tag-books", "Books"), ("tag-cycling", "Cycling"), ("tag-dancing", "Dancing"),
-        ("tag-gardening", "Gardening"), ("tag-music", "Music"), ("tag-photography", "Photography"),
-        ("tag-volunteering", "Volunteering")
+        ("tag-fitness", "Fitness"), ("tag-outdoors", "Outdoors"), ("tag-exploring", "Exploring"),
+        ("tag-food", "Food & Drink"), ("tag-arts", "Crafting"), ("tag-games", "Games"),
+        ("tag-music", "Music"), ("tag-learning", "Learning"), ("tag-volunteering", "Volunteering"),
+        ("tag-wellness", "Wellness")
     ].enumerated().map { index, item in DIPInterest(id: item.0, name: item.1, sortOrder: index) }
 
     /// Synthetic tag ids of the V1 fixture events' display tags (shared by this catalog and the preview accounts catalog).
     static let v1TagIDs: [String: String] = [
-        "Fitness": "tag-fitness", "Outdoors": "tag-outdoors", "Cooking": "tag-cooking", "Social": "tag-social",
+        "Fitness": "tag-fitness", "Outdoors": "tag-outdoors", "Exploring": "tag-exploring", "Food & Drink": "tag-food",
+        "Crafting": "tag-arts", "Games": "tag-games", "Music": "tag-music", "Learning": "tag-learning",
+        "Volunteering": "tag-volunteering", "Wellness": "tag-wellness",
     ]
 
     /// Coherent, opt-in V1 development data. These venues and dates are synthetic;
@@ -161,7 +162,7 @@ public enum DIPMockFixtures {
 
     public static var reference: DIPAppSnapshot {
         let homeEvents: [DIPEventSummary] = [
-            .init(id: "puppy-yoga", title: "Puppy Yoga", locality: "Lawrenceville, PA", image: .asset("EventCard"), avatars: assets(["AvatarPink", "CoworkerProfilePicture1", "AvatarTeal"]), attendeeCount: 7, imageShade: 0.1, tagIDs: ["tag-animals"]),
+            .init(id: "puppy-yoga", title: "Puppy Yoga", locality: "Lawrenceville, PA", image: .asset("EventCard"), avatars: assets(["AvatarPink", "CoworkerProfilePicture1", "AvatarTeal"]), attendeeCount: 7, imageShade: 0.1, tagIDs: ["tag-wellness"]),
             .init(id: "kayaking", title: "Kayaking", locality: "Delaware River, NJ", image: .asset("EventCard1"), avatars: assets(["CoworkerProfilePicture2", "AvatarRed", "CoworkerProfilePicture1"]), attendeeCount: 13, imageShade: 0.2, tagIDs: ["tag-outdoors"]),
             .init(id: "hike", title: "Hike", locality: "Poconos, PA", image: .asset("EventCard2"), avatars: assets(["CoworkerProfilePicture", "CoworkerProfilePicture2", "AvatarTeal"]), attendeeCount: 10, imageShade: 0.08, tagIDs: ["tag-outdoors", "tag-fitness"])
         ]
@@ -192,15 +193,15 @@ public enum DIPMockFixtures {
             .init(id: "favorite-4", eventID: "ceramics", image: .asset("profile_Rectangle934"), dateLabel: "01/07", photoID: "2"),
             .init(id: "favorite-5", eventID: "book-club", image: .asset("profile_Rectangle936"), dateLabel: "12/30", photoID: "5")
         ]
-        let profile = DIPProfile(id: "elissa-woode", displayName: "Elissa Woode", department: "Human Resources", city: "Pittsburgh, PA", interestTagIDs: ["tag-fitness", "tag-cooking", "tag-outdoors", "tag-carpentry"], interestCatalog: interestCatalog, photo: .asset("profile_Image"), avatar: .asset("profile_Image1"), favoriteMemories: favorites)
+        let profile = DIPProfile(id: "elissa-woode", displayName: "Elissa Woode", department: "Human Resources", city: "Pittsburgh, PA", interestTagIDs: ["tag-fitness", "tag-food", "tag-outdoors", "tag-arts"], interestCatalog: interestCatalog, photo: .asset("profile_Image"), avatar: .asset("profile_Image1"), favoriteMemories: favorites)
         let puppyDescription = "Join us for a delightful puppy yoga session where you can stretch, relax, and bond with adorable puppies! Experience the joy of  yoga surrounded by puppies who will bring smiles and laughter to your practice. This session combines gentle yoga poses with the heartwarming presence of our furry friends."
         let detailRows: [(String, String, String, [String])] = [
-            ("puppy-yoga", "Puppy Yoga", "event_Image", ["Fitness", "Energetic", "Hype"]),
-            ("kayaking", "Kayaking", "EventCard1", ["Outdoors", "Adventure", "Fitness"]),
-            ("hike", "Hike", "EventCard2", ["Outdoors", "Adventure", "Fitness"]),
-            ("game-cafe", "Game Cafe", "events_Rectangle931", ["Games", "Social", "Fun"]),
-            ("mount-diablo-hike", "Mount Diablo Hike", "events_Rectangle932", ["Outdoors", "Adventure", "Fitness"]),
-            ("cooking-class", "Cooking Class", "events_Rectangle933", ["Cooking", "Social", "Fun"])
+            ("puppy-yoga", "Puppy Yoga", "event_Image", ["Wellness", "Fitness"]),
+            ("kayaking", "Kayaking", "EventCard1", ["Outdoors", "Exploring", "Fitness"]),
+            ("hike", "Hike", "EventCard2", ["Outdoors", "Fitness"]),
+            ("game-cafe", "Game Cafe", "events_Rectangle931", ["Games", "Food & Drink"]),
+            ("mount-diablo-hike", "Mount Diablo Hike", "events_Rectangle932", ["Outdoors", "Exploring", "Fitness"]),
+            ("cooking-class", "Cooking Class", "events_Rectangle933", ["Food & Drink", "Learning"])
         ]
         var details: [String: DIPEventDetail] = [:]
         for (id, title, image, tags) in detailRows {
@@ -211,7 +212,7 @@ public enum DIPMockFixtures {
                 id: row.0, title: row.1.split(separator: " ").dropLast().joined(separator: " "),
                 image: .asset("events-past_" + row.3), timing: row.0 == "kayaking-memory" ? "Friday 3/01" : String(row.1.split(separator: " ").last ?? ""),
                 description: row.0 == "kayaking-memory" ? "Join us for an exciting kayaking trip on Crystal Lake! Paddle through beautiful scenery, spot local wildlife, and enjoy nature's tranquility. Whether you're a beginner or a pro, this adventure offers unforgettable memories!" : "",
-                tags: row.0 == "kayaking-memory" ? ["Fitness", "Water Sport", "Bonding"] : [],
+                tags: row.0 == "kayaking-memory" ? ["Outdoors", "Fitness"] : [],
                 attendeeCount: 13,
                 attendeeAvatars: assets((3...7).map { "CoworkerProfilePicture\($0)" }),
                 isPast: true)

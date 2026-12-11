@@ -71,7 +71,7 @@ export interface DraftContext {
   count: number;
   choices: AiEventChoices;
   catalogIds: ReadonlySet<string>;
-  /** Catalog display names by id, so a model that writes "Cooking" instead of "tag-cooking" is repaired. */
+  /** Catalog display names by id, so a model that writes "Crafting" instead of "tag-arts" is repaired. */
   catalogNames?: ReadonlyMap<string, string>;
 }
 

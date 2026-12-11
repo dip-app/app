@@ -28,8 +28,8 @@ import {
 import { COVER_CATEGORIES } from "../../functions/src/modules/ai/domain/vocabulary";
 
 const CATALOG_IDS = [
-  "tag-fitness", "tag-energetic", "tag-hype", "tag-outdoors", "tag-social", "tag-cooking", "tag-games",
-  "tag-chill", "tag-food", "tag-arts", "tag-music", "tag-learning", "tag-volunteering", "tag-wellness",
+  "tag-fitness", "tag-outdoors", "tag-exploring", "tag-food", "tag-arts",
+  "tag-games", "tag-music", "tag-learning", "tag-volunteering", "tag-wellness",
 ];
 const catalog = CATALOG_IDS.map(id => ({ id, name: id.slice(4) }));
 const ids = new Set(CATALOG_IDS);
@@ -195,11 +195,12 @@ describe("interests", () => {
   test("ordering, cap, unknown and invalid stats, duplicates, no counts in output", () => {
     const stats = [
       { tagId: "tag-music", memberCount: 7 }, { tagId: "tag-arts", memberCount: 7 }, { tagId: "tag-food", memberCount: 30 },
-      { tagId: "tag-ghost", memberCount: 99 }, { tagId: "tag-chill", memberCount: -3 }, { tagId: "tag-hype", memberCount: 2.5 },
+      { tagId: "tag-ghost", memberCount: 99 }, { tagId: "tag-wellness", memberCount: -3 }, { tagId: "tag-exploring", memberCount: 2.5 },
       { tagId: "tag-games", memberCount: 3 }, { tagId: "tag-games", memberCount: 6 },
-      ...["tag-fitness", "tag-energetic", "tag-outdoors", "tag-social", "tag-cooking", "tag-learning"].map(tagId => ({ tagId, memberCount: 11 })),
+      ...["tag-fitness", "tag-outdoors", "tag-learning", "tag-volunteering", "tag-extra-1", "tag-extra-2"].map(tagId => ({ tagId, memberCount: 11 })),
     ];
-    const out = summarizeInterests(stats, catalog);
+    const wide = [...catalog, { id: "tag-extra-1", name: "extra-1" }, { id: "tag-extra-2", name: "extra-2" }];
+    const out = summarizeInterests(stats, wide);
     assert.equal(out.top.length, 8);
     assert.equal(out.top[0]!.tagId, "tag-food");
     // Equal counts follow catalog order: tag-arts precedes tag-music in the catalog.
@@ -208,7 +209,7 @@ describe("interests", () => {
     assert.ok(music === -1 || arts < music);
     assert.ok(!out.top.some(t => t.tagId === "tag-ghost"));
     assert.ok(!out.thinTagIds.includes("tag-ghost"));
-    assert.ok(out.thinTagIds.includes("tag-chill") && out.thinTagIds.includes("tag-hype"));
+    assert.ok(out.thinTagIds.includes("tag-wellness") && out.thinTagIds.includes("tag-exploring"));
     assert.ok(out.top.every(t => Object.keys(t).sort().join() === "bucket,tagId"));
     assert.ok(!/memberCount|"count"/.test(JSON.stringify(out)));
     const dup = summarizeInterests([{ tagId: "tag-games", memberCount: 6 }, { tagId: "tag-games", memberCount: 3 }], catalog);
@@ -236,18 +237,18 @@ describe("covers", () => {
     }
     assert.equal(normalizeCoverCategory(" Cooking "), "cooking");
     assert.equal(normalizeCoverCategory("tag-wellness"), "hiking");
-    assert.equal(normalizeCoverCategory("chill"), "outdoors");
+    assert.equal(normalizeCoverCategory("exploring"), "outdoors");
     for (const junk of [undefined, 3, "", "rockets", "__proto__", "constructor"]) assert.equal(normalizeCoverCategory(junk), null, String(junk));
   });
   test("precedence", () => {
-    assert.equal(coverURLFor("hiking", ["tag-cooking"]), "catalog://default/hiking");
-    assert.equal(coverURLFor("bad", ["tag-unknown", "tag-cooking"]), "catalog://default/cooking");
+    assert.equal(coverURLFor("hiking", ["tag-food"]), "catalog://default/hiking");
+    assert.equal(coverURLFor("bad", ["tag-unknown", "tag-food"]), "catalog://default/cooking");
     assert.equal(coverURLFor("bad", []), "catalog://default/games");
   });
 });
 
 describe("prompt for small models", () => {
-  const choices = { focusTagIds: ["tag-cooking"], goal: "team_bonding", groupSize: "team", setting: "indoors", budget: "under_15", timing: "weekday_lunch" } as const;
+  const choices = { focusTagIds: ["tag-food"], goal: "team_bonding", groupSize: "team", setting: "indoors", budget: "under_15", timing: "weekday_lunch" } as const;
   const examples = () => [...GENERATE_SYSTEM_PROMPT.matchAll(/Example \d output:\n(\{.*\})/g)].map(m => JSON.parse(m[1]!) as { drafts: Record<string, unknown>[] });
 
   test("the system prompt is short, constant and carries two examples", () => {
@@ -316,7 +317,7 @@ describe("drafts", () => {
   const raw = (over: Record<string, unknown> = {}) => ({
     title: "Board Game Night",
     description: "Pick a game and play.\n\nSnacks provided.",
-    tagIds: ["tag-games", "tag-social"],
+    tagIds: ["tag-games", "tag-outdoors"],
     coverCategory: "games",
     suggestedDaypart: "after_work",
     durationMinutes: 90,
@@ -373,14 +374,14 @@ describe("drafts", () => {
     assert.throws(() => run([raw({ tagIds: [] })], noFocus), InvalidModelOutput);
     assert.throws(() => run([raw({ tagIds: ["tag-ghost"] })], noFocus), InvalidModelOutput);
     assert.deepEqual(run([raw({ tagIds: ["tag-ghost", "tag-games"] })])[0]!.tagIds, ["tag-games"]);
-    const named = ctx({ catalogNames: new Map([["tag-food", "Food & Drink"], ["tag-arts", "Arts & Crafts"]]) });
-    assert.deepEqual(run([raw({ tagIds: ["Cooking", " food & drink ", "ARTS AND CRAFTS", "tag_music"] })], named)[0]!.tagIds, ["tag-cooking", "tag-food", "tag-music"]);
+    const named = ctx({ catalogNames: new Map([["tag-food", "Food & Drink"], ["tag-arts", "Crafting"]]) });
+    assert.deepEqual(run([raw({ tagIds: ["Exploring", " food & drink ", "ARTS AND CRAFTS", "tag_music"] })], named)[0]!.tagIds, ["tag-exploring", "tag-food", "tag-music"]);
   });
   test("normalizeTagId maps ids, bare words and display names; rejects junk", () => {
     const names = new Map([["tag-food", "Food & Drink"]]);
     const c = { catalogIds: ids, catalogNames: names };
-    assert.equal(normalizeTagId("tag-cooking", c), "tag-cooking");
-    assert.equal(normalizeTagId("cooking", c), "tag-cooking");
+    assert.equal(normalizeTagId("tag-exploring", c), "tag-exploring");
+    assert.equal(normalizeTagId("exploring", c), "tag-exploring");
     assert.equal(normalizeTagId("Food and Drink", c), null, "'and' is not '&'");
     assert.equal(normalizeTagId("Food & Drink", c), "tag-food");
     for (const junk of [5, null, "", "  ", "tag-", "rockets", "__proto__"]) assert.equal(normalizeTagId(junk, c), null, String(junk));
@@ -508,9 +509,9 @@ describe("contract schemas", () => {
   });
 
   test("toEventDraftPrefill returns exactly the admin form's pre-fill fields", () => {
-    const prefill = toEventDraftPrefill(draft({ tagIds: ["tag-games", "tag-social"], isOutdoor: true }));
+    const prefill = toEventDraftPrefill(draft({ tagIds: ["tag-games", "tag-outdoors"], isOutdoor: true }));
     assert.deepEqual(Object.keys(prefill).sort(), ["capacity", "costCents", "costNote", "coverImageURL", "description", "isOutdoor", "tagIds", "title"]);
-    assert.deepEqual(prefill.tagIds, ["tag-games", "tag-social"]);
+    assert.deepEqual(prefill.tagIds, ["tag-games", "tag-outdoors"]);
     assert.ok(EventDraftPrefillSchema.safeParse(prefill).success);
   });
 
