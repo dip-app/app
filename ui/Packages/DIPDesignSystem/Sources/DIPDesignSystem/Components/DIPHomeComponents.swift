@@ -505,21 +505,24 @@ public enum DIPBadgeCount {
                 switch look {
                 case .wash: artwork.overlay(purple.opacity(0.5))
                 case .blur: artwork.blur(radius: 6, opaque: true).overlay(purple.opacity(0.3))
-                case .tint: artwork.saturation(0).overlay(purple.opacity(0.55).blendMode(.multiply)).overlay(purple.opacity(0.15))
+                case .tint: artwork.saturation(0).overlay { Rectangle().fill(purple.opacity(0.55)).blendMode(BlendMode.multiply) }.overlay(purple.opacity(0.15))
                 case .washOutline: artwork.overlay(purple.opacity(0.35))
                 case .outline: artwork
                 }
             }
         }
         private var joinedChip: some View {
-            HStack(spacing: 4) {
+            // On a purple photo the filled purple chip disappears: use the white chip, like "going".
+            let onPurple = DIPJoinedCardLook.current != .outline
+            return HStack(spacing: 4) {
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(onPurple ? DIPTokens.Color.actionPrimary.swiftUIColor : DIPTokens.Color.textOnAccent.swiftUIColor)
                 Text(joinedText).font(DIPReferenceAssets.font("Inter-Regular", size: 14))
                     .lineLimit(1).minimumScaleFactor(0.6)
             }
-            .foregroundStyle(DIPTokens.Color.textOnAccent.swiftUIColor)
+            .foregroundStyle(onPurple ? .black : DIPTokens.Color.textOnAccent.swiftUIColor)
             .dipFixedFrame(height: 22).padding(.horizontal, 8)
-            .background(DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
+            .background(onPurple ? .white : DIPTokens.Color.actionPrimary.swiftUIColor, in: Capsule())
             .accessibilityIdentifier("home.event.joined")
         }
     }
