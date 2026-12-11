@@ -65,6 +65,7 @@ export const errors = {
   "errors.eventNotStarted": "Attendance can be recorded once the event has started.",
   "errors.eventNotEnded": "The event hasn't ended yet.",
   "errors.eventFull": "Event is full.",
+  "errors.eventNotForTeam": "This event is only for some teams.",
   "errors.capacityBelowAttendees": "Capacity can't be lower than the number of people already going.",
   "errors.timeChangeBlocked": "The times can't be changed once anyone has responded. Cancel and recreate the event instead.",
   "errors.pointsLocked": "Points can't change once the event has started, because check-ins award them.",

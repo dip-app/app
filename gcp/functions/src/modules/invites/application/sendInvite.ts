@@ -5,6 +5,7 @@ import {
   isActiveMember, SEND_LIMIT, SEND_WINDOW_MS, inviteIdFor, inviteNotificationText, nextBudget, notificationIdFor, parseSend, validWireId,
 } from "../domain/invitePolicy";
 import { venueFieldsOf } from "../../notifications/application/emailPayload";
+import { EVENT_NOT_FOR_TEAM_MESSAGE, memberInAudience } from "../../organizer/domain/eventAudience";
 import type { InviteCaller, InviteNotifier, InviteStore } from "./ports";
 
 const date = (value: unknown): value is Date => value instanceof Date && Number.isFinite(value.getTime());
@@ -26,8 +27,8 @@ const isMember = isActiveMember;
  * sendInviteV1: one same-company member invites another to a scheduled, future, not-full event.
  *
  * Everything runs in one transaction: sender and recipient membership (a recipient of another company is
- * indistinguishable from a missing one), the event, replay detection, the recipient's RSVP, the sender's
- * hourly budget, and the creation of both the invite and the recipient's in-app notification. The invite id
+ * indistinguishable from a missing one), the event and its team audience (EVENT_NOT_FOR_TEAM), replay detection,
+ * the recipient's RSVP, the sender's hourly budget, and the creation of both the invite and the recipient's in-app notification. The invite id
  * is `{eventId}_{toUserId}`, so concurrent or repeated invitations of the same person create exactly one
  * document. Only the very first send is `created: true` and triggers a push (best-effort, after commit).
  */
@@ -51,6 +52,14 @@ export async function sendInvite(store: InviteStore, notifier: InviteNotifier | 
     stored(event.companyId === companyId && date(event.startTime) && typeof event.title === "string" &&
       integer(event.capacity) && integer(event.attendeeCount) && event.attendeeCount >= 0 &&
       (event.status === "scheduled" || event.status === "cancelled"));
+    // Team-only events: the sender must be an organizer, on one of its teams or already going (a joined event stays
+    // visible when its teams change), and the recipient must be on one of its teams or an organizer.
+    if (!memberInAudience(event, sender) && (await tx.getRsvp(companyId, eventId, uid))?.status !== "going") {
+      throw new InviteError("permission-denied", "EVENT_NOT_FOR_TEAM", EVENT_NOT_FOR_TEAM_MESSAGE);
+    }
+    if (!memberInAudience(event, recipient)) {
+      throw new InviteError("permission-denied", "EVENT_NOT_FOR_TEAM", EVENT_NOT_FOR_TEAM_MESSAGE);
+    }
     const existing = await tx.getInvite(companyId, inviteId);
     if (existing) {
       stored(existing.companyId === companyId && existing.eventId === eventId && existing.toUserId === toUserId &&

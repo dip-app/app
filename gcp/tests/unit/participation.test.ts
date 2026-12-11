@@ -244,3 +244,63 @@ test("organizers RSVP like members; other-company organizers and unknown roles a
     assert.equal(unknown.writes, 0);
   }
 });
+
+// Team-only events: audience = the event's teamIds (written by createEventV1/updateEventV1); see eventAudience.ts.
+function teamFixture() {
+  const store = fixture({ teamIds: ["team_a"], teamNames: ["A"], audience: ["team_a"] });
+  store.seed("users/a", { ...store.get("users/a"), teamIds: ["team_b"] });
+  store.seed("users/b", { ...store.get("users/b"), teamIds: ["team_c", "team_a"] });
+  return store;
+}
+
+test("team-only events: only members of the event's teams may join; nothing is written on refusal", async () => {
+  const store = teamFixture();
+  const writes = store.writes;
+  await assert.rejects(call(store), (error: unknown) => {
+    assert.ok(error instanceof ParticipationError);
+    assert.equal(error.code, "permission-denied"); assert.equal(error.reason, "EVENT_NOT_FOR_TEAM");
+    assert.equal(error.message, "This event is only for some teams.");
+    return true;
+  });
+  assert.equal(store.writes, writes); assert.equal(store.get(rsvpPath), undefined);
+  // A member without any team is outside too.
+  store.seed("users/a", { ...store.get("users/a"), teamIds: undefined });
+  await rejected(call(store), "permission-denied", "EVENT_NOT_FOR_TEAM");
+  // A "cancelled" without an RSVP row would create one: refused as well.
+  await rejected(call(store, "cancelled"), "permission-denied", "EVENT_NOT_FOR_TEAM");
+  assert.equal(store.get(rsvpPath), undefined);
+  // A member of one of the teams joins as usual.
+  assert.equal((await call(store, "going", "b")).attendeeCount, 1);
+});
+
+test("team-only events: organizers and admins are exempt; whole-company and legacy events stay open", async () => {
+  for (const role of ["organizer", "admin"]) {
+    const store = teamFixture();
+    store.seed("users/a", { ...store.get("users/a"), role });
+    assert.equal((await call(store)).attendeeCount, 1);
+  }
+  for (const audience of [["all"], undefined]) {
+    const store = fixture(audience ? { audience } : {});
+    assert.equal((await call(store)).attendeeCount, 1);
+  }
+  // A malformed stored audience never widens who may join.
+  await rejected(call(fixture({ audience: "all" })), "permission-denied", "EVENT_NOT_FOR_TEAM");
+});
+
+test("team-only events: someone already going can still leave (and retry) after the event's teams change", async () => {
+  const store = fixture();
+  assert.equal((await call(store)).attendeeCount, 1);
+  store.seed(eventPath, { ...store.get(eventPath), teamIds: ["team_a"], audience: ["team_a"] });
+  // An acknowledgement retry of the current state is not a new join.
+  assert.equal((await call(store)).attendeeCount, 1);
+  assert.equal((await call(store, "cancelled")).attendeeCount, 0);
+  assert.equal((await call(store, "cancelled")).attendeeCount, 0);
+  // Rejoining is a new join, and the event is no longer for them.
+  await rejected(call(store), "permission-denied", "EVENT_NOT_FOR_TEAM");
+  assert.equal(store.get(rsvpPath)?.status, "cancelled");
+});
+
+test("setRsvpV1 sends EVENT_NOT_FOR_TEAM as permission-denied with its message key", async () => {
+  await assert.rejects(handleSetRsvp(teamFixture(), { data: request, auth: { uid: "a", token: { email_verified: true, firebase: { sign_in_provider: "google.com" } } } as never }),
+    (e: any) => e.code === "permission-denied" && e.details.reason === "EVENT_NOT_FOR_TEAM" && e.details.messageKey === "errors.eventNotForTeam");
+});

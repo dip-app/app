@@ -92,6 +92,22 @@ import DIPCore
         XCTAssertEqual(source.scopes.last?.teamIDs, ["team-platform"])
         repository.stop()
     }
+    func testLinkedTeamOnlyEventIsOutsideForOtherTeamsButNotForOrganizers() async throws {
+        let source = AppBridgeSource(); source.page = [event()]
+        let repository = bridge(source, teams: ["team-platform"])
+        let stream = await repository.observe(); var iterator = stream.makeAsyncIterator(); _ = try await iterator.next()
+        repository.selectDetail("event-01")
+        while source.detailContinuation == nil { await Task.yield() }
+        var design = event(1); design.teamIds = ["team-design"]
+        source.detailContinuation?.yield(design)
+        let outside = try await iterator.next()
+        XCTAssertEqual(outside?.eventDetails["event-01"]?.isOutsideTeam, true)
+        XCTAssertEqual(outside?.eventDetails["event-00"]?.isOutsideTeam, false)
+        repository.updateTeamAccess(role: .organizer)
+        let organizer = try await iterator.next()
+        XCTAssertEqual(organizer?.eventDetails["event-01"]?.isOutsideTeam, false)
+        repository.stop()
+    }
     func testLiveReadBridgeNeverPretendsToPerformAnRSVP() async throws {
         let repository = bridge(AppBridgeSource())
         do { try await repository.setRSVP(eventID: "event-00", going: true); XCTFail() }

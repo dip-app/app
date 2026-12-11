@@ -2,7 +2,8 @@
  * Pure domain logic for event share-link previews (docs/design/share-links.md).
  *
  * Privacy contract: the preview exposes ONLY an allowlisted subset of an event, to anyone holding the
- * (unguessable) link: title, a short plain-text description, a coarse date ("Thu, Nov 20") and an image.
+ * (unguessable) link: title, a short plain-text description, a coarse date ("Thu, Nov 20"), an image and, on the page
+ * itself, the names of the teams a team-only event is for. Links work without signing in, team-only events included.
  * Never the venue, address, locality, coordinates, time of day, tags, attendee data, cost or company id.
  * The page body shows the same description text as the preview tags; nothing else leaves the server.
  */
@@ -47,6 +48,7 @@ const TITLE_MAX = 90;
 /** The page heading has room for longer titles than link previews. */
 const PAGE_TITLE_MAX = 160;
 const DESCRIPTION_MAX = 180;
+const TEAM_NAME_MAX = 40;
 
 /** The only event fields the share page ever receives. */
 export interface ShareEvent {
@@ -55,6 +57,9 @@ export interface ShareEvent {
   startTime: Date | null;
   coverImageURL: string;
   status: string;
+  /** True when only members of some teams see the event in the app. */
+  isTeamOnly?: boolean;
+  teamNames?: readonly string[];
   /** The company's IANA time zone for the coarse date, when set; otherwise PREVIEW_TIME_ZONE. */
   timeZone?: string | null;
 }
@@ -73,6 +78,8 @@ export interface SharePreview {
   dateLabel: string | null;
   /** The organizer's description as shown on the page (same text and cut as the preview tags, no date); null when empty. */
   summary: string | null;
+  /** Names for the team chip on the cover: null for a whole-company event, empty when no name is known ("Team"). */
+  teams: string[] | null;
   /** True when the preview describes a real, shareable event (false: generic DIP page). */
   isEvent: boolean;
 }
@@ -157,6 +164,18 @@ export function resolveImage(coverImageURL: string | null | undefined): { url: s
   return fallback;
 }
 
+function teamLabels(names: readonly string[]): string[] {
+  return names.map((name) => truncateAtWord(collapseWhitespace(name), TEAM_NAME_MAX)).filter((name) => name !== "");
+}
+
+/** The app's mint team chip (DIPTeamChip, `.header`), top-leading on the cover. The page has room to list every team. */
+function teamChip(teams: readonly string[] | null): string {
+  if (!teams) return "";
+  const icon = '<svg viewBox="0 0 20 14" width="17" height="12" fill="currentColor" aria-hidden="true"><circle cx="7" cy="3.6" r="3.1"/><path d="M1 13.2c-.6 0-1-.4-1-1C0 9.8 3 8 7 8s7 1.8 7 4.2c0 .6-.4 1-1 1z"/><circle cx="14.6" cy="4.2" r="2.5"/><path d="M15.4 13.2H19c.6 0 1-.4 1-1 0-2.1-2.3-3.8-5.4-3.8-.6 0-1.1.1-1.6.2 1.6.9 2.6 2.2 2.6 3.6 0 .4-.1.7-.2 1z"/></svg>';
+  const spoken = teams.length === 0 ? "" : `<span class="sr">${teams.length === 1 ? "For team " : "For teams "}</span>`;
+  return `<p class="team">${icon}<span dir="auto">${spoken}${teams.length === 0 ? "Team" : teams.map(escapeHtml).join(" + ")}</span></p>`;
+}
+
 export function genericPreview(eventId: string | null): SharePreview {
   return {
     title: eventId ? GENERIC_EVENT_TITLE : GENERIC_TITLE,
@@ -168,6 +187,7 @@ export function genericPreview(eventId: string | null): SharePreview {
     eventId,
     dateLabel: null,
     summary: null,
+    teams: null,
     isEvent: false,
   };
 }
@@ -194,6 +214,7 @@ export function buildPreview(eventId: string | null, event: ShareEvent | null): 
     eventId,
     dateLabel: date,
     summary,
+    teams: event.isTeamOnly ? teamLabels(event.teamNames ?? []) : null,
     isEvent: true,
   };
 }
@@ -279,7 +300,7 @@ export function renderSharePage(
   // Our category preview images carry a DIP strip along the bottom; the page crops it (the header already shows the logo).
   const strip = preview.imageIsStandard && /\/share\/og\/(?!default\.jpg)[a-z]+\.jpg$/.test(preview.imageURL);
   const card = preview.isEvent
-    ? `    <div class="cover${strip ? " strip" : ""}"><img src="${escapeHtml(preview.imageURL)}" alt="${escapeHtml(preview.imageAlt)}" width="${PREVIEW_IMAGE.width}" height="${PREVIEW_IMAGE.height}" fetchpriority="high"></div>
+    ? `    <div class="cover${strip ? " strip" : ""}"><img src="${escapeHtml(preview.imageURL)}" alt="${escapeHtml(preview.imageAlt)}" width="${PREVIEW_IMAGE.width}" height="${PREVIEW_IMAGE.height}" fetchpriority="high">${teamChip(preview.teams)}</div>
 ${preview.dateLabel ? `    <p class="date">${escapeHtml(preview.dateLabel)}</p>\n` : ""}`
     : "";
   const lead = preview.isEvent
@@ -317,8 +338,11 @@ ${FONT_FACES}
   .logo { display:inline-flex; align-items:center; gap:12px; font-family:var(--display); font-size:34px; line-height:1; letter-spacing:.02em; text-decoration:none; color:var(--text); min-height:46px; }
   .logo img { width:46px; height:46px; display:block; border-radius:50%; }
   main { flex:1; padding:28px 0 48px; }
-  .cover { margin:0 0 22px; border-radius:20px; overflow:hidden; border:1.5px solid var(--line); background:var(--tint); aspect-ratio:1200/630; }
+  .cover { position:relative; margin:0 0 22px; border-radius:20px; overflow:hidden; border:1.5px solid var(--line); background:var(--tint); aspect-ratio:1200/630; }
   .cover img { display:block; width:100%; height:100%; object-fit:cover; }
+  .team { position:absolute; top:10px; left:10px; max-width:calc(100% - 20px); margin:0; display:flex; align-items:center; gap:5px; min-height:28px; padding:4px 10px; border-radius:14px; background:#33D6A6; color:#1E212B; font-size:15px; line-height:20px; overflow-wrap:anywhere; }
+  .team svg { flex:none; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .cover.strip { aspect-ratio:1200/510; }
   .cover.strip img { object-position:top; }
   .date { margin:0 0 8px; font-size:15px; line-height:20px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }

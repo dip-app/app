@@ -23,6 +23,7 @@ export type InviteErrorReason =
   | "EVENT_CLOSED"
   | "EVENT_CANCELLED"
   | "EVENT_FULL"
+  | "EVENT_NOT_FOR_TEAM"
   | "ALREADY_GOING"
   | "ALREADY_INVITED"
   | "INVITE_NOT_FOUND"

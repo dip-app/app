@@ -183,6 +183,29 @@ test("SDK callables: invite, accept through the RSVP path, decline, directory, r
       await seed({ startTime: adminFirestore.Timestamp.fromMillis(Date.now() - 60_000) });
       await rejects(sender.send(payload(uidLate)), "failed-precondition", "EVENT_CLOSED");
     });
+    await t.test("team-only events: invites, acceptance and the directory follow the event's teams", async () => {
+      const team = { teamIds: ["team_x"], teamNames: ["X"], audience: ["team_x"] };
+      const setTeams = (uid: string, teamIds: string[]) => db.doc(`users/${uid}`).update({ teamIds });
+      await seed({ ...team, capacity: 5 });
+      await setTeams(uidSender, ["team_x"]); await setTeams(uidFriend, ["team_x"]); await setTeams(uidLate, ["team_y"]);
+      // Recipient outside the teams, and a sender outside the teams who knows the id.
+      await rejects(sender.send(payload(uidLate)), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      await rejects(late.send(payload(uidFriend)), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      await rejects(late.search({ contractVersion: 1, companyId, eventId, query: "fra" }), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      const listed = (await sender.search({ contractVersion: 1, companyId, eventId, query: "le" })).data as any;
+      assert.deepEqual(listed.coworkers, []);
+      assert.equal((await db.collection(`companies/${companyId}/invites`).get()).size, 0);
+      // Team members invite each other; the recipient then leaves the team and can no longer accept.
+      await sender.send(payload(uidFriend));
+      await setTeams(uidFriend, ["team_y"]);
+      const inviteId = `${eventId}_${uidFriend}`;
+      await rejects(friend.respond({ contractVersion: 1, companyId, inviteId, response: "accepted" }), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      assert.equal((await db.doc(`companies/${companyId}/invites/${inviteId}`).get()).get("status"), "pending");
+      assert.equal((await eventRef.collection("rsvps").doc(uidFriend).get()).exists, false);
+      await setTeams(uidFriend, ["team_x"]);
+      assert.equal(((await friend.respond({ contractVersion: 1, companyId, inviteId, response: "accepted" })).data as any).rsvpStatus, "going");
+      for (const uid of [uidSender, uidFriend, uidLate]) await db.doc(`users/${uid}`).update({ teamIds: adminFirestore.FieldValue.delete() });
+    });
   } finally {
     await db.recursiveDelete(eventRef);
     await db.recursiveDelete(db.collection(`companies/${companyId}/invites`));

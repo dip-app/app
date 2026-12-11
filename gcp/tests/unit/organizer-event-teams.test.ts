@@ -5,7 +5,7 @@ import { createEvent, updateEvent, type Caller } from "../../functions/src/modul
 import type { CommandReceipt, EventTeams, OrganizerStore, OrganizerTransaction, StoredEvent, StoredOrganizer, StoredTeam } from "../../functions/src/modules/organizer/application/ports";
 import { createHashOf, parseCreateEventRequest, parseUpdateEventRequest } from "../../functions/src/modules/organizer/domain/eventDraft";
 import { OrganizerError } from "../../functions/src/modules/organizer/domain/errors";
-import { AUDIENCE_ALL, eventAudience } from "../../functions/src/modules/organizer/domain/eventAudience";
+import { AUDIENCE_ALL, eventAudience, memberInAudience, storedAudience } from "../../functions/src/modules/organizer/domain/eventAudience";
 
 const NOW = new Date("2026-11-03T12:00:00.000Z");
 const clock = { now: () => NOW };
@@ -202,4 +202,21 @@ describe("event audience", () => {
     await updateEvent(store, admin, updateRequest({ status: "cancelled" }), clock);
     assert.deepEqual(store.events.get("acme/evt-1")!.audienceWritten, ["all"]);
   });
+});
+
+test("stored audience checks: organizers, ['all'], or a shared team", () => {
+  assert.deepEqual(storedAudience({}), ["all"]);
+  assert.deepEqual(storedAudience({ audience: ["team_a"] }), ["team_a"]);
+  assert.deepEqual(storedAudience({ audience: "all" }), []);
+  assert.deepEqual(storedAudience({ audience: ["team_a", 3] }), []);
+  const team = { audience: ["team_a", "team_b"] };
+  assert.equal(memberInAudience(team, { role: "member", teamIds: ["team_b"] }), true);
+  assert.equal(memberInAudience(team, { role: "member", teamIds: ["team_c"] }), false);
+  assert.equal(memberInAudience(team, { role: "member" }), false);
+  assert.equal(memberInAudience(team, { role: "member", teamIds: "team_a" }), false);
+  assert.equal(memberInAudience(team, { role: "organizer" }), true);
+  assert.equal(memberInAudience(team, { role: "admin" }), true);
+  assert.equal(memberInAudience(team, null), false);
+  assert.equal(memberInAudience({ audience: ["all"] }, { role: "member" }), true);
+  assert.equal(memberInAudience({ audience: 7 }, { role: "member", teamIds: ["all"] }), false);
 });

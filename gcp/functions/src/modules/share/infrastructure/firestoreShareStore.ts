@@ -7,7 +7,7 @@ import { COMPANY_SETTINGS_COLLECTION } from "../../email/domain/outbox";
 const EVENT_SHARES = "eventShares";
 
 /** Firestore field mask: the event's venue, tags, counts and audit fields are never read. */
-const EVENT_FIELDS = ["companyId", "title", "description", "startTime", "coverImageURL", "status"];
+const EVENT_FIELDS = ["companyId", "title", "description", "startTime", "coverImageURL", "status", "teamIds", "teamNames"];
 
 /**
  * Admin SDK adapter. Bounded reads per request: the index document, then (in parallel) the event with a field mask and
@@ -34,12 +34,16 @@ export class FirestoreShareEventStore implements ShareEventStore {
     const startTime: unknown = snap.get("startTime");
     const coverImageURL: unknown = snap.get("coverImageURL");
     const status: unknown = snap.get("status");
+    const teamIds: unknown = snap.get("teamIds");
+    const teamNames: unknown = snap.get("teamNames");
     return {
       title: typeof title === "string" ? title : "",
       description: typeof description === "string" ? description : "",
       startTime: startTime instanceof Timestamp ? startTime.toDate() : null,
       coverImageURL: typeof coverImageURL === "string" ? coverImageURL : "",
       status: typeof status === "string" ? status : "",
+      isTeamOnly: Array.isArray(teamIds) && teamIds.length > 0,
+      teamNames: Array.isArray(teamNames) ? teamNames.filter((name): name is string => typeof name === "string") : [],
       timeZone: typeof timeZone === "string" && timeZone.length <= 64 ? timeZone : null,
     };
   }

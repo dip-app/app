@@ -4,6 +4,7 @@ import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/
 import { defaultAdminApp } from "../../accounts/transport/resolveMembershipV1";
 import { routedPushNotifier } from "../../notifications/transport/routedPush";
 import { callerFromRequest } from "../../organizer/transport/organizerCallables";
+import { errorMessageDetails } from "../../i18n";
 import { ParticipationError } from "../../participation/domain/errors";
 import { listCoworkers } from "../application/listCoworkers";
 import type { InviteAnswerNotifier, InviteNotifier, InviteStore } from "../application/ports";
@@ -20,7 +21,7 @@ const GENERIC_INTERNAL_MESSAGE = "Something went wrong. Try again later.";
 export function toHttpsError(error: unknown): HttpsError {
   if ((error instanceof InviteError || error instanceof ParticipationError) && error.code !== "internal") {
     return new HttpsError(error.code, error.message, {
-      reason: error.reason, ...(error.fields.length ? { fields: [...error.fields] } : {}),
+      reason: error.reason, ...(error.fields.length ? { fields: [...error.fields] } : {}), ...errorMessageDetails(error.message),
     });
   }
   return new HttpsError("internal", GENERIC_INTERNAL_MESSAGE);

@@ -89,6 +89,16 @@ enum MockLaunch {
             for id in snapshot.albums.keys { snapshot.albums[id]?.canAddPhotos = false }
         }
         if let state = DIPCalendarModel.fakeState(arguments) { snapshot = DIPCalendarModel.alignedFixtures(snapshot, state: state) }
+        // `--mock-member-teams=team-platform` (empty = none): team-only events limited to other teams leave Home, as in the
+        // live feed, and their page (still reachable by link) shows the outsider state.
+        if let value = Flags.value(of: "--mock-member-teams=", arguments: arguments) {
+            let teams = value.split(separator: ",").map(String.init)
+            for (id, event) in snapshot.eventDetails where DIPTeamAccess.isOutside(
+                eventTeamIDs: event.teamIDs, memberTeamIDs: teams, isJoined: event.isJoined, bypassesTeams: mode(arguments: arguments) == .organizer) {
+                snapshot.eventDetails[id]?.isOutsideTeam = true
+                snapshot.home.events.removeAll { $0.id == id }
+            }
+        }
         // `--cover-library`: every event uses a hosted library cover (to review remote loading and the bundled fallback).
         if arguments.contains("--cover-library") {
             let cover = DIPEventCover.media(coverImageURL: "catalog://cover/theme-outdoors", tagIds: [])
