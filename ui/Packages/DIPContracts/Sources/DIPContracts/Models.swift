@@ -187,6 +187,7 @@ public struct Event: Codable, Equatable, Sendable {
     public var tagIds: [String]
     public var teamIds: [String]?
     public var teamNames: [String]?
+    public var audience: [String]?
     public var coverImageURL: String
     public var startTime: Date
     public var endTime: Date
@@ -206,7 +207,7 @@ public struct Event: Codable, Equatable, Sendable {
     public var changeLog: [EventChangeLogEntry]?
     public var venueLocationAt: Date?
 
-    public init(id: String? = nil, companyId: String, title: String, description: String, tagIds: [String], teamIds: [String]? = nil, teamNames: [String]? = nil, coverImageURL: String, startTime: Date, endTime: Date, venue: Venue, costCents: Int, costNote: String, capacity: Int, pointsValue: Int, pointsSource: String? = nil, isOutdoor: Bool, status: String, attendeeCount: Int, createdBy: String, createdAt: Date, revision: Int, updatedBy: String? = nil, changeLog: [EventChangeLogEntry]? = nil, venueLocationAt: Date? = nil) {
+    public init(id: String? = nil, companyId: String, title: String, description: String, tagIds: [String], teamIds: [String]? = nil, teamNames: [String]? = nil, audience: [String]? = nil, coverImageURL: String, startTime: Date, endTime: Date, venue: Venue, costCents: Int, costNote: String, capacity: Int, pointsValue: Int, pointsSource: String? = nil, isOutdoor: Bool, status: String, attendeeCount: Int, createdBy: String, createdAt: Date, revision: Int, updatedBy: String? = nil, changeLog: [EventChangeLogEntry]? = nil, venueLocationAt: Date? = nil) {
         self.id = id
         self.companyId = companyId
         self.title = title
@@ -214,6 +215,7 @@ public struct Event: Codable, Equatable, Sendable {
         self.tagIds = tagIds
         self.teamIds = teamIds
         self.teamNames = teamNames
+        self.audience = audience
         self.coverImageURL = coverImageURL
         self.startTime = startTime
         self.endTime = endTime

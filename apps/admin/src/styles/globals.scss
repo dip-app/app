@@ -15,6 +15,9 @@
   --purple: #{$purple}; // brand accent: decorative fills, charts, the login page. Never behind white text (3.1:1).
   --primary: #5562dc; // filled surfaces with white text (5.0:1)
   --primary-hover: #4a56d6;
+  // Team accent (the iOS app's "Team" chip): marks events and things scoped to some teams. White text on it is 4.9:1.
+  --team-accent: #0f7e74;
+  --team-accent-hover: #0b6a61; // 6.3:1 with white
   --gray: #{$gray};
   --muted: #4b4f66; // 7.6:1 on white
   --error: #b3125e; // 6.4:1 on white; the brand pink stays for outlines

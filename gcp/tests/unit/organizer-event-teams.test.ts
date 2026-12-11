@@ -5,6 +5,7 @@ import { createEvent, updateEvent, type Caller } from "../../functions/src/modul
 import type { CommandReceipt, EventTeams, OrganizerStore, OrganizerTransaction, StoredEvent, StoredOrganizer, StoredTeam } from "../../functions/src/modules/organizer/application/ports";
 import { createHashOf, parseCreateEventRequest, parseUpdateEventRequest } from "../../functions/src/modules/organizer/domain/eventDraft";
 import { OrganizerError } from "../../functions/src/modules/organizer/domain/errors";
+import { AUDIENCE_ALL, eventAudience } from "../../functions/src/modules/organizer/domain/eventAudience";
 
 const NOW = new Date("2026-11-03T12:00:00.000Z");
 const clock = { now: () => NOW };
@@ -22,7 +23,7 @@ class TeamStore implements OrganizerStore {
     ["acme/old", { name: "Old team", archived: true }],
     ["globex/sales", { name: "Sales", archived: false }],
   ]);
-  events = new Map<string, StoredEvent & { teamsWritten?: EventTeams | undefined }>();
+  events = new Map<string, StoredEvent & { teamsWritten?: EventTeams | undefined; audienceWritten?: string[] | undefined }>();
   receipts = new Map<string, CommandReceipt>();
   audit = new Map<string, AuditEntry>();
   teamReads = 0;
@@ -45,10 +46,10 @@ class TeamStore implements OrganizerStore {
         }));
       },
       createReceipt: (company, uid, requestId, receipt) => { staged.push(() => this.receipts.set(`${company}/${uid}_${requestId}`, receipt)); },
-      updateEvent: (company, id, draft, status, next, _by, _venue, _points, teams) => {
+      updateEvent: (company, id, draft, status, next, _by, _venue, _points, teams, audience) => {
         staged.push(() => {
           const cur = this.events.get(`${company}/${id}`)!;
-          this.events.set(`${company}/${id}`, { ...cur, status, revision: next, title: draft.title, ...(teams ? { teamIds: teams.teamIds, teamNames: teams.teamNames } : {}), teamsWritten: teams });
+          this.events.set(`${company}/${id}`, { ...cur, status, revision: next, title: draft.title, ...(teams ? { teamIds: teams.teamIds, teamNames: teams.teamNames } : {}), teamsWritten: teams, audienceWritten: audience });
         });
       },
     };
@@ -170,5 +171,35 @@ describe("updateEventV1 with teams", () => {
     assert.equal((await failure(updateEvent(store, admin, updateRequest({ teamIds: ["old"] }), clock))).reason, "TEAM_NOT_FOUND");
     assert.equal(store.events.get("acme/evt-1")!.revision, 1);
     assert.deepEqual(store.events.get("acme/evt-1")!.teamIds, ["eng"]);
+  });
+});
+
+describe("event audience", () => {
+  test("['all'] without teams, else the teamIds in order (a copy)", () => {
+    assert.deepEqual(eventAudience([]), [AUDIENCE_ALL]);
+    assert.deepEqual(eventAudience(undefined), ["all"]);
+    const ids = ["ops", "eng"];
+    const audience = eventAudience(ids);
+    assert.deepEqual(audience, ["ops", "eng"]);
+    assert.notEqual(audience, ids);
+  });
+  test("every update passes the audience of the teams the event has after the write", async () => {
+    const store = new TeamStore();
+    await createEvent(store, admin, createRequest({ teamIds: ["eng"] }), ids(), clock);
+    await updateEvent(store, admin, updateRequest({ event: draftJson({ title: "Renamed" }) }), clock);
+    assert.deepEqual(store.events.get("acme/evt-1")!.audienceWritten, ["eng"], "absent teamIds keeps the teams and their audience");
+    await updateEvent(store, admin, updateRequest({ teamIds: ["ops", "eng"] }, 2), clock);
+    assert.deepEqual(store.events.get("acme/evt-1")!.audienceWritten, ["ops", "eng"]);
+    await updateEvent(store, admin, updateRequest({ teamIds: [] }, 3), clock);
+    assert.deepEqual(store.events.get("acme/evt-1")!.audienceWritten, ["all"]);
+  });
+  test("a legacy event without teamIds gets ['all'] on its next update", async () => {
+    const store = new TeamStore();
+    await createEvent(store, admin, createRequest(), ids(), clock);
+    const legacy = { ...store.events.get("acme/evt-1")! };
+    delete (legacy as { teamIds?: string[] }).teamIds; delete (legacy as { teamNames?: string[] }).teamNames;
+    store.events.set("acme/evt-1", legacy);
+    await updateEvent(store, admin, updateRequest({ status: "cancelled" }), clock);
+    assert.deepEqual(store.events.get("acme/evt-1")!.audienceWritten, ["all"]);
   });
 });

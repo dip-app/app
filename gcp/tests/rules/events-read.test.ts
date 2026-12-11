@@ -9,7 +9,7 @@ const start = Timestamp.fromMillis(2_000_000_000_000);
 const client = (uid = 'event-reader', verified = true) => env.authenticatedContext(uid, { email_verified: verified }).firestore();
 function feed(db = client(), companyID = company) {
   return db.collection(`companies/${companyID}/events`).where('companyId', '==', companyID)
-    .where('status', '==', 'scheduled').where('startTime', '>=', start)
+    .where('status', '==', 'scheduled').where('startTime', '>=', start).where('audience', 'array-contains-any', ['all'])
     .orderBy('startTime').orderBy('__name__');
 }
 before(async () => {
@@ -19,8 +19,8 @@ before(async () => {
     for (const [uid, c, role] of [['event-reader', company, 'member'], ['event-admin', company, 'admin'], ['event-outsider', 'event-read-beta', 'member']]) {
       await db.doc(`users/${uid}`).set({ companyId: c, role });
     }
-    for (const id of ['a', 'b', 'c']) await db.doc(`companies/${company}/events/${id}`).set({ companyId: company, title: id, status: 'scheduled', startTime: start });
-    await db.doc(`companies/${company}/events/done`).set({ companyId: company, title: 'done', status: 'completed', startTime: start });
+    for (const id of ['a', 'b', 'c']) await db.doc(`companies/${company}/events/${id}`).set({ companyId: company, title: id, status: 'scheduled', startTime: start, audience: ['all'] });
+    await db.doc(`companies/${company}/events/done`).set({ companyId: company, title: 'done', status: 'completed', startTime: start, audience: ['all'] });
     await db.doc(`companies/${company}/events/cancelled`).set({ companyId: company, status: 'cancelled', startTime: start });
     await db.doc(`companies/${company}/events/malformed`).set({ companyId: 'event-read-beta', status: 'scheduled', startTime: start });
     await db.doc(`companies/${company}/events/a/rsvps/member`).set({ companyId: company });
@@ -37,10 +37,12 @@ test('verified company member reads ordered bounded feed and cursor pages', asyn
 test('completed events are readable and listable by members through an in-status feed; cancelled stay hidden', async () => {
   await assertSucceeds(client().doc(`companies/${company}/events/done`).get());
   const page = await assertSucceeds(client().collection(`companies/${company}/events`).where('companyId', '==', company)
-    .where('status', 'in', ['scheduled', 'completed']).where('startTime', '>=', start).orderBy('startTime').orderBy('__name__').limit(20).get());
+    .where('status', 'in', ['scheduled', 'completed']).where('startTime', '>=', start).where('audience', 'array-contains-any', ['all'])
+    .orderBy('startTime').orderBy('__name__').limit(20).get());
   assert.deepEqual(page.docs.map(d => d.id).sort(), ['a', 'b', 'c', 'done']);
   await assertFails(client().collection(`companies/${company}/events`).where('companyId', '==', company)
-    .where('status', 'in', ['scheduled', 'cancelled']).where('startTime', '>=', start).orderBy('startTime').limit(20).get());
+    .where('status', 'in', ['scheduled', 'cancelled']).where('startTime', '>=', start).where('audience', 'array-contains-any', ['all'])
+    .orderBy('startTime').limit(20).get());
 });
 test('cancelled detail remains organizer-only; same-company missing documents are observable', async () => {
   for (const uid of ['event-reader', 'event-admin']) {

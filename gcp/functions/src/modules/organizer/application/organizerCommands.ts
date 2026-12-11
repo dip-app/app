@@ -6,6 +6,7 @@ import { parseCoverKey, type CoverKeySource } from "../../covers/domain/coverCat
 import { createHashOf, parseCreateEventRequest, parseUpdateEventRequest } from "../domain/eventDraft";
 import { OrganizerError } from "../domain/errors";
 import { factsOf, pointsLocked, rulePoints } from "../domain/eventPoints";
+import { eventAudience } from "../domain/eventAudience";
 import type { EventTeams, OrganizerStore, OrganizerTransaction, PointsWrite, StoredEvent, VenueLocationStamp } from "./ports";
 import type { ParsedDraft, ParsedUpdate } from "../domain/eventDraft";
 
@@ -230,7 +231,9 @@ export async function updateEvent(
     if (request.event.coverImageURL !== current.coverImageURL) await requireStoredDynamicCover(request.event.coverImageURL, coverKeys);
     const points = await pointsForUpdate(tx, request, current, clock.now());
     const nextRevision = current.revision + 1;
-    tx.updateEvent(request.companyId, request.eventId, request.event, request.status, nextRevision, authenticated.uid, venueLocationStamp(request.event.venue, current, clock.now()), points, teams);
+    // `audience` follows the teams the event has after this write, and is rewritten on every save so a legacy event gains it.
+    const audience = eventAudience(teams ? teams.teamIds : current.teamIds);
+    tx.updateEvent(request.companyId, request.eventId, request.event, request.status, nextRevision, authenticated.uid, venueLocationStamp(request.event.venue, current, clock.now()), points, teams, audience);
     // expectedRevision makes this the only writer of revision N+1, so the revision-based id records each saved change exactly once.
     const statusChanged = request.status !== current.status;
     const auditId = `event_update_${request.eventId}_r${nextRevision}`;

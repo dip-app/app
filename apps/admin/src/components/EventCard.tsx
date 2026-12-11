@@ -4,6 +4,7 @@ import { type AdminEvent, albumOpen, classify, formatDuration, formatPrice, form
 import { formatDate, formatNumber, formatTime, t } from "@/lib/i18n";
 import { Cover } from "./Cover";
 import { DipbotMark } from "./DipbotMark";
+import { SeeTeamsButton, isTeamEvent } from "./EventTeams";
 import { TableRegion } from "./TableRegion";
 import { Button, Chip, RelativeTime, SortHeader, type TableSort } from "@/components/kit";
 
@@ -49,7 +50,7 @@ export function EventCard({ event }: { event: AdminEvent }) {
   const full = kind === "upcoming" && event.capacity > 0 && event.attendeeCount >= event.capacity;
   const pct = event.capacity > 0 ? Math.min(100, Math.round((event.attendeeCount / event.capacity) * 100)) : 0;
   return (
-    <tr className={`event-row ${kind}`} data-testid="event-card">
+    <tr className={`event-row ${kind}`} data-testid="event-card" data-team-event={isTeamEvent(event) ? "true" : undefined}>
       <td className="cell-main">
         <div className="media-cell">
           <Cover url={event.coverImageURL} className="thumb" />
@@ -84,7 +85,9 @@ export function EventCard({ event }: { event: AdminEvent }) {
       </td>
       <td className="right">
         <span className="row-actions">
-          <Button size="sm" href={`/events/attendees/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.attendeesLabel", { title: event.title })}>{t("events.row.attendees")}</Button>
+          {/* A team event: the filled team-accent "See teams" takes the Attendees slot (its popover links to Attendees). */}
+          {isTeamEvent(event) ? <SeeTeamsButton event={event} />
+            : <Button size="sm" href={`/events/attendees/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.attendeesLabel", { title: event.title })}>{t("events.row.attendees")}</Button>}
           {albumOpen(event) && <Button size="sm" href={`/events/album/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.albumLabel", { title: event.title })}>{t("events.row.album")}</Button>}
           <Button size="sm" href={`/events/edit/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.editLabel", { title: event.title })}>{t("events.row.edit")}</Button>
         </span>

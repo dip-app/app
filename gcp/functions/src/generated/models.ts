@@ -97,6 +97,7 @@ export interface Event {
   tagIds: Array<string>;
   teamIds?: Array<string>;
   teamNames?: Array<string>;
+  audience?: Array<string>;
   coverImageURL: string;
   startTime: string;
   endTime: string;

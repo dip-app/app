@@ -85,8 +85,9 @@ export interface OrganizerTransaction {
   /** Full-draft replacement; increments revision to `nextRevision` and records `updatedBy` (the editor UID, for the change log). */
   /** Appends one audit entry (`companies/{c}/auditLog/{id}`, create-only) in the same transaction as the command. */
   writeAudit(companyId: string, id: string, entry: AuditEntry): void;
-  /** `points` replaces the server-owned points and source, `teams` the targeted teams; absent leaves them as they are. */
-  updateEvent(companyId: string, eventId: string, draft: ParsedDraft, status: "scheduled" | "cancelled" | "completed", nextRevision: number, updatedBy: string, venueLocation?: VenueLocationStamp, points?: PointsWrite, teams?: EventTeams): void;
+  /** `points` replaces the server-owned points and source, `teams` the targeted teams; absent leaves them as they are. `audience`
+   * (always passed by updateEvent) is the server-owned read audience: ["all"] or the teamIds the event has after this write. */
+  updateEvent(companyId: string, eventId: string, draft: ParsedDraft, status: "scheduled" | "cancelled" | "completed", nextRevision: number, updatedBy: string, venueLocation?: VenueLocationStamp, points?: PointsWrite, teams?: EventTeams, audience?: string[]): void;
 }
 
 export interface OrganizerStore {

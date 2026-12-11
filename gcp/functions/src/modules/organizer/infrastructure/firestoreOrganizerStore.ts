@@ -5,6 +5,7 @@ import { POINTS_SOURCES, type PointsSource } from "../domain/eventPoints";
 import type { IdGenerator } from "../application/organizerCommands";
 import type { ParsedDraft } from "../domain/eventDraft";
 import { OrganizerError } from "../domain/errors";
+import { eventAudience } from "../domain/eventAudience";
 
 /** Random opaque event IDs (base64url, matches the contract's ID pattern). */
 export const randomIds: IdGenerator = { eventId: () => randomBytes(15).toString("base64url") };
@@ -152,6 +153,7 @@ export class FirestoreOrganizerStore implements OrganizerStore {
             // Empty lists mean the whole company (events written before team targeting have neither field).
             teamIds: teams?.teamIds ?? [],
             teamNames: teams?.teamNames ?? [],
+            audience: eventAudience(teams?.teamIds),
             ...(venueLocation?.kind === "set" ? { venueLocationAt: Timestamp.fromDate(venueLocation.at) } : {}),
             ...pointsFields(points),
             status: "scheduled",
@@ -173,10 +175,10 @@ export class FirestoreOrganizerStore implements OrganizerStore {
         writeAudit(companyId, id, entry) {
           transaction.create(db.collection("companies").doc(companyId).collection("auditLog").doc(id), { ...entry, createdAt: FieldValue.serverTimestamp() });
         },
-        updateEvent(companyId, eventId, draft, status, nextRevision, updatedBy, venueLocation, points, teams) {
+        updateEvent(companyId, eventId, draft, status, nextRevision, updatedBy, venueLocation, points, teams, audience) {
           const stamp = venueLocation?.kind === "set" ? { venueLocationAt: Timestamp.fromDate(venueLocation.at) }
             : venueLocation?.kind === "clear" ? { venueLocationAt: FieldValue.delete() } : {};
-          transaction.update(events(companyId).doc(eventId), { ...eventFields(draft), ...stamp, ...(points ? pointsFields(points) : {}), ...(teams ? { teamIds: teams.teamIds, teamNames: teams.teamNames } : {}), status, revision: nextRevision, updatedBy });
+          transaction.update(events(companyId).doc(eventId), { ...eventFields(draft), ...stamp, ...(points ? pointsFields(points) : {}), ...(teams ? { teamIds: teams.teamIds, teamNames: teams.teamNames } : {}), ...(audience ? { audience } : {}), status, revision: nextRevision, updatedBy });
         },
       };
       return work(tx);

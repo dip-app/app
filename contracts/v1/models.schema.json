@@ -418,7 +418,7 @@
             "maxLength": 128,
             "pattern": "^[A-Za-z0-9_-]+$"
           },
-          "description": "Optional targeted teams (companies/{c}/teams ids), set by createEventV1/updateEventV1. Empty or absent means the whole company. Visibility is not enforced by rules: every member of the company can read the event; the app filters the Home feed by the member's users/{uid}.teamIds."
+          "description": "Optional targeted teams (companies/{c}/teams ids), set by createEventV1/updateEventV1. Empty or absent means the whole company. Only members of these teams (users/{uid}.teamIds), organizers and anyone with their own RSVP row can read the event; Security Rules enforce it through `audience`."
         },
         "teamNames": {
           "type": "array",
@@ -429,6 +429,19 @@
             "maxLength": 80
           },
           "description": "Server-owned: names of teamIds, same order, copied from the team documents when the event was written (not updated by a later team rename). Empty or absent with teamIds."
+        },
+        "audience": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Server-owned read audience, written by createEventV1/updateEventV1 (and scripts/backfill-event-audience.mjs): [\"all\"] when teamIds is empty, else teamIds. A member may read the event when it shares an entry with [\"all\"] + their users/{uid}.teamIds; member feed queries must filter `audience array-contains-any` that list (at most 12 values with `status in` two values). Absent on legacy documents, which Security Rules treat as [\"all\"] for a get but which an audience-filtered query does not return until backfilled."
         },
         "coverImageURL": {
           "type": "string"

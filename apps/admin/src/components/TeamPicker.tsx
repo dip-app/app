@@ -165,25 +165,12 @@ const GAP = 4;
 const EDGE = 8;
 
 /**
- * TeamPicker in a small popover anchored to a control (a table cell, a header button). The choice applies when it
- * closes: Done, Escape, a click outside or Tab out of it. Fixed-positioned so a scrolling table never clips it; it flips
- * above the anchor when there is no room below and stays inside the viewport on phones.
+ * Places a fixed popover (`box`) under its anchor: start-aligned, end-aligned when that would run off the right edge,
+ * flipped above when there is no room below, kept inside the viewport on phones (at most 320 px wide). Follows scroll
+ * and resize, and calls `onOutside` on a press outside both. `relayout` re-measures when the content changes size.
  */
-export function TeamPickerPopover({ anchor, teams, initial, title, hint, onClose }: PopoverProps) {
-  const box = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  const [draft, setDraft] = useState<string[]>(() => [...initial]);
+export function useAnchoredPosition(anchor: React.RefObject<HTMLElement | null>, box: React.RefObject<HTMLElement | null>, onOutside: () => void, relayout?: unknown) {
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
-  const latest = useRef(draft);
-  latest.current = draft;
-  const closed = useRef(false);
-  const close = useCallback(() => {
-    if (closed.current) return;
-    closed.current = true;
-    onClose(latest.current);
-    requestAnimationFrame(() => anchor.current?.focus());
-  }, [anchor, onClose]);
-
   const place = useCallback(() => {
     const el = anchor.current, pop = box.current;
     if (!el || !pop) return;
@@ -192,18 +179,17 @@ export function TeamPickerPopover({ anchor, teams, initial, title, hint, onClose
     const height = pop.offsetHeight;
     const below = r.bottom + GAP;
     const top = below + height > window.innerHeight - EDGE && r.top - GAP - height >= EDGE ? r.top - GAP - height : Math.max(EDGE, Math.min(below, window.innerHeight - EDGE - height));
-    // Start-aligned with the anchor; end-aligned when that would run off the right edge (a header button).
     const start = r.left + width > window.innerWidth - EDGE ? r.right - width : r.left;
     const left = Math.max(EDGE, Math.min(start, window.innerWidth - EDGE - width));
     setPos({ top, left, width });
-  }, [anchor]);
-  useLayoutEffect(() => { place(); }, [place, draft.length]);
+  }, [anchor, box]);
+  useLayoutEffect(() => { place(); }, [place, relayout]);
   useEffect(() => {
     const onMove = () => place();
     const onDown = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
       if (box.current?.contains(target) || anchor.current?.contains(target)) return;
-      close();
+      onOutside();
     };
     window.addEventListener("resize", onMove);
     window.addEventListener("scroll", onMove, true);
@@ -215,7 +201,30 @@ export function TeamPickerPopover({ anchor, teams, initial, title, hint, onClose
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("touchstart", onDown);
     };
-  }, [place, close, anchor]);
+  }, [place, onOutside, anchor, box]);
+  return pos;
+}
+
+/**
+ * TeamPicker in a small popover anchored to a control (a table cell, a header button). The choice applies when it
+ * closes: Done, Escape, a click outside or Tab out of it. Fixed-positioned so a scrolling table never clips it; it flips
+ * above the anchor when there is no room below and stays inside the viewport on phones.
+ */
+export function TeamPickerPopover({ anchor, teams, initial, title, hint, onClose }: PopoverProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const [draft, setDraft] = useState<string[]>(() => [...initial]);
+  const latest = useRef(draft);
+  latest.current = draft;
+  const closed = useRef(false);
+  const close = useCallback(() => {
+    if (closed.current) return;
+    closed.current = true;
+    onClose(latest.current);
+    requestAnimationFrame(() => anchor.current?.focus());
+  }, [anchor, onClose]);
+
+  const pos = useAnchoredPosition(anchor, box, close, draft.length);
 
   return (
     <div ref={box} className="team-pop" role="dialog" aria-labelledby={titleId}
