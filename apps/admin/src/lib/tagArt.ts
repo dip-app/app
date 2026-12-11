@@ -20,29 +20,24 @@ const spot = (name: string): Source => ({ spot: name });
 
 /** Normalized tag name (lowercase, "&" to "and", punctuation to spaces) -> art. */
 const KNOWN: Record<string, Source> = {
-  fitness: theme("fitness"), "weekly activity": theme("fitness"), "water sport": theme("outdoors"), outdoors: theme("outdoors"),
-  food: theme("food"), "food and drink": theme("food"), cooking: spot("interest-cooking"),
-  creative: theme("arts"), carpentry: theme("arts"), arts: theme("arts"), "arts and crafts": theme("arts"),
+  fitness: theme("fitness"), outdoors: theme("outdoors"), exploring: theme("outdoors"),
+  food: theme("food"), "food and drink": theme("food"), crafting: theme("arts"), arts: theme("arts"), "arts and crafts": theme("arts"),
   games: theme("games"), music: theme("music"), learning: theme("learning"), volunteering: theme("volunteering"), wellness: theme("wellness"),
-  bonding: spot("goal-team_bonding"), social: spot("interest-social"), energetic: spot("interest-energetic"), hype: spot("interest-hype"), chill: spot("interest-chill"),
 };
 
 /** Keyword (substring of the normalized name) rules, first match wins; more specific families come first. */
 const KEYWORDS: [string[], Source][] = [
   [["volunteer", "charity", "give back", "community", "cleanup"], theme("volunteering")],
-  [["yoga", "mind", "relax", "meditat", "wellness", "health", "stretch"], theme("wellness")],
-  [["cook", "bake", "meal", "food", "drink", "coffee", "lunch", "dinner", "brunch", "taste", "wine", "beer"], theme("food")],
+  [["yoga", "mind", "relax", "meditat", "wellness", "health", "stretch", "chill", "calm", "quiet"], theme("wellness")],
+  [["cook", "bake", "meal", "food", "drink", "coffee", "lunch", "dinner", "brunch", "taste", "wine", "beer", "happy hour"], theme("food")],
   [["music", "band", "karaoke", "concert", "sing", "song"], theme("music")],
   [["learn", "class", "workshop", "book", "read", "course", "skill", "teach", "study", "language"], theme("learning")],
   [["game", "trivia", "puzzle", "quiz", "board", "esport", "escape"], theme("games")],
-  [["craft", "art", "paint", "wood", "carpent", "pottery", "knit", "draw", "design", "diy", "maker", "photo"], theme("arts")],
-  [["sport", "swim", "water", "kayak", "paddle", "sail", "surf", "hike", "walk", "park", "nature", "camp", "beach", "garden", "outdoor", "outside"], theme("outdoors")],
-  [["fit", "gym", "run", "workout", "train", "weekly", "exercise", "cycl", "bike", "lift"], theme("fitness")],
-  [["bond", "team", "friend", "meet", "mingle", "network", "party", "celebrat"], spot("goal-team_bonding")],
-  [["energ", "active"], spot("interest-energetic")],
-  [["hype", "festival"], spot("interest-hype")],
-  [["chill", "calm", "quiet"], spot("interest-chill")],
-  [["social", "hang", "coworker"], spot("interest-social")],
+  [["craft", "art", "paint", "wood", "carpent", "pottery", "knit", "draw", "design", "diy", "maker", "photo", "creat"], theme("arts")],
+  [["explor", "adventur", "museum", "tours", "tourism", "travel", "discover", "sightsee", "day trip", "city walk"], theme("outdoors")],
+  [["sport", "swim", "water", "kayak", "paddle", "sail", "surf", "hike", "walk", "park", "nature", "camp", "beach", "garden", "outdoor", "outside", "wilderness"], theme("outdoors")],
+  [["fit", "gym", "run", "workout", "train", "exercise", "cycl", "bike", "lift", "energ", "active"], theme("fitness")],
+  [["bond", "team", "friend", "meet", "mingle", "network", "party", "celebrat", "social", "hang", "coworker", "hype", "festival"], spot("goal-team_bonding")],
 ];
 
 export function normalizeName(name: string): string {
@@ -95,28 +90,25 @@ export function tagArt(tag: { id: string; name: string }): TagArt {
       return { src: asset(t.key === "fitness" ? t.illustration : t.illustration.replace(/\.png$/, ".svg")), bg: t.accent, kind: "theme" };
     }
   }
-  // The interest-* scenes carry their own background (fill the tile); the goal-* spots are transparent (sit on the tint).
-  if (source && "spot" in source) return { src: asset(`/img/ai/${source.spot}.svg`), bg: SPOT_BG, kind: source.spot.startsWith("interest-") ? "theme" : "spot" };
+  // The goal-* spots are transparent (sit on the tint).
+  if (source && "spot" in source) return { src: asset(`/img/ai/${source.spot}.svg`), bg: SPOT_BG, kind: "spot" };
   return mascotArt(tag.id);
 }
 
 // ---------- Copy: 3 to 5 word blurbs (US English). A `description` on the tag document overrides everything.
 
 const BLURBS: Record<string, MessageKey> = {
-  fitness: "overview.tag.blurb.fitness", "weekly activity": "overview.tag.blurb.weeklyActivity", "water sport": "overview.tag.blurb.waterSport",
-  bonding: "overview.tag.blurb.bonding", energetic: "overview.tag.blurb.energetic", hype: "overview.tag.blurb.hype", cooking: "overview.tag.blurb.cooking",
-  outdoors: "overview.tag.blurb.outdoors", carpentry: "overview.tag.blurb.carpentry", social: "overview.tag.blurb.social", food: "overview.tag.blurb.food",
-  "food and drink": "overview.tag.blurb.food", games: "overview.tag.blurb.games", volunteering: "overview.tag.blurb.volunteering",
-  creative: "overview.tag.blurb.creative", "arts and crafts": "overview.tag.blurb.creative", arts: "overview.tag.blurb.creative",
-  music: "overview.tag.blurb.music", learning: "overview.tag.blurb.learning", wellness: "overview.tag.blurb.wellness", chill: "overview.tag.blurb.chill",
+  fitness: "overview.tag.blurb.fitness", outdoors: "overview.tag.blurb.outdoors", exploring: "overview.tag.blurb.exploring",
+  food: "overview.tag.blurb.food", "food and drink": "overview.tag.blurb.food", crafting: "overview.tag.blurb.crafting",
+  "arts and crafts": "overview.tag.blurb.crafting", arts: "overview.tag.blurb.crafting", games: "overview.tag.blurb.games",
+  music: "overview.tag.blurb.music", learning: "overview.tag.blurb.learning", volunteering: "overview.tag.blurb.volunteering", wellness: "overview.tag.blurb.wellness",
 };
 
 /** Fallback blurbs by the art family a keyword match lands on. */
 const FAMILY_BLURB: Record<string, MessageKey> = {
   fitness: "overview.tag.family.fitness", outdoors: "overview.tag.family.outdoors", food: "overview.tag.family.food", arts: "overview.tag.family.arts",
   games: "overview.tag.family.games", music: "overview.tag.family.music", learning: "overview.tag.family.learning", volunteering: "overview.tag.blurb.volunteering",
-  wellness: "overview.tag.family.wellness", "goal-team_bonding": "overview.tag.blurb.bonding", "interest-energetic": "overview.tag.blurb.energetic",
-  "interest-hype": "overview.tag.blurb.hype", "interest-chill": "overview.tag.blurb.chill", "interest-social": "overview.tag.blurb.social", "interest-cooking": "overview.tag.blurb.cooking",
+  wellness: "overview.tag.family.wellness", "goal-team_bonding": "overview.tag.blurb.generic",
 };
 
 /** One short line for a tag card: the tag's own `description` if it has one, then the curated blurb, then a keyword family. */

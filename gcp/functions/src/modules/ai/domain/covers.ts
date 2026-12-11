@@ -4,13 +4,9 @@ import { COVER_CATEGORIES, type CoverCategory } from "./vocabulary";
 /** Closest approved cover for each catalog tag. */
 export const TAG_COVER: Readonly<Record<string, CoverCategory>> = {
   "tag-fitness": "fitness",
-  "tag-energetic": "fitness",
-  "tag-hype": "games",
   "tag-outdoors": "outdoors",
-  "tag-social": "games",
-  "tag-cooking": "cooking",
+  "tag-exploring": "outdoors",
   "tag-games": "games",
-  "tag-chill": "outdoors",
   "tag-food": "cooking",
   "tag-arts": "games",
   "tag-music": "games",
@@ -27,7 +23,7 @@ export const COVER_ALIASES: Readonly<Record<string, CoverCategory>> = {
   hike: "hiking", walk: "hiking", walking: "hiking", nature: "hiking", trail: "hiking",
   game: "games", trivia: "games", puzzle: "games", puzzles: "games",
 };
-// Catalog tag words (wellness, social, music, ...) are mapped through TAG_COVER, so they are not repeated here.
+// Catalog tag words (wellness, exploring, music, ...) are mapped through TAG_COVER, so they are not repeated here.
 
 /** A model's cover word as an approved category: the category itself, a known alias, or a catalog tag's cover. */
 export function normalizeCoverCategory(raw: unknown): CoverCategory | null {

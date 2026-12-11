@@ -883,12 +883,12 @@ describe("audit and privacy", () => {
   test("the generate prompt holds only buckets: no exact counts, emails or member names", async () => {
     const r = rig([drafts()]);
     r.interests.stats = [
-      { tagId: "tag-fitness", memberCount: 3 }, { tagId: "tag-cooking", memberCount: 7 }, { tagId: "tag-music", memberCount: 12 }, { tagId: "tag-games", memberCount: 25 },
+      { tagId: "tag-fitness", memberCount: 3 }, { tagId: "tag-exploring", memberCount: 7 }, { tagId: "tag-music", memberCount: 12 }, { tagId: "tag-games", memberCount: 25 },
     ];
     await generateEventDrafts(r.deps, caller("admin1"), request(1, { count: 2 }));
     const user = r.llm.calls[0]!.input;
     const interests = blockOf(user, "company_interests") as { common: Array<Record<string, unknown>>; fewMembers: string[] };
-    assert.deepEqual(interests.common.map(c => [c.tagId, c.members]), [["tag-games", "20+"], ["tag-music", "10-19"], ["tag-cooking", "5-9"]]);
+    assert.deepEqual(interests.common.map(c => [c.tagId, c.members]), [["tag-games", "20+"], ["tag-music", "10-19"], ["tag-exploring", "5-9"]]);
     for (const entry of interests.common) assert.deepEqual(Object.keys(entry).sort(), ["members", "name", "tagId"]);
     assert.ok(!interests.common.some(c => c.tagId === "tag-fitness"), "the 3-member tag is suppressed");
     assert.ok(interests.fewMembers.includes("Fitness"), "named as thin, without a count");
@@ -904,14 +904,14 @@ describe("getEventIdeaContextV1", () => {
   test("buckets with suppression; a 4-member tag is only in thinInterestTagIds", async () => {
     const r = rig();
     r.interests.stats = [
-      { tagId: "tag-fitness", memberCount: 4 }, { tagId: "tag-cooking", memberCount: 5 }, { tagId: "tag-music", memberCount: 9 },
-      { tagId: "tag-games", memberCount: 10 }, { tagId: "tag-chill", memberCount: 19 }, { tagId: "tag-food", memberCount: 20 }, { tagId: "tag-unknown", memberCount: 50 },
+      { tagId: "tag-fitness", memberCount: 4 }, { tagId: "tag-exploring", memberCount: 5 }, { tagId: "tag-music", memberCount: 9 },
+      { tagId: "tag-games", memberCount: 10 }, { tagId: "tag-wellness", memberCount: 19 }, { tagId: "tag-food", memberCount: 20 }, { tagId: "tag-unknown", memberCount: 50 },
     ];
     const context = await ask(r);
     assert.equal(context.interestDataAvailable, true);
     assert.deepEqual(context.topInterests, [
-      { tagId: "tag-food", bucket: "20+" }, { tagId: "tag-chill", bucket: "10-19" }, { tagId: "tag-games", bucket: "10-19" },
-      { tagId: "tag-music", bucket: "5-9" }, { tagId: "tag-cooking", bucket: "5-9" },
+      { tagId: "tag-food", bucket: "20+" }, { tagId: "tag-wellness", bucket: "10-19" }, { tagId: "tag-games", bucket: "10-19" },
+      { tagId: "tag-music", bucket: "5-9" }, { tagId: "tag-exploring", bucket: "5-9" },
     ]);
     assert.ok(context.thinInterestTagIds.includes("tag-fitness"));
     assert.ok(!context.topInterests.some(t => t.tagId === "tag-fitness"));

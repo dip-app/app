@@ -14,7 +14,7 @@ let role = "admin";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const api = {
   suggestTheme: (i: unknown) => suggestTheme(i), eventIdeaContext: () => eventIdeaContext(), listThemes: async () => [],
-  listTags: async () => [{ id: "tag-food", name: "Food & Drink" }, { id: "tag-cooking", name: "Cooking" }, { id: "tag-fitness", name: "Fitness" }, { id: "tag-games", name: "Games" }],
+  listTags: async () => [{ id: "tag-food", name: "Food & Drink" }, { id: "tag-learning", name: "Learning" }, { id: "tag-fitness", name: "Fitness" }, { id: "tag-games", name: "Games" }],
 };
 const sessions: Record<string, { uid: string; role: string }> = { admin: { uid: "u", role: "admin" }, organizer: { uid: "u", role: "organizer" } };
 vi.mock("../AppProvider", () => ({ useApp: () => ({ session: sessions[role], api }) }));
@@ -33,7 +33,7 @@ const s = (title: string, themeKey: string, tagIds: string[], extra: Partial<The
   id: title, title, description: `${title}: post a photo.`, tagIds, themeKey, weekStart: week, why: [`Why ${title}.`], reasonBasis: "company_data", source: "agent", ...extra,
 });
 const RESULT: SuggestThemeResult = {
-  suggestion: s("Recipe Swap", "food", ["tag-food", "tag-cooking"], { fitLabel: "perfect" }),
+  suggestion: s("Recipe Swap", "food", ["tag-food", "tag-learning"], { fitLabel: "perfect" }),
   alternatives: [s("Lunch Walk", "fitness", ["tag-fitness"]), s("Game Break", "games", ["tag-games"])],
   outcome: "suggested", replay: false, credits: credits(398), creditsCharged: 2,
 };
@@ -65,7 +65,7 @@ describe("Suggest theme on the New theme form", () => {
     fireEvent.click(await suggestButton());
     await waitFor(() => expect(title()).toBe("Recipe Swap"));
     expect(description()).toBe("Recipe Swap: post a photo.");
-    expect(pressed()).toEqual(["Food & Drink", "Cooking"]);
+    expect(pressed()).toEqual(["Food & Drink", "Learning"]);
     expect((document.getElementById("start-week") as HTMLSelectElement).value).toBe(week);
     expect(screen.getByRole("radio", { name: "Food & Drink" }).getAttribute("aria-checked")).toBe("true");
     expect(document.querySelectorAll(".dipbot-tag").length).toBe(7);

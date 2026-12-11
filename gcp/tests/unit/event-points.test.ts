@@ -20,17 +20,24 @@ import { CHOICES, MemoryCatalog, SETTINGS, USAGE } from "./helpers/aiFakes";
 // ---------- domain: the rule, the guard and the local clock ----------
 
 const facts = (over: Partial<Parameters<typeof rulePoints>[0]> = {}) => ({
-  durationMinutes: 60, weekday: 2, startHour: 12, costCents: 0, isOutdoor: false, tagNames: ["Social", "Food & Drink"], ...over,
+  durationMinutes: 60, weekday: 2, startHour: 12, costCents: 0, isOutdoor: false, tagNames: ["Exploring", "Food & Drink"], ...over,
 });
 
 describe("event points rule", () => {
   test("follows the scale of the demo company's events (15 to 40, steps of 5)", () => {
     assert.equal(rulePoints(facts()), 15, "one-hour lunch talk");
-    assert.equal(rulePoints(facts({ durationMinutes: 30, tagNames: ["Fitness", "Team Bonding"] })), 15, "half-hour chair yoga");
-    assert.equal(rulePoints(facts({ durationMinutes: 90, startHour: 17, isOutdoor: true, tagNames: ["Fitness", "Outdoors", "Social"] })), 35, "after-work skate");
-    assert.equal(rulePoints(facts({ durationMinutes: 150, weekday: 6, startHour: 9, tagNames: ["Volunteering", "Team Bonding"] })), 40, "Saturday food bank shift");
-    assert.equal(rulePoints(facts({ durationMinutes: 120, startHour: 18, costCents: 2500, tagNames: ["Creative"] })), 30, "paid glass workshop");
+    assert.equal(rulePoints(facts({ durationMinutes: 30, tagNames: ["Fitness", "Wellness"] })), 15, "half-hour chair yoga");
+    assert.equal(rulePoints(facts({ durationMinutes: 90, startHour: 17, isOutdoor: true, tagNames: ["Fitness", "Outdoors", "Exploring"] })), 35, "after-work skate");
+    assert.equal(rulePoints(facts({ durationMinutes: 150, weekday: 6, startHour: 9, tagNames: ["Volunteering"] })), 40, "Saturday food bank shift");
+    assert.equal(rulePoints(facts({ durationMinutes: 120, startHour: 18, costCents: 2500, tagNames: ["Crafting"] })), 30, "paid glass workshop");
     assert.equal(rulePoints(facts({ durationMinutes: 480, weekday: 6, startHour: 9, isOutdoor: true, tagNames: ["Volunteering", "Fitness"] })), 65, "full-day trail build");
+  });
+  test("the broad interest names keep the effort signal in both languages", () => {
+    const lunch = rulePoints(facts());
+    for (const name of ["Fitness", "Ejercicio"]) assert.equal(rulePoints(facts({ tagNames: [name] })), lunch + 5, name);
+    for (const name of ["Outdoors", "Aire libre"]) assert.equal(rulePoints(facts({ tagNames: [name] })), lunch + 5, name);
+    for (const name of ["Volunteering", "Voluntariado"]) assert.equal(rulePoints(facts({ tagNames: [name] })), lunch + 10, name);
+    for (const name of ["Exploring", "Crafting", "Wellness", "Food & Drink"]) assert.equal(rulePoints(facts({ tagNames: [name] })), lunch, name);
   });
   test("always lands inside 10 to 100 in steps of 5", () => {
     for (const minutes of [0, 5, 45, 75, 121, 301, 2000, Number.NaN]) for (const tags of [[], ["Volunteering", "Fitness", "Energetic", "Outdoors"]]) {

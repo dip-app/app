@@ -15,9 +15,8 @@ const DAY = 86_400_000;
 const NOW = new Date("2026-11-17T15:00:00Z"); // Tuesday
 const TZ = "America/New_York";
 const CATALOG_TAGS = [
-  ["tag-fitness", "Fitness"], ["tag-energetic", "Energetic"], ["tag-hype", "Hype"], ["tag-outdoors", "Outdoors"], ["tag-social", "Social"],
-  ["tag-cooking", "Cooking"], ["tag-games", "Games"], ["tag-chill", "Chill"], ["tag-food", "Food & Drink"], ["tag-arts", "Arts & Crafts"],
-  ["tag-music", "Music"], ["tag-learning", "Learning"], ["tag-volunteering", "Volunteering"], ["tag-wellness", "Wellness"],
+  ["tag-fitness", "Fitness"], ["tag-outdoors", "Outdoors"], ["tag-exploring", "Exploring"], ["tag-food", "Food & Drink"], ["tag-arts", "Crafting"],
+  ["tag-games", "Games"], ["tag-music", "Music"], ["tag-learning", "Learning"], ["tag-volunteering", "Volunteering"], ["tag-wellness", "Wellness"],
 ].map(([id, name]) => ({ id: id!, name: name! }));
 
 function past(title: string, tagIds: string[], daysAgo: number, capacity: number, attendeeCount: number, extra: Partial<PastEvent> = {}): PastEvent {
@@ -52,7 +51,7 @@ const empty = () => ideaSnapshot(signals(), CATALOG_TAGS);
 function modelIdea(extra: Partial<ModelIdea> = {}): ModelIdea {
   return {
     title: "Pasta making workshop", description: "Roll and cut fresh pasta together, then share a long lunch table.", theme: "food",
-    tagIds: ["tag-food", "tag-cooking"], goal: "team_bonding", weekday: 3, daypart: "weekday_lunch", durationMinutes: 90, costBucket: "under_15",
+    tagIds: ["tag-food", "tag-learning"], goal: "team_bonding", weekday: 3, daypart: "weekday_lunch", durationMinutes: 90, costBucket: "under_15",
     groupSize: "team", isOutdoor: false, venueType: "activity_venue", venueSearchHint: "cooking school", why: "A cozy way to meet new teammates.",
     considerationIds: ["vegetarian"], catalogIdeaId: null, ...extra,
   };
@@ -238,13 +237,13 @@ describe("buildIdeas", () => {
     assert.equal(interestClaimsHold("Music is one of your top interests (10-19 members)", snap), true, "top three is enough for 'one of'");
     assert.equal(interestClaimsHold("Wellness is growing fast", snap), false);
     assert.equal(interestClaimsHold("A cozy way to meet new teammates", snap), true, "no interest named");
-    const built = buildIdeas(snap, [modelIdea({ why: "Cooking is your top interest (20+ members)" }), ...goodSet().slice(1)], [trace(snap, "getTagUsage")], NOW);
-    assert.notEqual(built.ideas.find(i => i.title === "Pasta making workshop")!.why, "Cooking is your top interest (20+ members)");
+    const built = buildIdeas(snap, [modelIdea({ why: "Crafting is your top interest (20+ members)" }), ...goodSet().slice(1)], [trace(snap, "getTagUsage")], NOW);
+    assert.notEqual(built.ideas.find(i => i.title === "Pasta making workshop")!.why, "Crafting is your top interest (20+ members)");
   });
 
   test("a too-long why line keeps its first clause instead of a dangling cut, else falls back", () => {
     assert.equal(fitWhy("Food events averaged 94% fill.", 96), "Food events averaged 94% fill.");
-    assert.equal(fitWhy("Arts & Crafts interests 5-9 members; Tuesday events averaged 87% fill across four lunches in a row", 60), "Arts & Crafts interests 5-9 members");
+    assert.equal(fitWhy("Crafting interests 5-9 members; Tuesday events averaged 87% fill across four lunches in a row", 60), "Crafting interests 5-9 members");
     assert.equal(fitWhy("x".repeat(120), 96), "");
     assert.equal(cleanText("Fresh pasta \u2014 rolled by hand", 80), "Fresh pasta, rolled by hand", "no em dashes in house style");
     assert.equal(cleanText("5\u20139 members", 80), "5\u20139 members", "an unspaced en dash in a range stays");
@@ -282,10 +281,10 @@ describe("buildIdeas", () => {
   });
 
   test("repairs tags, puts the theme tag first, caps at 4 and uses catalog ids only", () => {
-    const built = buildIdeas(rich(), [modelIdea({ tagIds: ["Cooking", "tag-fitness", "tag-social", "tag-games", "nonsense"] }), ...goodSet().slice(1)], [], NOW);
+    const built = buildIdeas(rich(), [modelIdea({ tagIds: ["Crafting", "tag-fitness", "tag-exploring", "tag-games", "nonsense"] }), ...goodSet().slice(1)], [], NOW);
     const first = built.ideas[0]!;
-    assert.deepEqual(first.tagIds, ["tag-food", "tag-cooking", "tag-fitness", "tag-social"]);
-    assert.deepEqual(first.choices.focusTagIds, ["tag-food", "tag-cooking", "tag-fitness"]);
+    assert.deepEqual(first.tagIds, ["tag-food", "tag-arts", "tag-fitness", "tag-exploring"]);
+    assert.deepEqual(first.choices.focusTagIds, ["tag-food", "tag-arts", "tag-fitness"]);
     assert.equal(first.draft.tagIds.length, 4);
   });
 

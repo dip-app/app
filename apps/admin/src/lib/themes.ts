@@ -70,13 +70,13 @@ export const THEMES: ThemeOption[] = [
   },
   {
     key: "arts",
-    displayName: "Arts & Crafts",
+    displayName: "Crafting",
     url: `${THEME_URL_PREFIX}arts`,
     illustration: asset("/img/themes/arts.png"),
     accent: "#7B88FA", // ACCENTS.md
     goalUnits: ["creations", "projects", "sessions"],
     defaultGoal: 2,
-    defaultTagName: "Arts & Crafts",
+    defaultTagName: "Crafting",
     defaultDescription: "Make something with coworkers this week: paint, throw a pot, knit, take photos or craft, then share what you made.",
     submissionPrompt: "Post a photo of your creation, finished or not.",
     whyItsFun: "Painting nights, pottery classes, knitting circles, photo walks and craft swaps give everyone a way in.",

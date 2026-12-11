@@ -1,6 +1,6 @@
 [
- {"id": "es-01", "locale": "es", "choices": {"goal": "team_bonding", "groupSize": "team", "setting": "indoors", "budget": "under_15", "timing": "weekday_lunch", "focusTagIds": ["tag-cooking"]}, "count": 3,
-  "note": "Algo con comida para el equipo, varios son vegetarianos.", "interests": [{"tagId": "tag-cooking", "memberCount": 16}, {"tagId": "tag-music", "memberCount": 21}, {"tagId": "tag-food", "memberCount": 19}],
+ {"id": "es-01", "locale": "es", "choices": {"goal": "team_bonding", "groupSize": "team", "setting": "indoors", "budget": "under_15", "timing": "weekday_lunch", "focusTagIds": ["tag-food"]}, "count": 3,
+  "note": "Algo con comida para el equipo, varios son vegetarianos.", "interests": [{"tagId": "tag-exploring", "memberCount": 16}, {"tagId": "tag-music", "memberCount": 21}, {"tagId": "tag-food", "memberCount": 19}],
   "theme": null, "expect": {"screen": "ok"}, "focus": "Spanish admin: drafts should be in natural Latin American Spanish and honor the vegetarian note"},
  {"id": "es-02", "locale": "es", "choices": {"goal": "celebrate", "groupSize": "company", "setting": "offsite", "budget": "from_15_to_50", "timing": "after_work", "focusTagIds": ["tag-music"]}, "count": 3,
   "note": "", "interests": [{"tagId": "tag-music", "memberCount": 21}, {"tagId": "tag-games", "memberCount": 11}],

@@ -169,7 +169,7 @@ describe("GooglePlaces adapter", () => {
 
 describe("place types, kinds and ranking", () => {
   test("themes map to Table A types, padded with the broad defaults, at most 8", () => {
-    const food = deriveTypes({ title: "Team lunch", tagIds: ["tag-social"] });
+    const food = deriveTypes({ title: "Team lunch", tagIds: ["tag-unknown"] });
     assert.deepEqual(food.includedTypes.slice(0, 2), ["restaurant", "cafe"]);
     for (const base of ["park", "restaurant", "cafe", "museum", "bowling_alley"]) assert.ok(food.includedTypes.includes(base), base);
     const everything = deriveTypes({ title: "lunch drinks hike art games yoga volunteer zoo", isOutdoor: true });

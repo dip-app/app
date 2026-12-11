@@ -70,12 +70,12 @@ const INTERESTS = [{ tagId: "tag-music", memberCount: 12 }, { tagId: "tag-food",
 function mt(extra: Partial<ModelTheme> = {}): ModelTheme {
   return {
     title: "Playlist Week", description: "Add one song a day to a shared playlist. Post the song and why you picked it.", themeKey: "music",
-    tagIds: ["tag-music", "tag-social"], weekStart: null, why: ["Music is a popular interest."], catalogThemeId: null, ...extra,
+    tagIds: ["tag-music", "tag-learning"], weekStart: null, why: ["Music is a popular interest."], catalogThemeId: null, ...extra,
   };
 }
 const THEMES = [
   mt(),
-  mt({ title: "Cozy Cooking", themeKey: "food", tagIds: ["tag-cooking"], description: "Cook one new dish this week. Post a photo of your plate." }),
+  mt({ title: "Cozy Cooking", themeKey: "food", tagIds: ["tag-food"], description: "Cook one new dish this week. Post a photo of your plate." }),
   mt({ title: "Read Together", themeKey: "learning", tagIds: ["tag-learning"], description: "Read for fifteen minutes a day. Post the title." }),
   mt({ title: "Unplug Hour", themeKey: "wellness", tagIds: ["tag-wellness"], description: "Spend one hour a day away from screens. Post what you did." }),
 ];
@@ -178,7 +178,7 @@ describe("suggest theme: similarity and duplicates", () => {
 
   test("tags: catalog ids only, the illustration's tag first, at most 4", () => {
     const snap = snapshot();
-    assert.deepEqual(repairTags(["Social", "tag-nope", "tag-music", "Chill", "tag-hype", "tag-games"], "music", snap), ["tag-music", "tag-social", "tag-chill", "tag-hype"]);
+    assert.deepEqual(repairTags(["Exploring", "tag-nope", "tag-music", "Wellness", "tag-fitness", "tag-games"], "music", snap), ["tag-music", "tag-exploring", "tag-wellness", "tag-fitness"]);
   });
 
   test("why lines: invented numbers are replaced by server lines from buckets; grounded numbers stay", () => {

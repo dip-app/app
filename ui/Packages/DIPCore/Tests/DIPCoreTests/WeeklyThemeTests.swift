@@ -45,6 +45,8 @@ final class ThemeCatalogTests: XCTestCase {
             if case .themed(let hex) = theme.accent { XCTAssertNotNil(hex.range(of: "^#[0-9A-F]{6}$", options: .regularExpression), key) }
         }
         XCTAssertEqual(DIPThemeCatalog.theme(key: "food").displayName, "Food & Drink")
+        // Themes are broad interests: the arts week is "Crafting" (narrower activities such as pottery fall within it).
+        XCTAssertEqual(DIPThemeCatalog.theme(key: "arts").displayName, "Crafting")
     }
 
     func testUnknownOrForeignValuesGetNeutralTitleOnlyFallback() {

@@ -19,7 +19,7 @@ final class HomeFilterTests: XCTestCase {
         let app = launch("match")
         XCTAssertTrue(app.buttons["home.event.EventCard1"].waitForExistence(timeout: 10), "kayaking is tagged outdoors")
         XCTAssertTrue(app.buttons["home.event.EventCard2"].exists, "hike is tagged outdoors and fitness")
-        XCTAssertFalse(app.buttons["home.event.EventCard"].exists, "puppy yoga is tagged animals only")
+        XCTAssertFalse(app.buttons["home.event.EventCard"].exists, "puppy yoga is tagged wellness only")
         XCTAssertEqual(element(app, "home.filter.count").label, "Showing 2 of 3 events")
         app.buttons["home.filter.all"].tap()
         XCTAssertTrue(app.buttons["home.event.EventCard"].waitForExistence(timeout: 5))

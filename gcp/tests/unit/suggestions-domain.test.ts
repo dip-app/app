@@ -23,8 +23,8 @@ import {
 } from "../../functions/src/modules/suggestions/domain/signals";
 
 const CATALOG_TAGS = new Set([
-  "tag-fitness", "tag-energetic", "tag-hype", "tag-outdoors", "tag-social", "tag-cooking", "tag-games",
-  "tag-chill", "tag-food", "tag-arts", "tag-music", "tag-learning", "tag-volunteering", "tag-wellness",
+  "tag-fitness", "tag-outdoors", "tag-exploring", "tag-food", "tag-arts",
+  "tag-games", "tag-music", "tag-learning", "tag-volunteering", "tag-wellness",
 ]);
 const DAY = 86_400_000;
 const NOW = new Date("2026-11-17T15:00:00Z"); // Tuesday
@@ -81,11 +81,11 @@ describe("catalog", () => {
   });
 
   test("themeForTags", () => {
-    assert.equal(themeForTags(["tag-social", "tag-music"]), "music");
-    assert.equal(themeForTags(["tag-cooking"]), "food");
-    assert.equal(themeForTags(["tag-chill"]), "wellness");
-    assert.equal(themeForTags(["tag-energetic", "tag-games"]), "games");
-    assert.equal(themeForTags(["tag-social"]), null);
+    assert.equal(themeForTags(["tag-exploring", "tag-music"]), "music");
+    assert.equal(themeForTags(["tag-exploring"]), "outdoors");
+    assert.equal(themeForTags(["tag-unknown", "tag-games"]), "games");
+    assert.equal(themeForTags(["tag-unknown"]), null);
+    assert.equal(themeForTags([]), null);
   });
 });
 
@@ -334,9 +334,9 @@ describe("reasons and facts", () => {
     const hike = signals({ pastEvents: [event("Sunset hike", ["tag-outdoors"], 20, 30, 24)] });
     const r1 = reasonsFor(idea("fall-foliage-walk"), summarize(hike), hike);
     assert.equal(r1[0], 'Your last outdoor event, "Sunset hike", filled 24 of 30 spots');
-    assert.equal(reasonsFor(idea("pottery-night"), summarize(hike), hike)[0], "No arts & crafts events yet");
+    assert.equal(reasonsFor(idea("pottery-night"), summarize(hike), hike)[0], "No crafting events yet");
     const old = signals({ pastEvents: [event("Pottery", ["tag-arts"], 60, 20, 5)] });
-    assert.equal(reasonsFor(idea("improv-workshop"), summarize(old), old)[0], "No arts & crafts events in the last 8 weeks");
+    assert.equal(reasonsFor(idea("improv-workshop"), summarize(old), old)[0], "No crafting events in the last 8 weeks");
 
     const weekly = signals({ weeklyThemes: [{ title: "Move more", tagIds: ["tag-fitness"], startDate: new Date(NOW.getTime() - DAY), endDate: new Date(NOW.getTime() + 6 * DAY) }] });
     const r2 = reasonsFor(idea("lunchtime-run-club"), summarize(weekly), weekly);

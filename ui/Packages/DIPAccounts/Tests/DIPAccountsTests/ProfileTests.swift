@@ -25,7 +25,7 @@ import DIPContracts
     }
 }
 
-private func member(_ uid: String = "one", department: String = "Design", interests: [String] = ["tag-social"]) -> MembershipContext {
+private func member(_ uid: String = "one", department: String = "Design", interests: [String] = ["tag-games"]) -> MembershipContext {
     let profile = AppUser(id: uid, companyId: "company", displayName: "Jordan Lee", email: "jordan@example.test",
                           photoURL: "", avatarId: "avatar-01", department: department, jobTitle: "Designer",
                           city: "Pittsburgh, PA", role: "member", interestTagIds: interests, travelRadiusMiles: 20,
@@ -52,7 +52,7 @@ private func member(_ uid: String = "one", department: String = "Design", intere
     #expect(fake.saved.count == 1)
     #expect(fake.saved.first?.uid == "one")
     #expect(fake.saved.first?.profile.department == "Product Design")
-    #expect(fake.saved.first?.profile.interestTagIds == ["tag-social", "tag-fitness"])
+    #expect(fake.saved.first?.profile.interestTagIds == ["tag-games", "tag-fitness"])
     #expect(fake.saved.first?.profile.availability == ["weekends", "weekday-evenings"])
     #expect(!editor.isDirty)
     #expect(editor.profile.department == "Product Design")
@@ -133,16 +133,16 @@ private func member(_ uid: String = "one", department: String = "Design", intere
 @Test @MainActor func catalogLoadsSortedUniqueTagsAndResolvesStoredIds() async {
     let fake = ProfileFakeRepository()
     fake.tags = [
-        .init(id: "tag-social", name: "Social", icon: "🎉", sortOrder: 3),
+        .init(id: "tag-games", name: "Games", icon: "🎲", sortOrder: 3),
         .init(id: "tag-fitness", name: "Fitness", icon: "🏋️", sortOrder: 1),
-        .init(id: "tag-arts", name: "Arts", icon: "🎨", sortOrder: 3),
+        .init(id: "tag-arts", name: "Crafting", icon: "🎨", sortOrder: 3),
         .init(id: "tag-fitness", name: "Duplicate", icon: "x", sortOrder: 0),
     ]
     let catalog = InterestCatalog(repository: fake)
     #expect(catalog.tags.isEmpty)
     await catalog.load()
-    #expect(catalog.tags.map(\.id) == ["tag-fitness", "tag-arts", "tag-social"])
-    #expect(catalog.tags(for: ["tag-social", "missing", "tag-fitness"]).map(\.name) == ["Social", "Fitness"])
+    #expect(catalog.tags.map(\.id) == ["tag-fitness", "tag-arts", "tag-games"])
+    #expect(catalog.tags(for: ["tag-games", "missing", "tag-fitness"]).map(\.name) == ["Games", "Fitness"])
     await catalog.load()
     #expect(fake.tagLoads == 1) // loaded once
 }
@@ -152,9 +152,9 @@ private func member(_ uid: String = "one", department: String = "Design", intere
     let catalog = InterestCatalog(repository: fake)
     await catalog.load()
     #expect(catalog.state == .failed(.unavailable))
-    fake.tagFailure = nil; fake.tags = [.init(id: "tag-social", name: "Social", icon: "🎉", sortOrder: 1)]
+    fake.tagFailure = nil; fake.tags = [.init(id: "tag-games", name: "Games", icon: "🎲", sortOrder: 1)]
     await catalog.load()
-    #expect(catalog.tags.map(\.id) == ["tag-social"])
+    #expect(catalog.tags.map(\.id) == ["tag-games"])
 }
 
 @Test func availabilityOptionsUseStableUniqueIds() {

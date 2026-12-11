@@ -14704,19 +14704,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Social"
+            "value" : "Food & Drink"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social"
+            "value" : "Comida y bebida"
           }
         },
         "tlh" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "yaS"
+            "value" : "Soj bIQ je"
           }
         }
       }
@@ -15376,43 +15376,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Food"
+            "value" : "Food & Drink"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comida"
+            "value" : "Comida y bebida"
           }
         },
         "tlh" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Soj"
+            "value" : "Soj bIQ je"
           }
         }
       }
     },
-    "onboarding.demo.tag.social" : {
+    "onboarding.demo.tag.learning" : {
       "comment" : "Sample event tag in the onboarding demo",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Social"
+            "value" : "Learning"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social"
+            "value" : "Aprendizaje"
           }
         },
         "tlh" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "yaS"
+            "value" : "ghov"
           }
         }
       }

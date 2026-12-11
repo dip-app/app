@@ -274,6 +274,17 @@ describe("change log domain", () => {
     assert.equal(buildEntry(baseEvent, after, NOW), null);
   });
 
+  test("an interest migration (new tagRemapId) rewrites tagIds silently; other edits in the same write still count", () => {
+    const remapped = { ...baseEvent, tagIds: ["a", "c"], tagRemapId: "interests-2026-12" };
+    assert.deepEqual(diffEvent(baseEvent, remapped), []);
+    assert.equal(buildEntry(baseEvent, remapped, NOW), null);
+    assert.deepEqual(diffEvent(baseEvent, { ...remapped, title: "X" }), [{ field: "title", from: "Sunset run", to: "X" }]);
+    // The same id again (a later organizer edit) is a normal, logged tag change.
+    const edited = { ...remapped, tagIds: ["d"] };
+    assert.deepEqual(diffEvent(remapped, edited), [{ field: "tagIds", from: "a, c", to: "d" }]);
+    assert.deepEqual(diffEvent(remapped, { ...edited, tagRemapId: "" }), [{ field: "tagIds", from: "a, c", to: "d" }]);
+  });
+
   test("editor comes from updatedBy only when the revision advanced; otherwise 'organizer'", () => {
     assert.equal(buildEntry(baseEvent, { ...baseEvent, title: "X", revision: 5, updatedBy: "org-2" }, NOW)!.by, "org-2");
     assert.equal(buildEntry(baseEvent, { ...baseEvent, title: "X", updatedBy: "org-2" }, NOW)!.by, "organizer");
@@ -329,6 +340,15 @@ describe("event change trigger", () => {
     const { world, messaging, deps } = setup();
     world.subscribe("fan", "all"); world.addDevice("fan", "fan");
     const result = await onEventDocumentUpdated(deps, "alpha", "event", baseEvent, { ...baseEvent, changeLog: [{ revision: 4 }], attendeeCount: 9 }, NOW);
+    assert.equal(result.appended, false);
+    assert.equal(messaging.calls.length, 0);
+    assert.equal(world.changeLogs.size, 0);
+  });
+
+  test("an interest migration write is neither logged nor pushed", async () => {
+    const { world, messaging, deps } = setup();
+    world.subscribe("fan", "all"); world.addDevice("fan", "fan");
+    const result = await onEventDocumentUpdated(deps, "alpha", "event", baseEvent, { ...baseEvent, tagIds: ["a"], tagRemapId: "interests-2026-12" }, NOW);
     assert.equal(result.appended, false);
     assert.equal(messaging.calls.length, 0);
     assert.equal(world.changeLogs.size, 0);

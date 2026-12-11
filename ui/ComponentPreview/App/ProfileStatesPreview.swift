@@ -13,8 +13,8 @@ struct ProfileStatesPreview: View {
     }
 
     private static let catalog: [DIPInterest] = [
-        .init(id: "fitness", name: "Fitness", sortOrder: 1), .init(id: "cooking", name: "Cooking", sortOrder: 2),
-        .init(id: "outdoors", name: "Outdoors", sortOrder: 3), .init(id: "games", name: "Board games", sortOrder: 4),
+        .init(id: "fitness", name: "Fitness", sortOrder: 1), .init(id: "food", name: "Food & Drink", sortOrder: 2),
+        .init(id: "outdoors", name: "Outdoors", sortOrder: 3), .init(id: "games", name: "Games", sortOrder: 4),
     ]
 
     private var profile: DIPProfile {
@@ -38,7 +38,7 @@ struct ProfileStatesPreview: View {
         default:
             return DIPProfile(
                 id: "p", displayName: "Jordan Lee", department: "Product Design", city: "Pittsburgh, PA",
-                interestTagIDs: ["fitness", "cooking", "outdoors", "games"], interestCatalog: Self.catalog,
+                interestTagIDs: ["fitness", "food", "outdoors", "games"], interestCatalog: Self.catalog,
                 photo: .asset("profile_Image"), avatar: .asset("profile_Image1"), favoriteMemories: memories,
                 jobTitle: "Senior Designer", availability: ["weekday-lunch", "weekends"], travelRadiusMiles: 20)
         }

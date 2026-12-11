@@ -3,7 +3,7 @@ import XCTest
 
 final class EventCoverTests: XCTestCase {
     func testCatalogURLSelectsItsCategoryRegardlessOfTags() {
-        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "catalog://default/hiking", tagIds: ["tag-cooking"]), .hiking)
+        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "catalog://default/hiking", tagIds: ["tag-food"]), .hiking)
         XCTAssertEqual(DIPEventCover.media(coverImageURL: "catalog://default/games", tagIds: []), .asset("cover_games"))
     }
 
@@ -22,14 +22,17 @@ final class EventCoverTests: XCTestCase {
     }
 
     func testUnknownOrForeignURLsFallBackToFirstKnownTag() {
-        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "catalog://default/unknown", tagIds: ["tag-x", "tag-cooking", "tag-fitness"]), .cooking)
-        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "https://example.com/a.jpg", tagIds: ["tag-social"]), .games)
+        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "catalog://default/unknown", tagIds: ["tag-x", "tag-food", "tag-fitness"]), .cooking)
+        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "https://example.com/a.jpg", tagIds: ["tag-games"]), .games)
+        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "https://example.com/a.jpg", tagIds: ["tag-exploring"]), .outdoors)
         XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "catalog://default/", tagIds: ["tag-outdoors"]), .outdoors)
         XCTAssertNil(DIPEventCover(catalogURL: "catalog://other/fitness"))
     }
 
     func testNoURLAndNoKnownTagUsesFixedFallback() {
         XCTAssertEqual(DIPEventCover.resolve(coverImageURL: nil, tagIds: []), DIPEventCover.fallback)
+        // Retired vibe tags (folded into broad interests) no longer pick a category.
+        XCTAssertEqual(DIPEventCover.resolve(coverImageURL: nil, tagIds: ["tag-hype", "tag-social"]), DIPEventCover.fallback)
         XCTAssertEqual(DIPEventCover.resolve(coverImageURL: "", tagIds: ["tag-unknown"]), DIPEventCover.fallback)
     }
 
@@ -42,7 +45,7 @@ final class EventCoverTests: XCTestCase {
 
     func testLibraryCoverResolvesToHostedImageWithBundledFallback() {
         let url = URL(string: "https://letsdip.work/img/covers/theme-outdoors.webp")!
-        XCTAssertEqual(DIPEventCover.media(coverImageURL: "catalog://cover/theme-outdoors", tagIds: ["tag-cooking"]),
+        XCTAssertEqual(DIPEventCover.media(coverImageURL: "catalog://cover/theme-outdoors", tagIds: ["tag-food"]),
                        .remoteCover(url, fallbackAsset: "cover_cooking"))
         XCTAssertEqual(DIPEventCover.media(coverImageURL: "catalog://cover/a1", tagIds: [], photo: nil),
                        .remoteCover(URL(string: "https://letsdip.work/img/covers/a1.webp")!, fallbackAsset: "cover_outdoors"))

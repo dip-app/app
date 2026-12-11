@@ -73,7 +73,7 @@ describe("cover URL allow-list", () => {
   });
 
   test("tag ids map to themes in order, without duplicates", () => {
-    assert.deepEqual(themesFromTagIds(["tag-cooking", "tag-food", "tag-hype", "tag-unknown", "tag-social", "tag-chill"]), ["food", "games", "wellness"]);
+    assert.deepEqual(themesFromTagIds(["tag-exploring", "tag-outdoors", "tag-unknown", "tag-food", "tag-wellness", "tag-food"]), ["outdoors", "food", "wellness"]);
     assert.deepEqual(themesFromTagIds(undefined), []);
     assert.deepEqual(themesFromTagIds(["tag-outdoors", "tag-arts", "tag-music", "tag-learning", "tag-volunteering", "tag-fitness"]),
       ["outdoors", "arts", "music", "learning", "volunteering", "fitness"]);

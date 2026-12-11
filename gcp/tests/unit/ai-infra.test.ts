@@ -493,7 +493,7 @@ describe("settings", () => {
 });
 
 describe("demo adapters", () => {
-  const catalogIds = ["tag-cooking", "tag-hiking", "tag-games"];
+  const catalogIds = ["tag-food", "tag-hiking", "tag-games"];
   const input = (focus: string[], n = 3) => `<request>\n${JSON.stringify({ focusInterests: focus.map(tagId => ({ tagId, name: tagId })) })}\n</request>\n\nWrite exactly ${n} event drafts.`;
 
   test("DemoLlm drafts pass the model schema, honoring count and focus", async () => {
@@ -507,7 +507,7 @@ describe("demo adapters", () => {
     assert.equal(outcome.model, "demo");
     const unknownFocus = await new DemoLlm().generate({ step: "generate", instructions: "", input: input(["nope"]), schema: demoSchema, schemaName: "drafts", maxOutputTokens: 100 });
     assert.equal(unknownFocus.kind, "ok");
-    const noFocus = await new DemoLlm().generate({ step: "generate", instructions: "", input: "Write exactly 2 event drafts.", schema: modelDraftsSchema(["tag-social"]), schemaName: "drafts", maxOutputTokens: 100 });
+    const noFocus = await new DemoLlm().generate({ step: "generate", instructions: "", input: "Write exactly 2 event drafts.", schema: modelDraftsSchema(["tag-learning"]), schemaName: "drafts", maxOutputTokens: 100 });
     assert.equal(noFocus.kind, "ok");
   });
 

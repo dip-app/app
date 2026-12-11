@@ -132,7 +132,7 @@ function seed(): Persisted {
       {
         ...base, id: "puppy-yoga", title: "Puppy Yoga", pointsValue: 35, pointsSource: "dipbot",
         description: "Stretch, relax and bond with adorable puppies.",
-        coverImageURL: "catalog://default/fitness", tagIds: ["tag-fitness", "tag-energetic"],
+        coverImageURL: "catalog://default/fitness", tagIds: ["tag-fitness"],
         startTime: iso(6, 22), endTime: iso(6, 23, 30),
         venue: { name: "Lawrenceville Studio", address: "3200 Butler St", locality: "Lawrenceville, PA", latitude: 40.4655, longitude: -79.9606 },
         costCents: 1500, costNote: "Includes mat rental", capacity: 24, attendeeCount: 16, status: "scheduled",
@@ -148,7 +148,7 @@ function seed(): Persisted {
       {
         ...base, id: "game-cafe", title: "Game Café Night", pointsValue: 25, pointsSource: "dipbot",
         description: "Board games and snacks after work.",
-        coverImageURL: "catalog://default/games", tagIds: ["tag-games", "tag-social"],
+        coverImageURL: "catalog://default/games", tagIds: ["tag-games"],
         startTime: iso(-14, 23), endTime: iso(-14, 25 - 1),
         venue: { name: "Meeple & Co", address: "55 Murray Ave", locality: "Squirrel Hill, PA", latitude: 40.4371, longitude: -79.9226 },
         costCents: 500, costNote: "", capacity: 30, attendeeCount: 21, status: "scheduled",
@@ -156,7 +156,7 @@ function seed(): Persisted {
       {
         ...base, id: "cooking", title: "Cooking Class", pointsValue: 30, pointsSource: "fallback",
         description: "Cook a three-course meal together.",
-        coverImageURL: "catalog://default/cooking", tagIds: ["tag-cooking"],
+        coverImageURL: "catalog://default/cooking", tagIds: ["tag-food"],
         startTime: iso(20, 22), endTime: iso(20, 24 - 1),
         venue: { name: "Test Kitchen", address: "900 Penn Ave", locality: "Pittsburgh, PA", latitude: 40.4443, longitude: -79.9937 },
         costCents: 2500, costNote: "Ingredients included", capacity: 16, attendeeCount: 3, status: "cancelled",
@@ -176,16 +176,16 @@ function showcaseEvents(): AdminEvent[] {
     ({ ...base, id, title, description, coverImageURL: cover, tagIds, startTime: iso(day, hour), endTime: iso(day, hour + Math.floor(hours), (hours % 1) * 60), venue: where, costCents, capacity, attendeeCount, ...extra });
   const office = venue("Acme HQ, 4th floor", "500 Grant St", "Downtown, Pittsburgh, PA");
   return [
-    row("trivia-night", "Trivia Night", "Teams of four, three rounds, one very competitive host.", "catalog://default/games", ["tag-games", "tag-social"], 1, 22, 2, venue("The Pub on Penn", "1700 Penn Ave", "Strip District, PA"), 0, 40, 31, { pointsValue: 25, pointsSource: "dipbot" }),
+    row("trivia-night", "Trivia Night", "Teams of four, three rounds, one very competitive host.", "catalog://default/games", ["tag-games"], 1, 22, 2, venue("The Pub on Penn", "1700 Penn Ave", "Strip District, PA"), 0, 40, 31, { pointsValue: 25, pointsSource: "dipbot" }),
     row("lunch-learn-ai", "Lunch & Learn: AI at Work", "A practical hour on using AI tools safely, with lunch.", "catalog://cover/theme-learning", ["tag-learning"], 2, 16, 1, office, 0, 60, 44, { pointsValue: 15, pointsSource: "dipbot" }),
     row("sunrise-hike", "Sunrise Hike", "An easy 5 km loop with coffee at the top.", "catalog://default/hiking", ["tag-outdoors", "tag-fitness"], 3, 11, 3, venue("Frick Park", "Beechwood Blvd", "Squirrel Hill, PA"), 0, 20, 7, { isOutdoor: true, pointsValue: 40, pointsSource: "dipbot" }),
-    row("pottery-wheel", "Pottery on the Wheel", "Make a mug or a bowl; the studio fires and glazes it.", "catalog://cover/theme-arts", ["tag-arts", "tag-chill"], 4, 22, 2.5, venue("Clay Studio", "2600 Smallman St", "Strip District, PA"), 3500, 12, 12, { pointsValue: 50, pointsSource: "admin" }),
+    row("pottery-wheel", "Pottery on the Wheel", "Make a mug or a bowl; the studio fires and glazes it.", "catalog://cover/theme-arts", ["tag-arts", "tag-wellness"], 4, 22, 2.5, venue("Clay Studio", "2600 Smallman St", "Strip District, PA"), 3500, 12, 12, { pointsValue: 50, pointsSource: "admin" }),
     row("food-drive", "Holiday Food Drive", "Sort and pack donations for the regional food bank.", "catalog://default/cooking", ["tag-volunteering"], 9, 14, 4, venue("Food Bank Warehouse", "1 N Linden St", "Duquesne, PA"), 0, 30, 18, { pointsValue: 45, pointsSource: "dipbot" }),
-    row("karaoke", "Karaoke Night", "Private room, songs in every language, snacks included.", "catalog://cover/theme-music", ["tag-music", "tag-hype"], 16, 23, 3, venue("Echo Lounge", "1501 E Carson St", "South Side, PA"), 1000, 25, 3, { pointsValue: 25, pointsSource: "fallback" }),
-    row("climbing", "Bouldering Intro", "Shoes and a coach included; no experience needed.", "catalog://default/fitness", ["tag-fitness", "tag-energetic"], 27, 22, 2, venue("Climb North", "1000 Ridge Ave", "North Shore, PA"), 2000, 16, 9, { pointsValue: 35, pointsSource: "dipbot" }),
+    row("karaoke", "Karaoke Night", "Private room, songs in every language, snacks included.", "catalog://cover/theme-music", ["tag-music"], 16, 23, 3, venue("Echo Lounge", "1501 E Carson St", "South Side, PA"), 1000, 25, 3, { pointsValue: 25, pointsSource: "fallback" }),
+    row("climbing", "Bouldering Intro", "Shoes and a coach included; no experience needed.", "catalog://default/fitness", ["tag-fitness"], 27, 22, 2, venue("Climb North", "1000 Ridge Ave", "North Shore, PA"), 2000, 16, 9, { pointsValue: 35, pointsSource: "dipbot" }),
     row("wellness-walk", "Lunchtime Wellness Walk", "A 30 minute walk along the river.", "catalog://default/outdoors", ["tag-wellness", "tag-outdoors"], -3, 16, 1, office, 0, 30, 22, { isOutdoor: true, pointsValue: 15, pointsSource: "dipbot" }),
-    row("bake-off", "Office Bake-Off", "Bring a bake, taste them all, vote for the best.", "catalog://default/cooking", ["tag-food", "tag-social"], -7, 19, 2, office, 0, 50, 46, { pointsValue: 20 }),
-    row("escape-room", "Escape Room Challenge", "Two rooms, sixty minutes, teams of six.", "catalog://default/games", ["tag-games", "tag-hype"], -21, 22, 1.5, venue("Locked In", "300 Liberty Ave", "Downtown, PA"), 2800, 24, 24, { pointsValue: 30 }),
+    row("bake-off", "Office Bake-Off", "Bring a bake, taste them all, vote for the best.", "catalog://default/cooking", ["tag-food"], -7, 19, 2, office, 0, 50, 46, { pointsValue: 20 }),
+    row("escape-room", "Escape Room Challenge", "Two rooms, sixty minutes, teams of six.", "catalog://default/games", ["tag-games"], -21, 22, 1.5, venue("Locked In", "300 Liberty Ave", "Downtown, PA"), 2800, 24, 24, { pointsValue: 30 }),
     row("park-cleanup", "Riverfront Park Cleanup", "Gloves and bags provided; lunch after.", "catalog://default/outdoors", ["tag-volunteering", "tag-outdoors"], -28, 14, 3, venue("Point State Park", "601 Commonwealth Pl", "Downtown, PA"), 0, 40, 27, { isOutdoor: true, pointsValue: 25 }),
     row("wine-tasting", "Wine & Cheese Tasting", "Six pairings with a sommelier.", "catalog://default/cooking", ["tag-food"], 11, 23, 2, venue("Vine Cellar", "211 Fort Pitt Blvd", "Downtown, PA"), 4500, 20, 6, { status: "cancelled" }),
   ];

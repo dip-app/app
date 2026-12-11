@@ -492,7 +492,7 @@ describe("live fallback config", () => {
 
 describe("owner scenario: 'Crazy insane clown show'", () => {
   // The real library (174 covers) has no clown or circus photo, while the arts and games themes have plenty of covers.
-  const CLOWN = { title: "Crazy insane clown show", theme: "arts" as const, tagIds: ["tag-arts", "tag-social"] };
+  const CLOWN = { title: "Crazy insane clown show", theme: "arts" as const, tagIds: ["tag-arts", "tag-games"] };
   const CLOWN_HITS = [
     hit(501, "clown, circus, performer, juggling"),
     hit(502, "circus, tent, carnival, clown"),

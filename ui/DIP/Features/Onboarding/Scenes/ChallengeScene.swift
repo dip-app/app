@@ -123,7 +123,7 @@ struct ChallengeCanvas: View {
             id: "onboarding.coffee-with-3", title: String(localized: "onboarding.challenges.demo.title", defaultValue: "Coffee with 3", comment: "Challenge title in the onboarding demo"), image: nil,
             timing: String(localized: "onboarding.challenges.demo.timing", defaultValue: "Ends Friday", comment: "Challenge deadline in the onboarding demo"),
             description: String(localized: "onboarding.challenges.demo.detail", defaultValue: "Have coffee with 3 coworkers you haven’t met. Send your count, a caption and a photo if you like; your organizer approves it.", comment: "Challenge description in the onboarding demo"),
-            tags: [String(localized: "onboarding.challenges.demo.tag", defaultValue: "Social", comment: "Challenge tag in the onboarding demo")], completedCount: 12,
+            tags: [String(localized: "onboarding.challenges.demo.tag", defaultValue: "Food & Drink", comment: "Challenge tag in the onboarding demo")], completedCount: 12,
             completedAvatars: [CrewMember.purple, .yellow, .gray].map { CrewAvatarImages.reference($0) },
             goalText: String(localized: "onboarding.challenges.demo.goal", defaultValue: "3 coffees", comment: "Challenge goal line in the onboarding demo"),
             rewardText: String(localized: "onboarding.challenges.demo.reward", defaultValue: "+\(ChallengeTimeline.reward) points", comment: "Challenge reward line in the onboarding demo; %lld = points"))

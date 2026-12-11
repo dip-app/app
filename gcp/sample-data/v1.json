@@ -48,7 +48,7 @@
         "city": "Pittsburgh, PA",
         "role": "member",
         "interestTagIds": [
-          "tag-social"
+          "tag-games"
         ],
         "travelRadiusMiles": 20,
         "availability": [
@@ -74,7 +74,7 @@
         "city": "Pittsburgh, PA",
         "role": "admin",
         "interestTagIds": [
-          "tag-social"
+          "tag-games"
         ],
         "travelRadiusMiles": 20,
         "availability": [
@@ -87,11 +87,11 @@
       }
     },
     {
-      "path": "tags/tag-social",
+      "path": "tags/tag-games",
       "model": "Tag",
       "data": {
-        "name": "Social",
-        "icon": "person.2",
+        "name": "Games",
+        "icon": "gamecontroller",
         "sortOrder": 1
       }
     },
@@ -103,7 +103,7 @@
         "title": "Demo coworker meetup",
         "description": "Synthetic event for local development. Meet coworkers for a relaxed conversation.",
         "tagIds": [
-          "tag-social"
+          "tag-games"
         ],
         "coverImageURL": "",
         "startTime": "2026-11-02T23:00:00Z",

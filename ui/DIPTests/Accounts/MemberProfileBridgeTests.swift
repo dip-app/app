@@ -33,7 +33,7 @@ final class MemberProfileBridgeTests: XCTestCase {
     func testMapsObservedIdentityAndStableCatalogWithoutFixtureMemories() throws {
         let context = try MembershipContext(uid: "member-1", profile: stored())
         let tags: [InterestTag] = [
-            .init(id: "tag-social", name: "Social", icon: "🎉", sortOrder: 2),
+            .init(id: "tag-games", name: "Games", icon: "🎲", sortOrder: 2),
             .init(id: "tag-fitness", name: "Movement", icon: "🏋️", sortOrder: 1),
             .init(id: "tag-fitness", name: "Duplicate ignored", icon: "", sortOrder: 0),
         ]
@@ -42,7 +42,7 @@ final class MemberProfileBridgeTests: XCTestCase {
         XCTAssertEqual(profile.displayName, "Jordan Lee")
         XCTAssertEqual(profile.department, "Research")
         XCTAssertEqual(profile.interestTagIDs, context.profile.interestTagIds)
-        XCTAssertEqual(profile.interestCatalog.map(\.id), ["tag-fitness", "tag-social"])
+        XCTAssertEqual(profile.interestCatalog.map(\.id), ["tag-fitness", "tag-games"])
         XCTAssertEqual(profile.selectedInterests.map(\.id), ["tag-fitness", "retired-1", "retired-2"])
         XCTAssertEqual(profile.selectedInterests.map(\.name), ["Movement", "Unavailable interest", "Unavailable interest"])
         XCTAssertTrue(profile.favoriteMemories.isEmpty, "A real account must not inherit fixture favorites")
@@ -99,13 +99,13 @@ final class MemberProfileBridgeTests: XCTestCase {
             editor: editor, uid: "member-1")
         // The listener has not delivered the first save; the interest picker saves next.
         try await MemberProfileBridge.save(
-            ProfileEdit(department: "Research", city: "Pittsburgh", interestTagIDs: ["tag-social"]),
+            ProfileEdit(department: "Research", city: "Pittsburgh", interestTagIDs: ["tag-games"]),
             editor: editor, uid: "member-1")
         XCTAssertEqual(repository.writes.count, 2)
         XCTAssertEqual(repository.writes.last?.jobTitle, "Lead", "first save must not be reverted")
         XCTAssertEqual(repository.writes.last?.travelRadiusMiles, 10)
         XCTAssertEqual(repository.writes.last?.availability, ["weekends"])
-        XCTAssertEqual(repository.writes.last?.interestTagIds, ["tag-social"])
+        XCTAssertEqual(repository.writes.last?.interestTagIds, ["tag-games"])
     }
 
     @MainActor
@@ -155,11 +155,11 @@ final class MemberProfileBridgeTests: XCTestCase {
 
     func testProfileCommandPreservesOtherEditableAndServerOwnedValues() {
         let original = stored()
-        let requested = ProfileEdit(department: "Design", city: "Boston", interestTagIDs: ["retired-1", "tag-social"])
+        let requested = ProfileEdit(department: "Design", city: "Boston", interestTagIDs: ["retired-1", "tag-games"])
         let command = MemberProfileBridge.edits(requested, preserving: original)
         XCTAssertEqual(command.department, "Design")
         XCTAssertEqual(command.city, "Boston")
-        XCTAssertEqual(command.interestTagIds, ["retired-1", "tag-social"])
+        XCTAssertEqual(command.interestTagIds, ["retired-1", "tag-games"])
         XCTAssertEqual(command.photoURL, original.photoURL)
         XCTAssertEqual(command.avatarId, original.avatarId)
         XCTAssertEqual(command.jobTitle, original.jobTitle)

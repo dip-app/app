@@ -6209,13 +6209,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Arts & Crafts"
+            "value" : "Crafting"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arte y manualidades"
+            "value" : "Manualidades"
           }
         },
         "tlh" : {

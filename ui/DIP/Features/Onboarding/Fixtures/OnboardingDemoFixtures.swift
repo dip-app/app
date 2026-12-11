@@ -88,8 +88,8 @@ enum OnboardingDemoFixtures {
     static var pastaNight: DemoEvent { feed[1] }
     static let pastaCapacity = 12
     static var pastaTags: [String] {
-        [String(localized: "onboarding.demo.tag.food", defaultValue: "Food", comment: "Sample event tag in the onboarding demo"),
-         String(localized: "onboarding.demo.tag.social", defaultValue: "Social", comment: "Sample event tag in the onboarding demo")]
+        [String(localized: "onboarding.demo.tag.food", defaultValue: "Food & Drink", comment: "Sample event tag in the onboarding demo"),
+         String(localized: "onboarding.demo.tag.learning", defaultValue: "Learning", comment: "Sample event tag in the onboarding demo")]
     }
 
 

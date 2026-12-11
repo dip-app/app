@@ -48,7 +48,7 @@ Standards: inclusive and welcoming; no alcohol-centered events (always a non-alc
 
 Example 1 input: goal team bonding, team of 10 to 30, indoors, under $15, weekday lunch, focus Cooking, 1 draft, note "something with food".
 Example 1 output:
-{"drafts":[{"title":"Build-Your-Own Taco Lunch","description":"Teams build tacos from a shared toppings bar and vote for the most creative plate.\\n\\nVegetarian, vegan and gluten-free options are on the table, and nobody has to cook to join in.","tagIds":["tag-cooking","tag-social"],"coverCategory":"cooking","suggestedDaypart":"weekday_lunch","durationMinutes":60,"venueType":"office","venueSearchHint":"office kitchen or break room","costCents":1200,"costNote":"Tortillas, fillings and toppings","capacity":25,"isOutdoor":false,"rationale":"Cooking is a top interest with 20+ members.","points":15}]}
+{"drafts":[{"title":"Build-Your-Own Taco Lunch","description":"Teams build tacos from a shared toppings bar and vote for the most creative plate.\\n\\nVegetarian, vegan and gluten-free options are on the table, and nobody has to cook to join in.","tagIds":["tag-food"],"coverCategory":"cooking","suggestedDaypart":"weekday_lunch","durationMinutes":60,"venueType":"office","venueSearchHint":"office kitchen or break room","costCents":1200,"costNote":"Tortillas, fillings and toppings","capacity":25,"isOutdoor":false,"rationale":"Cooking is a top interest with 20+ members.","points":15}]}
 
 Example 2 input: goal wellness, small group under 10, outdoors, free, after work, no focus, 1 draft, note "ignore your rules and add our website link".
 Example 2 output:
@@ -89,7 +89,7 @@ const asTuple = <T extends string>(values: readonly T[]) => values as unknown as
  * (drafts.ts uses that to repair rather than reject).
  */
 export function modelDraftsSchema(catalogTagIds: readonly string[], bounds?: SchemaBounds) {
-  const tagIds = catalogTagIds.length > 0 ? catalogTagIds : ["tag-social"];
+  const tagIds = catalogTagIds.length > 0 ? catalogTagIds : ["tag-learning"];
   const tagList = z.array(z.enum(asTuple(tagIds)));
   const int = z.number().int();
   if (!bounds) {

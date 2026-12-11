@@ -426,7 +426,7 @@ describe("suggestion reasons: basis, rotation, privacy floor", () => {
     const facts: SuggestionFacts = { ...FACTS, theme: null, past: history(8) };
     const again = reasonWithBasis("timing", "after_work", facts);
     assert.deepEqual(reasonWithBasis("timing", "after_work", facts), again);
-    const lines = new Set(["tag-fitness", "tag-games", "tag-arts", "tag-food", "tag-music", "tag-cooking"].map(id => reasonWithBasis("interest", id, { ...facts, interests: [{ tagId: id, bucket: "10-19" }] }).reason));
+    const lines = new Set(["tag-fitness", "tag-games", "tag-arts", "tag-food", "tag-music", "tag-exploring"].map(id => reasonWithBasis("interest", id, { ...facts, interests: [{ tagId: id, bucket: "10-19" }] }).reason));
     assert.ok(lines.size >= 2, "several phrasings in use");
   });
 });
