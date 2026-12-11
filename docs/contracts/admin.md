@@ -35,7 +35,7 @@ Server-side contract for the admin portal: roles and permissions, the append-onl
 
 | Permission | Callables / data | member | organizer | admin |
 |---|---|---|---|---|
-| `event.manage` | `createEventV1`, `updateEventV1`, `autocompletePlacesV1`, `resolvePlaceV1`, cancelled-event reads | no | yes | yes |
+| `event.manage` | `createEventV1`, `updateEventV1`, `autocompletePlacesV1`, `resolvePlaceV1`, `getTeamInterestCountsV1`, cancelled-event reads, reads of every team-only event | no | yes | yes |
 | `attendee.manage` | `addEventAttendeeV1`, `removeEventAttendeeV1` | no | yes | yes |
 | `attendance.record` | `recordAttendanceV1` | no | yes | yes |
 | `album.moderate` | `removeEventPhotoV1`, `removeEventPhotoCommentV1` | no | yes | yes |
@@ -57,6 +57,7 @@ Only an admin can create another admin or organizer (through `updateMemberV1`, a
 
 - `users/{uid}`: `workLocation` (string), `teamIds` (string[] <= 20), `status` (`invited` | `active` | `deactivated`, missing = active; `invited` is used by roster entries, members are `active`/`deactivated`), `revision` (>= 1, incremented by admin edits), `statusUpdatedAt`. All server-owned: the own-profile rule allow-list is unchanged, so clients cannot write them. `managerEmail` and `startDate` are no longer stored on profiles or roster entries (nothing read them; [roster-data-minimization.md](../design/roster-data-minimization.md)). `validProfile` in the rules still allows the two keys so a legacy document stays updatable until `gcp/scripts/remove-unused-roster-fields.ts` has been applied everywhere; drop them from the rules after that.
 - `companies/{c}/teams/{teamId}` (`Team`): `name`, `archived`, `revision`, timestamps. Same-company members read (get/list <= 100); written only by `upsertTeamV1`.
+- Events (team-only events, not deployed): optional `teamIds` (<= 10, set through `createEventV1`/`updateEventV1`), server-owned `teamNames` and `audience` (`["all"]` or the team ids). Members see an event only when `audience` shares an entry with `["all"]` + their `users/{uid}.teamIds`; see [data ownership](data-ownership.md#team-only-events). Dipbot callables take an optional team scope ([callables](callables.md#admin-backend)).
 - `companies/{c}/bugReportTriage/{reportId}`: server-owned triage state of a shake-to-report document (`status` `new` | `triaged` | `resolved`, `note` <= 2000, optional `assigneeId`/`assigneeName`, `revision`, `updatedAt`, `updatedBy`, `updatedByName`); created by the first `updateBugReportV1`, a missing document means `new`. Clients have no access at all (rules deny read and write, admins included); the client-created `bugReports/{reportId}` documents stay immutable.
 - `companies/{c}/auditLog/{auditId}` (`AuditEntry`): append-only, server-written, admin-readable (get/list limit <= 100, order by `createdAt`).
 - `companies/{c}/roster/{emailHash}` (`RosterEntry`): admin-readable only; id is the lower-case hex SHA-256 of the lower-case email.
@@ -184,7 +185,7 @@ Server-only documents (rules deny clients): `companies/{c}/aiSettings/current`, 
 
 ## Firestore rules summary
 
-`organizer(c)` now means role `admin` or `organizer` (event reads, challenge lists, as before for admins). New `adminOf(c)` (role `admin`): reads `auditLog`, `roster`, `importJobs` (get; list limit <= 100). Same-company members read `teams`. `sameCompany()` additionally requires `status != 'deactivated'`. All new paths deny client writes; `bugReportTriage` (explicit deny, admins included), `commandReceipts`, `adminRateLimits`, `importJobs/*/chunks`, `pointTransactions` stay server-only/denied. The own-profile allow-list gains the new server-owned keys only as permitted *existing* document keys (never writable).
+`organizer(c)` now means role `admin` or `organizer` (event reads, challenge lists, as before for admins). New `adminOf(c)` (role `admin`): reads `auditLog`, `roster`, `importJobs` (get; list limit <= 100). Same-company members read `teams`. Event reads, and reads of an event's going RSVPs, album photos and photo comments, follow the event's `audience` (organizers see everything; a member's own RSVP row keeps the event readable). `sameCompany()` additionally requires `status != 'deactivated'`. All new paths deny client writes; `bugReportTriage` (explicit deny, admins included), `commandReceipts`, `adminRateLimits`, `importJobs/*/chunks`, `pointTransactions` stay server-only/denied. The own-profile allow-list gains the new server-owned keys only as permitted *existing* document keys (never writable).
 
 ## Not in this contract
 

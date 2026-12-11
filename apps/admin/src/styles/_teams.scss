@@ -3,13 +3,15 @@
 // Team picking (components/TeamPicker.tsx): the read-only team chips, the picker (chips + filter box + list), its
 // popover, the editable Members cell and the Dipbot scope button. Same recipe as pro.scss and the address typeahead
 // (_where.scss): hairlines, 4-8px radii, 36px controls, a wash on hover, the purple ring on focus.
+// One rule for color: a team NAME is always the neutral chip below (the same chip as the status chips in the tables:
+// Members cell, picker, See teams popover). The mint team accent marks only that something is LIMITED to teams: the
+// events table's "See teams" button and the Dipbot scope button once it is set. Mint always carries ink text.
 $line: #e2e4ec;
 $line-strong: #c4c8d6;
 $ctl-border: #8a8fa5;
 $ctl-border-hover: #5f6478;
 $subtle: #f6f7fa;
 $wash-press: #eceef4;
-$tint: #eef0ff;
 
 .content {
   // ---------- Read-only chips (cells, summaries)
@@ -24,7 +26,7 @@ $tint: #eef0ff;
     &:hover { border-color: $ctl-border-hover; }
     &:focus-within { outline: 2px solid var(--primary); outline-offset: 0; border-color: $ctl-border; } }
   .team-picker[data-disabled="true"] .tp-field { background: #eceef4; cursor: not-allowed; }
-  .team-chip.removable { padding-right: 2px; background: $tint; border-color: $line-strong; }
+  .team-chip.removable { padding-right: 2px; }
   .tp-chip-name { overflow: hidden; text-overflow: ellipsis; }
   .tp-chip-x { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--muted); cursor: pointer;
     &:hover { background: $wash-press; color: $ink; }
@@ -72,8 +74,13 @@ $tint: #eef0ff;
   .team-cell:hover .team-cell-icon, .team-cell:focus-visible .team-cell-icon, .team-cell[aria-expanded="true"] .team-cell-icon { opacity: 1; }
   .team-cell-empty { font-size: 13px; }
   .team-td { min-width: 160px; }
-  // Touch screens have no hover: the pencil stays visible so the cell reads as editable.
-  @media (pointer: coarse) { .team-cell-icon { opacity: 1; } }
+  // Touch screens have no hover: the pencil stays visible so the cell reads as editable. Rows and the chips' remove
+  // buttons grow to finger size (44 px rows like the portal's other touch controls).
+  @media (pointer: coarse) {
+    .team-cell-icon { opacity: 1; }
+    .tp-option { min-height: 44px; }
+    .team-chip.removable { min-height: 28px; }
+    .tp-chip-x { width: 26px; height: 26px; } }
   @media (max-width: 700px) {
     .table.responsive .team-td .team-cell { margin: 0; width: auto; min-height: 44px; box-shadow: inset 0 0 0 1px $line; }
     .team-cell-icon { opacity: 1; }
@@ -81,24 +88,20 @@ $tint: #eef0ff;
 
   // ---------- Header scope button (Dipbot page)
   .team-scope { position: relative; display: inline-flex; }
+  // Unscoped it is an outline button; scoped it takes the "team" variant (filled mint, below), like "See teams".
   .team-scope-btn { gap: 6px; max-width: 260px;
-    svg { flex: none; }
-    // Scoped: the quiet selected look of filter chips (structure.scss .phase-chips), never a second primary.
-    &.pill-btn.gray[data-scoped="true"] { box-shadow: inset 0 0 0 1px var(--primary); background: $tint; color: #3d48b8; font-weight: 600;
-      &:hover:not([disabled]) { background: $tint; box-shadow: inset 0 0 0 2px var(--primary); } } }
+    svg { flex: none; } }
   .team-scope-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  // ---------- Team events (components/EventTeams.tsx): the filled "See teams" row button and its popover. One
-  // treatment: the button sits where Attendees sits, same size, filled in the team accent (never a second purple).
-  .pill-btn.team { background: var(--team-accent); color: var(--team-accent-ink); font-weight: 600; box-shadow: none;
+  // ---------- The "team" button variant (kit Button variant="team"): filled mint, ink text, a darker mint edge so the
+  // shape holds 3:1 on white, the mint-strong focus ring. Used by "See teams" (components/EventTeams.tsx, in the slot
+  // Attendees takes, same size) and the scoped Dipbot scope button. Never a second purple.
+  .pill-btn.team { background: var(--team-accent); color: var(--team-accent-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--team-accent-edge);
     &:hover:not([disabled]), &[aria-expanded="true"] { background: var(--team-accent-hover); }
     &:focus-visible { outline: 2px solid var(--team-accent-strong); outline-offset: 2px; } }
-  .team-chip.accent { background: var(--team-accent); border-color: var(--team-accent); color: var(--team-accent-ink); font-weight: 600; }
   .event-teams-pop { gap: 8px;
     &:focus { outline: none; } &:focus-visible { outline: 2px solid var(--team-accent-strong); outline-offset: 0; }
-    .team-pop-title { display: flex; align-items: center; gap: 6px; color: var(--team-accent-ink); svg { color: var(--team-accent-strong); } }
-    .team-chips { gap: 6px; }
-    .team-chip.accent { min-height: 24px; } }
+    .team-pop-title { display: flex; align-items: center; gap: 6px; svg { color: var(--team-accent-strong); } } }
 
   // ---------- Event editor: the Teams field's footnote with the counted members
   .teams-field .hint { display: block; }

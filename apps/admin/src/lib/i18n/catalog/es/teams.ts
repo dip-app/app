@@ -27,11 +27,12 @@ export const teams: Record<keyof typeof source, string> = {
   "teams.scope.count": "{count, plural, one {# equipo} other {# equipos}}",
   "teams.scope.aria": "Dipbot considera a: {scope}. Cambiar equipos",
   "teams.scope.title": "Planear para estos equipos",
-  "teams.scope.hint": "Dipbot basa los intereses, las ideas y las sugerencias en los miembros de estos equipos. Bórralo para usar a todos.",
+  "teams.scope.hint": "Dipbot basa los intereses, las ideas y las sugerencias en los miembros de estos equipos. Bórralo para planear para todos los miembros.",
   "teams.scope.changed": "Ahora Dipbot considera a {scope}.",
-  "teams.scope.changedAll": "Ahora Dipbot considera a todos.",
+  "teams.scope.changedAll": "Ahora Dipbot considera a todos los miembros.",
 
   "teams.event.label": "Equipos",
-  "teams.event.hint": "Para quién es el evento. Los conteos de etiquetas y Dipbot usan a los miembros de estos equipos. Déjalo vacío para todos.",
+  "teams.event.hint": "Para quién es el evento. Los conteos de etiquetas y Dipbot usan a los miembros de estos equipos. Déjalo vacío para todos los miembros.",
   "teams.event.counts": "{count, plural, one {Conteos de etiquetas: # miembro de estos equipos.} other {Conteos de etiquetas: # miembros de estos equipos.}}",
+  "teams.event.countsFailed": "No se pudieron contar los intereses de estos equipos. Las etiquetas siguen funcionando.",
 };

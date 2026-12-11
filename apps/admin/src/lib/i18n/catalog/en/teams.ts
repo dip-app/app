@@ -29,12 +29,13 @@ export const teams = {
   "teams.scope.count": "{count, plural, one {# team} other {# teams}}",
   "teams.scope.aria": "Dipbot looks at: {scope}. Change teams",
   "teams.scope.title": "Plan for these teams",
-  "teams.scope.hint": "Dipbot bases interests, ideas and suggestions on these teams’ members. Clear it to use everyone.",
+  "teams.scope.hint": "Dipbot bases interests, ideas and suggestions on these teams’ members. Clear it to plan for all members.",
   "teams.scope.changed": "Dipbot now looks at {scope}.",
-  "teams.scope.changedAll": "Dipbot now looks at everyone.",
+  "teams.scope.changedAll": "Dipbot now looks at all members.",
 
   // Event editor
   "teams.event.label": "Teams",
-  "teams.event.hint": "Who the event is for. Tag counts and Dipbot use these teams’ members. Leave it empty for everyone.",
+  "teams.event.hint": "Who the event is for. Tag counts and Dipbot use these teams’ members. Leave it empty for all members.",
   "teams.event.counts": "{count, plural, one {Tag counts: # member of these teams.} other {Tag counts: # members of these teams.}}",
+  "teams.event.countsFailed": "Couldn’t count these teams’ interests. Tags still work.",
 };

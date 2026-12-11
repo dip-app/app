@@ -18,7 +18,8 @@
   // Team accent (the iOS app's mint "Team" chip): marks events and things scoped to some teams. Always ink text on it
   // (8.6:1); never white text, and never mint text on white (1.8:1).
   --team-accent: #33d6a6;
-  --team-accent-hover: #24c493; // 7.4:1 with ink
+  --team-accent-hover: #24c493; // 7.2:1 with ink
+  --team-accent-edge: #139a74; // 1px edge of mint fills: 3.6:1 on white, so the button's shape holds 3:1
   --team-accent-ink: #1e212b;
   --team-accent-strong: #0f7e74; // mint's dark partner for focus rings and icons on white (4.9:1)
   --gray: #{$gray};

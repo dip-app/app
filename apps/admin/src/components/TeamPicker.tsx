@@ -166,7 +166,7 @@ const EDGE = 8;
 
 /**
  * Places a fixed popover (`box`) under its anchor: start-aligned, end-aligned when that would run off the right edge,
- * flipped above when there is no room below, kept inside the viewport on phones (at most 320 px wide). Follows scroll
+ * flipped above when there is no room below, 320 px wide (the full width between 8 px edges on phones). Follows scroll
  * and resize, and calls `onOutside` on a press outside both. `relayout` re-measures when the content changes size.
  */
 export function useAnchoredPosition(anchor: React.RefObject<HTMLElement | null>, box: React.RefObject<HTMLElement | null>, onOutside: () => void, relayout?: unknown) {
@@ -175,7 +175,8 @@ export function useAnchoredPosition(anchor: React.RefObject<HTMLElement | null>,
     const el = anchor.current, pop = box.current;
     if (!el || !pop) return;
     const r = el.getBoundingClientRect();
-    const width = Math.min(320, window.innerWidth - EDGE * 2);
+    // Phones: the full width between the edges (a 320 px box left a dead strip beside it); elsewhere 320 px.
+    const width = window.innerWidth < 480 ? window.innerWidth - EDGE * 2 : 320;
     const height = pop.offsetHeight;
     const below = r.bottom + GAP;
     const top = below + height > window.innerHeight - EDGE && r.top - GAP - height >= EDGE ? r.top - GAP - height : Math.max(EDGE, Math.min(below, window.innerHeight - EDGE - height));
@@ -235,7 +236,8 @@ export function TeamPickerPopover({ anchor, teams, initial, title, hint, onClose
         <p id={titleId} className="team-pop-title">{title}</p>
         {hint && <p className="team-pop-hint muted">{hint}</p>}
       </div>
-      <TeamPicker teams={teams} value={draft} onChange={setDraft} label={title} mode="panel" autoFocus onEscape={close} />
+      {/* Focus waits for the first placement: the popover is hidden until then, and a hidden box can't take focus. */}
+      <TeamPicker teams={teams} value={draft} onChange={setDraft} label={title} mode="panel" autoFocus={pos !== null} onEscape={close} />
       <div className="team-pop-foot">
         <span className="muted team-pop-count">{t("teams.picker.selected", { count: draft.length })}</span>
         {draft.length > 0 && <button type="button" className="link-btn team-pop-clear" onClick={() => setDraft([])}>{t("teams.picker.clear")}</button>}
@@ -272,8 +274,9 @@ export function TeamCell({ teams, teamIds, personName, saving, onSave }: {
 }
 
 /**
- * Header control for a team scope (the Dipbot page): "[icon] All members" or the team / "2 teams", opening the picker.
- * The scope applies on close, so a few toggles cost one reload.
+ * Header control for a team scope (the Dipbot page): "[icon] All members" (outline) or the team / "2 teams" (filled in
+ * the team accent, like the events table's "See teams"), opening the picker. The scope applies on close, so a few
+ * toggles cost one reload.
  */
 export function TeamScopeButton({ teams, value, onChange, title, hint, className }: {
   teams: readonly Team[]; value: readonly string[]; onChange: (teamIds: string[]) => void; title: string; hint?: string; className?: string;
@@ -284,7 +287,7 @@ export function TeamScopeButton({ teams, value, onChange, title, hint, className
   const label = chosen.length === 0 ? t("teams.scope.all") : chosen.length === 1 ? chosen[0].name : t("teams.scope.count", { count: chosen.length });
   return (
     <span className={`team-scope${className ? ` ${className}` : ""}`}>
-      <Button ref={button} className="team-scope-btn" aria-haspopup="dialog" aria-expanded={open} data-scoped={chosen.length ? "true" : undefined}
+      <Button ref={button} variant={chosen.length ? "team" : "outline"} className="team-scope-btn" aria-haspopup="dialog" aria-expanded={open} data-scoped={chosen.length ? "true" : undefined}
         aria-label={t("teams.scope.aria", { scope: chosen.length ? chosen.map((team) => team.name).join(", ") : t("teams.scope.all") })}
         onClick={() => setOpen((v) => !v)}>
         <TeamsIcon /><span className="team-scope-label">{label}</span>

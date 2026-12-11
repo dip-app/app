@@ -68,7 +68,7 @@ describe("events table: team marker", () => {
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
     const dialog = screen.getByRole("dialog", { name: "Team event" });
-    expect([...dialog.querySelectorAll(".team-chip.accent")].map((chip) => chip.textContent)).toEqual(["Engineering", "Design"]);
+    expect([...dialog.querySelectorAll(".team-chip")].map((chip) => chip.textContent)).toEqual(["Engineering", "Design"]);
     expect(within(dialog).getByText("Only members of these teams see it in the DIP app.")).toBeTruthy();
     expect(within(dialog).getByText("31 of 40 going")).toBeTruthy();
     expect(within(dialog).getByRole("link", { name: "Attendees of Trivia Night" }).getAttribute("href")).toMatch(/\/events\/attendees\/?\?id=trivia$/);

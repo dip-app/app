@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import type { AdminEvent } from "@/lib/contract";
 import { t } from "@/lib/i18n";
 import { Button } from "./kit";
-import { TeamsIcon, useAnchoredPosition } from "./TeamPicker";
+import { TeamChips, TeamsIcon, useAnchoredPosition } from "./TeamPicker";
 
 /** True when the event is only for some teams (absent or empty `teamIds`: everyone in the company). */
 export const isTeamEvent = (event: Pick<AdminEvent, "teamIds">) => (event.teamIds?.length ?? 0) > 0;
@@ -19,14 +19,10 @@ export function eventTeamNames(event: Pick<AdminEvent, "teamIds" | "teamNames">)
   return count ? [t("events.teams.count", { count })] : [];
 }
 
-/** Team names as chips in the team accent (the iOS "Team" chip): ink text on mint. */
-export function TeamAccentChips({ names }: { names: readonly string[] }) {
-  return <span className="team-chips">{names.map((name, i) => <span key={`${i}-${name}`} className="team-chip accent">{name}</span>)}</span>;
-}
-
 /**
  * The events-table marker for a team event: in place of the outlined "Attendees" button, a filled "See teams" button
- * in the team accent, the same size as its neighbours. It opens a small popover with the event's teams, who sees the
+ * in the team accent, the same size as its neighbours. The popover lists the teams as the neutral team chips used
+ * everywhere else (mint marks the scoping, not the names). It opens a small popover with the event's teams, who sees the
  * event, and the Attendees link the row no longer shows, so nothing is lost. Escape, a click outside or Tab out closes
  * it; focus goes back to the button on Escape.
  */
@@ -60,8 +56,10 @@ function TeamsPopover({ event, names, anchor, box, titleId, onClose, onOutside }
   // it (each sticky cell is its own layer), and the content area keeps the portal's styles (.content .team-pop).
   const [host] = useState<Element>(() => anchor.current?.closest(".content") ?? document.body);
   const pos = useAnchoredPosition(anchor, box, onOutside, names.length);
-  // The dialog takes focus so a screen reader reads its title; Tab reaches the Attendees link next.
-  useEffect(() => { box.current?.focus(); }, [box]);
+  // The dialog takes focus so a screen reader reads its title; Tab reaches the Attendees link next. It waits for the first
+  // placement: the popover is hidden until then, and a hidden box can't take focus.
+  const placed = pos !== null;
+  useEffect(() => { if (placed) box.current?.focus(); }, [box, placed]);
   return createPortal(
     <div ref={box} className="team-pop event-teams-pop" role="dialog" aria-labelledby={titleId} tabIndex={-1}
       style={pos ? { top: pos.top, left: pos.left, width: pos.width } : { visibility: "hidden" }}
@@ -71,7 +69,7 @@ function TeamsPopover({ event, names, anchor, box, titleId, onClose, onOutside }
         <p id={titleId} className="team-pop-title"><TeamsIcon size={14} /> {t("events.teams.title")}</p>
         <p className="team-pop-hint muted">{t("events.teams.hint", { count: event.teamIds?.length ?? names.length })}</p>
       </div>
-      <TeamAccentChips names={names} />
+      <TeamChips names={names} />
       <div className="team-pop-foot">
         <span className="muted team-pop-count">{t("events.row.going", { count: event.attendeeCount, capacity: event.capacity })}</span>
         <Button size="sm" href={`/events/attendees/?id=${encodeURIComponent(event.id)}`} aria-label={t("events.row.attendeesLabel", { title: event.title })}>{t("events.row.attendees")}</Button>

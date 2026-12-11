@@ -13,7 +13,7 @@ type ButtonSize = "md" | "sm";
 const VARIANT_CLASS: Record<ButtonVariant, string> = { primary: " purple", outline: " gray", danger: " danger", plain: "", team: " team" };
 
 interface Common {
-  /** primary: the one main action; outline: every other action; danger: destructive (outlined, solid only in its confirm dialog); plain: inherits context (inside a banner); team: filled in the team accent, only for a team-scoped thing (the events table's "See teams"). */
+  /** primary: the one main action; outline: every other action; danger: destructive (outlined, solid only in its confirm dialog); plain: inherits context (inside a banner); team: filled in the team accent, only for something limited to teams (the events table's "See teams", the Dipbot scope once set). */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Pending: aria-busy, a spinner over the hidden label, presses are ignored, the button keeps its width and place. */

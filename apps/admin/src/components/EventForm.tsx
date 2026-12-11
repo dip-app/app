@@ -167,19 +167,22 @@ export function EventForm({ event, onReload }: Props) {
   const companyTeams = useMemo(() => company.data?.teams ?? [], [company.data]);
   const teamIds = useMemo(() => selectedTeams(companyTeams, draft.teamIds ?? []).map((team) => team.id), [companyTeams, draft.teamIds]);
   const teamKey = teamIds.join(",");
-  const [teamCounts, setTeamCounts] = useState<{ key: string; counts: Map<string, number>; memberCount: number } | null>(null);
+  const [teamCounts, setTeamCounts] = useState<{ key: string; counts: Map<string, number>; memberCount: number } | { key: string; failed: true } | null>(null);
   useEffect(() => {
     if (!teamKey) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       api.teamInterestCounts(teamKey.split(",")).then(
         (result) => !cancelled && setTeamCounts({ key: teamKey, counts: new Map(Object.entries(result.counts)), memberCount: result.memberCount }),
-        () => !cancelled && setTeamCounts(null),
+        () => !cancelled && setTeamCounts({ key: teamKey, failed: true }),
       );
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [api, teamKey]);
-  const scopedCounts = teamKey && teamCounts?.key === teamKey ? teamCounts : null;
+  const scopedAnswer = teamKey && teamCounts?.key === teamKey ? teamCounts : null;
+  const scopedCounts = scopedAnswer && !("failed" in scopedAnswer) ? scopedAnswer : null;
+  // The counts failed: the chips stay count-free (never company-wide numbers) and a quiet line says why.
+  const scopedFailed = !!scopedAnswer && "failed" in scopedAnswer;
   // Chosen teams: their counts once they arrive (no company-wide numbers meanwhile, which would read as theirs).
   const tagCounts = teamKey ? (scopedCounts?.counts ?? null) : hasStats(stats) ? countsByTag(stats) : null;
   const showTeams = companyTeams.length > 0 || (draft.teamIds?.length ?? 0) > 0;
@@ -376,6 +379,7 @@ export function EventForm({ event, onReload }: Props) {
             ))}
           </div>
           {scopedCounts && <span className="hint" role="status">{t("teams.event.counts", { count: scopedCounts.memberCount })}</span>}
+          {scopedFailed && <span className="hint" role="status">{t("teams.event.countsFailed")}</span>}
           {err("tagIds") && <span className="error" id="tags-error">{err("tagIds")}</span>}
         </fieldset>
         <fieldset className="field">
