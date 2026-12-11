@@ -45,8 +45,27 @@ public enum DIPRewardCode {
     }
 }
 
-/// Placeholder reward codes for the signed-in member (getRewardCodesV1). The server derives the member from Auth.
+/// A mock reward the member has redeemed: saved once per member and reward (users/{uid}/rewardRedemptions/{rewardId}),
+/// so redeeming again answers the same record.
+public struct DIPRewardRedemption: Equatable, Hashable, Sendable {
+    public let rewardID: String
+    public let code: String
+    public let redeemedAt: Date
+
+    public init(rewardID: String, code: String, redeemedAt: Date) {
+        self.rewardID = rewardID
+        self.code = code
+        self.redeemedAt = redeemedAt
+    }
+}
+
+/// Placeholder reward codes and their redemptions for the signed-in member (getRewardCodesV1, redeemRewardV1). The
+/// server derives the member from Auth.
 public protocol DIPRewardCodesRepository: Sendable {
     /// Codes by reward id; ids the server did not answer are left out.
     func codes(rewardIDs: [String]) async throws -> [String: String]
+    /// Redeems the reward for the member, or answers the earlier redemption unchanged (idempotent).
+    func redeem(rewardID: String) async throws -> DIPRewardRedemption
+    /// The member's redemptions by reward id.
+    func redemptions() async throws -> [String: DIPRewardRedemption]
 }

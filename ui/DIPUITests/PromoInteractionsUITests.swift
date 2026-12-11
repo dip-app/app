@@ -23,6 +23,7 @@ final class PromoInteractionsUITests: XCTestCase {
         let code = app.descendants(matching: .any)["rewards.code.value"]
         XCTAssertTrue(code.waitForExistence(timeout: 5), "Show code opens the code sheet")
         XCTAssertTrue(app.descendants(matching: .any)["rewards.code.trademark"].exists, "the sheet carries the brand disclaimer")
+        XCTAssertTrue(app.descendants(matching: .any)["rewards.code.redeemed"].waitForExistence(timeout: 5), "opening the code redeems the reward and dates it")
         // Copy code is the sheet's main action: the shared bottom-bar pill, which turns into "Copied".
         let copy = app.buttons["rewards.code.copy"]
         XCTAssertTrue(copy.isHittable, "Copy code sits in the bottom bar, in view")
@@ -31,6 +32,10 @@ final class PromoInteractionsUITests: XCTestCase {
         wait(for: [copied], timeout: 5)
         app.buttons["rewards.code.close"].tap()
         XCTAssertTrue(code.waitForNonExistence(timeout: 5))
+        // Redeemed for the session: the tag changes and Show code still opens the same code.
+        XCTAssertTrue(app.descendants(matching: .any)["rewards.challenge.redeemed"].waitForExistence(timeout: 5), "the card now reads Redeemed")
+        XCTAssertFalse(unlocked.exists, "instead of Unlocked")
+        XCTAssertTrue(show.exists, "Show code stays on the redeemed reward")
     }
 
     func testSendingAnInviteShowsTheSentToast() {

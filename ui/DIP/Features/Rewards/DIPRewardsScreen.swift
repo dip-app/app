@@ -1,5 +1,6 @@
 import DIPCore
 import DIPDesignSystem
+import DIPMockData
 import SwiftUI
 import UIKit
 
@@ -20,7 +21,8 @@ struct DIPRewardsScreen: View {
     private let showsChallengeReward: Bool
     /// The member whose reward codes are shown (the fallback code is derived from it).
     private let memberID: String
-    /// getRewardCodesV1 for live members; nil computes the code on the device (fixtures, previews).
+    /// getRewardCodesV1 and redeemRewardV1 for live members; nil computes the code on the device and keeps redemptions for
+    /// the app session (fixtures, previews).
     private let rewardCodes: (any DIPRewardCodesRepository)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -28,6 +30,8 @@ struct DIPRewardsScreen: View {
     /// The challenge reward's unlock beat: the lock opens and the "Unlocked" tag settles in shortly after the page appears.
     @State private var rewardUnlocked = false
     @State private var showsCode = false
+    /// The member's redemption of the challenge reward, once loaded or made: the tag then reads "Redeemed".
+    @State private var challengeRedemption: DIPRewardRedemption?
     private let isEmpty: Bool
 
     init(
@@ -180,7 +184,9 @@ struct DIPRewardsScreen: View {
     // MARK: Challenge reward
 
     /// "Challenge reward": the promo's purple card with an outlined (informational) "Unlocked" tag and one solid
-    /// "Show code" button. Showing the code is navigation (a sheet), so it is silent; copying it is the action.
+    /// "Show code" button. Showing the code is navigation (a sheet), so it is silent; copying it is the action. Opening
+    /// the code redeems the reward (once, saved per member); afterwards the tag reads "Redeemed" and Show code opens the
+    /// same code.
     private var challengeRewardSection: some View {
         let entry = DIPRewardsMock.challengeReward
         return VStack(alignment: .leading, spacing: 10) {
@@ -233,20 +239,41 @@ struct DIPRewardsScreen: View {
             if !reduceMotion { try? await Task.sleep(for: .milliseconds(350)) }
             withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { rewardUnlocked = true }
         }
-        .sheet(isPresented: $showsCode) {
-            DIPRewardCodeSheet(entry: entry, memberID: memberID, repository: rewardCodes) { showsCode = false }
+        .task(id: memberID) { await loadChallengeRedemption() }
+        .sheet(isPresented: $showsCode, onDismiss: { Task { await loadChallengeRedemption() } }) {
+            DIPRewardCodeSheet(entry: entry, memberID: memberID, repository: rewardCodes,
+                               onClose: { showsCode = false }, onRedeemed: { markRedeemed($0) })
         }
     }
 
-    /// Outlined = informational. The lock opens as the tag settles in.
+    /// The member's saved redemption, so the tag is right on launch and after the code sheet closes. A failed read keeps
+    /// what is shown.
+    private func loadChallengeRedemption() async {
+        let repository: any DIPRewardCodesRepository = rewardCodes ?? DIPMockRewardCodesRepository(uid: memberID)
+        guard let redemptions = try? await repository.redemptions(),
+              let redemption = redemptions[DIPRewardsMock.challengeReward.id] else { return }
+        markRedeemed(redemption)
+    }
+
+    private func markRedeemed(_ redemption: DIPRewardRedemption) {
+        guard redemption.rewardID == DIPRewardsMock.challengeReward.id, challengeRedemption != redemption else { return }
+        withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { challengeRedemption = redemption }
+    }
+
+    /// Outlined = informational. The lock opens as the tag settles in; once the member has redeemed the reward the tag
+    /// reads "Redeemed" with a check.
     private var unlockedTag: some View {
-        HStack(spacing: 5) {
-            Image(systemName: rewardUnlocked ? "lock.open.fill" : "lock.fill")
+        let redeemed = challengeRedemption != nil
+        return HStack(spacing: 5) {
+            Image(systemName: redeemed ? "checkmark" : rewardUnlocked ? "lock.open.fill" : "lock.fill")
                 .font(.system(size: 11, weight: .bold))
                 .contentTransition(.symbolEffect(.replace))
                 .accessibilityHidden(true)
-            Text(String(localized: "rewards.challenge.unlocked", defaultValue: "Unlocked", comment: "Rewards: outlined tag on a challenge reward the member has earned"))
+            Text(redeemed
+                 ? String(localized: "rewards.challenge.redeemed", defaultValue: "Redeemed", comment: "Rewards: outlined tag on a challenge reward the member has already redeemed")
+                 : String(localized: "rewards.challenge.unlocked", defaultValue: "Unlocked", comment: "Rewards: outlined tag on a challenge reward the member has earned"))
                 .font(DIPReferenceAssets.font("Figtree-Bold", size: 13, relativeTo: .caption))
+                .contentTransition(.opacity)
         }
         .padding(.horizontal, 10).frame(minHeight: 26)
         .overlay(Capsule().strokeBorder(.white, lineWidth: 1.5))
@@ -254,7 +281,7 @@ struct DIPRewardsScreen: View {
         .scaleEffect(rewardUnlocked || reduceMotion ? 1 : 0.6)
         .fixedSize()
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("rewards.challenge.unlocked")
+        .accessibilityIdentifier(redeemed ? "rewards.challenge.redeemed" : "rewards.challenge.unlocked")
     }
 
     // MARK: Raffle
@@ -325,15 +352,22 @@ struct DIPRewardsScreen: View {
     }
 }
 
-/// The member's code for the reward, large and copyable. It shows the code computed on the device at once and then the
-/// server's (getRewardCodesV1), which is the same value; a failed call keeps the local one. The Rewards tab's "Show code"
-/// and the challenge page's "View unlocked rewards" both open it.
+/// The member's code for the reward, large and copyable. Opening it redeems the reward: it shows the code computed on
+/// the device at once, redeems in the background (redeemRewardV1, or the session's on-device store when there is no
+/// repository) and then shows the saved redemption's code, which is the same value, with its date. A failed redeem keeps
+/// the local code and Copy code, with a quiet line to try again. The Rewards tab's "Show code" and the challenge page's
+/// "View unlocked rewards" both open it.
 struct DIPRewardCodeSheet: View {
     let entry: DIPRewardEntry
     let memberID: String
     let repository: (any DIPRewardCodesRepository)?
     let onClose: () -> Void
+    /// Called with the saved redemption (the first redeem or the earlier one).
+    let onRedeemed: (DIPRewardRedemption) -> Void
     @State private var code: String
+    @State private var redemption: DIPRewardRedemption?
+    @State private var redeemFailed = false
+    @State private var redeeming = false
     @State private var copied = false
     /// Counts copies; each one replays the ticket's pop and the check's bounce.
     @State private var copies = 0
@@ -341,11 +375,13 @@ struct DIPRewardCodeSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(entry: DIPRewardEntry, memberID: String, repository: (any DIPRewardCodesRepository)?, onClose: @escaping () -> Void) {
+    init(entry: DIPRewardEntry, memberID: String, repository: (any DIPRewardCodesRepository)?,
+         onClose: @escaping () -> Void, onRedeemed: @escaping (DIPRewardRedemption) -> Void = { _ in }) {
         self.entry = entry
         self.memberID = memberID
         self.repository = repository
         self.onClose = onClose
+        self.onRedeemed = onRedeemed
         _code = State(initialValue: DIPRewardCode.code(rewardID: entry.id, uid: memberID))
     }
 
@@ -368,9 +404,8 @@ struct DIPRewardCodeSheet: View {
                     .foregroundStyle(.secondary)
             }
             ticket
-            Text(String(localized: "rewards.code.preview", defaultValue: "Placeholder code for this preview.", comment: "Rewards code sheet: footnote saying the code is a mock"))
-                .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
-                .foregroundStyle(.secondary)
+            footnote
+            if redeemFailed { redeemError }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
@@ -389,10 +424,7 @@ struct DIPRewardCodeSheet: View {
                     kind: .navigate),
                 selected: .rewards, onAction: copy)
         }
-        .task {
-            let resolved = await DIPRewardCode.resolve(rewardID: entry.id, uid: memberID, repository: repository)
-            if resolved != code { code = resolved }
-        }
+        .task { await redeem() }
         .onAppear {
             withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.62).delay(0.08)) { appeared = true }
         }
@@ -454,6 +486,62 @@ struct DIPRewardCodeSheet: View {
             .opacity(appeared ? 1 : 0)
             .accessibilityLabel(code.map(String.init).joined(separator: " "))
             .accessibilityIdentifier("rewards.code.value")
+    }
+
+    /// "Placeholder code for this preview.", led by the redemption date once it is saved.
+    private var footnote: some View {
+        Text(redemption.map { saved -> String in
+            let date = saved.redeemedAt.formatted(date: .abbreviated, time: .omitted)
+            return String(localized: "rewards.code.redeemedOn", defaultValue: "Redeemed \(date). Placeholder code for this preview.", comment: "Rewards code sheet: footnote once the reward is redeemed; %@ = redemption date")
+        } ?? String(localized: "rewards.code.preview", defaultValue: "Placeholder code for this preview.", comment: "Rewards code sheet: footnote saying the code is a mock"))
+            .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .contentTransition(.opacity)
+            .accessibilityIdentifier(redemption == nil ? "rewards.code.preview" : "rewards.code.redeemed")
+    }
+
+    /// Quiet: the code stays usable, so the failure is one line with a text button, not an alert.
+    private var redeemError: some View {
+        HStack(spacing: 6) {
+            Text(String(localized: "rewards.code.redeemFailed", defaultValue: "Couldn’t save this redemption.", comment: "Rewards code sheet: one-line note when redeeming the reward failed; the code can still be copied"))
+                .foregroundStyle(.secondary)
+            Button(String(localized: "rewards.code.retry", defaultValue: "Try again", comment: "Rewards code sheet: text button that retries redeeming the reward")) {
+                Task { await redeem() }
+            }
+            .foregroundStyle(DIPTokens.Color.actionPrimary.swiftUIColor)
+            .disabled(redeeming)
+            .accessibilityIdentifier("rewards.code.retry")
+        }
+        .font(DIPReferenceAssets.font("Inter-Regular", size: 13, relativeTo: .footnote))
+        .multilineTextAlignment(.center)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("rewards.code.redeemError")
+        .transition(.opacity)
+    }
+
+    /// Redeems once per member and reward; the server answers the earlier redemption on later opens. Fixture members
+    /// (no repository) redeem in the session's on-device store.
+    private func redeem() async {
+        guard !redeeming else { return }
+        redeeming = true
+        defer { redeeming = false }
+        let source: any DIPRewardCodesRepository = repository ?? DIPMockRewardCodesRepository(uid: memberID)
+        do {
+            let saved = try await source.redeem(rewardID: entry.id)
+            withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) {
+                if saved.code != code { code = saved.code }
+                redemption = saved
+                redeemFailed = false
+            }
+            onRedeemed(saved)
+        } catch is CancellationError {
+            return
+        } catch {
+            guard !Task.isCancelled else { return }
+            withAnimation(DIPMotion.stateChange(reduceMotion: reduceMotion)) { redeemFailed = true }
+        }
     }
 
     private func copy() {
