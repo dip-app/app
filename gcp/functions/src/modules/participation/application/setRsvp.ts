@@ -4,6 +4,7 @@ import { ParticipationError } from "../domain/errors";
 import { parseRequest, validDocumentId } from "../domain/request";
 import type { Document, ParticipationIdentity, ParticipationStore, ParticipationTransaction } from "./ports";
 import { isRole } from "../../admin/domain/permissions";
+import { EVENT_NOT_FOR_TEAM_MESSAGE, memberInAudience } from "../../organizer/domain/eventAudience";
 
 function stored(condition: boolean): asserts condition {
   if (!condition) throw new ParticipationError("internal", "INVALID_STORED_DATA", "Invalid stored participation data.");
@@ -33,8 +34,8 @@ export async function setRsvp(store: ParticipationStore, identity: Participation
 
 /**
  * The shared join/leave transaction body: event and RSVP checks, capacity, RSVP write and attendee count.
- * Used by setRsvpV1 and by invite acceptance (respondToInviteV1), so both apply identical rules. The caller
- * has already verified that `member` belongs to `companyId`.
+ * Used by setRsvpV1 and by invite acceptance (respondToInviteV1), so both apply identical rules, including the team
+ * audience check (EVENT_NOT_FOR_TEAM). The caller has already verified that `member` belongs to `companyId`.
  */
 export async function applyRsvp(tx: ParticipationTransaction, member: Document, companyId: string, eventId: string,
   uid: string, status: "going" | "cancelled", now: () => Date): Promise<SetRsvpResponse> {
@@ -53,6 +54,11 @@ export async function applyRsvp(tx: ParticipationTransaction, member: Document, 
   const response = (attendeeCount: number): SetRsvpResponse => ({ contractVersion: 1, eventId, status, attendeeCount });
   // An acknowledgement retry never reapplies a delta, even if the event since closed.
   if (rsvp?.status === status) return response(count);
+  // Team-only events: any member may open them, but only members of the event's teams (and organizers) may join.
+  // Leaving an existing RSVP stays allowed for everyone; a "cancelled" without a row would otherwise create one.
+  if (!(status === "cancelled" && rsvp) && !memberInAudience(event, member)) {
+    throw new ParticipationError("permission-denied", "EVENT_NOT_FOR_TEAM", EVENT_NOT_FOR_TEAM_MESSAGE);
+  }
   const instant = now();
   stored(date(instant));
   if ((event.startTime as Date).getTime() <= instant.getTime() || (status === "going" && event.status !== "scheduled")) {

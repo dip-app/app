@@ -19,10 +19,10 @@ export interface InviteTransaction extends ParticipationTransaction {
   setBudget(key: string, state: BudgetState, expiresAt: Date): void;
 }
 
-/** `member` carries only the membership fields the policy needs (companyId, role, status), never shown to clients. */
+/** `member` carries only the membership fields the policy needs (companyId, role, status, teamIds), never shown to clients. */
 export interface DirectoryMember {
   userId: string; displayName: string; avatarId: string; department: string;
-  member: { companyId: string; role: unknown; status: unknown };
+  member: { companyId: string; role: unknown; status: unknown; teamIds?: unknown };
 }
 
 export interface InviteStore {

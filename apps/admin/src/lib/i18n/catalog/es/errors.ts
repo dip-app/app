@@ -65,6 +65,7 @@ export const errors: Record<keyof typeof source, string> = {
   "errors.eventNotStarted": "La asistencia se puede registrar cuando el evento haya comenzado.",
   "errors.eventNotEnded": "El evento aún no ha terminado.",
   "errors.eventFull": "El evento está lleno.",
+  "errors.eventNotForTeam": "Este evento es solo para algunos equipos.",
   "errors.capacityBelowAttendees": "El cupo no puede ser menor que la cantidad de personas que ya van.",
   "errors.timeChangeBlocked": "Los horarios no se pueden cambiar una vez que alguien respondió. Cancela y vuelve a crear el evento.",
   "errors.pointsLocked": "Los puntos no pueden cambiar una vez que el evento empezó, porque se otorgan al registrar la asistencia.",

@@ -57,7 +57,7 @@ class Store implements InviteStore {
     for (const [path, data] of this.docs) {
       if (/^users\/[^/]+$/.test(path) && data.companyId === companyId) {
         all.push({ userId: path.slice(6), displayName: data.displayName as string, avatarId: data.avatarId as string, department: data.department as string,
-          member: { companyId: data.companyId as string, role: data.role, status: data.status } });
+          member: { companyId: data.companyId as string, role: data.role, status: data.status, teamIds: data.teamIds } });
       }
     }
     return { members: all.slice(0, cap), complete: all.length <= cap };
@@ -369,4 +369,90 @@ test("the Firestore adapter hands the application both event times as Dates (a T
   assert.ok(out.startTime instanceof Date && out.endTime instanceof Date);
   assert.deepEqual([out.startTime, out.endTime], [start, end]);
   assert.equal(out.title, "Pasta Night");
+});
+
+// Team-only events (audience = the event's teamIds). Field names and values as written by createEventV1/updateEventV1.
+function teamWorld() {
+  const store = world();
+  Object.assign(store.get("companies/alpha/events/event")!, { teamIds: ["team_a"], teamNames: ["A"], audience: ["team_a"] });
+  Object.assign(store.get("users/sender")!, { teamIds: ["team_a"] });
+  Object.assign(store.get("users/friend")!, { teamIds: ["team_a", "team_c"] });
+  const member = (name: string, extra: Document) =>
+    ({ companyId: "alpha", role: "member", displayName: name, avatarId: `a-${name}`, department: "Ops", jobTitle: "", ...extra });
+  store.seed("users/bea", member("Fay Bea", { teamIds: ["team_b"] }));
+  store.seed("users/nobody", member("Fay Noteam", {}));
+  store.seed("users/org", member("Fay Organizer", { role: "organizer" }));
+  return store;
+}
+
+test("team-only events: sendInvite needs a sender who can see the event and a recipient on one of its teams", async () => {
+  // Both on the team: allowed.
+  assert.equal((await sendInvite(teamWorld(), null, caller(), send, now)).created, true);
+  // Recipient outside the teams (another team, or no team): refused with nothing written.
+  for (const toUserId of ["bea", "nobody"]) {
+    const store = teamWorld();
+    const error = await sendInvite(store, null, caller(), { ...send, toUserId }, now).catch((e: unknown) => e);
+    assert.ok(error instanceof InviteError); assert.equal(error.reason, "EVENT_NOT_FOR_TEAM"); assert.equal(error.code, "permission-denied");
+    assert.equal(error.message, "This event is only for some teams.");
+    assert.deepEqual(store.writes, []);
+  }
+  // Sender outside the teams who knows the id: refused, even towards a team member.
+  for (const uid of ["bea", "nobody"]) {
+    assert.equal(await reason(sendInvite(teamWorld(), null, caller(uid), send, now)), "EVENT_NOT_FOR_TEAM");
+  }
+  // A sender who already joined (their team was removed later) still sees the event and may invite a team member.
+  const joined = teamWorld();
+  joined.seed("companies/alpha/events/event/rsvps/bea", { status: "going", companyId: "alpha", eventId: "event", userId: "bea", checkedIn: false });
+  assert.equal((await sendInvite(joined, null, caller("bea"), send, now)).created, true);
+  const left = teamWorld();
+  left.seed("companies/alpha/events/event/rsvps/bea", { status: "cancelled", companyId: "alpha", eventId: "event", userId: "bea", checkedIn: false });
+  assert.equal(await reason(sendInvite(left, null, caller("bea"), send, now)), "EVENT_NOT_FOR_TEAM");
+  // Organizers are exempt either way: they may invite, and be invited by a team member.
+  assert.equal((await sendInvite(teamWorld(), null, caller("org"), send, now)).created, true);
+  assert.equal((await sendInvite(teamWorld(), null, caller(), { ...send, toUserId: "org" }, now)).created, true);
+  // A whole-company event (audience ["all"]) and a legacy event without audience stay open to everyone.
+  for (const audience of [["all"], undefined]) {
+    const store = teamWorld();
+    const event = store.get("companies/alpha/events/event")!;
+    if (audience) event.audience = audience; else { delete event.audience; delete event.teamIds; }
+    assert.equal((await sendInvite(store, null, caller("nobody"), { ...send, toUserId: "bea" }, now)).created, true);
+  }
+});
+
+test("team-only events: accepting an invite runs the same audience check and leaves the invite pending", async () => {
+  const store = teamWorld();
+  await sendInvite(store, null, caller(), send, now);
+  // The recipient left the team after being invited.
+  store.get("users/friend")!.teamIds = ["team_c"];
+  assert.equal(await reason(respondToInvite(store, caller("friend"), respond("accepted"), now)), "EVENT_NOT_FOR_TEAM");
+  assert.equal(store.get("companies/alpha/invites/event_friend")!.status, "pending");
+  assert.equal(store.get("companies/alpha/events/event/rsvps/friend"), undefined);
+  assert.equal(store.get("companies/alpha/events/event")!.attendeeCount, 3);
+  // Declining is always possible.
+  assert.equal((await respondToInvite(store, caller("friend"), respond("declined"), now)).status, "declined");
+  // Back on the team: a fresh invite can be accepted.
+  const again = teamWorld();
+  await sendInvite(again, null, caller(), send, now);
+  assert.equal((await respondToInvite(again, caller("friend"), respond("accepted"), now)).rsvpStatus, "going");
+});
+
+test("team-only events: the invite directory is for those who can see the event and lists only eligible people", async () => {
+  const store = teamWorld();
+  const search = (uid: string) => listCoworkers(store, caller(uid), { contractVersion: 1, companyId: "alpha", eventId: "event", query: "fa" }, now);
+  // Fran (team_a) and the organizer are listed; Bea (team_b) and the member without teams are not.
+  assert.deepEqual((await search("sender")).coworkers.map((c) => c.userId).sort(), ["org"]);
+  assert.deepEqual((await listCoworkers(store, caller(), { contractVersion: 1, companyId: "alpha", eventId: "event", query: "fr" }, now)).coworkers.map((c) => c.userId), ["friend"]);
+  assert.equal(await reason(search("bea")), "EVENT_NOT_FOR_TEAM");
+  assert.equal(await reason(search("nobody")), "EVENT_NOT_FOR_TEAM");
+  assert.deepEqual((await search("org")).coworkers.map((c) => c.userId).sort(), []);
+  store.seed("companies/alpha/events/event/rsvps/bea", { status: "going" });
+  assert.deepEqual((await search("bea")).coworkers.map((c) => c.userId), ["org"]);
+});
+
+test("EVENT_NOT_FOR_TEAM maps to permission-denied with its reason and message key", () => {
+  const mapped = toHttpsError(new InviteError("permission-denied", "EVENT_NOT_FOR_TEAM", "This event is only for some teams."));
+  assert.equal(mapped.code, "permission-denied");
+  assert.deepEqual(mapped.details, { reason: "EVENT_NOT_FOR_TEAM", messageKey: "errors.eventNotForTeam" });
+  const shared = toHttpsError(new ParticipationError("permission-denied", "EVENT_NOT_FOR_TEAM", "This event is only for some teams."));
+  assert.deepEqual(shared.details, { reason: "EVENT_NOT_FOR_TEAM", messageKey: "errors.eventNotForTeam" });
 });

@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { Timestamp } from 'firebase/firestore';
 
-// Team-targeted events: `audience` is ['all'] or the event's teamIds; members see an event when it shares an entry
-// with ['all'] + their users/{uid}.teamIds. Legacy documents without `audience` stay open to the whole company.
+// Team-targeted events: `audience` is ['all'] or the event's teamIds; the member feed lists an event when it shares an
+// entry with ['all'] + their users/{uid}.teamIds. Opening an event directly (get, its going RSVPs, album and comments)
+// is open to every same-company member, so a link to a team-only event opens in the app; only its teams may join.
 let env: RulesTestEnvironment;
 const company = 'audience-alpha';
 const start = Timestamp.fromMillis(2_000_000_000_000);
@@ -35,6 +36,7 @@ before(async () => {
     for (const [uid, role, teamIds] of users) {
       await db.doc(`users/${uid}`).set({ companyId: company, role, ...(teamIds ? { teamIds } : {}) });
     }
+    await db.doc('users/aud-stranger').set({ companyId: 'audience-beta', role: 'member', teamIds: ['eng'] });
     const base = { companyId: company, status: 'scheduled', startTime: start };
     await db.doc(`${events}/everyone`).set({ ...base, title: 'everyone', teamIds: [], audience: ['all'] });
     await db.doc(`${events}/eng-only`).set({ ...base, title: 'eng', teamIds: ['eng'], audience: ['eng'] });
@@ -57,9 +59,9 @@ test('a team member gets the team event and lists it through the audience-filter
   assert.deepEqual(ops.docs.map(d => d.id).sort(), ['eng-ops', 'everyone']);
 });
 
-test('a member outside the team is denied the event and any feed that could return it', async () => {
-  await assertFails(client('aud-ops').doc(`${events}/eng-only`).get());
-  await assertFails(client('aud-none').doc(`${events}/eng-only`).get());
+test('a member outside the team can open the event but is denied any feed that could return it', async () => {
+  await assertSucceeds(client('aud-ops').doc(`${events}/eng-only`).get());
+  await assertSucceeds(client('aud-none').doc(`${events}/eng-only`).get());
   // Without an audience filter the query could return team events: denied (rules are not filters).
   await assertFails(feed('aud-ops').get());
   await assertFails(feed('aud-none').get());
@@ -70,24 +72,27 @@ test('a member outside the team is denied the event and any feed that could retu
   assert.deepEqual(page.docs.map(d => d.id), ['everyone']);
 });
 
-test('the album and attendee rows of a team event follow its audience', async () => {
-  for (const uid of ['aud-eng', 'aud-joined', 'aud-organizer']) {
+test('the album and attendee rows of a team event are readable by every same-company member', async () => {
+  for (const uid of ['aud-eng', 'aud-joined', 'aud-organizer', 'aud-ops', 'aud-none']) {
     const db = client(uid);
     await assertSucceeds(db.doc(`${events}/eng-only/photos/p1`).get());
     await assertSucceeds(db.collection(`${events}/eng-only/photos`).limit(10).get());
     await assertSucceeds(db.doc(`${events}/eng-only/photos/p1/comments/c1`).get());
-    await assertSucceeds(db.collection(`${events}/eng-only/rsvps`).where('companyId', '==', company).where('status', '==', 'going').limit(10).get());
+    await assertSucceeds(db.collection(`${events}/eng-only/photos/p1/comments`).limit(10).get());
+    await assertSucceeds(db.doc(`${events}/eng-only/rsvps/aud-eng`).get());
+    const going = await assertSucceeds(db.collection(`${events}/eng-only/rsvps`).where('companyId', '==', company).where('status', '==', 'going').limit(10).get());
+    assert.deepEqual(going.docs.map(d => d.id).sort(), ['aud-eng', 'aud-joined']);
   }
-  const outsider = client('aud-ops');
-  await assertFails(outsider.doc(`${events}/eng-only/photos/p1`).get());
-  await assertFails(outsider.collection(`${events}/eng-only/photos`).limit(10).get());
-  await assertFails(outsider.doc(`${events}/eng-only/photos/p1/comments/c1`).get());
-  await assertFails(outsider.collection(`${events}/eng-only/photos/p1/comments`).limit(10).get());
-  await assertFails(outsider.doc(`${events}/eng-only/rsvps/aud-eng`).get());
-  await assertFails(outsider.collection(`${events}/eng-only/rsvps`).where('companyId', '==', company).where('status', '==', 'going').limit(10).get());
   // A missing own row stays observable ("not joined yet").
-  const own = await assertSucceeds(outsider.doc(`${events}/eng-only/rsvps/aud-ops`).get());
+  const own = await assertSucceeds(client('aud-ops').doc(`${events}/eng-only/rsvps/aud-ops`).get());
   assert.equal(own.exists, false);
+  // Another company still cannot read them.
+  await assertFails(client('aud-stranger').doc(`${events}/eng-only/photos/p1`).get());
+  await assertFails(client('aud-stranger').doc(`${events}/eng-only/rsvps/aud-eng`).get());
+});
+
+test('a member of another company cannot open the event', async () => {
+  await assertFails(client('aud-stranger').doc(`${events}/eng-only`).get());
 });
 
 test('organizers see every event, with or without an audience filter', async () => {
@@ -100,7 +105,7 @@ test('a legacy event without audience stays readable by every member', async () 
   for (const uid of ['aud-eng', 'aud-ops', 'aud-none']) await assertSucceeds(client(uid).doc(`${events}/legacy`).get());
 });
 
-test('a member with their own RSVP row can still get a team event they are not targeted by', async () => {
+test('a member who already joined can still get a team event they are not targeted by', async () => {
   await assertSucceeds(client('aud-joined').doc(`${events}/eng-only`).get());
   // The feed stays audience-only: the joined event comes from My Events, not the feed.
   await assertFails(feed('aud-joined').get());

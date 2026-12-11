@@ -65,23 +65,10 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     // Team-targeted events: `audience` is written by createEventV1/updateEventV1 as ['all'] (whole company) or the
-    // event's teamIds. Members see an event when it shares an entry with ['all'] + their users/{uid}.teamIds; for a
-    // get, a legacy document without `audience` is open to the whole company. The users document is the same one
-    // sameCompany() reads, so these lookups add no extra document access.
+    // event's teamIds. The member feed lists an event when it shares an entry with ['all'] + their
+    // users/{uid}.teamIds. The users document is the same one sameCompany() reads, so this adds no document access.
     function myAudience() {
       return ['all'].concat(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('teamIds', []));
-    }
-    function audienceOk(data) { return data.get('audience', ['all']).hasAny(myAudience()); }
-    function eventDoc(companyId, eventId) { return /databases/$(database)/documents/companies/$(companyId)/events/$(eventId); }
-    function hasOwnRsvp(companyId, eventId) {
-      return exists(/databases/$(database)/documents/companies/$(companyId)/events/$(eventId)/rsvps/$(request.auth.uid));
-    }
-    // Event subcollections readable by plain same-company membership (album, attendee rows) follow the event's
-    // audience: organizers, audience members and anyone with their own RSVP row. An orphaned subcollection (no
-    // event document) keeps its previous same-company behavior.
-    function eventVisible(companyId, eventId) {
-      return organizer(companyId) || !exists(eventDoc(companyId, eventId))
-        || audienceOk(get(eventDoc(companyId, eventId)).data) || hasOwnRsvp(companyId, eventId);
     }
     match /users/{uid} {
       // Missing self documents must be observable to enter company onboarding.
@@ -100,17 +87,16 @@ service cloud.firestore {
     // (Admin SDK); clients may get their own company document but never list/query
     // companies or write emailDomain. accountRateLimits is server-only as well:
     // both fall through to the deny-all rules.
-    // Preserve organizer portal reads; member queries are bounded and tenant-constrained. Team-targeted events are
-    // visible only to their audience (see audienceOk): a member feed query must filter
-    // `audience array-contains-any ['all'] + (a subset of) my teamIds`. A get also succeeds for anyone with their own
-    // RSVP row, so a joined event never disappears when its teams change.
+    // Preserve organizer portal reads; member queries are bounded and tenant-constrained. Team-targeted events stay
+    // off other teams' feeds (see myAudience): a member feed query must filter
+    // `audience array-contains-any ['all'] + (a subset of) my teamIds`. A get (a link or notification opened in the
+    // app) has no audience check: any same-company member may open a team-only event, but only its teams may join
+    // it (setRsvpV1 refuses others with EVENT_NOT_FOR_TEAM).
     match /companies/{companyId}/events/{eventId} {
       allow get: if sameCompany(companyId) &&
         (!exists(/databases/$(database)/documents/companies/$(companyId)/events/$(eventId))
           || (resource.data.companyId == companyId
-            && (organizer(companyId)
-              || (resource.data.status in ['scheduled', 'completed']
-                && (audienceOk(resource.data) || hasOwnRsvp(companyId, eventId))))));
+            && (resource.data.status in ['scheduled', 'completed'] || organizer(companyId))));
       allow list: if organizer(companyId)
         || (sameCompany(companyId)
           && request.query.limit != null && request.query.limit <= 100
@@ -124,16 +110,14 @@ service cloud.firestore {
     // RSVP rows are written only by setRsvpV1 (Admin SDK). Members get their own row in any
     // state (including a missing row, so a listener can observe "not joined yet") and see
     // same-company "going" rows, whose trusted snapshots (userName, userAvatarId,
-    // userDepartment) form the attendee list of events they can see (eventVisible). Lists are bounded.
+    // userDepartment) form the attendee list. Lists are bounded.
     match /companies/{companyId}/events/{eventId}/rsvps/{userId} {
       allow get: if sameCompany(companyId)
         && ((userId == request.auth.uid && (resource == null || resource.data.companyId == companyId))
-          || (resource != null && resource.data.companyId == companyId && resource.data.status == 'going'
-            && eventVisible(companyId, eventId)));
+          || (resource != null && resource.data.companyId == companyId && resource.data.status == 'going'));
       allow list: if sameCompany(companyId)
         && request.query.limit != null && request.query.limit <= 100
-        && resource.data.companyId == companyId && resource.data.status == 'going'
-        && eventVisible(companyId, eventId);
+        && resource.data.companyId == companyId && resource.data.status == 'going';
     }
     // My Events: a collection-group query over the caller's own "going" RSVPs in their company.
     match /{path=**}/rsvps/{rsvpId} {
@@ -377,14 +361,11 @@ service cloud.firestore {
     }
     // --- Event photo albums (photos module, docs/contracts/callables.md#event-photo-albums) ---
     // Album documents are written only by finalizeEventPhotoV1 (Admin SDK); commentCount is server-owned
-    // (onPhotoCommentCreated). Verified same-company members who can see the event (eventVisible: organizers, the
-    // event's audience, anyone with their own RSVP row) read albums (get, including a missing photo; lists need a
-    // limit <= 100). The path scopes the tenant and only the server writes these documents.
+    // (onPhotoCommentCreated). Verified same-company members read albums (get, including a missing photo;
+    // lists need a limit <= 100). The path scopes the tenant and only the server writes these documents.
     match /companies/{companyId}/events/{eventId}/photos/{photoId} {
-      allow get: if sameCompany(companyId) && (resource == null || resource.data.companyId == companyId)
-        && eventVisible(companyId, eventId);
-      allow list: if sameCompany(companyId) && request.query.limit != null && request.query.limit <= 100
-        && eventVisible(companyId, eventId);
+      allow get: if sameCompany(companyId) && (resource == null || resource.data.companyId == companyId);
+      allow list: if sameCompany(companyId) && request.query.limit != null && request.query.limit <= 100;
     }
     // Photo comments: verified same-company members append their own comment to an existing photo of this
     // company; no edit/delete. The ID is the client-generated commentId, so a retry never duplicates. Author
@@ -402,10 +383,8 @@ service cloud.firestore {
           && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 && data.text == data.text.trim()
           && data.createdAt == request.time;
       }
-      allow get: if sameCompany(companyId) && (resource == null || resource.data.companyId == companyId)
-        && eventVisible(companyId, eventId);
-      allow list: if sameCompany(companyId) && request.query.limit != null && request.query.limit <= 100
-        && eventVisible(companyId, eventId);
+      allow get: if sameCompany(companyId) && (resource == null || resource.data.companyId == companyId);
+      allow list: if sameCompany(companyId) && request.query.limit != null && request.query.limit <= 100;
       allow create: if sameCompany(companyId) && commentId.matches('^[A-Za-z0-9_-]{8,128}$')
         && exists(commentPhotoPath()) && get(commentPhotoPath()).data.companyId == companyId
         && validComment(request.resource.data);

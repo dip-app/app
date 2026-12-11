@@ -4,6 +4,7 @@ import { logger } from "firebase-functions/v2";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
 import type { ParticipationStore } from "../application/ports";
 import { setRsvp } from "../application/setRsvp";
+import { errorMessageDetails } from "../../i18n";
 import { ParticipationError } from "../domain/errors";
 import { FirestoreParticipationStore } from "../infrastructure/firestoreParticipationStore";
 
@@ -18,7 +19,7 @@ export async function handleSetRsvp(store: ParticipationStore, request: Pick<Cal
   } catch (error) {
     if (error instanceof ParticipationError && error.code !== "internal") {
       throw new HttpsError(error.code, error.message, {
-        reason: error.reason, ...(error.fields.length ? { fields: [...error.fields] } : {}),
+        reason: error.reason, ...(error.fields.length ? { fields: [...error.fields] } : {}), ...errorMessageDetails(error.message),
       });
     }
     // Do not log payloads, profiles, tokens or unexpected exception messages.

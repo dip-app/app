@@ -112,6 +112,21 @@ test("SDK callable enforces identity, atomic RSVP lifecycle, concurrency and den
       await rejects(b.call(payload), "failed-precondition", "EVENT_CLOSED");
       await rejects(a.call({ ...payload, eventId: "missing" }), "not-found");
     });
+    await t.test("team-only events: outsiders cannot join by id, team members and admins can, leaving stays allowed", async () => {
+      await reset({ capacity: 5, teamIds: ["team_x"], teamNames: ["X"], audience: ["team_x"] });
+      await rejects(a.call(payload), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      await rejects(a.call({ ...payload, status: "cancelled" }), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      assert.equal((await ref.collection("rsvps").doc(uidA).get()).exists, false);
+      assert.equal((await ref.get()).get("attendeeCount"), 0);
+      await b.call(payload); // admin: exempt
+      await db.doc(`users/${uidA}`).update({ teamIds: ["team_x"] });
+      assert.equal(((await a.call(payload)).data as { attendeeCount: number }).attendeeCount, 2);
+      await db.doc(`users/${uidA}`).update({ teamIds: [] });
+      await a.call(payload); // replay of the current state
+      assert.equal(((await a.call({ ...payload, status: "cancelled" })).data as { attendeeCount: number }).attendeeCount, 1);
+      await rejects(a.call(payload), "permission-denied", "EVENT_NOT_FOR_TEAM");
+      await db.doc(`users/${uidA}`).update({ teamIds: adminFirestore.FieldValue.delete() });
+    });
     await t.test("current rules deny client RSVP/count/attendance writes and cross-company reads", async () => {
       const target = doc(a.firestore, ref.path);
       const denied = (promise: Promise<unknown>) => assert.rejects(promise, (error: any) => error.code === "permission-denied");
