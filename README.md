@@ -4,9 +4,17 @@ DIP helps coworkers find and join activities together, like puppy yoga, kayaking
 
 DIP is a native SwiftUI app (iOS 17+, Swift 6) backed by Firebase, built for CMU 67-443 by Team 05. It is in TestFlight today, and the backend is live in the Firebase project `team05-dip`.
 
-| Home | Activity chat | Album | Rewards | Admin portal |
-| --- | --- | --- | --- | --- |
-| <img src="docs/screenshots/home.jpg" width="160" alt="Home: this week's challenge and events"> | <img src="docs/screenshots/chat.jpg" width="160" alt="Event chat with photos and typing"> | <img src="docs/screenshots/album.jpg" width="160" alt="Event photo album with hearts"> | <img src="docs/screenshots/rewards.jpg" width="160" alt="Rewards"> | <img src="docs/screenshots/portal.jpg" width="260" alt="Admin portal overview"> |
+<p align="center"><img src="docs/screenshots/poster.jpg" width="900" alt="DIP poster: Find your people at work, with the Home, event and photo album screens"></p>
+
+| Home | Event | Activity chat |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="200" alt="Home with this week's Fitness challenge and joined events shown as blurred cards with a Joined tag"> | <img src="docs/screenshots/event.png" width="200" alt="Puppy Yoga event page with time, place, cost, points and who is attending"> | <img src="docs/screenshots/chat.png" width="200" alt="Activity chat for an event"> |
+
+| Album | Invitations | Rewards |
+| --- | --- | --- |
+| <img src="docs/screenshots/album.png" width="200" alt="Shared photo album for a past event, with hearts"> | <img src="docs/screenshots/invitations.png" width="200" alt="Invitations from coworkers with Accept and Decline"> | <img src="docs/screenshots/rewards.png" width="200" alt="Rewards tab with a redeemed challenge reward and the raffle"> |
+
+<p align="center"><img src="docs/screenshots/portal.png" width="760" alt="Admin portal Events list with dates, places, prices, points and attendance"></p>
 
 ## For graders: run it in 5 minutes
 
@@ -43,7 +51,7 @@ What the demo run can't show, and why:
 - **Live company data.** Real sign-in needs our `GoogleService-Info.plist`, a work Google account on a company domain (personal Gmail is refused by design) and an App Check debug token. We can give TAs a demo account on request.
 - **Push notifications, Universal Links and email** need the paid Apple team, an APNs key and email DNS. They work in our TestFlight build.
 - **Organizer tools** (create and edit events, check-in, challenge review, member import) are in the web admin portal, by design: organizers work at a desk. Run it on demo data with `cd apps/admin && npm ci && npm run dev`, then open http://localhost:3100. The live portal is at https://letsdip.work/admin/.
-- **Rewards** shows a preview balance. Raffle entry and redemption are not wired to a backend yet.
+- **Rewards.** Finishing the weekly challenge unlocks a reward. Opening its code redeems it once per member and saves the redemption to your account, and the card then reads Redeemed. Codes are placeholders, redeeming does not spend points, and raffle entry is not wired to a backend yet.
 - A Release or Archive build without Firebase config shows "Sign-in isn't available". That is expected: use Debug.
 
 ## What's built
@@ -55,7 +63,7 @@ Scope came from our Sprint 3 V1/V2 schedule, agreed with our TA on October 25, 2
 | ID | Feature | Where |
 | --- | --- | --- |
 | V1-01 | Google sign-in; your company comes from your email domain | `ui/DIP/Features/Accounts`, `resolveMembershipV1` |
-| V1-02 | Profile with interests | `ui/DIP/Features/Profile` |
+| V1-02 | Profile with interests, picked from ten broad interests that match the weekly themes | `ui/DIP/Features/Profile` |
 | V1-03, V1-04 | Browse this week's events, event details, see who's going | `Features/Home`, `Features/EventDetails`, `Features/Participants` |
 | V1-05 | Organizers create and edit events | Admin portal (`apps/admin`), `createEventV1`, `updateEventV1` |
 | V1-06, V1-07 | Join or leave an event; My Events | `Features/EventDetails`, `Features/MyEvents`, `setRsvpV1` |
@@ -68,11 +76,11 @@ Scope came from our Sprint 3 V1/V2 schedule, agreed with our TA on October 25, 2
 | V2-01 | Invite a coworker to an event | `Features/Invites` |
 | V2-02 | Weekly challenges with photo submissions | `Features/Challenge` |
 | V2-03 | Attendance check-in and challenge approval | Admin portal |
-| V2-04 | Points | Server-owned ledger; Rewards tab (preview) |
+| V2-04 | Points and rewards | Server-owned ledger; Rewards tab with per-member challenge reward redemption (`redeemRewardV1`) |
 | V2-05 | Shared photo albums for past events, with comments and hearts | `Features/Album`, `Features/PhotoComments` |
 | V2-06 | Filter events by your interests | `DIPHomeScreen.swift`, `DIPCore/DIPInterestFilter.swift` |
 
-**Stretch goals we shipped:** activity chat with photos, typing indicators and double-tap hearts (`Features/Chat`); in-app notifications (`Features/Notifications`); push notifications; calendar conflict warnings (EventKit); Dipbot AI event ideas in the portal; a two-screen layout for foldable-size displays (`Features/Duo`); Spanish localization; shake to report a bug. **Still future work:** raffle and reward redemption, venue weather, Apple sign-in.
+**Stretch goals we shipped:** activity chat with photos, typing indicators and double-tap hearts (`Features/Chat`); in-app notifications (`Features/Notifications`); push notifications; calendar conflict warnings (EventKit); Dipbot AI event ideas in the portal; a two-screen layout for foldable-size displays (`Features/Duo`); Spanish localization; shake to report a bug. On Home, events you have joined show as blurred cards with a Joined tag, so open spots stand out. **Still future work:** raffle entry, real partner reward codes, venue weather, Apple sign-in.
 
 ## How it's built
 
